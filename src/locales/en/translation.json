@@ -1,0 +1,527 @@
+{
+  "version": "Version",
+  "country": {
+    "ukraine": "Ukraine",
+    "translate_to": "Russian"
+  },
+  "missedCity": {
+    "panelLabel": "Geolocation request",
+    "title": "Not your city? <0>Refine forecast</0>",
+    "retry": "Try again",
+    "hide": "Hide",
+    "geoButtonLabel": "Detect my location",
+    "titlePlain": "Geolocation blocked",
+    "deniedDesc": "To unblock it, follow a few steps:",
+    "okButtonLabel": "Allow access to geolocation",
+    "hideButtonLabel": "Hide geolocation panel",
+    "locating": "Locating...",
+    "groups": {
+      "desktop": {
+        "windows": {
+          "browser": {
+            "steps": [
+              "Click the icon to the left of the address bar",
+              "Select <0>Site settings</0>",
+              "Next to <0>Location</0>, select <0>Allow</0>",
+              "Refresh the page"
+            ]
+          },
+          "standalone": {
+            "steps": [
+              "Open <0>Start</0> → <0>Settings</0> → <0>Privacy & security</0>",
+              "Select <0>Location</0> and enable access for browsers",
+              "Return to the site and refresh the page"
+            ]
+          }
+        },
+        "mac": {
+          "browser": {
+            "steps": [
+              "Click the icon to the left of the address bar",
+              "Select <0>Site settings</0>",
+              "Next to <0>Location</0>, select <0>Allow</0>",
+              "Refresh the page"
+            ]
+          },
+          "standalone": {
+            "steps": [
+              "Open <0>System Settings</0> → <0>Privacy & Security</0>",
+              "Select <0>Location Services</0> and enable access for the browser",
+              "Return to the site and refresh the page"
+            ]
+          }
+        },
+        "linux": {
+          "browser": {
+            "steps": [
+              "Click the icon to the left of the address bar",
+              "Select <0>Site settings</0>",
+              "Next to <0>Location</0>, select <0>Allow</0>",
+              "Refresh the page"
+            ]
+          }
+        }
+      },
+      "mobile": {
+        "android": {
+          "browser": {
+            "steps": [
+              "Tap the site information icon to the left of the address bar",
+              "Select <0>Permissions</0> → <0>Location</0>",
+              "Select <0>Allow</0>"
+            ]
+          },
+          "standalone": {
+            "steps": [
+              "Open Android <0>Settings</0> → <0>Apps</0>",
+              "Find this app and open <0>Permissions</0>",
+              "Select <0>Location</0> → <0>Allow only while using the app</0>"
+            ]
+          }
+        },
+        "ios": {
+          "browser": {
+            "steps": [
+              "Open iPhone <0>Settings</0>",
+              "Go to <0>Privacy & Security</0> → <0>Location Services</0>",
+              "Find <0>Safari</0> and select <0>While Using the App</0>"
+            ]
+          },
+          "standalone": {
+            "steps": [
+              "Open iPhone <0>Settings</0>",
+              "Go to <0>Privacy & Security</0> → <0>Location Services</0>",
+              "Find <0>Safari</0> and select <0>While Using the App</0>"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "footer": {
+    "label": "Weather in other cities of Ukraine"
+  },
+  "header": {
+    "search_city": {
+      "placeholder": "Find your city",
+      "city_not_found": "City not found",
+      "results": "Search results",
+      "errors": {
+        "generic": "Failed to load data. Please try again"
+      },
+      "actions": {
+        "clear": "Clear"
+      }
+    },
+    "settings": {
+      "label_settings": "Settings",
+      "label_about_us": "About us",
+      "open_settings": "Open settings",
+      "language": "Language",
+      "time": "Time",
+      "language_ru": "Russian",
+      "language_uk": "Ukrainian",
+      "language_ru_short": "Rus",
+      "language_uk_short": "Ukr",
+      "download_app": "Download app",
+      "privacy_policy": "Privacy Policy",
+      "data_source": "Data source",
+      "ios_download": {
+        "label": "How to install on iOS",
+        "l1": "Tap “Share” in Safari",
+        "l2": "Select “Add to Home Screen”",
+        "l3": "Confirm the installation",
+        "apply": "Got it"
+      }
+    }
+  },
+  "mobile_panel": {
+    "collapse": "Close panel",
+    "expend": "Open panel"
+  },
+  "root": {
+    "description": "Accurate weather forecast for your region. Check current temperature, precipitation, and wind in real time. Start a search to get detailed weather information for any city"
+  },
+  "city": {
+    "title": "Weather forecast for {{cityName}}",
+    "description": "Weather forecast for {{cityName}} today: temperature from {{maxTemperature}}°C to {{minTemperature}}°C, feels like {{feelsLike}}°C. Wind {{windSpeed}} m/s.",
+    "open_city_search": "Open city search"
+  },
+  "metrics": {
+    "temperature": "Temperature",
+    "feels_like": "Feels like",
+    "wind": "Wind",
+    "wind_speed": "Wind speed",
+    "humidity": "Humidity",
+    "cloudiness": "Cloudiness",
+    "air_quality": "Air quality",
+    "uv_index": "UV index",
+    "precipitation": "Rain",
+    "precipitation_sum": "Amount",
+    "precipitation_sum_short": "Amt.",
+    "precipitation_fallout": "Precipitation",
+    "precipitation_hours": "Duration",
+    "precipitation_hours_short": "Dur.",
+    "precipitation_hours_metric": "h"
+  },
+  "panel": {
+    "wind_speed": {
+      "calm": "Calm",
+      "light": "Light",
+      "moderate": "Moderate",
+      "strong": "Strong",
+      "storm": "Storm"
+    },
+    "wind_direction": {
+      "north_east": "NE",
+      "east": "E",
+      "south_east": "SE",
+      "south": "S",
+      "south_west": "SW",
+      "west": "W",
+      "north": "N",
+      "north_west": "NW"
+    },
+    "precipitation": {
+      "none": "",
+      "drizzle": "Drizzle",
+      "light": "Light",
+      "moderate": "Moderate",
+      "downpour": "Downpour"
+    },
+    "expand_panel": "Expand panel",
+    "collapse_panel": "Collapse panel"
+  },
+  "week_forecast": {
+    "label": "Weekly forecast",
+    "today": "Today"
+  },
+  "highcharts": {
+    "label": "Daily data",
+    "jsonld": {
+      "name": "Hourly {{chosenMetric}} data in {{city}} for {{selectedDay}}",
+      "description": "This dataset contains detailed hourly {{chosenMetric}} ({{metricUnit}}) readings for {{city}} over 24 hours on {{selectedDay}}. Data is obtained from the weather forecast",
+      "measurementTechnique": "Forecasting using meteorological models"
+    },
+    "table_data": "Chart data",
+    "table_detailed_data": "Detailed {{chosenMetric}} data for 24 hours on {{selectedDay}}",
+    "table_hour": "Hour"
+  },
+  "day_highlight": {
+    "label": "Highlights of the day",
+    "icon_alts": {
+      "wind": "Wind icon, current:",
+      "wind_direction": "Wind direction icon, current",
+      "humidity": "Humidity icon, current",
+      "clouds": "Cloudiness icon, current",
+      "air_quality": "Air quality icon, current",
+      "uv_index": "UV index icon, current",
+      "precipitation": "Rain icon, probability: {{precipitation}}%",
+      "precipitation_sum": "Water icon, amount: {{precipitationSum}} mm",
+      "precipitation_hours": "Clock icon, duration: {{precipitationHours}} hours"
+    },
+    "sr_only": {
+      "wind_speed": "Wind speed",
+      "wind_direction": "Wind direction",
+      "humidity_level": "Humidity level",
+      "humidity_description": "Humidity description",
+      "clouds_level": "Cloudiness level",
+      "clouds_description": "Cloudiness description",
+      "air_quality_level": "Air quality index",
+      "air_quality_description": "Air quality description",
+      "air_quality_scale": "Air quality: {{value}} {{description}}",
+      "uv_index_level": "UV index value",
+      "uv_index_description": "UV index description",
+      "uv_index_scale": "UV index: {{value}} {{description}}",
+      "precipitation": "Chance of rain",
+      "precipitation_sum": "Amount of precipitation",
+      "precipitation_hours": "Duration"
+    },
+    "descriptions": {
+      "air_quality": {
+        "good": "Good",
+        "moderate": "Moderate",
+        "unhealthy_sensitive": "Unhealthy for sensitive groups",
+        "unhealthy": "Unhealthy",
+        "very_unhealthy": "Very unhealthy",
+        "hazardous": "Hazardous"
+      },
+      "cloud_cover": {
+        "clear": "Clear",
+        "mostly_clear": "Mostly clear",
+        "partly_cloudy": "Partly cloudy",
+        "mostly_cloudy": "Mostly cloudy",
+        "overcast": "Overcast",
+        "fully_cloudy": "Fully cloudy"
+      },
+      "humidity": {
+        "dry": "Dry",
+        "moderate": "Moderate humidity",
+        "noticeable": "Noticeable humidity",
+        "high": "High humidity",
+        "very_high": "Very high humidity"
+      },
+      "uv_index": {
+        "safe": "Safe",
+        "protection_desirable": "Protection advisable",
+        "protection_required": "Protection required",
+        "avoid_sun": "Avoid sun",
+        "extreme": "Extreme"
+      }
+    }
+  },
+  "measures": {
+    "km": "km/h"
+  },
+  "weather": {
+    "0": {
+      "description": "Clear",
+      "path": "00"
+    },
+    "1": {
+      "description": "Slightly cloudy",
+      "path": "01"
+    },
+    "2": {
+      "description": "Cloudy",
+      "path": "02"
+    },
+    "3": {
+      "description": "Overcast",
+      "path": "03"
+    },
+    "45": {
+      "description": "Fog",
+      "path": "50"
+    },
+    "48": {
+      "description": "Fog",
+      "path": "50"
+    },
+    "51": {
+      "description": "Light rain",
+      "path": "61"
+    },
+    "53": {
+      "description": "Light rain",
+      "path": "63"
+    },
+    "55": {
+      "description": "Rain",
+      "path": "65"
+    },
+    "56": {
+      "description": "Rain",
+      "path": "66"
+    },
+    "57": {
+      "description": "Heavy rain",
+      "path": "67"
+    },
+    "61": {
+      "description": "Light rain",
+      "path": "61"
+    },
+    "63": {
+      "description": "Rain",
+      "path": "63"
+    },
+    "65": {
+      "description": "Heavy rain",
+      "path": "65"
+    },
+    "66": {
+      "description": "Freezing rain",
+      "path": "66"
+    },
+    "67": {
+      "description": "Heavy freezing rain",
+      "path": "67"
+    },
+    "71": {
+      "description": "Light snow",
+      "path": "71"
+    },
+    "73": {
+      "description": "Snow",
+      "path": "73"
+    },
+    "75": {
+      "description": "Heavy snow",
+      "path": "75"
+    },
+    "77": {
+      "description": "Snow",
+      "path": "77"
+    },
+    "80": {
+      "description": "Rain shower",
+      "path": "80"
+    },
+    "81": {
+      "description": "Rain shower",
+      "path": "81"
+    },
+    "82": {
+      "description": "Heavy rain shower",
+      "path": "82"
+    },
+    "85": {
+      "description": "Snow shower",
+      "path": "85"
+    },
+    "86": {
+      "description": "Snow shower",
+      "path": "86"
+    },
+    "95": {
+      "description": "Thunderstorm",
+      "path": "95"
+    },
+    "96": {
+      "description": "Thunderstorm with hail",
+      "path": "96"
+    },
+    "99": {
+      "description": "Thunderstorm with hail",
+      "path": "99"
+    }
+  },
+  "cities": {
+    "kyiv": "Kyiv",
+    "kharkiv": "Kharkiv",
+    "odesa": "Odesa",
+    "dnipro": "Dnipro",
+    "lviv": "Lviv",
+    "zaporizhzhia": "Zaporizhzhia",
+    "kryvyi-rih": "Kryvyi Rih",
+    "mykolaiv": "Mykolaiv",
+    "vinnytsia": "Vinnytsia",
+    "kherson": "Kherson",
+    "poltava": "Poltava",
+    "chernihiv": "Chernihiv",
+    "cherkasy": "Cherkasy",
+    "zhytomyr": "Zhytomyr",
+    "sumy": "Sumy",
+    "ternopil": "Ternopil",
+    "lutsk": "Lutsk",
+    "rivne": "Rivne",
+    "uzhhorod": "Uzhhorod"
+  },
+  "jsonld": {
+    "name": "Weather {city}",
+    "description": {
+      "full": "Detailed weather forecast for {city} for today and the next {daysCount} days: temperature from {minTemp}°C to {maxTemp}°C, feels like {feelsLike}°C. Wind speed {windSpeed} m/s.",
+      "fallback": "Weather forecast for {city}"
+    },
+    "keywords": [
+      "weather forecast",
+      "weather",
+      "{city}",
+      "temperature",
+      "wind",
+      "humidity",
+      "cloudiness",
+      "air quality",
+      "UV index",
+      "{city} weather tomorrow",
+      "{city} 3-day weather forecast",
+      "weather in {city} for the week",
+      "{city} weather 7 days",
+      "{city} weekend weather",
+      "{city} hourly weather",
+      "current air temperature {city} today",
+      "what is the temperature now {city}",
+      "{city} wind speed today",
+      "weather tomorrow",
+      "weather today",
+      "weekend weather"
+    ],
+    "variableMeasured": [
+      "Air temperature",
+      "Feels-like temperature",
+      "Wind speed",
+      "Wind direction",
+      "Humidity",
+      "Cloudiness",
+      "UV index",
+      "Precipitation"
+    ]
+  },
+  "privacy": {
+    "meta": {
+      "title": "Privacy Policy — {{service_name}}",
+      "description": "How and why we process data (IP, geolocation, device)."
+    },
+    "updated": "Last updated: {{date}}",
+    "who_we_are": {
+      "title": "1. Who we are",
+      "intro": "This website “{{service_name}}” (hereinafter — the “Service”) is operated by: {{owner}}",
+      "contact": "Contact for data questions: {{contact_email}}",
+      "minimal": "We process the minimum amount of data necessary to show the weather forecast for your region."
+    },
+    "data_we_process": {
+      "title": "2. What data we process",
+      "intro": "Only three categories:",
+      "ip": "IP address — automatically captured in the server/hosting technical logs.",
+      "geolocation": "Geolocation — only with your permission via the browser API. We receive coordinates to show the weather for your location.",
+      "device": "Device information (e.g., screen type/width or mobile/desktop indicators) — used to adapt the interface.",
+      "no_marketing": "We do not collect registration data, do not maintain a marketing profile, and do not use third-party advertising networks."
+    },
+    "purposes": {
+      "title": "3. Why we process data (purposes)",
+      "p1": "Displaying a relevant forecast (geolocation).",
+      "p2": "Adapting the interface to the device (mobile/desktop).",
+      "p3": "Maintaining stable operation, protecting against abuse, and diagnosing failures (IP in logs)."
+    },
+    "legal_basis": {
+      "title": "4. Legal basis (GDPR)",
+      "consent": "Consent (Art. 6(1)(a) GDPR) — for geolocation. We request permission from the browser before receiving coordinates.",
+      "legit_interest": "Legitimate interest (Art. 6(1)(f) GDPR) — for IP (security/diagnostics) and device data (UI adaptation, essential functionality).",
+      "note": "You may decline to grant geolocation permission — the Service will continue to work, but the forecast will be less accurate (e.g., based on a manually selected city)."
+    },
+    "cookies": {
+      "title": "5. Cookies / LocalStorage",
+      "functional_only": "We only use functional mechanisms necessary for the interface to work (e.g., to remember the selected city/time format):",
+      "examples": "Example keys: LATEST_CITY, TIMESTAMP, etc.",
+      "local": "This data is stored locally in your browser and is not automatically sent to us.",
+      "no_marketing": "We do not use marketing cookies and do not create advertising profiles."
+    },
+    "sharing": {
+      "title": "6. Who we share data with",
+      "hosting_label": "Hosting/infrastructure",
+      "hosting_text": "{{hosting_provider}} — technical logs (including IP) may be retained by the provider to ensure security and stability.",
+      "providers_label": "Weather/geo-data providers (when you select a city/allow geolocation): {{weather_provider}} (weather forecast), {{geocoding_provider}} (Reverse Geocoding) — converting coordinates into a city name.",
+      "scope_note": "These providers receive only the necessary request parameters (e.g., latitude/longitude) and the IP as a result of the network request.",
+      "no_sale": "We do not sell data to third parties."
+    },
+    "intl_transfers": {
+      "title": "7. International transfers",
+      "text": "Our providers/infrastructure may be located outside the EEA. In such cases, we rely on Standard Contractual Clauses (SCC) and other mechanisms provided by the GDPR to ensure an adequate level of protection."
+    },
+    "retention": {
+      "title": "8. Retention periods",
+      "ip": "IP address in logs: up to {{logs_retention_days}} days (typical period for diagnostics and security), after which logs are automatically deleted or anonymized.",
+      "geo": "Geolocation: used to calculate the forecast and not stored by us beyond the session (we do not create a long-term history of movements).",
+      "device": "Device data: used on the fly to adapt the interface; we do not store it separately."
+    },
+    "rights": {
+      "title": "9. Your rights (GDPR)",
+      "intro": "You have the right to:",
+      "r1": "access your data and receive a copy;",
+      "r2": "correction/deletion;",
+      "r3": "restrict processing;",
+      "r4": "object to processing based on legitimate interests;",
+      "r5": "withdraw consent (for geolocation — disable the permission in your browser/device).",
+      "contact": "To exercise these rights, write to us at {{contact_email}}. If you are located in the EEA, you may also file a complaint with your local data protection authority."
+    },
+    "security": {
+      "title": "10. Security",
+      "text": "We apply organizational and technical measures (data minimization, limited log retention periods, need-based access) to protect data from unauthorized access, loss, and alteration."
+    },
+    "changes": {
+      "title": "11. Changes to this policy",
+      "text": "We may periodically update this policy. The new version takes effect upon publication at /privacy. The date of the current version is indicated at the beginning of the document."
+    }
+  }
+}

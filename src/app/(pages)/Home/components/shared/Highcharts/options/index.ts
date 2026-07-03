@@ -1,26 +1,25 @@
 import { toH24 } from "@/app/(pages)/Home/components/shared/Highcharts/utils/toH24";
 import { pickNearestIndex } from "@/app/(pages)/Home/components/shared/Highcharts/utils/pickNearestIndex";
+import { TFunction } from "i18next";
 
 export type HighchartsOptionsProps = {
-  Highcharts: typeof import("highcharts");
   customCategories: string[];
   seriesData: Array<
     number | { y: number; borderWidth?: number; borderColor?: string }
   >;
   tickInterval: number;
   chosenMetric: string;
-  currentTime: number | string;
   isMobile: boolean;
+  t: TFunction;
 };
 
 export const options = ({
-  Highcharts,
   customCategories,
   seriesData,
   tickInterval,
   chosenMetric,
-  currentTime,
   isMobile,
+  t,
 }: HighchartsOptionsProps) => {
   const valuesOnly = seriesData.map((p: any) =>
     typeof p === "number" ? p : (p?.y ?? 0),
@@ -100,7 +99,7 @@ export const options = ({
               this.y > 0 ? `+${Math.floor(this.y)}°` : `${Math.floor(this.y)}°`;
             break;
           case "windSpeed":
-            valueString = `${Math.floor(this.y)} км/ч`;
+            valueString = `${Math.floor(this.y)} ${t("measures.km")}`;
             break;
           case "humidity":
           case "cloudCover":

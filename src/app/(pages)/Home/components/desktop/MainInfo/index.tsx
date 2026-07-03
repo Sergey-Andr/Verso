@@ -7,7 +7,7 @@ import { useSubscription } from "@/providers/WebSocketProvider";
 import { useTranslation } from "react-i18next";
 import { WeatherForecastData } from "@/types/forecast";
 import { ACTIVE_DAY, PEAK_TIME } from "@/app/(pages)/Home/constants/shared";
-import { getWeatherIcon } from "@/utils/getWeatherIcon";
+import { getWeatherIcon, getWeatherIconName } from "@/utils/getWeatherIcon";
 import customParseFormat from "dayjs/plugin/customParseFormat";
 import AllowGeolocationPanel from "@/app/(components)/AllowGeolocationPanel";
 import WeatherPrecipitation from "@/app/(pages)/Home/components/mobile/MainWeatherDisplay/components/WeatherPrecipitation";
@@ -17,7 +17,6 @@ import { getPrecipitation } from "@/app/(pages)/Home/components/mobile/MainWeath
 type MainInfoProps = {
   forecast: WeatherForecastData;
   city: string;
-  country: string;
   currentDay: string;
   isFirstEnter: boolean;
 };
@@ -27,7 +26,6 @@ dayjs.extend(customParseFormat);
 const MainInfo = ({
   forecast,
   city,
-  country,
   currentDay,
   isFirstEnter,
 }: MainInfoProps) => {
@@ -67,6 +65,8 @@ const MainInfo = ({
   });
 
   const currentHour = dayjs().hour();
+  const isNight =
+    isCurrentDay && forecast[activeDay].isDay?.[currentHour] === 0;
   return (
     <>
       <div className="relative mb-20 h-11 w-full">
@@ -76,8 +76,7 @@ const MainInfo = ({
         >
           <Image src="/shared/point.svg" alt="" width={24} height={24} />
           <h1 className="flex overflow-hidden text-xl text-nowrap">
-            <p className="h-fit w-fit truncate">{city}</p>,&nbsp;
-            <p className="h-fit w-fit truncate">{country}</p>
+            <p className="h-fit w-fit truncate">{city}</p>
           </h1>
           <div className="bg-deep-indigo/20 absolute z-10 flex h-full min-h-8 w-full items-center justify-center rounded-full mix-blend-soft-light contrast-200" />
         </div>
@@ -108,13 +107,17 @@ const MainInfo = ({
       />
       <Image
         ref={cloudRef}
-        src={`/weather/${getWeatherIcon(weatherCode)}.png`}
+        src={`/weather/${getWeatherIconName(weatherCode, isNight)}.png`}
         alt={t(`weather.${weatherCode}.description`)}
         width={184}
         height={184}
         className={cx(
           "cloud-drift absolute top-9 left-[432px] z-50 h-auto",
-          weatherCode === 0 ? "icon-sun w-36" : "w-44 translate-y-full",
+          weatherCode === 0
+            ? isNight
+              ? "w-36"
+              : "icon-sun w-36"
+            : "w-44 translate-y-full",
         )}
       />
       {weatherCode === 3 && (

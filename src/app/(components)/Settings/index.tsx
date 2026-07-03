@@ -62,6 +62,7 @@ const Settings = ({
       language: [
         { label: "Українська", value: "uk" },
         { label: "Русский", value: "ru" },
+        { label: "English", value: "en" },
       ],
       timestamp: [
         { label: dayjs().format("HH:mm"), value: "24" },
@@ -226,7 +227,7 @@ const Settings = ({
             <ul>
               <li
                 className={cx(
-                  "relative z-50 h-fit w-full",
+                  "relative z-60 h-fit w-full",
                   isInstalled ? "opacity-60" : "",
                   canInstall ? "" : "touch-none",
                 )}
@@ -260,7 +261,7 @@ const Settings = ({
                 {isIOS && isIOSClicked && (
                   <dialog
                     open
-                    className="fixed top-1/2 left-1/2 m-0 h-fit w-fit -translate-x-1/2 -translate-y-1/2 bg-transparent p-0"
+                    className="fixed top-1/2 left-1/2 z-50 m-0 h-fit w-fit -translate-x-1/2 -translate-y-1/2 bg-transparent p-0"
                   >
                     <div
                       role="dialog"

@@ -9,6 +9,7 @@ export type WeatherForecastData = {
     uvIndex: number[];
     cloudCover: string[];
     airQuality: number[];
+    isDay?: number[];
     weatherCode: number;
     precipitation: number;
     precipitationSum: number;

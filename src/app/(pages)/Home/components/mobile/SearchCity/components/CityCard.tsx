@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { TFunction } from "i18next";
 import { HandleCitySearchBtn } from "@/app/(pages)/Home/types/handlers";
-import { getWeatherIcon } from "@/utils/getWeatherIcon";
+import { getWeatherIcon, weatherIconCorrection } from "@/utils/getWeatherIcon";
 import { SearchedCities } from "@/app/(pages)/Home/components/mobile/SearchCity";
 import { CitiesSummary } from "@/app/(pages)/Home/types/citiesSummary";
 import cx from "clsx";
@@ -28,7 +28,7 @@ const CityCard = ({ city, t, i, handleCitySearchBtn }: CityCardProps) => {
           </h4>
         </div>
         <Image
-          src={`/weather/${getWeatherIcon(city.weatherCode)}.png`}
+          src={`/weather/${weatherIconCorrection(city.weatherCode)}.png`}
           alt={`${t(`weather.${city.weatherCode}.description`)}`}
           width={160}
           height={160}

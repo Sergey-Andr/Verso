@@ -1,4 +1,6 @@
-export const getUnitForMetric = (chosenMetric: string) => {
+import { TFunction } from "i18next";
+
+export const getUnitForMetric = (chosenMetric: string, t: TFunction) => {
   switch (chosenMetric) {
     case "temperature":
     case "feelsLike": {
@@ -6,7 +8,7 @@ export const getUnitForMetric = (chosenMetric: string) => {
     }
 
     case "windSpeed": {
-      return `км/г`;
+      return t("measures.km");
     }
 
     case "humidity":

@@ -12,6 +12,7 @@ import {
   ASYNC_PANEL_FETCHED,
   ASYNC_PANEL_PENDING,
 } from "@/constants";
+import { getWeatherIcon, weatherIconCorrection } from "@/utils/getWeatherIcon";
 
 const CitiesHeap = () => {
   const [cities, setCities] = useState([]);
@@ -33,72 +34,80 @@ const CitiesHeap = () => {
       data-state={ASYNC_PANEL_PENDING}
       className="flex h-full flex-wrap justify-between gap-y-4"
     >
-      {cities.map((city) => (
-        <li
-          key={`${city.city}-${city.country}-${city?.admin}`}
-          className="group relative h-full w-[200px] cursor-pointer transition-[width,margin] duration-200 hover:-mx-[2.5px] hover:w-[205px] hover:px-[2.5px]"
-        >
-          <Link
-            href={`/погода/${encodeURIComponent(city.city)}/${city.lat}/${city.lon}`}
-            className="h-fit"
+      {cities.map((city) => {
+        const descriptionLength = t(
+          `weather.${city.weatherCode}.description`,
+        ).length;
+
+        return (
+          <li
+            key={`${city.city}-${city?.admin}`}
+            className="group relative h-[200px] w-[200px] cursor-pointer transition-[width,margin] duration-200 hover:-mx-[2.5px] hover:w-[205px] hover:px-[2.5px]"
           >
-            <div className="relative z-50 flex h-full w-full flex-col p-4 text-white">
-              <h5 className="mb-4 text-3xl">{city.city}</h5>
-              <div className="mb-2 flex items-center gap-4">
-                <Image
-                  src={`/weather/${city.weatherCode}.png`}
-                  alt={t(`weather.${city.weatherCode}.description`)}
-                  width={32}
-                  height={32}
-                />
-                <p
-                  className={cx(
-                    "text-center font-medium text-white/60",
-                    t(`weather.${city.weatherCode}.description`).length > 20
-                      ? "leading-[120%] tracking-tight"
-                      : "text-lg",
-                  )}
-                >
-                  <span className="duration-200 group-hover:text-white">
-                    {t(`weather.${city.weatherCode}.description`)}
-                  </span>
-                </p>
-              </div>
-              <p className="mb-4 flex items-center justify-between text-4xl">
-                {Math.floor(city.tempMax)}°
-                <span className="text-xl text-white/60 duration-200 group-hover:text-white">
-                  &nbsp;/{Math.floor(city.tempMin)}
-                </span>
-              </p>
-              <div className="flex items-center gap-2 text-white/60 duration-200 group-hover:text-white">
-                <div className="flex items-center gap-2">
+            <Link
+              href={`/погода/${encodeURIComponent(city.city)}/${city.lat}/${city.lon}`}
+              className="h-fit"
+            >
+              <div className="relative z-50 flex h-full w-full flex-col p-4 text-white">
+                <h5 className="mb-4 text-3xl">{city.city}</h5>
+                <div className="mb-2 flex items-center justify-between">
                   <Image
-                    src={`/shared/precipitation.png`}
+                    src={`/weather/${weatherIconCorrection(city.weatherCode)}.png`}
                     alt={t(`weather.${city.weatherCode}.description`)}
-                    width={16}
-                    height={16}
+                    width={32}
+                    height={32}
                   />
-                  <p>{Math.floor(city.precipitation)}%</p>
-                </div>
-                ·
-                <div className="flex items-center gap-2">
-                  <Image
-                    src={`/shared/wind.png`}
-                    alt={t(`weather.${city.weatherCode}.description`)}
-                    width={16}
-                    height={16}
-                  />
-                  <p>
-                    {Math.floor(city.windSpeed)} {t("measures.km")}
+                  <p
+                    className={cx(
+                      "text-end font-medium text-white/60",
+                      descriptionLength > 9 && descriptionLength <= 15
+                        ? "tracking-tight"
+                        : descriptionLength > 15
+                          ? "w-[130px] truncate"
+                          : "text-lg",
+                    )}
+                  >
+                    <span className="duration-200 group-hover:text-white">
+                      {t(`weather.${city.weatherCode}.description`)}
+                    </span>
                   </p>
                 </div>
+                <p className="mb-4 flex items-center justify-between text-4xl">
+                  {Math.floor(city.tempMax)}°
+                  <span className="text-xl text-white/60 duration-200 group-hover:text-white">
+                    &nbsp;/{Math.floor(city.tempMin)}
+                  </span>
+                </p>
+                <div className="flex items-center gap-2 text-white/60 duration-200 group-hover:text-white">
+                  <div className="flex items-center gap-2">
+                    <Image
+                      src={`/shared/precipitation.png`}
+                      alt={t(`weather.${city.weatherCode}.description`)}
+                      width={16}
+                      height={16}
+                    />
+                    <p>{Math.floor(city.precipitation)}%</p>
+                  </div>
+                  ·
+                  <div className="flex items-center gap-2">
+                    <Image
+                      src={`/shared/wind.png`}
+                      alt={t(`weather.${city.weatherCode}.description`)}
+                      width={16}
+                      height={16}
+                    />
+                    <p>
+                      {Math.floor(city.windSpeed)} {t("measures.km")}
+                    </p>
+                  </div>
+                </div>
               </div>
-            </div>
-            <MainBackgroundLayer borderWidth={3} />
-            <div className="absolute inset-1 h-6/12 w-6/12 translate-5/12 blur-2xl group-hover:bg-[#2a2658c7]" />
-          </Link>
-        </li>
-      ))}
+              <MainBackgroundLayer borderWidth={3} />
+              <div className="absolute inset-1 h-6/12 w-6/12 translate-5/12 blur-2xl group-hover:bg-[#2a2658c7]" />
+            </Link>
+          </li>
+        );
+      })}
     </ul>
   );
 };

@@ -13,20 +13,6 @@ import { findCitiesByName } from "@/services/geolocation";
 import { translateBatch } from "@/services/aiTranslate";
 import { fetchDetailedSummary } from "@/services/forecast";
 
-const test = [
-  {
-    admin: "Лімбург",
-    city: "Heers",
-    country: "Бельгія",
-    lat: 50.746,
-    lon: 5.3069997,
-    tempMax: 16.7,
-    tempMin: 12.3,
-    temperature: 14.4,
-    weatherCode: [61],
-  },
-];
-
 type SearchState =
   | { kind: "idle" }
   | { kind: "pending" }

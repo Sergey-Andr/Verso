@@ -5,4 +5,7 @@ export type ResourcesOptions = {
   ru: {
     translation: any;
   };
+  en: {
+    translation: any;
+  };
 };

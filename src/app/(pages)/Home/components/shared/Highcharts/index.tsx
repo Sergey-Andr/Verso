@@ -63,6 +63,7 @@ const DayHighchartsMetrics = ({
       chosenMetric,
       currentTime,
       isMobile,
+      t,
     } as HighchartsOptionsProps);
   }, [HighchartsInst, hours, seriesData, chosenMetric, currentTime, isMobile]);
 

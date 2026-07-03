@@ -5,7 +5,7 @@ import { MOMENT_FORMAT } from "@/constants";
 import { subscription } from "@/services/subscription";
 import { DailyWeatherForecastData } from "@/types/forecast";
 import { ACTIVE_DAY } from "@/app/(pages)/Home/constants/shared";
-import { getWeatherIcon } from "@/utils/getWeatherIcon";
+import { getWeatherIcon, weatherIconCorrection } from "@/utils/getWeatherIcon";
 
 type ForecastDayCardProps = {
   day: DailyWeatherForecastData;
@@ -43,7 +43,7 @@ const ForecastDayCard = ({
           </h4>
           <div className="mb-11 h-0.5 w-[calc(100%+1.25rem)] bg-gradient-to-r from-white/0 via-white/40 to-white/0" />
           <Image
-            src={`/weather/${getWeatherIcon(day.weatherCode)}.png`}
+            src={`/weather/${weatherIconCorrection(day.weatherCode)}.png`}
             alt={t(`weather.${day.weatherCode}.description`)}
             width={80}
             height={80}

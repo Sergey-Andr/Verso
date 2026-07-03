@@ -1,4 +1,4 @@
-import { Precip } from "@/app/(pages)/Home/components/mobile/MainWeatherDisplay/components/wetherPrecipitation";
+import { Precip } from "@/app/(pages)/Home/components/mobile/MainWeatherDisplay/components/WeatherPrecipitation";
 
 export function getPrecipitation(code: number): Precip {
   if (code === 45 || code === 48) return { fog: 0.7 };

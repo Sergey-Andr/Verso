@@ -369,8 +369,43 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
     .animate-cloudsScrollTop,
-    .animate-cloudsScrollBottom {
+    .animate-cloudsScrollBottom,
+    .settings-cloud,
+    .settings-cloud-bob {
         animation: none !important;
+    }
+}
+
+.settings-cloud {
+    animation-name: settingsCloudDrift;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    animation-fill-mode: none;
+}
+
+.settings-cloud-bob {
+    will-change: transform;
+    animation-name: settingsCloudBob;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    animation-direction: alternate;
+}
+
+@keyframes settingsCloudDrift {
+    from {
+        transform: translateX(100cqw);
+    }
+    to {
+        transform: translateX(-110%);
+    }
+}
+
+@keyframes settingsCloudBob {
+    from {
+        transform: translateY(calc(var(--cloud-bob, 6px) * -1));
+    }
+    to {
+        transform: translateY(var(--cloud-bob, 6px));
     }
 }
 

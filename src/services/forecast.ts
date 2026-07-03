@@ -9,7 +9,7 @@ const weatherFnGeneral = ({ lon, lat }: ForecastProps, init?: RequestInit) => {
     daily:
       "weather_code,uv_index_max,wind_direction_10m_dominant,wind_speed_10m_max,temperature_2m_mean,relative_humidity_2m_mean,precipitation_probability_mean,precipitation_sum,precipitation_hours",
     hourly:
-      "shortwave_radiation,diffuse_radiation,direct_radiation,temperature_2m,cloud_cover_low,cloud_cover_mid,cloud_cover_high,direct_normal_irradiance_instant,apparent_temperature,dew_point_2m,relative_humidity_2m,pressure_msl,wind_speed_10m,wind_direction_10m,uv_index,cloud_cover",
+      "shortwave_radiation,diffuse_radiation,direct_radiation,temperature_2m,cloud_cover_low,cloud_cover_mid,cloud_cover_high,direct_normal_irradiance_instant,apparent_temperature,dew_point_2m,relative_humidity_2m,pressure_msl,wind_speed_10m,wind_direction_10m,uv_index,cloud_cover,is_day",
     timezone: "auto",
   });
   return fetch(`https://api.open-meteo.com/v1/forecast?${p.toString()}`, {
@@ -73,6 +73,7 @@ export const fetchForecast = async (
       const cloudCover: string[] = [];
       const uvIndex: number[] = [];
       const airQuality: number[] = [];
+      const isDay: number[] = [];
 
       for (let hour = 0; hour < 24; hour++, hourlyIndex++) {
         temperature.push(forecastData.hourly.temperature_2m[hourlyIndex]);
@@ -83,6 +84,7 @@ export const fetchForecast = async (
         cloudCover.push(forecastData.hourly.cloud_cover[hourlyIndex]);
         uvIndex.push(forecastData.hourly.uv_index[hourlyIndex]);
         airQuality.push(forecastAirData.hourly.european_aqi[hourlyIndex]);
+        isDay.push(forecastData.hourly.is_day[hourlyIndex]);
       }
 
       const currentDay = dayjs(forecastData.daily.time[dayIndex])
@@ -99,6 +101,7 @@ export const fetchForecast = async (
         cloudCover,
         uvIndex,
         airQuality,
+        isDay,
         weatherCode: forecastData.daily.weather_code[dayIndex],
         precipitation:
           forecastData.daily.precipitation_probability_mean[dayIndex],

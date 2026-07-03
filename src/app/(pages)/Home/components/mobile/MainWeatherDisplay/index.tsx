@@ -6,7 +6,7 @@ import { TFunction } from "i18next";
 import { PULL_UP_LIMIT } from "@/app/(pages)/Home/constants/mobile";
 import "@/app/globals.css";
 import { getPrecipitation } from "@/app/(pages)/Home/components/mobile/MainWeatherDisplay/features/getPrecipitation";
-import { getWeatherIcon } from "@/app/(pages)/Home/components/mobile/MainWeatherDisplay/features/getWeatherIcon";
+import { getWeatherIcon, getWeatherIconName } from "@/utils/getWeatherIcon";
 import cx from "clsx";
 import WeatherPrecipitation from "@/app/(pages)/Home/components/mobile/MainWeatherDisplay/components/WeatherPrecipitation";
 import AllowGeolocationPanel from "@/app/(components)/AllowGeolocationPanel";
@@ -41,6 +41,7 @@ const MainWeatherDisplay = ({
   const weatherCode = weather[activeDay].weatherCode;
   const precip = getPrecipitation(weatherCode);
   const weatherIcon = getWeatherIcon(weatherCode);
+  const isNight = weather[activeDay].isDay?.[currentHour] === 0;
 
   const cloudRef = useRef<HTMLImageElement>(null);
   const cityRef = useRef<HTMLHeadingElement>(null);
@@ -107,14 +108,18 @@ const MainWeatherDisplay = ({
         />
         <Image
           ref={cloudRef}
-          src={`/weather/${weatherIcon}.png`}
+          src={`/weather/${getWeatherIconName(weatherCode, isNight)}.png`}
           alt={t(`weather.${weatherCode}.description`)}
           width="160"
           height="140"
           loading="lazy"
           className={cx(
             "cloud-drift absolute -top-1/4 right-0 -z-1 h-auto",
-            weatherCode === 0 ? "icon-sun w-36" : "w-44 translate-y-full",
+            weatherCode === 0
+              ? isNight
+                ? "w-36"
+                : "icon-sun w-36"
+              : "w-44 translate-y-full",
           )}
         />
         {weatherCode === 3 && (

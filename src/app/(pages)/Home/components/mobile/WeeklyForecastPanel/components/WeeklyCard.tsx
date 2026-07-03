@@ -10,7 +10,7 @@ import {
 } from "framer-motion";
 import { subscription } from "@/services/subscription";
 import { ACTIVE_DAY } from "@/app/(pages)/Home/constants/shared";
-import { getWeatherIcon } from "@/utils/getWeatherIcon";
+import { getWeatherIcon, weatherIconCorrection } from "@/utils/getWeatherIcon";
 import cx from "clsx";
 import { useTranslation } from "react-i18next";
 
@@ -49,10 +49,10 @@ const WeeklyCard = ({
       }}
     >
       <h3 className="z-50 mb-3 text-base font-bold uppercase">
-        {dayjs(day.date).locale(i18n.language).format("ddd")}
+        {dayjs(day.date).locale(i18n.language).format("dd")}
       </h3>
       <Image
-        src={`/weather/${getWeatherIcon(day.weatherCode)}.png`}
+        src={`/weather/${weatherIconCorrection(day.weatherCode)}.png`}
         alt={t(`weather.${day.weatherCode}.description`)}
         width="32"
         height="32"

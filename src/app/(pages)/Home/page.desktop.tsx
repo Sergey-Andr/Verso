@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useMemo, useState } from "react";
 import MainInfo from "@/app/(pages)/Home/components/desktop/MainInfo";
 import MainBackgroundLayer from "@/app/(components)/MainBackgroundLayer";
 import WeekForecast from "@/app/(pages)/Home/components/desktop/WeekForecast";
@@ -9,8 +9,6 @@ import { useSubscription } from "@/providers/WebSocketProvider";
 import { CITY_LABEL } from "@/app/(pages)/Home/constants/shared";
 import { buildWeatherPageModel } from "@/app/(pages)/Home/utils/buildWeatherPageModel";
 import dynamic from "next/dynamic";
-import Image from "next/image";
-import { setStoredData } from "@/utils/store";
 
 const DayHighchartsMetrics = dynamic(
   () => import("@/app/(pages)/Home/components/shared/Highcharts"),
@@ -33,7 +31,6 @@ function WeatherPage({
   lon,
   lat,
   city,
-  country,
   isFirstEnter = false,
 }: WeatherPageProps) {
   const [liveCity, setLiveCity] = useState(city);
@@ -66,7 +63,6 @@ function WeatherPage({
             <MainInfo
               forecast={weather}
               city={liveCity}
-              country={country}
               currentDay={currentDay}
               isFirstEnter={isFirstEnter}
             />

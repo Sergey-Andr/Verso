@@ -4,6 +4,59 @@ import React from "react";
 import Image from "next/image";
 import cx from "clsx";
 
+const mulberry32 = (seed: number) => () => {
+  seed |= 0;
+  seed = (seed + 0x6d2b79f5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+
+const clamp = (value: number, min: number, max: number) =>
+  Math.min(max, Math.max(min, value));
+
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+const CLOUD_COUNT = 8;
+
+type Cloud = {
+  id: number;
+  topPct: number;
+  widthPct: number;
+  opacity: number;
+  driftDuration: number;
+  driftDelay: number;
+  bobDuration: number;
+  bobDelay: number;
+  bobAmp: number;
+  blur: number;
+  z: number;
+};
+
+const CLOUDS: Cloud[] = ((): Cloud[] => {
+  const rand = mulberry32(20260703);
+  const jitter = (amount: number) => (rand() - 0.5) * amount;
+
+  return Array.from({ length: CLOUD_COUNT }, (_, id): Cloud => {
+    const depth = rand();
+    const driftDuration = clamp(lerp(46, 20, depth) + jitter(8), 16, 60);
+
+    return {
+      id,
+      topPct: lerp(4, 74, rand()),
+      widthPct: clamp(lerp(9, 26, depth) + jitter(4), 7, 30),
+      opacity: clamp(lerp(0.28, 0.8, depth) + jitter(0.12), 0.2, 0.85),
+      driftDuration,
+      driftDelay: -rand() * driftDuration,
+      bobDuration: lerp(4, 9, rand()),
+      bobDelay: -rand() * 9,
+      bobAmp: lerp(3, 9, depth) + Math.abs(jitter(2)),
+      blur: depth < 0.28 ? lerp(1.4, 0.4, depth / 0.28) : 0,
+      z: Math.round(depth * 100),
+    };
+  });
+})();
+
 const CloudsTrackAnimation = ({
   isSettingsOpen,
   shouldShiftAnimation,
@@ -11,6 +64,10 @@ const CloudsTrackAnimation = ({
   isSettingsOpen: boolean;
   shouldShiftAnimation: boolean;
 }) => {
+  const playState: React.CSSProperties["animationPlayState"] = isSettingsOpen
+    ? "running"
+    : "paused";
+
   return (
     <div
       className={cx(
@@ -20,110 +77,57 @@ const CloudsTrackAnimation = ({
           : "relative h-full",
       )}
       aria-hidden="true"
-      style={{ contentVisibility: "auto", contain: "paint" }}
+      style={{
+        contentVisibility: "auto",
+        contain: "paint",
+        containerType: "inline-size",
+      }}
     >
       <div
-        className={cx(
-          "relative flex w-[400%] flex-col",
-          shouldShiftAnimation ? "top-8/12" : "top-7/12",
-        )}
+        className="relative h-full w-full"
         style={{
-          animationPlayState: isSettingsOpen ? undefined : "paused",
+          transform: shouldShiftAnimation ? "translateY(7%)" : undefined,
         }}
       >
-        <div className="animate-cloudsScrollTop relative flex h-fit w-1/2 gap-16 will-change-transform">
-          <div className="relative h-fit w-1/2">
-            <Image
-              src="/weather/2.png"
-              alt=""
-              aria-hidden
-              width={117}
-              height={77}
-              sizes="(max-width: 768px) 45vw, 20vw"
-              loading="lazy"
-              className="absolute top-1/2 -left-0 h-auto w-[45%] -translate-y-16/12 opacity-75"
-            />
-            <Image
-              src="/weather/2.png"
-              alt=""
-              aria-hidden
-              width={117}
-              height={77}
-              sizes="(max-width: 768px) 45vw, 20vw"
-              loading="lazy"
-              className="absolute top-1/2 right-0 h-auto w-[45%] -translate-x-0/12 -translate-y-16/12 opacity-75"
-            />
+        {CLOUDS.map((cloud) => (
+          <div
+            key={cloud.id}
+            className="settings-cloud absolute top-0 left-0 will-change-transform"
+            style={{
+              top: `${cloud.topPct}%`,
+              width: `${cloud.widthPct}%`,
+              opacity: cloud.opacity,
+              zIndex: cloud.z,
+              animationDuration: `${cloud.driftDuration}s`,
+              animationDelay: `${cloud.driftDelay}s`,
+              animationPlayState: playState,
+            }}
+          >
+            <div
+              className="settings-cloud-bob"
+              style={
+                {
+                  ["--cloud-bob"]: `${cloud.bobAmp}px`,
+                  animationDuration: `${cloud.bobDuration}s`,
+                  animationDelay: `${cloud.bobDelay}s`,
+                  animationPlayState: playState,
+                  filter: cloud.blur ? `blur(${cloud.blur}px)` : undefined,
+                } as React.CSSProperties
+              }
+            >
+              <Image
+                src="/weather/2.png"
+                alt=""
+                aria-hidden
+                width={117}
+                height={77}
+                sizes="(max-width: 768px) 30vw, 12vw"
+                loading="lazy"
+                className="h-auto w-full"
+              />
+            </div>
           </div>
-          <div className="relative h-fit w-1/2">
-            <Image
-              src="/weather/2.png"
-              alt=""
-              aria-hidden
-              width={117}
-              height={77}
-              sizes="(max-width: 768px) 45vw, 20vw"
-              loading="lazy"
-              className="absolute top-1/2 -left-0 h-auto w-[45%] -translate-y-16/12 opacity-75"
-            />
-            <Image
-              src="/weather/2.png"
-              alt=""
-              aria-hidden
-              width={117}
-              height={77}
-              sizes="(max-width: 768px) 45vw, 20vw"
-              loading="lazy"
-              className="absolute top-1/2 right-0 h-auto w-[45%] -translate-x-0/12 -translate-y-16/12 opacity-75"
-            />
-          </div>
-        </div>
-
-        <div className="animate-cloudsScrollBottom relative flex h-fit w-1/2 gap-16 will-change-transform">
-          <div className="relative h-fit w-1/2">
-            <Image
-              src="/weather/2.png"
-              alt=""
-              aria-hidden
-              width={105}
-              height={69}
-              sizes="(max-width: 768px) 35vw, 18vw"
-              loading="lazy"
-              className="absolute top-1/2 -left-0 h-auto w-[35%] -translate-y-6/12 opacity-75"
-            />
-            <Image
-              src="/weather/2.png"
-              alt=""
-              aria-hidden
-              width={105}
-              height={69}
-              sizes="(max-width: 768px) 35vw, 18vw"
-              loading="lazy"
-              className="absolute top-1/2 right-0 h-auto w-[35%] -translate-x-4/12 -translate-y-6/12 opacity-75"
-            />
-          </div>
-          <div className="relative h-fit w-1/2">
-            <Image
-              src="/weather/2.png"
-              alt=""
-              aria-hidden
-              width={105}
-              height={69}
-              sizes="(max-width: 768px) 35vw, 18vw"
-              loading="lazy"
-              className="absolute top-1/2 -left-0 h-auto w-[35%] -translate-y-6/12 opacity-75"
-            />
-            <Image
-              src="/weather/2.png"
-              alt=""
-              aria-hidden
-              width={105}
-              height={69}
-              sizes="(max-width: 768px) 35vw, 18vw"
-              loading="lazy"
-              className="absolute top-1/2 right-0 h-auto w-[35%] -translate-x-4/12 -translate-y-6/12 opacity-75"
-            />
-          </div>
-        </div>
+        ))}
       </div>
     </div>
   );

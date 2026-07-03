@@ -28,7 +28,7 @@ const Header = () => {
           priority
           className="shadow-violet rounded-full"
         />
-        <p className="relative z-10 text-4xl">Verso</p>
+        <p className="relative z-10 text-4xl text-white">Verso</p>
         <div className="bg-conic-gradient quad-header-left absolute top-0 left-1/3 -z-1 h-16 w-32 rounded-3xl blur-2xl" />
       </Link>
 

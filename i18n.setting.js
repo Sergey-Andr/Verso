@@ -1,5 +1,5 @@
 export const fallbackLng = "uk";
-export const languages = [fallbackLng, "ru"];
+export const languages = [fallbackLng, "ru", "en"];
 
 export function getOptions(lng = fallbackLng) {
   return {

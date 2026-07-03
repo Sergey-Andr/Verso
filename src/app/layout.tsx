@@ -8,6 +8,7 @@ import { DEFAULT_LANG_STORE_NAME } from "@/constants/i18n";
 import { Metadata, Viewport } from "next";
 import uk from "@/locales/uk/translation.json";
 import ru from "@/locales/ru/translation.json";
+import en from "@/locales/en/translation.json";
 import Provider from "@/provider";
 import { ResourcesOptions } from "@/types/i18n";
 import cx from "clsx";
@@ -56,6 +57,9 @@ const resources: ResourcesOptions = {
   ru: {
     translation: ru,
   },
+  en: {
+    translation: en,
+  },
 };
 
 export default async function RootLayout({
@@ -65,7 +69,6 @@ export default async function RootLayout({
 }) {
   const lng = (await cookies()).get(DEFAULT_LANG_STORE_NAME)?.value || "uk";
   await useTranslation();
-  const h = await headers();
   const deviceType = (await cookies()).get(USER_AGENT)?.value;
 
   return (
