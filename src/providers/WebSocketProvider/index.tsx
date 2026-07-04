@@ -11,7 +11,6 @@ export const useSubscription = <K extends SubscriptionKeys>(
   cb: Callback<K>,
   deps: React.DependencyList = [],
 ) => {
-  // cb держим в ref, чтобы инлайн-колбэк не вызывал отписку/переподписку на каждый рендер.
   const cbRef = useRef(cb);
   cbRef.current = cb;
 

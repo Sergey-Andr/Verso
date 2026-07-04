@@ -3,15 +3,18 @@ import {
   ACTIVE_DAY,
   TIMESTAMP,
   CITY_LABEL,
+  CHOSEN_METRIC,
 } from "@/app/(pages)/Home/constants/shared";
 import { REQUESTED_CITIES } from "@/constants";
+import { MetricSelection } from "@/metrics/registry";
 
 export type SubscriptionKeys =
   | typeof ACTIVE_DAY
   | typeof DEFAULT_LANG_STORE_NAME
   | typeof TIMESTAMP
   | typeof REQUESTED_CITIES
-  | typeof CITY_LABEL;
+  | typeof CITY_LABEL
+  | typeof CHOSEN_METRIC;
 
 export type SearchingCityStates = { status: "error" | "success" | "pending" };
 
@@ -21,6 +24,7 @@ export const payloadSchema = {
   [TIMESTAMP]: {} as number,
   [REQUESTED_CITIES]: {} as { status: "error" | "success" | "pending" },
   [CITY_LABEL]: {} as string,
+  [CHOSEN_METRIC]: {} as MetricSelection,
 } as const;
 
 export type PayloadByKey = {

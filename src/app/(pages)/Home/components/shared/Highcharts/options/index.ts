@@ -1,6 +1,7 @@
 import { toH24 } from "@/app/(pages)/Home/components/shared/Highcharts/utils/toH24";
 import { pickNearestIndex } from "@/app/(pages)/Home/components/shared/Highcharts/utils/pickNearestIndex";
 import { TFunction } from "i18next";
+import { ChartMetricId, formatChartValue } from "@/metrics/registry";
 
 export type HighchartsOptionsProps = {
   customCategories: string[];
@@ -8,9 +9,12 @@ export type HighchartsOptionsProps = {
     number | { y: number; borderWidth?: number; borderColor?: string }
   >;
   tickInterval: number;
-  chosenMetric: string;
+  chosenMetric: ChartMetricId;
+  metricLabel?: string;
   isMobile: boolean;
   t: TFunction;
+  overlaySeries?: { name: string; data: number[] } | null;
+  highlightRange?: { from: number; to: number } | null;
 };
 
 export const options = ({
@@ -18,12 +22,38 @@ export const options = ({
   seriesData,
   tickInterval,
   chosenMetric,
+  metricLabel,
   isMobile,
   t,
+  overlaySeries,
+  highlightRange,
 }: HighchartsOptionsProps) => {
   const valuesOnly = seriesData.map((p: any) =>
     typeof p === "number" ? p : (p?.y ?? 0),
   );
+
+  const bandIndices: number[] = [];
+  if (highlightRange) {
+    customCategories.forEach((category, index) => {
+      const hour = toH24(category);
+      if (
+        Number.isFinite(hour) &&
+        hour >= highlightRange.from &&
+        hour <= highlightRange.to
+      ) {
+        bandIndices.push(index);
+      }
+    });
+  }
+  const plotBands = bandIndices.length
+    ? [
+        {
+          from: bandIndices[0] - 0.5,
+          to: bandIndices[bandIndices.length - 1] + 0.5,
+          color: "rgba(255,255,255,0.07)",
+        },
+      ]
+    : [];
   return {
     chart: {
       height: isMobile ? 228 : 285,
@@ -57,6 +87,7 @@ export const options = ({
     title: { text: "" },
     xAxis: {
       categories: customCategories,
+      plotBands,
       labels: {
         style: {
           fontSize: isMobile ? 14 : 16,
@@ -73,13 +104,32 @@ export const options = ({
       gridLineWidth: 1,
       gridLineColor: "#FFFFFF7F",
       tickInterval,
-      max: Math.max(0, ...valuesOnly),
+      max: overlaySeries
+        ? Math.ceil(Math.max(0, ...valuesOnly, ...overlaySeries.data) * 1.05)
+        : Math.max(0, ...valuesOnly),
       labels: {
         style: { fontSize: 14, color: "#FFFFFF7F" },
       },
       title: "",
     },
-    legend: { enabled: false },
+    legend: {
+      enabled: Boolean(overlaySeries),
+      align: "right",
+      verticalAlign: "top",
+      margin: 8,
+      padding: 0,
+      symbolRadius: 6,
+      itemStyle: {
+        color: "#FFFFFF7F",
+        fontSize: isMobile ? "12px" : "14px",
+        fontWeight: "400",
+      },
+      itemHoverStyle: { color: "#FFFFFF" },
+      itemHiddenStyle: {
+        color: "#FFFFFF40",
+        textDecoration: "line-through",
+      },
+    },
     tooltip: {
       backgroundColor: "oklch(0.6512 0.350 280.29 / 80%)",
       borderColor: "oklch(0.742 0.1459 295.25)",
@@ -91,24 +141,7 @@ export const options = ({
         color: "#fff",
       },
       formatter: function (this: any) {
-        let valueString = "";
-        switch (chosenMetric) {
-          case "temperature":
-          case "feelsLike":
-            valueString =
-              this.y > 0 ? `+${Math.floor(this.y)}°` : `${Math.floor(this.y)}°`;
-            break;
-          case "windSpeed":
-            valueString = `${Math.floor(this.y)} ${t("measures.km")}`;
-            break;
-          case "humidity":
-          case "cloudCover":
-            valueString = `${Math.floor(this.y)}%`;
-            break;
-          case "uvIndex":
-            valueString = `${Math.floor(this.y)}`;
-            break;
-        }
+        const valueString = formatChartValue(chosenMetric, this.y, t);
         return `${
           isMobile ? `${parseInt(this.category, 10).toString()}: ` : ""
         }<b>${valueString}</b>`;
@@ -116,7 +149,7 @@ export const options = ({
     },
     series: [
       {
-        name: chosenMetric,
+        name: metricLabel ?? chosenMetric,
         pointWidth: isMobile ? 12 : 18,
         color: {
           linearGradient: { x1: 0, y1: 0, x2: 0, y2: 1 },
@@ -128,6 +161,21 @@ export const options = ({
         },
         data: seriesData,
       },
+      ...(overlaySeries
+        ? [
+            {
+              type: "spline" as const,
+              name: overlaySeries.name,
+              data: overlaySeries.data,
+              color: "rgba(255,255,255,0.55)",
+              lineWidth: 2,
+              dashStyle: "ShortDash" as const,
+              marker: { enabled: false },
+              enableMouseTracking: false,
+              zIndex: 3,
+            },
+          ]
+        : []),
     ],
   };
 };

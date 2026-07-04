@@ -1,8 +1,8 @@
-import {cookies, headers} from "next/headers";
-import {FIRST_CITY, LATEST_CITY, USER_AGENT} from "@/constants";
-import {CITIES} from "@/constants/apiRequests";
-import {fetchForecast} from "@/services/forecast";
-import {WeatherForecastData} from "@/types/forecast";
+import { cookies, headers } from "next/headers";
+import { FIRST_CITY, LATEST_CITY, USER_AGENT } from "@/constants";
+import { CITIES } from "@/constants/apiRequests";
+import { fetchForecast } from "@/services/forecast";
+import { WeatherForecastData } from "@/types/forecast";
 import WeatherPageMobile from "@/app/(pages)/Home/page.mobile";
 import WeatherPage from "@/app/(pages)/Home/page.desktop";
 import HomeDesktopFooter from "@/app/(components)/HomeDesktopFooter";

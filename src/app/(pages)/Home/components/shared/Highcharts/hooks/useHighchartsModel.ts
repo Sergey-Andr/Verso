@@ -12,7 +12,11 @@ import {
   Point,
 } from "@/app/(pages)/Home/components/shared/Highcharts/types";
 import { getSeriesSafe } from "@/app/(pages)/Home/components/shared/Highcharts/utils/getSeriesSafe";
-import { getUnitForMetric } from "@/utils/getUnitForMetric";
+import {
+  buildChartMetricOptions,
+  getMetricUnitText,
+  METRICS_REGISTRY,
+} from "@/metrics/registry";
 import dayjs from "@/utils/dayjs";
 import { pickNearestIndex } from "@/app/(pages)/Home/components/shared/Highcharts/utils/pickNearestIndex";
 import { toH24 } from "@/app/(pages)/Home/components/shared/Highcharts/utils/toH24";
@@ -139,44 +143,26 @@ export const useHighchartsModel = ({
     );
   }, [seriesValues, highlightIndex]);
 
+  const overlaySeries = useMemo(() => {
+    const overlay = METRICS_REGISTRY[chosenMetric]?.chart?.overlay;
+    if (!overlay) return null;
+    const values = getSeriesSafe(forecast[selectedDay], overlay.field as any);
+    const data = isMobile ? values.filter((_, i) => i % 2 === 1) : values;
+    if (!data.length) return null;
+    const minDelta = overlay.minDelta ?? 0;
+    if (minDelta > 0) {
+      const diverges = data.some(
+        (v, i) => Math.abs(v - (seriesValues[i] ?? v)) >= minDelta,
+      );
+      if (!diverges) return null;
+    }
+    return { name: t(overlay.labelKey), data };
+  }, [chosenMetric, forecast, selectedDay, isMobile, seriesValues, t]);
+
   const highchartsMetrics: Record<
     MetricKey,
     { label: string; value: MetricKey; tickInterval: number }
-  > = useMemo(
-    () => ({
-      temperature: {
-        label: t("metrics.temperature"),
-        value: "temperature",
-        tickInterval: 5,
-      },
-      feelsLike: {
-        label: t("metrics.feels_like"),
-        value: "feelsLike",
-        tickInterval: 5,
-      },
-      windSpeed: {
-        label: t("metrics.wind_speed"),
-        value: "windSpeed",
-        tickInterval: 1,
-      },
-      humidity: {
-        label: t("metrics.humidity"),
-        value: "humidity",
-        tickInterval: 10,
-      },
-      uvIndex: {
-        label: t("metrics.uv_index"),
-        value: "uvIndex",
-        tickInterval: 1,
-      },
-      cloudCover: {
-        label: t("metrics.cloudiness"),
-        value: "cloudCover",
-        tickInterval: 10,
-      },
-    }),
-    [t],
-  );
+  > = useMemo(() => buildChartMetricOptions(t), [t]);
 
   const charts = useMemo<number[]>(() => {
     const values = getSeriesSafe(forecast[selectedDay], chosenMetric);
@@ -190,7 +176,7 @@ export const useHighchartsModel = ({
 
   const jsonld = useMemo(() => {
     const label = highchartsMetrics[chosenMetric].label;
-    const unit = getUnitForMetric(chosenMetric);
+    const unit = getMetricUnitText(chosenMetric, t);
     const start = dayjs(forecast[selectedDay]?.date)
       .startOf("day")
       .toISOString();
@@ -239,5 +225,5 @@ export const useHighchartsModel = ({
     };
   }, [chosenMetric, city, selectedDay, highchartsMetrics, forecast, t]);
 
-  return { highchartsMetrics, jsonld, hours, seriesData };
+  return { highchartsMetrics, jsonld, hours, seriesData, overlaySeries };
 };

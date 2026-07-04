@@ -1,8 +1,23 @@
-import React, { memo, RefObject, Suspense, useRef, useState } from "react";
+import React, {
+  memo,
+  RefObject,
+  Suspense,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { motion, MotionValue } from "framer-motion";
 import { WeatherForecastData } from "@/types/forecast";
 import { useTranslation } from "react-i18next";
 import Image from "next/image";
+import { useSubscription } from "@/providers/WebSocketProvider";
+import { CHOSEN_METRIC } from "@/app/(pages)/Home/constants/shared";
+import {
+  formatChartValue,
+  getMetricLabel,
+  METRICS_REGISTRY,
+  MetricSelection,
+} from "@/metrics/registry";
 import { useBuildForecastPanelModel } from "@/app/(pages)/Home/components/mobile/WeeklyForecastPanel/hooks/useBuildForecastPanelModel";
 import WeeklySlider from "@/app/(pages)/Home/components/mobile/WeeklyForecastPanel/components/WeeklySlider";
 import WeeklyForecastStatic from "@/app/(pages)/Home/components/mobile/WeeklyForecastPanel/components/WeeklyForecastStatic";
@@ -45,6 +60,30 @@ const WeeklyForecastPanel = ({
     weather,
   });
 
+  const [headerMetric, setHeaderMetric] = useState<MetricSelection>("overview");
+  useSubscription(CHOSEN_METRIC, (value) => setHeaderMetric(value));
+
+  const headerOverride = useMemo(() => {
+    if (
+      headerMetric === "overview" ||
+      headerMetric === "windSpeed" ||
+      headerMetric === "precipitation"
+    ) {
+      return null;
+    }
+    const def = METRICS_REGISTRY[headerMetric];
+    const day = weather[activeDay];
+    const values = def.getHourly && day ? def.getHourly(day) : [];
+    if (!values.length) return null;
+    const current = values[Math.min(currentHour, values.length - 1)];
+    if (!Number.isFinite(current)) return null;
+    return {
+      label: getMetricLabel(headerMetric, t, { short: true }),
+      value: formatChartValue(headerMetric, current, t),
+      anchor: def.describe ? def.describe(current, t) : null,
+    };
+  }, [headerMetric, weather, activeDay, currentHour, t]);
+
   return (
     <div className="grid grid-rows-1 duration-300 ease-in-out">
       <motion.div
@@ -66,33 +105,44 @@ const WeeklyForecastPanel = ({
           }}
           className="wsm:px-2 relative z-50 mb-2 flex h-fit w-full items-center justify-between will-change-[opacity]"
         >
-          <p className="flex items-center text-white/50">
-            <span className="shrink-0">{t("metrics.wind")}:</span>&nbsp;
-            {windSpeedDescription(weather[activeDay].windSpeed[currentHour])}
-            &nbsp;
-            <Image
-              src="/shared/up-arrow.png"
-              alt=""
-              aria-hidden
-              width={12}
-              height={12}
-              style={{
-                transform: `rotate(${weather[activeDay].windDirection[currentHour]}deg)`,
-              }}
-              className={`wsm:block hidden opacity-50 duration-300`}
-            />
-            &nbsp;
-            <span className="wsm:block hidden">
-              {windDirection(weather[activeDay].windDirection[currentHour])}
-            </span>
-          </p>
+          {headerOverride ? (
+            <p className="flex items-center text-white/50">
+              <span className="shrink-0">{headerOverride.label}:</span>&nbsp;
+              <span className="font-semibold text-white/80">
+                {headerOverride.value}
+              </span>
+              {headerOverride.anchor && <>&nbsp;{headerOverride.anchor}</>}
+            </p>
+          ) : (
+            <p className="flex items-center text-white/50">
+              <span className="shrink-0">{t("metrics.wind")}:</span>&nbsp;
+              {windSpeedDescription(weather[activeDay].windSpeed[currentHour])}
+              &nbsp;
+              <Image
+                src="/shared/up-arrow.png"
+                alt=""
+                aria-hidden
+                width={12}
+                height={12}
+                style={{
+                  transform: `rotate(${weather[activeDay].windDirection[currentHour]}deg)`,
+                }}
+                className={`wsm:block hidden opacity-50 duration-300`}
+              />
+              &nbsp;
+              <span className="wsm:block hidden">
+                {windDirection(weather[activeDay].windDirection[currentHour])}
+              </span>
+            </p>
+          )}
           <p className="text-white/50">
             <span className="shrink-0">
               {t("metrics.precipitation_fallout")}:
             </span>
             &nbsp;
             {precipitationDescription(weather[activeDay].precipitationSum)}
-            &nbsp;{weather[activeDay].precipitationSum}мм
+            &nbsp;{weather[activeDay].precipitationSum}
+            {t("measures.mm")}
           </p>
         </motion.div>
         <motion.hr

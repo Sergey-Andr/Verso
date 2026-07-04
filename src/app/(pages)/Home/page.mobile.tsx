@@ -46,6 +46,13 @@ const WeeklyForecastPanel = dynamic(
   },
 );
 
+const HeroStrip = dynamic(
+  () => import("@/app/(pages)/Home/components/mobile/HeroStrip"),
+  {
+    ssr: false,
+  },
+);
+
 const WeatherPageMobile = ({
   weather,
   lon,
@@ -220,7 +227,7 @@ const WeatherPageMobile = ({
                   opacity: mainWeatherOpacity,
                   display: mainWeatherDisplay,
                 }}
-                className="relative z-50 mb-1 w-full -translate-y-4 flex-col will-change-[opacity]"
+                className="relative z-50 mb-1 mb-4 w-full -translate-y-4 flex-col will-change-[opacity]"
               >
                 <Image
                   src="/shared/steep_line.mobile.svg"
@@ -261,6 +268,7 @@ const WeatherPageMobile = ({
                   </button>
                 </div>
               </motion.div>
+              <HeroStrip weather={weather} activeDay={activeDay} />
               <DayHighchartsMetrics
                 forecast={weather}
                 city={city}

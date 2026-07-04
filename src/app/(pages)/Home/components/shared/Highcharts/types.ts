@@ -14,4 +14,4 @@ export type MetricKey = (typeof METRICS)[number];
 export type DayForecastLike = Record<MetricKey, number[]> & Record<string, any>;
 export type Point =
   | number
-  | { y: number; borderWidth?: number; borderColor?: string };
+  | { y: number; borderWidth?: number; borderColor?: string; color?: string };
