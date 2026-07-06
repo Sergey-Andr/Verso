@@ -77,7 +77,7 @@ export const options = ({
         pointRange: 8,
       },
       series: {
-        borderRadius: "50%",
+        borderRadius: 4,
       },
       vector: {
         borderRadius: "50%",
@@ -90,13 +90,18 @@ export const options = ({
       plotBands,
       labels: {
         style: {
-          fontSize: isMobile ? 14 : 16,
+          fontSize: isMobile ? 12 : 15,
           letterSpacing: "0.5px",
           color: "#FFFFFF7F",
         },
-        autoRotate: [-45],
-        rotation: isMobile ? undefined : -45,
+        step: isMobile ? 2 : 1,
+        rotation: 0,
+        autoRotate: false,
         allowOverlap: false,
+        formatter: function (this: any) {
+          const h = parseInt(this.value, 10);
+          return Number.isFinite(h) ? String(h).padStart(2, "0") : this.value;
+        },
       },
     },
     yAxis: {
@@ -131,32 +136,43 @@ export const options = ({
       },
     },
     tooltip: {
-      backgroundColor: "oklch(0.6512 0.350 280.29 / 80%)",
-      borderColor: "oklch(0.742 0.1459 295.25)",
+      backgroundColor: "rgba(48, 43, 76, 0.8)",
+      borderColor: "rgba(179, 151, 253, 0.35)",
       borderWidth: 1,
-      borderRadius: 8,
+      borderRadius: 10,
+      shadow: false,
+      useHTML: true,
       style: {
-        fontSize: isMobile ? 14 : 16,
-        padding: "8px 12px",
-        color: "#fff",
+        fontSize: isMobile ? 13 : 15,
+        padding: "6px 10px",
+        color: "#EDEBFF",
       },
       formatter: function (this: any) {
+        const hour = parseInt(this.category, 10);
+        const hourStr = `${String(Number.isFinite(hour) ? hour : 0).padStart(2, "0")}:00`;
         const valueString = formatChartValue(chosenMetric, this.y, t);
-        return `${
-          isMobile ? `${parseInt(this.category, 10).toString()}: ` : ""
-        }<b>${valueString}</b>`;
+        const idx = this.point?.index ?? this.index ?? -1;
+        let feels = "";
+        if (
+          overlaySeries &&
+          idx >= 0 &&
+          Number.isFinite(overlaySeries.data[idx])
+        ) {
+          feels = ` · ${t("highcharts.feels_short")} ${formatChartValue(chosenMetric, overlaySeries.data[idx], t)}`;
+        }
+        return `<span style="color:rgba(237,235,255,0.65)">${hourStr}</span> · <b>${valueString}</b>${feels}`;
       },
     },
     series: [
       {
         name: metricLabel ?? chosenMetric,
-        pointWidth: isMobile ? 12 : 18,
+        pointWidth: isMobile ? 16 : 18,
         color: {
           linearGradient: { x1: 0, y1: 0, x2: 0, y2: 1 },
           stops: [
-            [0.05, "#A83F9CFF"],
-            [0.35, "#A242A7FF"],
-            [0.8, "#2D478EFF"],
+            [0, "#E85CD0"],
+            [0.5, "#9A59D8"],
+            [1, "#3E63C4"],
           ],
         },
         data: seriesData,

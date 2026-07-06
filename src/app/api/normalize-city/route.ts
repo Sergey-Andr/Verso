@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 
-const route = "/api/geo/normalize-city";
-const TIMEOUT_MS = 3000;
+const route = "/api/normalize-city";
+const TIMEOUT_MS = 1000000;
 
 const getTrace = (req: NextRequest) =>
   (req.headers.get("x-cloud-trace-context") || "").split("/")[0];
@@ -46,10 +46,11 @@ export async function GET(req: NextRequest) {
     const latencyMs = Date.now() - started;
 
     if (!r.ok) {
+      const body = await r.text().catch(() => "");
       logErr(trace, {
         type: "UpstreamHTTP",
         status: r.status,
-        url,
+        body,
         name,
         latencyMs,
       });

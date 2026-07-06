@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { TFunction } from "i18next";
 import { HandleCitySearchBtn } from "@/app/(pages)/Home/types/handlers";
-import { getWeatherIcon, weatherIconCorrection } from "@/utils/getWeatherIcon";
+import { getDetailedIconName } from "@/utils/getWeatherIcon";
 import { SearchedCities } from "@/app/(pages)/Home/components/mobile/SearchCity";
 import { CitiesSummary } from "@/app/(pages)/Home/types/citiesSummary";
 import cx from "clsx";
@@ -18,8 +18,13 @@ type CityCardProps = {
 };
 
 const CityCard = ({ city, t, i, handleCitySearchBtn }: CityCardProps) => {
+  const isNight = city.isDay === 0;
+  const icon = getDetailedIconName(city.weatherCode, isNight);
+
+  city.city === "Житомир" ? console.log(icon, city.weatherCode) : null;
+
   return (
-    <li className="relative mb-4 flex h-52 w-full flex-col overflow-hidden p-4">
+    <li className="relative mb-4 flex h-52 w-full flex-col p-4">
       <div className="items-top flex h-full w-full px-4">
         <div className="mt-8 flex h-full w-full flex-col items-start">
           <h3 className="mb-2 text-6xl">{Math.floor(city.temperature)}°</h3>
@@ -27,13 +32,26 @@ const CityCard = ({ city, t, i, handleCitySearchBtn }: CityCardProps) => {
             В:{Math.floor(city.tempMax)}° Н:{Math.floor(city.tempMin)}°
           </h4>
         </div>
-        <Image
-          src={`/weather/${weatherIconCorrection(city.weatherCode)}.png`}
-          alt={`${t(`weather.${city.weatherCode}.description`)}`}
-          width={160}
-          height={160}
-          className="relative -top-4 left-4 h-fit"
-        />
+        <div className="relative -top-4 left-4 h-fit shrink-0">
+          <Image
+            src={`/weather/${icon.code}.png`}
+            alt={`${t(`weather.${city.weatherCode}.description`)}`}
+            width={160}
+            height={160}
+            className="relative z-10 h-fit"
+          />
+          {icon.sun && (
+            <Image
+              src={`/weather/${isNight ? "0.night" : "0"}.png`}
+              alt=""
+              aria-hidden
+              width={100}
+              height={100}
+              loading="lazy"
+              className="absolute -top-0 right-2 z-0 translate-x-1/6 -translate-y-2/6 -rotate-15"
+            />
+          )}
+        </div>
       </div>
       <div className="absolute bottom-8 z-50 flex w-full items-center justify-between gap-2 px-4 pr-12">
         <h5 className="relative min-w-0 flex-1 text-xl">

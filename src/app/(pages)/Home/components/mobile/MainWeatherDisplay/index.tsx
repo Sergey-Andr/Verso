@@ -6,7 +6,11 @@ import { TFunction } from "i18next";
 import { PULL_UP_LIMIT } from "@/app/(pages)/Home/constants/mobile";
 import "@/app/globals.css";
 import { getPrecipitation } from "@/app/(pages)/Home/components/mobile/MainWeatherDisplay/features/getPrecipitation";
-import { getWeatherIcon, getWeatherIconName } from "@/utils/getWeatherIcon";
+import {
+  getDetailedIconName,
+  getWeatherIcon,
+  getWeatherIconName,
+} from "@/utils/getWeatherIcon";
 import cx from "clsx";
 import WeatherPrecipitation from "@/app/(pages)/Home/components/mobile/MainWeatherDisplay/components/WeatherPrecipitation";
 import AllowGeolocationPanel from "@/app/(components)/AllowGeolocationPanel";
@@ -46,6 +50,8 @@ const MainWeatherDisplay = ({
   const cloudRef = useRef<HTMLImageElement>(null);
   const cityRef = useRef<HTMLHeadingElement>(null);
 
+  const { sun } = getDetailedIconName(weatherCode, isNight);
+
   return (
     <>
       <motion.section
@@ -83,11 +89,15 @@ const MainWeatherDisplay = ({
         }}
         className="wsm:block wsm:opacity-100 wsm:top-2 absolute top-8 flex-col items-center font-[inter] will-change-[opacity]"
       >
-        <h2 className="flex flex-col items-center">
+        <span
+          aria-hidden
+          className="pointer-events-none absolute top-1/2 left-1/2 -z-1 h-28 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#8b5cf6]/30 blur-[60px]"
+        />
+        <h2 className="relative flex flex-col items-center">
           <p className="text-3xl">{city}</p>
           <span className="text-base">
             {Math.floor(weather[activeDay].temperature[currentHour])}
-            °&nbsp;|&nbsp;
+            °&nbsp;·&nbsp;
             {t(`weather.${weather[activeDay].weatherCode}.description`)}
           </span>
         </h2>
@@ -120,6 +130,18 @@ const MainWeatherDisplay = ({
                 ? "w-36"
                 : "icon-sun w-36"
               : "w-44 translate-y-full",
+          )}
+        />
+        <Image
+          src={`/weather/${isNight ? "0.night" : "0"}.png`}
+          alt=""
+          width="128"
+          height="128"
+          loading="lazy"
+          className={cx(
+            "cloud-drift absolute -top-6/16 right-0 -z-2 h-auto !-rotate-5",
+            weatherCode === 0 ? (isNight ? "" : "icon-sun w-36") : "",
+            !sun && "hidden",
           )}
         />
         {weatherCode === 3 && (

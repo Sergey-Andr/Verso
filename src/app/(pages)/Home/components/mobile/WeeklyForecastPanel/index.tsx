@@ -152,7 +152,7 @@ const WeeklyForecastPanel = ({
           className="relative z-50 block h-0.5 w-full scale-x-150 bg-white/10 text-white/60 will-change-[opacity]"
         />
       </motion.div>
-      <div className="wsm:h-fit wsm:overflow-visible relative z-50 h-44 w-full -translate-y-4 overflow-hidden">
+      <div className="wsm:h-fit wsm:overflow-visible relative z-50 -mx-4 h-44 w-[calc(100%+2rem)] -translate-y-4 overflow-hidden px-4">
         {useSwiper ? (
           <Suspense
             fallback={

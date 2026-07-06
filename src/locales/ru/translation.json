@@ -161,7 +161,7 @@
     "precipitation_sum_short": "Кол-во",
     "precipitation_fallout": "Осадки",
     "precipitation_hours": "Продолжительность",
-    "precipitation_hours_short": "Прод.",
+    "precipitation_hours_short": "до",
     "precipitation_hours_metric": "ч"
   },
   "panel": {
@@ -197,6 +197,7 @@
     "today": "Сегодня"
   },
   "highcharts": {
+    "feels_short": "ощущ.",
     "label": "Данные дня",
     "jsonld": {
       "name": "Почасовые данные {{chosenMetric}} в {{city}} за {{selectedDay}}",
@@ -271,12 +272,12 @@
     }
   },
   "measures": {
-    "km": "км/ч",
+    "km": "км\/ч",
     "mm": "мм",
     "km_plain": "км",
     "m": "м",
-    "ugm3": "мкг/м³",
-    "grains": "зёрен/м³"
+    "ugm3": "мкг\/м³",
+    "grains": "зёрен\/м³"
   },
   "insights": {
     "overview": "Обзор",
@@ -305,7 +306,7 @@
     "pollen_grass": "Злаки",
     "pollen_mugwort": "Полынь",
     "pollen_ragweed": "Амброзия",
-    "timeline": "Лента состояний погоды",
+    "timeline": "Состояния погоды",
     "short": {
       "max": "Макс",
       "min": "Мин",
@@ -341,7 +342,31 @@
     "gusts": "{{when}} порывы ветра до {{value}}.",
     "morning": "Утром",
     "afternoon": "Днём",
-    "evening": "Вечером"
+    "evening": "Вечером",
+    "same_yesterday": "как вчера",
+    "warmer_day": "на {{value}} теплее, чем в {{day}}",
+    "colder_day": "на {{value}} холоднее, чем в {{day}}",
+    "same_day": "как в {{day}}",
+    "no_precip_temp": "Без осадков, {{cond}}. Теплее всего до {{max}}°.",
+    "no_precip_full": "Без осадков, {{cond}}. Теплее всего до {{max}}°, ветер {{avg}} км/ч, порывы до {{peak}}.",
+    "same_as_now": "температура как сейчас",
+    "warmer_now": "на {{value}} теплее, чем сейчас",
+    "colder_now": "на {{value}} холоднее, чем сейчас",
+    "much_warmer_now": "значительно теплее, чем сейчас",
+    "much_colder_now": "значительно холоднее, чем сейчас"
+  },
+  "air_report": {
+    "no_data": "Данных по загрязнению сейчас нет.",
+    "all_ok": "Судя по {{pollutants}} — воздух чистый, смело можно гулять.",
+    "some_high": "{{high}} повышен — {{advice}} Остальное в норме.",
+    "advice": {
+      "pm25": "чувствительным лучше сократить время на улице.",
+      "pm10": "чувствительным лучше сократить время на улице.",
+      "no2": "лучше избегать загруженных дорог.",
+      "o3": "избегайте нагрузок в пик солнца."
+    },
+    "pollen_high": "Пыльцы {{type}} много — аллергикам стоит взять антигистаминное.",
+    "pollen_ok": "Пыльцы {{type}} немного."
   },
   "weather": {
     "0": {

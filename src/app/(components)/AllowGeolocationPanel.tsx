@@ -316,7 +316,6 @@ export default function AllowGeolocationPanel({
             )}
           >
             <div className="flex items-start gap-3">
-              {/* aria-hidden: декоративный эмодзи, AT не должен его читать */}
               <span
                 aria-hidden="true"
                 className="mt-0.5 text-base leading-none"
@@ -342,10 +341,6 @@ export default function AllowGeolocationPanel({
                   key={i}
                   className="flex flex-wrap items-center gap-1.5 text-sm text-white/80"
                 >
-                  {/*
-                    aria-hidden: визуальный разделитель ↓ между шагами.
-                    AT уже понимает порядок через ol — символ избыточен.
-                  */}
                   {i > 0 && (
                     <span aria-hidden="true" className="text-white/30">
                       ↓

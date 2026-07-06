@@ -48,6 +48,7 @@ export type WeatherForecastData = {
     sunshineDuration?: number;
     daylightDuration?: number;
     vsYesterday?: Partial<Record<DeltaMetricKey, number>>;
+    tempVsPrev?: number;
   };
 };
 

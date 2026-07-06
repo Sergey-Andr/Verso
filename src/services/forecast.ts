@@ -84,6 +84,7 @@ export const fetchForecast = async (
     >
   > | null = null;
   let todayKey: string | null = null;
+  let prevDayTempAvg: number | null = null;
 
   try {
     for (let dayIndex = 0; dayIndex < 8; dayIndex++) {
@@ -155,15 +156,21 @@ export const fetchForecast = async (
           uvIndex: avgOf(uvIndex),
           airQuality: avgOf(airQuality),
         };
+        prevDayTempAvg = yesterdayAverages.temperature ?? null;
         continue;
       }
 
+      const thisTempAvg = avgOf(temperature);
       const currentDay = dayjs(forecastData.daily.time[dayIndex])
         .locale("uk")
         .format(MOMENT_FORMAT);
 
       weatherForecast[currentDay] = {
         date: currentDay,
+        tempVsPrev:
+          prevDayTempAvg != null && thisTempAvg != null
+            ? thisTempAvg - prevDayTempAvg
+            : undefined,
         temperature,
         feelsLike,
         windSpeed,
@@ -203,6 +210,7 @@ export const fetchForecast = async (
       };
 
       if (dayIndex === 1) todayKey = currentDay;
+      prevDayTempAvg = thisTempAvg ?? prevDayTempAvg;
     }
 
     if (todayKey && yesterdayAverages && weatherForecast[todayKey]) {
@@ -247,6 +255,7 @@ export const fetchDetailedSummary = async ({ lat, lon, city }) => {
       "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_mean,wind_speed_10m_max",
     hourly:
       "temperature_2m,cloud_cover_low,shortwave_radiation,diffuse_radiation,cloud_cover_mid,cloud_cover_high,direct_normal_irradiance_instant,cloud_cover",
+    current: "is_day",
     timezone: "auto",
     forecast_days: "1",
   });
@@ -263,7 +272,7 @@ export const fetchDetailedSummary = async ({ lat, lon, city }) => {
     city,
     lon: forecastData.longitude,
     lat: forecastData.latitude,
-    weatherCode: forecastData.daily.weather_code,
+    weatherCode: forecastData.daily.weather_code[0],
     tempMin: forecastData.daily.temperature_2m_min[0],
     tempMax: forecastData.daily.temperature_2m_max[0],
     temperature: forecastData.hourly.temperature_2m[currentHour],

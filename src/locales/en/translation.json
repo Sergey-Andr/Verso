@@ -161,7 +161,7 @@
     "precipitation_sum_short": "Amt.",
     "precipitation_fallout": "Precipitation",
     "precipitation_hours": "Duration",
-    "precipitation_hours_short": "Dur.",
+    "precipitation_hours_short": "up to",
     "precipitation_hours_metric": "h"
   },
   "panel": {
@@ -197,6 +197,7 @@
     "today": "Today"
   },
   "highcharts": {
+    "feels_short": "feels",
     "label": "Daily data",
     "jsonld": {
       "name": "Hourly {{chosenMetric}} data in {{city}} for {{selectedDay}}",
@@ -305,7 +306,7 @@
     "pollen_grass": "Grass",
     "pollen_mugwort": "Mugwort",
     "pollen_ragweed": "Ragweed",
-    "timeline": "Weather timeline",
+    "timeline": "Weather states",
     "short": {
       "max": "High",
       "min": "Low",
@@ -341,7 +342,31 @@
     "gusts": "{{when}}: gusts up to {{value}}.",
     "morning": "Morning",
     "afternoon": "Afternoon",
-    "evening": "Evening"
+    "evening": "Evening",
+    "same_yesterday": "same as yesterday",
+    "warmer_day": "{{value}} warmer than {{day}}",
+    "colder_day": "{{value}} colder than {{day}}",
+    "same_day": "same as {{day}}",
+    "no_precip_temp": "No precipitation, {{cond}}. High around {{max}}°.",
+    "no_precip_full": "No precipitation, {{cond}}. High around {{max}}°, wind {{avg}} km/h, gusts to {{peak}}.",
+    "same_as_now": "same temp as now",
+    "warmer_now": "{{value}} warmer than now",
+    "colder_now": "{{value}} colder than now",
+    "much_warmer_now": "much warmer than now",
+    "much_colder_now": "much colder than now"
+  },
+  "air_report": {
+    "no_data": "No pollution data right now.",
+    "all_ok": "Going by {{pollutants}} — the air is clean, fine to be outside.",
+    "some_high": "{{high}} is elevated — {{advice}} The rest are within limits.",
+    "advice": {
+      "pm25": "sensitive people should cut time outdoors.",
+      "pm10": "sensitive people should cut time outdoors.",
+      "no2": "better avoid busy roads.",
+      "o3": "avoid exertion during peak sun."
+    },
+    "pollen_high": "{{type}} pollen is high — allergy sufferers should take an antihistamine.",
+    "pollen_ok": "{{type}} pollen is low."
   },
   "weather": {
     "0": {

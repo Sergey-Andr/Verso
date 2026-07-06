@@ -7,7 +7,11 @@ import { useSubscription } from "@/providers/WebSocketProvider";
 import { useTranslation } from "react-i18next";
 import { WeatherForecastData } from "@/types/forecast";
 import { ACTIVE_DAY, PEAK_TIME } from "@/app/(pages)/Home/constants/shared";
-import { getWeatherIcon, getWeatherIconName } from "@/utils/getWeatherIcon";
+import {
+  getDetailedIconName,
+  getWeatherIcon,
+  getWeatherIconName,
+} from "@/utils/getWeatherIcon";
 import customParseFormat from "dayjs/plugin/customParseFormat";
 import AllowGeolocationPanel from "@/app/(components)/AllowGeolocationPanel";
 import WeatherPrecipitation from "@/app/(pages)/Home/components/mobile/MainWeatherDisplay/components/WeatherPrecipitation";
@@ -67,6 +71,7 @@ const MainInfo = ({
   const currentHour = dayjs().hour();
   const isNight =
     isCurrentDay && forecast[activeDay].isDay?.[currentHour] === 0;
+  const { sun } = getDetailedIconName(weatherCode, isNight);
   return (
     <>
       <div className="relative mb-20 h-11 w-full">
@@ -118,6 +123,18 @@ const MainInfo = ({
               ? "w-36"
               : "icon-sun w-36"
             : "w-44 translate-y-full",
+        )}
+      />
+      <Image
+        src={`/weather/${isNight ? "0.night" : "0"}.png`}
+        alt=""
+        aria-hidden
+        width="128"
+        height="128"
+        loading="lazy"
+        className={cx(
+          "cloud-drift absolute top-24 left-[500px] z-40 h-auto w-32 !-rotate-5",
+          !sun && "hidden",
         )}
       />
       {weatherCode === 3 && (

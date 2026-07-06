@@ -105,9 +105,9 @@ const SearchCityMobile = ({
         ref={closeBtnRef}
         aria-label={t("header.settings.close")}
         onClick={() => handleCitySearchBtn(false)}
-        className="h-8 w-8 before:absolute before:top-2 before:left-0 before:h-1 before:w-4 before:-rotate-45 before:bg-stone-400 after:absolute after:bottom-2.5 after:left-0 after:h-1 after:w-4 after:rotate-45 after:bg-stone-400"
+        className="relative z-50 mb-4 h-8 w-8 before:absolute before:top-2 before:left-0 before:h-1 before:w-4 before:-rotate-45 before:bg-stone-400 after:absolute after:top-4 after:left-0 after:h-1 after:w-4 after:rotate-45 after:bg-stone-400"
       >
-        <p id={headingId} className="h-fit w-fit text-2xl">
+        <p id={headingId} className="ml-10 h-fit w-fit text-2xl">
           Verso
         </p>
       </button>

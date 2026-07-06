@@ -14,6 +14,8 @@
     --medium-blue: oklch(0.4885 0.1466 265.87);
     --neon-violet: oklch(0.648 0.2181 319.3);
     --radiant-orchid: oklch(0.6421 0.2099 332.52);
+    --acc-uv: #f5c451;
+    --acc-air: #55d6a0;
 }
 
 @theme inline {
@@ -27,6 +29,8 @@
     --color-deep-blue: var(--deep-blue);
     --color-medium-blue: var(--medium-blue);
     --color-radiant-orchid: var(--radiant-orchid);
+    --color-acc-uv: var(--acc-uv);
+    --color-acc-air: var(--acc-air);
 }
 
 @theme {
@@ -36,6 +40,7 @@
     --background-image-pink-violet: linear-gradient(to right, var(--medium-blue), var(--neon-violet), var(--radiant-orchid));
     --background-image-pink-violet-bottom: linear-gradient(to bottom, var(--medium-blue), var(--neon-violet), var(--radiant-orchid));
     --background-image-blue-dark-mobile: linear-gradient(to bottom, var(--deep-indigo), var(--charcoal-indigo));
+    --background-image-aqi-scale: linear-gradient(to right, var(--acc-air), var(--acc-uv) 55%, #e8654f);
     --shadow-violet: 0 0 20px 0px var(--violet);
     --animate-cloudsScrollTop: scrollClouds 60s linear infinite;
     --animate-cloudsScrollBottom: scrollClouds 30s linear infinite;
@@ -75,6 +80,14 @@
             oklch(0.4436 0.1852 296.43 / 0%) 65%,
             var(--violet) 90%
     );
+}
+
+@utility surface-card {
+    background: linear-gradient(180deg, rgba(151, 120, 244, 0.13), rgba(108, 84, 178, 0.05));
+    border: 1px solid rgba(179, 151, 253, 0.18);
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+    box-shadow: 0 0 22px rgba(139, 92, 246, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 @layer mediascreens {
@@ -407,6 +420,21 @@ body {
     to {
         transform: translateY(var(--cloud-bob, 6px));
     }
+}
+
+.fadeBothEdges {
+    -webkit-mask-image: linear-gradient(to right, transparent 4%, white 25%, white 80%, transparent 99%);
+    mask-image: linear-gradient(to right, transparent 4%, white 25%, white 80%, transparent 99%);
+}
+
+.fadeToLeft {
+    -webkit-mask-image: linear-gradient(to left, white 80%, transparent 97%);
+    mask-image: linear-gradient(to left, white 80%, transparent 97%);
+}
+
+.fadeToRight {
+    -webkit-mask-image: linear-gradient(to right, white 80%, transparent 99%);
+    mask-image: linear-gradient(to right, white 80%, transparent 99%);
 }
 
 

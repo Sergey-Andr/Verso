@@ -12,7 +12,7 @@ import {
   ASYNC_PANEL_FETCHED,
   ASYNC_PANEL_PENDING,
 } from "@/constants";
-import { getWeatherIcon, weatherIconCorrection } from "@/utils/getWeatherIcon";
+import { getDetailedIconName, getWeatherIcon } from "@/utils/getWeatherIcon";
 
 const CitiesHeap = () => {
   const [cities, setCities] = useState([]);
@@ -38,6 +38,8 @@ const CitiesHeap = () => {
         const descriptionLength = t(
           `weather.${city.weatherCode}.description`,
         ).length;
+        const isNight = city.isDay === 0;
+        const icon = getDetailedIconName(city.weatherCode, isNight);
 
         return (
           <li
@@ -51,12 +53,26 @@ const CitiesHeap = () => {
               <div className="relative z-50 flex h-full w-full flex-col p-4 text-white">
                 <h5 className="mb-4 text-3xl">{city.city}</h5>
                 <div className="mb-2 flex items-center justify-between">
-                  <Image
-                    src={`/weather/${weatherIconCorrection(city.weatherCode)}.png`}
-                    alt={t(`weather.${city.weatherCode}.description`)}
-                    width={32}
-                    height={32}
-                  />
+                  <div className="relative shrink-0">
+                    <Image
+                      src={`/weather/${icon.code}.png`}
+                      alt={t(`weather.${city.weatherCode}.description`)}
+                      width={32}
+                      height={32}
+                      className="relative z-10"
+                    />
+                    {icon.sun && (
+                      <Image
+                        src={`/weather/${isNight ? "0.night" : "0"}.png`}
+                        alt=""
+                        aria-hidden
+                        width={16}
+                        height={16}
+                        loading="lazy"
+                        className="absolute -top-1.5 -right-1 z-0 h-auto w-4 -rotate-15"
+                      />
+                    )}
+                  </div>
                   <p
                     className={cx(
                       "text-end font-medium text-white/60",

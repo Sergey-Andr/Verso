@@ -275,8 +275,6 @@ const seriesStats = (values: number[]) => {
   };
 };
 
-/** Дельта «сегодня минус вчера» для бейджа в сводке; null — нет данных
- *  или изменение нулевое после округления. */
 export const getMetricDelta = (
   id: MetricId,
   day: DailyWeatherForecastData,

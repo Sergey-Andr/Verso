@@ -3,6 +3,7 @@ export type CitiesSummary = {
   lat: number;
   lon: number;
   weatherCode: number;
+  isDay?: number;
   tempMin: number;
   tempMax: number;
   temperature: number;

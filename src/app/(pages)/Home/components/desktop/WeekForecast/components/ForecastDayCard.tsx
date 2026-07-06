@@ -5,7 +5,7 @@ import { MOMENT_FORMAT } from "@/constants";
 import { subscription } from "@/services/subscription";
 import { DailyWeatherForecastData } from "@/types/forecast";
 import { ACTIVE_DAY } from "@/app/(pages)/Home/constants/shared";
-import { getWeatherIcon, weatherIconCorrection } from "@/utils/getWeatherIcon";
+import { getDetailedIconName } from "@/utils/getWeatherIcon";
 
 type ForecastDayCardProps = {
   day: DailyWeatherForecastData;
@@ -27,6 +27,9 @@ const ForecastDayCard = ({
     });
   };
 
+  const isNight = day.isDay?.[dayjs().hour()] === 0;
+  const { code, sun } = getDetailedIconName(day.weatherCode, isNight);
+
   const dayWeek = dayjs(day.date).locale(i18n.language).format("dd");
   const dateTime = dayjs(day.date, MOMENT_FORMAT).toISOString();
   const formattedDayWeek =
@@ -42,13 +45,26 @@ const ForecastDayCard = ({
             <time dateTime={dateTime}>{formattedDayWeek}</time>
           </h4>
           <div className="mb-11 h-0.5 w-[calc(100%+1.25rem)] bg-gradient-to-r from-white/0 via-white/40 to-white/0" />
-          <Image
-            src={`/weather/${weatherIconCorrection(day.weatherCode)}.png`}
-            alt={t(`weather.${day.weatherCode}.description`)}
-            width={80}
-            height={80}
-            className="h-fit w-full"
-          />
+          <div className="relative w-full">
+            <Image
+              src={`/weather/${code}.png`}
+              alt={t(`weather.${day.weatherCode}.description`)}
+              width={80}
+              height={80}
+              className="relative z-10 h-fit w-full"
+            />
+            {sun && (
+              <Image
+                src={`/weather/${isNight ? "0.night" : "0"}.png`}
+                alt=""
+                aria-hidden
+                width={40}
+                height={40}
+                loading="lazy"
+                className="absolute -top-5 right-0 z-0 h-auto w-10 -rotate-15"
+              />
+            )}
+          </div>
         </div>
         <span className="text-2xl">
           {Math.floor(day.maxTemperature)}

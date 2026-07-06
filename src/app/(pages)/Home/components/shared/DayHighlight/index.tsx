@@ -39,11 +39,102 @@ const toInt = (n: number | string | undefined | null) =>
   Number.isFinite(n as number) ? Math.floor(n as number) : 0;
 
 function dayStr(date: string) {
-  return dayjs(date, "YYYY-MM-DD HH:mm:ss").format("YYYY-MM-DD");
+  return dayjs(date).format("YYYY-MM-DD");
 }
 function isSameDay(a: string, b: string) {
   return dayStr(a) === dayStr(b);
 }
+
+const GLYPH_STROKE = {
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.7,
+  strokeLinecap: "round" as const,
+  strokeLinejoin: "round" as const,
+};
+
+function MetricGlyph({ kind }: { kind: string }) {
+  const svgProps = {
+    width: 15,
+    height: 15,
+    viewBox: "0 0 24 24",
+    "aria-hidden": true,
+  } as const;
+  switch (kind) {
+    case "wind":
+      return (
+        <svg {...svgProps}>
+          <path
+            {...GLYPH_STROKE}
+            d="M3 8h10a2.5 2.5 0 1 0-2.5-2.5M3 16h12a2.5 2.5 0 1 1-2.5 2.5M3 12h7"
+          />
+        </svg>
+      );
+    case "humidity":
+      return (
+        <svg {...svgProps}>
+          <path
+            {...GLYPH_STROKE}
+            d="M12 3s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11Z"
+          />
+        </svg>
+      );
+    case "cloud":
+      return (
+        <svg {...svgProps}>
+          <path
+            {...GLYPH_STROKE}
+            d="M7 17h9a4 4 0 0 0 .6-7.96A5.5 5.5 0 0 0 6 10.06 3.5 3.5 0 0 0 7 17Z"
+          />
+        </svg>
+      );
+    case "air":
+      return (
+        <svg {...svgProps}>
+          <path
+            {...GLYPH_STROKE}
+            d="M5 19c-1-6 3-12 14-13 .5 7-3 13-10 13-2 0-3-.2-4-.6Z"
+          />
+          <path {...GLYPH_STROKE} d="M7 18c4-4 6-6 8-9" />
+        </svg>
+      );
+    case "uv":
+      return (
+        <svg {...svgProps}>
+          <circle {...GLYPH_STROKE} cx="12" cy="12" r="4" />
+          <path
+            {...GLYPH_STROKE}
+            d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6 18 18M18 6l-1.4 1.4M7.4 16.6 6 18"
+          />
+        </svg>
+      );
+    case "rain":
+      return (
+        <svg {...svgProps}>
+          <path
+            {...GLYPH_STROKE}
+            d="M7 14h9a4 4 0 0 0 .6-7.96A5.5 5.5 0 0 0 6 7.06 3.5 3.5 0 0 0 7 14Z"
+          />
+          <path
+            {...GLYPH_STROKE}
+            d="M8.5 16.5 7.5 19M12.5 16.5l-1 2.5M16.5 16.5l-1 2.5"
+          />
+        </svg>
+      );
+    default:
+      return null;
+  }
+}
+
+const STRIP_KEYS = new Set([
+  "max",
+  "min",
+  "avg",
+  "feels",
+  "range",
+  "diff",
+  "gusts",
+]);
 
 const gridVariants = {
   hidden: {},
@@ -52,11 +143,15 @@ const gridVariants = {
 
 function CardLabel({
   icon,
+  glyph,
+  accent,
   alt,
   className,
   children,
 }: {
   icon?: string;
+  glyph?: React.ReactNode;
+  accent?: string;
   alt?: string;
   className?: string;
   children: React.ReactNode;
@@ -68,15 +163,25 @@ function CardLabel({
         className,
       )}
     >
-      {icon && (
-        <Image
-          src={icon}
-          alt={alt ?? ""}
-          width={14}
-          height={14}
-          loading="lazy"
-          className="h-3.5 w-3.5 shrink-0"
-        />
+      {glyph ? (
+        <span
+          aria-hidden
+          className="shrink-0"
+          style={accent ? { color: accent } : undefined}
+        >
+          {glyph}
+        </span>
+      ) : (
+        icon && (
+          <Image
+            src={icon}
+            alt={alt ?? ""}
+            width={14}
+            height={14}
+            loading="lazy"
+            className="h-3.5 w-3.5 shrink-0"
+          />
+        )
       )}
       <span className="truncate">{children}</span>
     </h4>
@@ -102,6 +207,7 @@ function MetricCard({
   const clickable = typeof onClick === "function";
   return (
     <motion.li
+      //@ts-ignore
       variants={cardVariants}
       whileTap={clickable ? { scale: 0.97 } : undefined}
       onClick={onClick}
@@ -119,7 +225,7 @@ function MetricCard({
           : undefined
       }
       className={cx(
-        "group relative flex h-[159px] w-full flex-col p-4",
+        "group relative flex h-[132px] w-full flex-col p-4",
         clickable && "cursor-pointer select-none",
         className,
       )}
@@ -135,7 +241,7 @@ function MetricCard({
       )}
       <div
         className={cx(
-          "from-violet/20 to-violet/80 bg-gradient-65 absolute top-0 left-0 -z-1 h-full w-full rounded-3xl border border-white/40 bg-gradient-to-b from-60% opacity-65 brightness-125 contrast-175",
+          "surface-card absolute top-0 left-0 -z-1 h-full w-full rounded-3xl",
           clickable && "duration-200 group-hover:border-white/70",
         )}
       />
@@ -143,7 +249,63 @@ function MetricCard({
   );
 }
 
+function WindCompass({ deg }: { deg: number }) {
+  return (
+    <svg width="46" height="46" viewBox="0 0 44 44" aria-hidden>
+      <circle
+        cx="22"
+        cy="22"
+        r="18.5"
+        fill="none"
+        stroke="rgba(255,255,255,0.18)"
+      />
+      <g
+        fill="rgba(255,255,255,0.4)"
+        fontSize="7"
+        fontFamily="Arial"
+        textAnchor="middle"
+      >
+        <text x="22" y="9">
+          N
+        </text>
+        <text x="22" y="39">
+          S
+        </text>
+        <text x="37" y="24.5">
+          E
+        </text>
+        <text x="7" y="24.5">
+          W
+        </text>
+      </g>
+      <g transform={`rotate(${deg} 22 22)`}>
+        <path d="M22 8 L25 22 L22 20 L19 22 Z" fill="#b397fd" />
+        <path d="M22 36 L19 22 L22 24 L25 22 Z" fill="rgba(255,255,255,0.35)" />
+      </g>
+    </svg>
+  );
+}
+
 function InsightCard({ insight }: { insight: Insight }) {
+  if (insight.key === "direction") {
+    const deg = parseInt(insight.value, 10) || 0;
+    return (
+      <MetricCard>
+        <CardLabel className="mb-2">{insight.label}</CardLabel>
+        <div className="flex h-full items-center justify-center gap-3">
+          <WindCompass deg={deg} />
+          <div className="text-left">
+            <p className="text-xl leading-6 font-semibold">{insight.value}</p>
+            {insight.caption && (
+              <p className="text-[11px] leading-4 text-white/60">
+                {insight.caption}
+              </p>
+            )}
+          </div>
+        </div>
+      </MetricCard>
+    );
+  }
   return (
     <MetricCard>
       <CardLabel className="mb-2">{insight.label}</CardLabel>
@@ -184,7 +346,10 @@ function InsightStrip({ insights }: { insights: Insight[] }) {
     <div className="relative z-10 mb-4 w-full p-3">
       <ul className="grid auto-cols-fr grid-flow-col gap-1">
         {insights.map((insight) => (
-          <li key={insight.key} className="min-w-0 px-1 text-center">
+          <li
+            key={insight.key}
+            className="min-w-0 border-l border-white/10 px-1 text-center first:border-l-0"
+          >
             <p className="truncate text-[11px] tracking-[0.14em] text-white/55 uppercase">
               {t(`insights.short.${insight.key}`, {
                 defaultValue: insight.label,
@@ -199,7 +364,110 @@ function InsightStrip({ insights }: { insights: Insight[] }) {
           </li>
         ))}
       </ul>
-      <div className="from-violet/20 to-violet/80 bg-gradient-65 absolute top-0 left-0 -z-1 h-full w-full rounded-3xl border border-white/40 bg-gradient-to-b from-60% opacity-65 brightness-125 contrast-175" />
+      <div className="surface-card absolute top-0 left-0 -z-1 h-full w-full rounded-3xl" />
+    </div>
+  );
+}
+
+const WHO_AQG: Record<string, number> = {
+  pm25: 15,
+  pm10: 45,
+  no2: 25,
+  o3: 100,
+};
+const POLLEN_LABEL_KEYS: Record<string, string> = {
+  alder: "insights.pollen_alder",
+  birch: "insights.pollen_birch",
+  grass: "insights.pollen_grass",
+  mugwort: "insights.pollen_mugwort",
+  ragweed: "insights.pollen_ragweed",
+};
+const POLLEN_HIGH = 50; // grains/m³ — approximate generic "high" level
+
+function AirQualityPanel({
+  day,
+  hourIndex,
+  t,
+}: {
+  day: WeatherForecastData[string];
+  hourIndex: number;
+  t: (key: string, options?: Record<string, unknown>) => string;
+}) {
+  const at = (arr?: number[]) => {
+    if (!Array.isArray(arr) || !arr.length) return null;
+    const v = arr[Math.min(hourIndex, arr.length - 1)];
+    return Number.isFinite(v) ? Math.round(v) : null;
+  };
+
+  const items = [
+    { key: "pm25", label: "PM2.5", value: at(day.pm25), aqg: WHO_AQG.pm25 },
+    { key: "pm10", label: "PM10", value: at(day.pm10), aqg: WHO_AQG.pm10 },
+    { key: "no2", label: "NO₂", value: at(day.no2), aqg: WHO_AQG.no2 },
+    { key: "o3", label: "O₃", value: at(day.ozone), aqg: WHO_AQG.o3 },
+  ];
+  const withData = items.filter(
+    (i): i is { key: string; label: string; value: number; aqg: number } =>
+      i.value !== null,
+  );
+  const high = withData.filter((i) => i.value > i.aqg);
+
+  let report: string;
+  if (!withData.length) {
+    report = t("air_report.no_data");
+  } else if (!high.length) {
+    report = t("air_report.all_ok", {
+      pollutants: withData.map((i) => i.label).join(", "),
+    });
+  } else {
+    report = t("air_report.some_high", {
+      high: high.map((i) => i.label).join(", "),
+      advice: t(`air_report.advice.${high[0].key}`),
+    });
+  }
+
+  let pollenTop: { key: string; value: number } | null = null;
+  for (const [k, arr] of Object.entries(day.pollen ?? {})) {
+    const v = at(arr as number[] | undefined);
+    if (v !== null && (pollenTop === null || v > pollenTop.value)) {
+      pollenTop = { key: k, value: v };
+    }
+  }
+  let pollenText: string | null = null;
+  if (pollenTop && POLLEN_LABEL_KEYS[pollenTop.key]) {
+    const type = t(POLLEN_LABEL_KEYS[pollenTop.key]).toLocaleLowerCase();
+    pollenText =
+      pollenTop.value >= POLLEN_HIGH
+        ? t("air_report.pollen_high", { type })
+        : t("air_report.pollen_ok", { type });
+  }
+
+  return (
+    <div className="surface-card relative z-10 mb-4 rounded-3xl p-4">
+      <div className="flex justify-between gap-2 border-b border-white/10 pb-3">
+        {items.map((i) => (
+          <div key={i.key} className="min-w-0 text-center">
+            <p className="text-[11px] tracking-[0.1em] text-white/50 uppercase">
+              {i.label}
+            </p>
+            <p
+              className="mt-1 text-base font-semibold"
+              style={
+                i.value !== null && i.value > i.aqg
+                  ? { color: "#f5a34f" }
+                  : undefined
+              }
+            >
+              {i.value !== null ? i.value : "—"}
+            </p>
+          </div>
+        ))}
+      </div>
+      <p className="mt-3 text-[13px] leading-5 text-white/80">{report}</p>
+      {pollenText && (
+        <p className="mt-1.5 text-[13px] leading-5 text-white/65">
+          {pollenText}
+        </p>
+      )}
     </div>
   );
 }
@@ -324,10 +592,22 @@ const DayHighlight = ({ forecast, currentDay, isMobile = false }: Props) => {
 
   const insightsLayout = useMemo(() => {
     if (!view) return null;
-    if (isMobile) return { hero: null, rest: view.insights.slice(4) };
+    if (isMobile) {
+      const stripCand = view.insights
+        .filter((i) => STRIP_KEYS.has(i.key))
+        .slice(0, 4);
+      const useStrip = stripCand.length >= 2;
+      const stripKeys = new Set(useStrip ? stripCand.map((i) => i.key) : []);
+      const rest = view.insights.filter((i) => !stripKeys.has(i.key));
+      return { hero: null, strip: useStrip ? stripCand : [], rest };
+    }
     const cols = 3;
     const hero = view.insights.length % cols === 1 ? view.insights[0] : null;
-    return { hero, rest: hero ? view.insights.slice(1) : view.insights };
+    return {
+      hero,
+      strip: [],
+      rest: hero ? view.insights.slice(1) : view.insights,
+    };
   }, [view, isMobile]);
 
   const overviewStrip = useMemo(() => {
@@ -388,17 +668,25 @@ const DayHighlight = ({ forecast, currentDay, isMobile = false }: Props) => {
                 </p>
               )}
             </div>
-            <div className="from-violet/20 to-violet/80 bg-gradient-65 absolute top-0 left-0 -z-1 h-full w-full rounded-3xl border border-white/40 bg-gradient-to-b from-60% opacity-65 brightness-125 contrast-175" />
+            <div className="surface-card absolute top-0 left-0 -z-1 h-full w-full rounded-3xl" />
           </motion.div>
         )}
       </AnimatePresence>
 
+      {isMobile && isOverview && overviewStrip.length > 0 && (
+        <InsightStrip insights={overviewStrip} />
+      )}
+
       {isMobile &&
-        (isOverview
-          ? overviewStrip.length > 0 && (
-              <InsightStrip insights={overviewStrip} />
-            )
-          : view && <InsightStrip insights={view.insights.slice(0, 4)} />)}
+        !isOverview &&
+        insightsLayout &&
+        insightsLayout.strip.length > 0 && (
+          <InsightStrip insights={insightsLayout.strip} />
+        )}
+
+      {isMobile && !isOverview && selected === "airQuality" && (
+        <AirQualityPanel day={day} hourIndex={hourIndex} t={t} />
+      )}
 
       <AnimatePresence mode="wait" initial={false}>
         <motion.ul
@@ -411,10 +699,10 @@ const DayHighlight = ({ forecast, currentDay, isMobile = false }: Props) => {
             "relative z-10 grid w-full",
             isOverview
               ? isMobile
-                ? "h-fit grid-cols-[repeat(2,calc(50%-0.5rem))] grid-rows-[repeat(3,164px)] gap-4"
+                ? "h-fit auto-rows-[148px] grid-cols-[repeat(2,calc(50%-0.5rem))] gap-4"
                 : "h-[calc(100%-3rem)] grid-cols-[208px_208px_288px] grid-rows-2 gap-6"
               : isMobile
-                ? "h-fit auto-rows-[120px] grid-cols-[repeat(2,calc(50%-0.5rem))] gap-4"
+                ? "h-fit auto-rows-[148px] grid-cols-[repeat(2,calc(50%-0.5rem))] gap-4"
                 : "h-fit auto-rows-[120px] grid-cols-[208px_208px_288px] gap-6",
           )}
           style={{ contentVisibility: "auto" }}
@@ -427,44 +715,66 @@ const DayHighlight = ({ forecast, currentDay, isMobile = false }: Props) => {
               >
                 <CardLabel
                   className="mb-2"
-                  icon={METRICS_REGISTRY.windSpeed.icon}
-                  alt={`${t("day_highlight.icon_alts.wind")}: ${data!.windSpeed}`}
+                  glyph={<MetricGlyph kind="wind" />}
+                  accent="#b397fd"
                 >
                   {getMetricLabel("windSpeed", t, { short: true })}
                 </CardLabel>
 
-                <dl className="relative mx-auto flex h-full w-full flex-col items-center justify-center">
-                  <Image
-                    src="/shared/wind_direction.png"
-                    alt={`${t("day_highlight.icon_alts.wind_direction")}: ${data!.windDirection}`}
-                    width={106}
-                    height={106}
-                    loading="lazy"
-                    className="absolute left-1/2 -translate-x-1/2"
-                  />
-                  <dt className="sr-only">
-                    {t("day_highlight.sr_only.wind_speed")}:
-                  </dt>
-                  <dd className="mt-2 mb-1 text-center text-2xl leading-3 font-semibold">
-                    {data!.windSpeed}
-                    <br />
-                    <span className="text-base leading-3 font-normal">
-                      {t("measures.km")}
-                    </span>
-                  </dd>
-                  <dt className="sr-only">
-                    {t("day_highlight.sr_only.wind_direction")}:
-                  </dt>
-                  <dd className="text-base leading-3 font-normal text-white/60">
-                    {data!.windDirection}&nbsp;Н.
-                  </dd>
-
-                  <div
-                    style={{ rotate: `${data!.windDirection}deg` }}
-                    className="absolute top-0 left-1/2 h-1/2 w-1 origin-bottom duration-300"
-                    aria-hidden
-                  >
-                    <span className="absolute top-1 -left-1/2 h-1.5 w-1.5 rounded-full outline-3 outline-white" />
+                <dl className="relative mx-auto flex h-full w-full items-center justify-start gap-3">
+                  <span className="relative shrink-0">
+                    <svg width="64" height="64" viewBox="0 0 44 44" aria-hidden>
+                      <circle
+                        cx="22"
+                        cy="22"
+                        r="18.5"
+                        fill="none"
+                        stroke="rgba(255,255,255,0.18)"
+                      />
+                      <g
+                        fill="rgba(255,255,255,0.4)"
+                        fontSize="7"
+                        fontFamily="Arial"
+                        textAnchor="middle"
+                      >
+                        <text x="22" y="9">
+                          N
+                        </text>
+                        <text x="22" y="39">
+                          S
+                        </text>
+                        <text x="37" y="24.5">
+                          E
+                        </text>
+                        <text x="7" y="24.5">
+                          W
+                        </text>
+                      </g>
+                      <g transform={`rotate(${data!.windDirection} 22 22)`}>
+                        <path d="M22 8 L25 22 L22 20 L19 22 Z" fill="#b397fd" />
+                        <path
+                          d="M22 36 L19 22 L22 24 L25 22 Z"
+                          fill="rgba(255,255,255,0.35)"
+                        />
+                      </g>
+                    </svg>
+                  </span>
+                  <div className="flex flex-col">
+                    <dt className="sr-only">
+                      {t("day_highlight.sr_only.wind_speed")}:
+                    </dt>
+                    <dd className="text-2xl leading-none font-semibold">
+                      {data!.windSpeed}
+                      <span className="ml-1 text-sm font-normal text-white/70">
+                        {t("measures.km")}
+                      </span>
+                    </dd>
+                    <dt className="sr-only">
+                      {t("day_highlight.sr_only.wind_direction")}:
+                    </dt>
+                    <dd className="mt-1 text-[13px] font-normal text-white/60">
+                      {data!.windDirection}&nbsp;Н.
+                    </dd>
                   </div>
                 </dl>
               </MetricCard>
@@ -475,8 +785,8 @@ const DayHighlight = ({ forecast, currentDay, isMobile = false }: Props) => {
               >
                 <CardLabel
                   className="mb-2"
-                  icon={METRICS_REGISTRY.humidity.icon}
-                  alt={`${t("day_highlight.icon_alts.humidity")}: ${data!.humidity}%`}
+                  glyph={<MetricGlyph kind="humidity" />}
+                  accent="#40cbd8"
                 >
                   {getMetricLabel("humidity", t)}
                 </CardLabel>
@@ -491,6 +801,15 @@ const DayHighlight = ({ forecast, currentDay, isMobile = false }: Props) => {
                   <dd className="text-[13px] leading-4 text-white/60">
                     {data!.humidityDesc}
                   </dd>
+                  <div className="mt-2 h-1.5 w-full rounded-full bg-white/12">
+                    <span
+                      className="block h-full rounded-full"
+                      style={{
+                        width: `${Math.min(100, data!.humidity)}%`,
+                        background: "linear-gradient(90deg,#3859b2,#40cbd8)",
+                      }}
+                    />
+                  </div>
                 </dl>
               </MetricCard>
 
@@ -500,8 +819,8 @@ const DayHighlight = ({ forecast, currentDay, isMobile = false }: Props) => {
               >
                 <CardLabel
                   className="mb-2"
-                  icon={METRICS_REGISTRY.cloudCover.icon}
-                  alt={`${t("day_highlight.icon_alts.clouds")}: ${data!.cloudsCover}%`}
+                  glyph={<MetricGlyph kind="cloud" />}
+                  accent="#c9bef5"
                 >
                   {getMetricLabel("cloudCover", t)}
                 </CardLabel>
@@ -525,8 +844,8 @@ const DayHighlight = ({ forecast, currentDay, isMobile = false }: Props) => {
               >
                 <CardLabel
                   className="mb-2"
-                  icon={METRICS_REGISTRY.airQuality.icon}
-                  alt={`${t("day_highlight.icon_alts.air_quality")}: ${data!.airQuality}, ${data!.airDesc}`}
+                  glyph={<MetricGlyph kind="air" />}
+                  accent="#55d6a0"
                 >
                   {getMetricLabel("airQuality", t)}
                 </CardLabel>
@@ -545,7 +864,7 @@ const DayHighlight = ({ forecast, currentDay, isMobile = false }: Props) => {
                   </dd>
 
                   <div
-                    className="bg-pink-violet relative h-1.5 w-full rounded-full"
+                    className="bg-aqi-scale relative h-1.5 w-full rounded-full"
                     role="progressbar"
                     aria-valuenow={data!.airQuality}
                     aria-valuemin={METRICS_REGISTRY.airQuality.scale!.min}
@@ -566,8 +885,8 @@ const DayHighlight = ({ forecast, currentDay, isMobile = false }: Props) => {
               >
                 <CardLabel
                   className="mb-2"
-                  icon={METRICS_REGISTRY.uvIndex.icon}
-                  alt={`${t("day_highlight.icon_alts.uv_index")}: ${data!.uvIndex}, ${data!.uvDesc}`}
+                  glyph={<MetricGlyph kind="uv" />}
+                  accent="#f5c451"
                 >
                   {getMetricLabel("uvIndex", t)}
                 </CardLabel>
@@ -584,7 +903,7 @@ const DayHighlight = ({ forecast, currentDay, isMobile = false }: Props) => {
                   </dd>
 
                   <div
-                    className="bg-pink-violet relative h-1.5 w-full rounded-full"
+                    className="bg-aqi-scale relative h-1.5 w-full rounded-full"
                     role="progressbar"
                     aria-valuenow={data!.uvIndex}
                     aria-valuemin={METRICS_REGISTRY.uvIndex.scale!.min}
@@ -598,85 +917,8 @@ const DayHighlight = ({ forecast, currentDay, isMobile = false }: Props) => {
                   </div>
                 </dl>
               </MetricCard>
-
-              <MetricCard
-                onClick={() => select("precipitation")}
-                selectLabel={getMetricLabel("precipitation", t)}
-              >
-                <CardLabel
-                  className="mb-2"
-                  icon={METRICS_REGISTRY.precipitation.icon}
-                  alt={t("day_highlight.icon_alts.precipitation", {
-                    precipitation: data!.precipitation,
-                  })}
-                >
-                  {getMetricLabel("precipitation", t)}
-                </CardLabel>
-                <dl className="text-nowrap">
-                  <dt className="sr-only">
-                    {t("day_highlight.sr_only.precipitation")}:
-                  </dt>
-                  <dd className="inline text-3xl leading-8">
-                    {data!.precipitation}%&nbsp;
-                  </dd>
-                  <br />
-                  <div className="mb-2" />
-                  <dt className="sr-only">
-                    {t("day_highlight.sr_only.precipitation_sum")}:
-                  </dt>
-                  <dd className="inline text-[13px] text-nowrap text-white/80">
-                    <Image
-                      src="/shared/drop-of-liquid.png"
-                      alt={t("day_highlight.icon_alts.precipitation_sum", {
-                        precipitationSum: data!.precipitationSum,
-                      })}
-                      width={16}
-                      height={16}
-                      loading="lazy"
-                      className="mr-2 inline"
-                    />
-                    <span className="wsm:hidden inline">
-                      {t("metrics.precipitation_sum_short")}:
-                    </span>
-                    <span className="wsm:inline-block hidden">
-                      {t("metrics.precipitation_sum")}:
-                    </span>
-                    &nbsp;
-                    <span className="font-semibold text-white">
-                      {data!.precipitationSum}&nbsp;{t("measures.mm")}
-                    </span>
-                  </dd>
-                  <br />
-                  <dt className="sr-only">
-                    {t("day_highlight.sr_only.precipitation_hours")}:
-                  </dt>
-                  <dd className="flex items-center text-[13px] text-nowrap text-white/80">
-                    <Image
-                      src="/shared/cloud-clock.png"
-                      alt={t("day_highlight.icon_alts.precipitation_hours", {
-                        precipitationHours: data!.precipitationHours,
-                      })}
-                      width={16}
-                      height={16}
-                      loading="lazy"
-                      className="mr-2 inline"
-                    />
-                    <span className="wsm:hidden inline">
-                      {t("metrics.precipitation_hours_short")}:
-                    </span>
-                    <span className="wsm:inline-block hidden">
-                      {t("metrics.precipitation_hours")}:
-                    </span>
-                    &nbsp;
-                    <span className="shrink-0 font-semibold text-white">
-                      {data!.precipitationHours}&nbsp;
-                      {t("metrics.precipitation_hours_metric")}.
-                    </span>
-                  </dd>
-                </dl>
-              </MetricCard>
             </>
-          ) : (
+          ) : selected === "airQuality" ? null : (
             <>
               {insightsLayout!.hero && (
                 <HeroInsightCard
@@ -696,8 +938,26 @@ const DayHighlight = ({ forecast, currentDay, isMobile = false }: Props) => {
       </AnimatePresence>
 
       <div
+        aria-hidden
         className={cx(
-          "bg-violet/60 absolute rounded-3xl blur-2xl brightness-125",
+          "pointer-events-none absolute rounded-full blur-[60px]",
+          isMobile
+            ? "top-[20%] left-0 h-52 w-52 -translate-x-1/3 bg-[#c556e0]/26"
+            : "hidden",
+        )}
+      />
+      <div
+        aria-hidden
+        className={cx(
+          "pointer-events-none absolute rounded-full blur-[60px]",
+          isMobile
+            ? "top-[56%] right-0 h-52 w-52 translate-x-1/3 bg-[#3b6bd6]/30"
+            : "hidden",
+        )}
+      />
+      <div
+        className={cx(
+          "bg-violet/45 absolute rounded-3xl blur-2xl brightness-110",
           isMobile
             ? "bottom-0 h-40 w-40 translate-x-9/12 -translate-y-6/12"
             : "top-1/2 left-0 -z-1 h-48 w-48 translate-x-10/12 -translate-y-4/12",
@@ -705,7 +965,7 @@ const DayHighlight = ({ forecast, currentDay, isMobile = false }: Props) => {
       />
       <div
         className={cx(
-          "bg-violet/60 absolute rounded-3xl blur-2xl brightness-125",
+          "bg-violet/45 absolute rounded-3xl blur-2xl brightness-110",
           isMobile
             ? "bottom-0 h-40 w-40 translate-x-9/12 -translate-y-24/12"
             : "top-1/2 right-0 -z-1 h-48 w-64 -translate-x-6/12 -translate-y-4/12",

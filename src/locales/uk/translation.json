@@ -161,7 +161,7 @@
     "precipitation_sum_short": "К-сть",
     "precipitation_fallout": "Опади",
     "precipitation_hours": "Тривалість",
-    "precipitation_hours_short": "Трив.",
+    "precipitation_hours_short": "до",
     "precipitation_hours_metric": "г"
   },
   "panel": {
@@ -197,6 +197,7 @@
     "today": "Сьогодні"
   },
   "highcharts": {
+    "feels_short": "відч.",
     "label": "Дані дня",
     "jsonld": {
       "name": "Погодинні дані {{chosenMetric}} в {{city}} на {{selectedDay}}",
@@ -305,7 +306,7 @@
     "pollen_grass": "Злаки",
     "pollen_mugwort": "Полин",
     "pollen_ragweed": "Амброзія",
-    "timeline": "Стрічка станів погоди",
+    "timeline": "Стани погоди",
     "short": {
       "max": "Макс",
       "min": "Мін",
@@ -341,7 +342,31 @@
     "gusts": "{{when}} пориви вітру до {{value}}.",
     "morning": "Зранку",
     "afternoon": "Вдень",
-    "evening": "Увечері"
+    "evening": "Увечері",
+    "same_yesterday": "така ж температура, як учора",
+    "warmer_day": "на {{value}} тепліше, ніж {{day}}",
+    "colder_day": "на {{value}} холодніше, ніж {{day}}",
+    "same_day": "така ж температура, як {{day}}",
+    "no_precip_temp": "Без опадів, {{cond}}. Найтепліше до {{max}}°.",
+    "no_precip_full": "Без опадів, {{cond}}. Найтепліше до {{max}}°, вітер {{avg}} км/г, пориви до {{peak}}.",
+    "same_as_now": "температура як зараз",
+    "warmer_now": "на {{value}} тепліше, ніж зараз",
+    "colder_now": "на {{value}} холодніше, ніж зараз",
+    "much_warmer_now": "значно тепліше, ніж зараз",
+    "much_colder_now": "значно холодніше, ніж зараз"
+  },
+  "air_report": {
+    "no_data": "Даних по забрудненню зараз немає.",
+    "all_ok": "Судячи з {{pollutants}} — повітря чисте, можна сміливо бути надворі.",
+    "some_high": "{{high}} підвищений — {{advice}} Решта показників у нормі.",
+    "advice": {
+      "pm25": "чутливим варто скоротити час надворі.",
+      "pm10": "чутливим варто скоротити час надворі.",
+      "no2": "краще уникати завантажених доріг.",
+      "o3": "уникайте фізичних навантажень у пік сонця."
+    },
+    "pollen_high": "Пилку {{type}} багато — алергікам варто взяти антигістамінне.",
+    "pollen_ok": "Пилку {{type}} небагато."
   },
   "weather": {
     "0": {

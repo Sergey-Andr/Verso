@@ -10,7 +10,7 @@ import {
 } from "framer-motion";
 import { subscription } from "@/services/subscription";
 import { ACTIVE_DAY } from "@/app/(pages)/Home/constants/shared";
-import { getWeatherIcon, weatherIconCorrection } from "@/utils/getWeatherIcon";
+import { getDetailedIconName } from "@/utils/getWeatherIcon";
 import cx from "clsx";
 import { useTranslation } from "react-i18next";
 
@@ -41,6 +41,9 @@ const WeeklyCard = ({
     v * 100 < 5 ? "125%" : "135%",
   );
   const filterMv = useMotionTemplate`brightness(${brightnessMv}) contrast(115%)`;
+  const isNight = day.isDay?.[currentHour] === 0;
+  const { code, sun } = getDetailedIconName(day.weatherCode, isNight);
+
   return (
     <motion.div
       className="flex h-full w-full flex-col items-center px-2 py-4"
@@ -52,12 +55,25 @@ const WeeklyCard = ({
         {dayjs(day.date).locale(i18n.language).format("dd")}
       </h3>
       <Image
-        src={`/weather/${weatherIconCorrection(day.weatherCode)}.png`}
+        src={`/weather/${code}.png`}
         alt={t(`weather.${day.weatherCode}.description`)}
         width="32"
         height="32"
         loading="lazy"
         className="relative z-50"
+      />
+      <Image
+        src={`/weather/${isNight ? "0.night" : "0"}.png`}
+        alt=""
+        aria-hidden
+        width="32"
+        height="32"
+        loading="lazy"
+        className={cx(
+          "relative z-40 translate-x-1/6 -rotate-15",
+          !sun && "hidden",
+          isNight ? "-top-4 -translate-y-full" : "-top-2.5 -translate-y-full",
+        )}
       />
       {day.precipitation > 0 && (
         <span className="text-deep-blue text-md absolute top-1/2 z-50 font-bold">
@@ -79,8 +95,10 @@ const WeeklyCard = ({
               : "brightness(100%) contrast(110%)",
         }}
         className={cx(
-          "bg-violet/25 mix-border-mask absolute top-0 left-0 isolate z-30 h-full w-full rounded-full backdrop-blur-lg",
-          activeDay === day.date ? "shadow-[0_0_15px_2px_#000]/25" : "",
+          "absolute top-0 left-0 isolate z-30 h-full w-full rounded-2xl backdrop-blur-lg",
+          activeDay === day.date
+            ? "bg-violet/30 border border-[rgba(179,151,253,0.55)] shadow-[0_0_16px_2px_rgba(139,92,246,0.34)]"
+            : "surface-card",
         )}
       />
     </motion.div>

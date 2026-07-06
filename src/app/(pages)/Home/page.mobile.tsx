@@ -53,6 +53,13 @@ const HeroStrip = dynamic(
   },
 );
 
+const WeatherHighlight = dynamic(
+  () => import("@/app/(pages)/Home/components/mobile/WeatherHighlight"),
+  {
+    ssr: false,
+  },
+);
+
 const WeatherPageMobile = ({
   weather,
   lon,
@@ -269,6 +276,7 @@ const WeatherPageMobile = ({
                 </div>
               </motion.div>
               <HeroStrip weather={weather} activeDay={activeDay} />
+              <WeatherHighlight weather={weather} activeDay={activeDay} />
               <DayHighchartsMetrics
                 forecast={weather}
                 city={city}

@@ -4,7 +4,6 @@ import cx from "clsx";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { DailyWeatherForecastData } from "@/types/forecast";
-import { weatherIconCorrection } from "@/utils/getWeatherIcon";
 
 export type GlyphKind =
   | "clear-day"
@@ -222,7 +221,7 @@ const WeatherTimeline = ({
 
   const active = activeIndex !== null ? segments[activeIndex] : null;
   const activeDescription = active
-    ? t(`weather.${weatherIconCorrection(active.code)}.description`)
+    ? t(`weather.${active.code}.description`)
     : null;
 
   return (
@@ -255,16 +254,14 @@ const WeatherTimeline = ({
       </div>
 
       <ul
-        className="flex w-full overflow-hidden rounded-xl border border-white/20 bg-white/5"
+        className="surface-card flex w-full overflow-hidden rounded-xl"
         aria-label={t("insights.timeline")}
         role="tablist"
       >
         {segments.map((segment, index) => {
           const length = segment.to - segment.from + 1;
           const isActive = index === activeIndex;
-          const description = t(
-            `weather.${weatherIconCorrection(segment.code)}.description`,
-          );
+          const description = t(`weather.${segment.code}.description`);
           return (
             <li
               key={`${segment.from}-${segment.glyph}`}
@@ -275,7 +272,7 @@ const WeatherTimeline = ({
                 <motion.span
                   layoutId="weather-timeline-active"
                   transition={{ type: "spring", stiffness: 400, damping: 34 }}
-                  className="absolute inset-0 bg-white/15"
+                  className="absolute inset-0 bg-[#b98bff]/25"
                   aria-hidden
                 />
               )}
