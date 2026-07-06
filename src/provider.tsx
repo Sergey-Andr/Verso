@@ -3,6 +3,7 @@ import I18nProvider from "@/providers/I18nextProvider";
 import { ResourcesOptions } from "@/types/i18n";
 import { PWAInstallProvider } from "@/providers/PWAInstallProvider";
 import ScrollProvider from "@/providers/ScrollProvider";
+import { DisplayFxProvider } from "@/providers/DisplayFxProvider";
 
 type ProviderProps = {
   children: React.ReactNode;
@@ -25,9 +26,12 @@ const Provider = ({
 
   return (
     <I18nProvider locale={locale} resources={resources}>
-      <PWAInstallProvider>{pageContent}</PWAInstallProvider>
+      <DisplayFxProvider>
+        <PWAInstallProvider>{pageContent}</PWAInstallProvider>
+      </DisplayFxProvider>
     </I18nProvider>
   );
 };
 
 export default Provider;
+

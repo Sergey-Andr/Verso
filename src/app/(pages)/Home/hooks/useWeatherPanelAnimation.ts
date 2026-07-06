@@ -11,20 +11,33 @@ import {
 import { useLayoutEffect, useRef, useState } from "react";
 import { clamp } from "@/utils/clamp";
 import {
-  HEIGHT_LIMIT,
-  PULL_UP_LIMIT,
-  VISIBLE_PANEL_HEIGHT,
-  VISIBLE_PANEL_HEIGHT_SHORT,
+  DEFAULT_PANEL_METRICS,
+  getPanelMetrics,
+  PanelMetrics,
 } from "@/app/(pages)/Home/constants/mobile";
+
+let cachedSafeTop: number | null = null;
+const readSafeAreaTop = (): number => {
+  if (cachedSafeTop !== null) return cachedSafeTop;
+  const probe = document.createElement("div");
+  probe.style.cssText =
+    "position:fixed;top:env(safe-area-inset-top,0px);height:0;visibility:hidden;pointer-events:none";
+  document.body.appendChild(probe);
+  cachedSafeTop = probe.getBoundingClientRect().top;
+  probe.remove();
+  return cachedSafeTop;
+};
 
 const animationInitialization = ({
   panelY,
   initialY,
+  pullUp,
   isInitialized,
   isHorizontal,
 }: {
   panelY: MotionValue<number>;
   initialY: number;
+  pullUp: number;
   isInitialized: boolean;
   isHorizontal: boolean;
 }) => {
@@ -34,7 +47,7 @@ const animationInitialization = ({
 
   const backgroundOverlayOpacity = useTransform(
     panelY,
-    [PULL_UP_LIMIT, initialY],
+    [pullUp, initialY],
     isInitialized ? [1, 0] : [0, 0],
   );
 
@@ -102,7 +115,7 @@ const animationInitialization = ({
 export const useWeatherPanelAnimation = () => {
   const [isInitialized, setIsInitialized] = useState(false);
   const [initialY, setInitialY] = useState<number | null>(null);
-  const [isHorizontal, setIsHorizontal] = useState(false);
+  const [metrics, setMetrics] = useState<PanelMetrics>(DEFAULT_PANEL_METRICS);
   const [panelOpen, setPanelOpen] = useState(false);
   const controls = useDragControls();
   const dragStartRef = useRef<number | null>(null);
@@ -111,41 +124,51 @@ export const useWeatherPanelAnimation = () => {
   const openRef = useRef<boolean>(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
+  const { isHorizontal, pullUp } = metrics;
+
   const animationValues = animationInitialization({
     panelY,
     initialY,
+    pullUp,
     isInitialized,
     isHorizontal,
   });
 
   useLayoutEffect(() => {
     const check = () => {
-      const innerHeight = window.visualViewport?.height ?? window.innerHeight;
-      const horizontal = innerHeight < HEIGHT_LIMIT;
-      setIsHorizontal(horizontal);
+      const vv = window.visualViewport;
+      const innerHeight = vv?.height ?? window.innerHeight;
+      const innerWidth = vv?.width ?? window.innerWidth;
 
-      const calcInitialY = horizontal
-        ? innerHeight - VISIBLE_PANEL_HEIGHT_SHORT
-        : innerHeight - VISIBLE_PANEL_HEIGHT;
+      const m = getPanelMetrics(innerHeight, innerWidth, readSafeAreaTop());
+      setMetrics(m);
 
-      if (!horizontal && scrollRef.current) scrollRef.current.scrollTop = 0;
+      const root = document.documentElement;
+      root.style.setProperty("--pull-up", `${m.pullUp}px`);
+      root.style.setProperty("--panel-visible", `${m.visible}px`);
+
+      const calcInitialY =
+        innerHeight - (m.isHorizontal ? m.visibleShort : m.visible);
+
+      if (!m.isHorizontal && scrollRef.current) scrollRef.current.scrollTop = 0;
       setInitialY(calcInitialY);
-      panelY.set(horizontal ? PULL_UP_LIMIT : calcInitialY);
+      panelY.set(m.isHorizontal ? m.pullUp : calcInitialY);
       setPanelOpen(
-        !horizontal &&
-          PULL_UP_LIMIT < calcInitialY &&
-          panelY.get() <= (PULL_UP_LIMIT + calcInitialY) / 2,
+        !m.isHorizontal &&
+          m.pullUp < calcInitialY &&
+          panelY.get() <= (m.pullUp + calcInitialY) / 2,
       );
     };
 
     check();
-    const onResize = () => requestAnimationFrame(check);
+    const onResize = () => check();
+    window.addEventListener("resize", onResize, { passive: true });
     window.visualViewport?.addEventListener("resize", onResize, {
       passive: true,
     });
 
-    const ro = new ResizeObserver(() => requestAnimationFrame(check));
-    if (panelRef.current) ro.observe(panelRef.current);
+    const ro = new ResizeObserver(onResize);
+    ro.observe(document.documentElement);
 
     const idle = (cb: () => void) =>
       (window.requestIdleCallback || ((fn: any) => setTimeout(fn, 0)))(cb);
@@ -153,6 +176,7 @@ export const useWeatherPanelAnimation = () => {
 
     return () => {
       window.removeEventListener("resize", onResize);
+      window.visualViewport?.removeEventListener("resize", onResize);
       ro.disconnect();
       (window.cancelIdleCallback || clearTimeout)(idleId as number);
     };
@@ -160,7 +184,7 @@ export const useWeatherPanelAnimation = () => {
 
   useMotionValueEvent(panelY, "change", (y) => {
     if (initialY == null) return;
-    const midpoint = PULL_UP_LIMIT + (initialY - PULL_UP_LIMIT) / 2;
+    const midpoint = pullUp + (initialY - pullUp) / 2;
     const nextOpen = y < midpoint;
     if (nextOpen !== openRef.current) {
       openRef.current = nextOpen;
@@ -171,11 +195,11 @@ export const useWeatherPanelAnimation = () => {
   const handleDragEnd = () => {
     if (initialY == null) return;
     const threshold =
-      (dragStartRef.current ?? initialY) < PULL_UP_LIMIT + 10
+      (dragStartRef.current ?? initialY) < pullUp + 10
         ? initialY * 0.15
         : initialY * 0.85;
 
-    animate(panelY, panelY.get() < threshold ? PULL_UP_LIMIT : initialY, {
+    animate(panelY, panelY.get() < threshold ? pullUp : initialY, {
       type: "spring",
       bounce: 0.2,
       duration: 0.4,
@@ -184,7 +208,7 @@ export const useWeatherPanelAnimation = () => {
 
   const togglePanel = () => {
     if (initialY == null) return;
-    const target = panelOpen ? initialY : PULL_UP_LIMIT;
+    const target = panelOpen ? initialY : pullUp;
     animate(panelY, target, { type: "spring", bounce: 0.2, duration: 0.4 });
   };
 
@@ -200,6 +224,7 @@ export const useWeatherPanelAnimation = () => {
     panelOpen,
     togglePanel,
     initialY,
+    pullUp,
     panelY,
     controls,
     panelRef,

@@ -284,7 +284,6 @@ export const getMetricDelta = (
   return Math.round(delta) === 0 ? null : delta;
 };
 
-/** Модуль дельты с единицей метрики — знак направления рисует бейдж. */
 export const formatMetricDeltaAbs = (
   id: MetricId,
   v: number,

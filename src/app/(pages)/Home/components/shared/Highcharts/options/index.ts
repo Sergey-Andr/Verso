@@ -74,7 +74,9 @@ export const options = ({
     plotOptions: {
       column: {
         borderWidth: 0,
-        pointRange: 8,
+        maxPointWidth: isMobile ? 16 : 18,
+        pointPadding: 0.1,
+        groupPadding: 0.1,
       },
       series: {
         borderRadius: 4,
@@ -166,7 +168,6 @@ export const options = ({
     series: [
       {
         name: metricLabel ?? chosenMetric,
-        pointWidth: isMobile ? 16 : 18,
         color: {
           linearGradient: { x1: 0, y1: 0, x2: 0, y2: 1 },
           stops: [

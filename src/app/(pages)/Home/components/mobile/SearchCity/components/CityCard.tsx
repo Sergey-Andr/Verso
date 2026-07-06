@@ -21,12 +21,10 @@ const CityCard = ({ city, t, i, handleCitySearchBtn }: CityCardProps) => {
   const isNight = city.isDay === 0;
   const icon = getDetailedIconName(city.weatherCode, isNight);
 
-  city.city === "Житомир" ? console.log(icon, city.weatherCode) : null;
-
   return (
     <li className="relative mb-4 flex h-52 w-full flex-col p-4">
       <div className="items-top flex h-full w-full px-4">
-        <div className="mt-8 flex h-full w-full flex-col items-start">
+        <div className="mt-4 flex h-full w-full flex-col items-start">
           <h3 className="mb-2 text-6xl">{Math.floor(city.temperature)}°</h3>
           <h4 className="mb-2 text-xl text-nowrap text-white/60">
             В:{Math.floor(city.tempMax)}° Н:{Math.floor(city.tempMin)}°
@@ -38,7 +36,7 @@ const CityCard = ({ city, t, i, handleCitySearchBtn }: CityCardProps) => {
             alt={`${t(`weather.${city.weatherCode}.description`)}`}
             width={160}
             height={160}
-            className="relative z-10 h-fit"
+            className="relative z-10 h-auto w-[37vw]"
           />
           {icon.sun && (
             <Image
@@ -48,7 +46,7 @@ const CityCard = ({ city, t, i, handleCitySearchBtn }: CityCardProps) => {
               width={100}
               height={100}
               loading="lazy"
-              className="absolute -top-0 right-2 z-0 translate-x-1/6 -translate-y-2/6 -rotate-15"
+              className="absolute -top-0 right-2 z-0 h-auto w-[25vw] translate-x-1/6 -translate-y-2/6 -rotate-15"
             />
           )}
         </div>

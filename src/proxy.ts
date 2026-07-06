@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import fetchUserGeolocation from "@/middleware/fetchUserGeolocation";
 import { getRewriteUrl } from "@/middleware/getRewriteUrl";
-import { resolveUserAgentCookie } from "@/middleware/resolveUserAgentCookie";
+import {
+  resolveForceDeviceCookie,
+  resolveUserAgentCookie,
+} from "@/middleware/resolveUserAgentCookie";
 import { FIRST_CITY } from "@/constants";
 
 export async function proxy(req: NextRequest) {
@@ -28,6 +31,18 @@ export async function proxy(req: NextRequest) {
       maxAge: 365 * 24 * 60 * 60,
       path: "/",
     });
+  }
+
+  const forceCookie = resolveForceDeviceCookie(req);
+  if (forceCookie) {
+    if (forceCookie.clear) {
+      res.cookies.delete(forceCookie.name);
+    } else {
+      res.cookies.set(forceCookie.name, forceCookie.value, {
+        maxAge: 24 * 60 * 60,
+        path: "/",
+      });
+    }
   }
 
   const fc = req.cookies.get(FIRST_CITY)?.value;

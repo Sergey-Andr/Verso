@@ -3,7 +3,6 @@ import { motion, MotionValue } from "framer-motion";
 import Image from "next/image";
 import { WeatherForecastData } from "@/types/forecast";
 import { TFunction } from "i18next";
-import { PULL_UP_LIMIT } from "@/app/(pages)/Home/constants/mobile";
 import "@/app/globals.css";
 import { getPrecipitation } from "@/app/(pages)/Home/components/mobile/MainWeatherDisplay/features/getPrecipitation";
 import {
@@ -60,7 +59,7 @@ const MainWeatherDisplay = ({
           opacity: mainWeatherOpacity,
           display: mainWeatherDisplay,
         }}
-        className="hsm:dmt wsm:hidden relative w-full flex-col items-center justify-around font-[inter] will-change-[opacity]"
+        className="mobile-hero-spacing wsm:hidden relative w-full flex-col items-center justify-around font-[inter] will-change-[opacity]"
       >
         <AllowGeolocationPanel
           isFirstEnter={isFirstEnter}
@@ -102,14 +101,19 @@ const MainWeatherDisplay = ({
           </span>
         </h2>
       </motion.section>
-      <div className="hsm:inline-flex vp:visual-scale vp:visual-bottom absolute hidden">
+      {/* Домик-маскот: класс mobile-house гарантирует видимость на любом
+          экране (fluid-размер вместо старого hidden от высоты).
+          Размеры облаков — в % от квадратного контейнера, чтобы
+          масштабироваться вместе с домиком */}
+      <div className="mobile-house">
         <Image
           src="/shared/house.mobile.webp"
           alt=""
           fill
           priority
+          sizes="(min-width: 560px) 560px, 100vmin"
           aria-hidden
-          className="relative -z-2"
+          className="relative -z-2 object-contain"
         />
         <WeatherPrecipitation
           precip={precip}
@@ -127,9 +131,9 @@ const MainWeatherDisplay = ({
             "cloud-drift absolute -top-1/4 right-0 -z-1 h-auto",
             weatherCode === 0
               ? isNight
-                ? "w-36"
-                : "icon-sun w-36"
-              : "w-44 translate-y-full",
+                ? "w-[33%]"
+                : "icon-sun w-[33%]"
+              : "w-[41%] translate-y-full",
           )}
         />
         <Image
@@ -140,7 +144,7 @@ const MainWeatherDisplay = ({
           loading="lazy"
           className={cx(
             "cloud-drift absolute -top-6/16 right-0 -z-2 h-auto !-rotate-5",
-            weatherCode === 0 ? (isNight ? "" : "icon-sun w-36") : "",
+            weatherCode === 0 ? (isNight ? "" : "icon-sun w-[33%]") : "",
             !sun && "hidden",
           )}
         />
@@ -152,7 +156,10 @@ const MainWeatherDisplay = ({
             width="160"
             height="140"
             loading="lazy"
-            className="cloud-back absolute -top-4/12 right-0 -z-2 h-auto w-40 blur-[2px] brightness-80"
+            className={cx(
+              "cloud-back absolute -top-4/12 right-0 -z-2 h-auto blur-[2px] brightness-80",
+              "w-[37%]",
+            )}
           />
         )}
         <motion.div
@@ -167,7 +174,7 @@ const MainWeatherDisplay = ({
       <motion.div
         className="bg-soft-purple -translate-panelY-1/2 absolute left-1/2 z-5 h-1 w-8/12 -translate-x-1/2 rounded-full blur-lg brightness-115 will-change-[opacity]"
         style={{
-          top: PULL_UP_LIMIT,
+          top: "var(--pull-up, 6.75rem)",
           opacity: backgroundOverlayOpacity,
         }}
       />

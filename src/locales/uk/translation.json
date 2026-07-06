@@ -115,6 +115,13 @@
     },
     "settings": {
       "label_settings": "Налаштування",
+      "display": {
+        "label": "Дисплей",
+        "saturation": "Насиченість",
+        "contrast": "Контраст",
+        "reset": "Скинути",
+        "hint": "Підлаштування під матрицю екрана"
+      },
       "label_about_us": "Про нас",
       "open_settings": "Відкрити налаштування",
       "language": "Мова",

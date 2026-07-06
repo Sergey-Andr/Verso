@@ -1,26 +1,17 @@
-import React, {
-  memo,
-  RefObject,
-  Suspense,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import { motion, MotionValue } from "framer-motion";
-import { WeatherForecastData } from "@/types/forecast";
-import { useTranslation } from "react-i18next";
+import React, {memo, RefObject, Suspense, useMemo, useRef, useState,} from "react";
+import {motion, MotionValue} from "framer-motion";
+import {WeatherForecastData} from "@/types/forecast";
+import {useTranslation} from "react-i18next";
 import Image from "next/image";
-import { useSubscription } from "@/providers/WebSocketProvider";
-import { CHOSEN_METRIC } from "@/app/(pages)/Home/constants/shared";
+import {useSubscription} from "@/providers/WebSocketProvider";
+import {CHOSEN_METRIC} from "@/app/(pages)/Home/constants/shared";
+import {formatChartValue, getMetricLabel, METRICS_REGISTRY, MetricSelection,} from "@/metrics/registry";
 import {
-  formatChartValue,
-  getMetricLabel,
-  METRICS_REGISTRY,
-  MetricSelection,
-} from "@/metrics/registry";
-import { useBuildForecastPanelModel } from "@/app/(pages)/Home/components/mobile/WeeklyForecastPanel/hooks/useBuildForecastPanelModel";
+    useBuildForecastPanelModel
+} from "@/app/(pages)/Home/components/mobile/WeeklyForecastPanel/hooks/useBuildForecastPanelModel";
 import WeeklySlider from "@/app/(pages)/Home/components/mobile/WeeklyForecastPanel/components/WeeklySlider";
-import WeeklyForecastStatic from "@/app/(pages)/Home/components/mobile/WeeklyForecastPanel/components/WeeklyForecastStatic";
+import WeeklyForecastStatic
+    from "@/app/(pages)/Home/components/mobile/WeeklyForecastPanel/components/WeeklyForecastStatic";
 
 type WeeklyForecastPanelProps = {
   weather: WeatherForecastData;
@@ -152,7 +143,7 @@ const WeeklyForecastPanel = ({
           className="relative z-50 block h-0.5 w-full scale-x-150 bg-white/10 text-white/60 will-change-[opacity]"
         />
       </motion.div>
-      <div className="wsm:h-fit wsm:overflow-visible relative z-50 -mx-4 h-44 w-[calc(100%+2rem)] -translate-y-4 overflow-hidden px-4">
+      <div className="wsm:h-fit wsm:overflow-visible relative z-50 -mx-4 h-[calc(var(--week-cards-h,9rem)+2rem)] w-[calc(100%+2rem)] -translate-y-4 overflow-hidden px-4">
         {useSwiper ? (
           <Suspense
             fallback={

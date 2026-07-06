@@ -115,6 +115,13 @@
     },
     "settings": {
       "label_settings": "Настройки",
+      "display": {
+        "label": "Дисплей",
+        "saturation": "Насыщенность",
+        "contrast": "Контраст",
+        "reset": "Сбросить",
+        "hint": "Подстройка под матрицу экрана"
+      },
       "label_about_us": "О нас",
       "open_settings": "Открыть настройки",
       "language": "Язык",
@@ -272,12 +279,12 @@
     }
   },
   "measures": {
-    "km": "км\/ч",
+    "km": "км/ч",
     "mm": "мм",
     "km_plain": "км",
     "m": "м",
-    "ugm3": "мкг\/м³",
-    "grains": "зёрен\/м³"
+    "ugm3": "мкг/м³",
+    "grains": "зёрен/м³"
   },
   "insights": {
     "overview": "Обзор",

@@ -20,6 +20,7 @@ import { usePWAInstall } from "@/providers/PWAInstallProvider";
 import { setCookie } from "@/utils/store";
 import { PREV_PATH } from "@/constants";
 import { usePathname } from "next/navigation";
+import { FX_LIMITS, useDisplayFx } from "@/providers/DisplayFxProvider";
 
 export const SHIFT_ANIMATION_THRESHOLD = 280;
 export const HIDE_ANIMATION_THRESHOLD = 200;
@@ -56,6 +57,7 @@ const Settings = ({
 
   const [isIOSClicked, setIsIOSClicked] = useState(false);
   const { canInstall, install, isInstalled, isIOS } = usePWAInstall();
+  const { fx, setFx, reset, isNeutral } = useDisplayFx();
 
   const { language, timestamp } = useMemo(() => {
     return {
@@ -219,6 +221,80 @@ const Settings = ({
               />
             </ul>
           </article>
+          <h2 className="relative mb-6 w-full text-center text-sm tracking-[1px] text-white/75 uppercase">
+            {t("header.settings.display.label")}
+          </h2>
+
+          <article className="relative mb-10 h-fit w-full p-4">
+            <div className="absolute inset-0 rounded-2xl border border-white bg-[#48319D]/20 mix-blend-overlay" />
+            <ul>
+              <li className="relative z-50 flex w-full items-center justify-between gap-3">
+                <label
+                  htmlFor="fx-saturation"
+                  className="shrink-0 font-bold tracking-wide"
+                >
+                  {t("header.settings.display.saturation")}
+                </label>
+                <input
+                  id="fx-saturation"
+                  type="range"
+                  min={FX_LIMITS.saturation.min}
+                  max={FX_LIMITS.saturation.max}
+                  step={1}
+                  value={fx.saturation}
+                  onChange={(e) => setFx({ saturation: +e.target.value })}
+                  className="accent-soft-purple w-full min-w-0"
+                />
+                <span className="w-12 shrink-0 text-right text-sm text-white/75">
+                  {fx.saturation}%
+                </span>
+              </li>
+
+              <hr className="relative z-50 my-4 -ml-[0.91rem] block h-0.5 w-[calc(100%+1.8rem)] border-none bg-white/60 mix-blend-overlay" />
+
+              <li className="relative z-50 flex w-full items-center justify-between gap-3">
+                <label
+                  htmlFor="fx-contrast"
+                  className="shrink-0 font-bold tracking-wide"
+                >
+                  {t("header.settings.display.contrast")}
+                </label>
+                <input
+                  id="fx-contrast"
+                  type="range"
+                  min={FX_LIMITS.contrast.min}
+                  max={FX_LIMITS.contrast.max}
+                  step={1}
+                  value={fx.contrast}
+                  onChange={(e) => setFx({ contrast: +e.target.value })}
+                  className="accent-soft-purple w-full min-w-0"
+                />
+                <span className="w-12 shrink-0 text-right text-sm text-white/75">
+                  {fx.contrast}%
+                </span>
+              </li>
+
+              <hr className="relative z-50 my-4 -ml-[0.91rem] block h-0.5 w-[calc(100%+1.8rem)] border-none bg-white/60 mix-blend-overlay" />
+
+              <li className="relative z-50 flex w-full items-center justify-between">
+                <p className="text-sm text-white/60">
+                  {t("header.settings.display.hint")}
+                </p>
+                <button
+                  type="button"
+                  onClick={reset}
+                  disabled={isNeutral}
+                  className={cx(
+                    "shrink-0 font-bold tracking-wide",
+                    isNeutral ? "opacity-40" : "cursor-pointer",
+                  )}
+                >
+                  {t("header.settings.display.reset")}
+                </button>
+              </li>
+            </ul>
+          </article>
+
           <h2 className="relative mb-6 w-full text-center text-sm tracking-[1px] text-white/75 uppercase">
             {t("header.settings.label_about_us")}
           </h2>

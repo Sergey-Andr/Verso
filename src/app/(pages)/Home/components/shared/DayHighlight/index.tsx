@@ -382,7 +382,7 @@ const POLLEN_LABEL_KEYS: Record<string, string> = {
   mugwort: "insights.pollen_mugwort",
   ragweed: "insights.pollen_ragweed",
 };
-const POLLEN_HIGH = 50; // grains/m³ — approximate generic "high" level
+const POLLEN_HIGH = 50;
 
 function AirQualityPanel({
   day,
@@ -721,9 +721,13 @@ const DayHighlight = ({ forecast, currentDay, isMobile = false }: Props) => {
                   {getMetricLabel("windSpeed", t, { short: true })}
                 </CardLabel>
 
-                <dl className="relative mx-auto flex h-full w-full items-center justify-start gap-3">
+                <dl className="wxs:gap-2 relative mx-auto flex h-full w-full items-center justify-start gap-3">
                   <span className="relative shrink-0">
-                    <svg width="64" height="64" viewBox="0 0 44 44" aria-hidden>
+                    <svg
+                      viewBox="0 0 44 44"
+                      aria-hidden
+                      className="wxs:w-10 h-auto w-16"
+                    >
                       <circle
                         cx="22"
                         cy="22"
@@ -763,16 +767,16 @@ const DayHighlight = ({ forecast, currentDay, isMobile = false }: Props) => {
                     <dt className="sr-only">
                       {t("day_highlight.sr_only.wind_speed")}:
                     </dt>
-                    <dd className="text-2xl leading-none font-semibold">
+                    <dd className="wxs:text-xl text-2xl leading-none font-semibold whitespace-nowrap">
                       {data!.windSpeed}
-                      <span className="ml-1 text-sm font-normal text-white/70">
+                      <span className="wxs:text-xs ml-1 text-sm font-normal text-white/70">
                         {t("measures.km")}
                       </span>
                     </dd>
                     <dt className="sr-only">
                       {t("day_highlight.sr_only.wind_direction")}:
                     </dt>
-                    <dd className="mt-1 text-[13px] font-normal text-white/60">
+                    <dd className="mt-1 text-[13px] font-normal whitespace-nowrap text-white/60">
                       {data!.windDirection}&nbsp;Н.
                     </dd>
                   </div>

@@ -115,6 +115,13 @@
     },
     "settings": {
       "label_settings": "Settings",
+      "display": {
+        "label": "Display",
+        "saturation": "Saturation",
+        "contrast": "Contrast",
+        "reset": "Reset",
+        "hint": "Tune for your screen panel"
+      },
       "label_about_us": "About us",
       "open_settings": "Open settings",
       "language": "Language",

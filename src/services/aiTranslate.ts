@@ -55,7 +55,7 @@ const isQuotaExceededError = (e: unknown) =>
 
 let bootstrapped = false;
 function ensureBootstrapped() {
-  if (bootstrapped || !isBrowser()) return; // <-- фикс: только в браузере и один раз
+  if (bootstrapped || !isBrowser()) return;
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);

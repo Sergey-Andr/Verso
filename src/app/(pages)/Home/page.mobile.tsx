@@ -15,7 +15,6 @@ import {
 import { useSubscription } from "@/providers/WebSocketProvider";
 import { useTranslation } from "react-i18next";
 import { ACTIVE_DAY, CITY_LABEL } from "@/app/(pages)/Home/constants/shared";
-import { PULL_UP_LIMIT } from "@/app/(pages)/Home/constants/mobile";
 import { buildWeatherPageModel } from "@/app/(pages)/Home/utils/buildWeatherPageModel";
 import dynamic from "next/dynamic";
 import MainWeatherDisplay from "@/app/(pages)/Home/components/mobile/MainWeatherDisplay";
@@ -87,6 +86,7 @@ const WeatherPageMobile = ({
     isPanelReady,
     panelOpen,
     togglePanel,
+    pullUp,
     panelY,
     controls,
     panelRef,
@@ -159,13 +159,13 @@ const WeatherPageMobile = ({
         {isPanelReady ? (
           <motion.section
             className={cx(
-              "absolute z-2 flex h-[calc(100dvh-108px)] min-h-0 w-[100svw] flex-col overflow-hidden will-change-[transform]",
+              "absolute z-2 flex h-[calc(100dvh-var(--pull-up,6.75rem))] min-h-0 w-[100svw] flex-col overflow-hidden will-change-[transform]",
             )}
             drag={isHorizontal ? false : "y"}
             dragListener={false}
             dragControls={controls}
             dragConstraints={{
-              top: PULL_UP_LIMIT,
+              top: pullUp,
               bottom: initialY,
             }}
             onDragEnd={handleDragEnd}
@@ -234,7 +234,7 @@ const WeatherPageMobile = ({
                   opacity: mainWeatherOpacity,
                   display: mainWeatherDisplay,
                 }}
-                className="relative z-50 mb-1 mb-4 w-full -translate-y-4 flex-col will-change-[opacity]"
+                className="relative z-50 mb-2 w-full -translate-y-4 flex-col will-change-[opacity]"
               >
                 <Image
                   src="/shared/steep_line.mobile.svg"

@@ -15,13 +15,13 @@ const WeeklySlider = ({
       wrapperTag="ul"
       spaceBetween={16}
       slidesPerView="auto"
-      className="!wsm:justify-between flex !h-36 w-full items-center !overflow-visible !p-0.5 !pt-4"
+      className="!wsm:justify-between flex !h-[var(--week-cards-h,9rem)] w-full items-center !overflow-visible !p-0.5 !pt-4"
     >
       {days.map((day) => (
         <SwiperSlide
           tag="li"
           key={day.date}
-          className="relative !h-36 !w-14 rounded-full"
+          className="relative !h-[var(--week-cards-h,9rem)] !w-14 rounded-full"
         >
           <WeeklyCard
             day={day}

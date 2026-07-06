@@ -9,9 +9,12 @@ const WeeklyForecastStatic = ({
   mainWeatherOpacity,
 }) => {
   return (
-    <ul className="flex h-36 w-full items-center justify-around p-0.5 pt-4">
+    <ul className="flex h-[var(--week-cards-h,9rem)] w-full items-center justify-around p-0.5 pt-4">
       {days.map((day) => (
-        <li key={day.date} className="relative h-36 w-14 rounded-full">
+        <li
+          key={day.date}
+          className="relative h-[var(--week-cards-h,9rem)] w-14 rounded-full"
+        >
           <WeeklyCard
             day={day}
             panelLagY={panelLagY}

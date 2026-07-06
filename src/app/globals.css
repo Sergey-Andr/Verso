@@ -73,6 +73,54 @@
     }
 }
 
+:root {
+    --dpx-w: calc(100svw / 430);
+    --dpx-h: calc(100svh / 932);
+    --dpx: clamp(0.62px, min(var(--dpx-w), var(--dpx-h)), 1.15px);
+    --panel-visible: clamp(16.875rem, 35.84svh, 25rem);
+    --pull-up: calc(clamp(4.5rem, 11.59svh, 8rem) + env(safe-area-inset-top, 0px));
+    --house-size: clamp(10rem, min(100vmin, 92svh), 35rem);
+    --house-bottom: calc(var(--panel-visible) - var(--house-size) * 0.421);
+    --week-cards-h: clamp(7.5rem, 15.45svh, 9rem);
+    --hairline: 1px;
+}
+
+@media (min-resolution: 2dppx) {
+    :root {
+        --hairline: 0.5px;
+    }
+}
+
+:root {
+    --fx-sat-auto: 1;
+    --fx-con-auto: 1;
+    --fx-sat-user: 1;
+    --fx-con-user: 1;
+}
+
+@media (color-gamut: p3) {
+    :root {
+        --fx-sat-auto: 0.96;
+    }
+}
+
+@media (prefers-contrast: more) {
+    :root {
+        --fx-sat-auto: 1;
+        --fx-con-auto: 1.08;
+    }
+}
+
+html[data-display-fx] body {
+    filter: saturate(calc(var(--fx-sat-auto) * var(--fx-sat-user))) contrast(calc(var(--fx-con-auto) * var(--fx-con-user)));
+}
+
+@media (prefers-contrast: more) {
+    .surface-card {
+        border-color: rgba(255, 255, 255, 0.38);
+    }
+}
+
 @utility bg-conic-gradient {
     background: conic-gradient(
             oklch(0.4436 0.1852 296.43 / 0%) 5%,
@@ -84,7 +132,7 @@
 
 @utility surface-card {
     background: linear-gradient(180deg, rgba(151, 120, 244, 0.13), rgba(108, 84, 178, 0.05));
-    border: 1px solid rgba(179, 151, 253, 0.18);
+    border: var(--hairline, 1px) solid rgba(179, 151, 253, 0.18);
     backdrop-filter: blur(7px);
     -webkit-backdrop-filter: blur(7px);
     box-shadow: 0 0 22px rgba(139, 92, 246, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.08);
@@ -353,31 +401,31 @@ body {
 }
 
 .vp\:temperature-main {
-    --dynamic-text: clamp(3.75rem, 13vh, 6rem);
-    font-size: var(--dynamic-text);
-    @apply leading-[1.1];
+    font-size: clamp(3rem, min(13svh, 22.5vw), 6rem);
+    line-height: 1.1;
 }
 
 .vp\:location {
-    --dynamic-text: clamp(1.5rem, 5vh, 2.25rem);
-    font-size: var(--dynamic-text);
-    @apply leading-[1.1];
+    font-size: clamp(1.375rem, min(5svh, 8.4vw), 2.25rem);
+    line-height: 1.1;
 }
 
 .vp\:description-main {
-    --dynamic-text: clamp(0.875rem, 2.35vh, 1.25rem);
-    font-size: var(--dynamic-text);
-    @apply leading-[1.5];
+    font-size: clamp(0.8125rem, min(2.35svh, 4.7vw), 1.25rem);
+    line-height: 1.5;
 }
 
-.vp\:visual-scale {
-    --dynamic-visual-scale: clamp(17.5rem, 100vmin, 35rem);
-    @apply w-[var(--dynamic-visual-scale)] h-[var(--dynamic-visual-scale)];
+.mobile-house {
+    position: absolute;
+    display: inline-flex;
+    width: var(--house-size);
+    height: var(--house-size);
+    bottom: var(--house-bottom);
 }
 
-.vp\:visual-bottom {
-    --dynamic-bottom: clamp(9.5625rem, calc(19.93rem - 38.57vw), 11.25rem);
-    @apply bottom-[var(--dynamic-bottom)];
+.mobile-hero-spacing {
+    margin-top: clamp(0rem, calc(43.7svh - 17.24rem), 6rem);
+    z-index: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -437,8 +485,7 @@ body {
     mask-image: linear-gradient(to right, white 80%, transparent 99%);
 }
 
-
-@media (min-width: 32.5rem) /* 520px */ {
+@media (min-width: 32.5rem) {
     .wsm\:inline-block {
         @apply inline-block;
     }
@@ -492,7 +539,7 @@ body {
     }
 }
 
-@media (min-width: 25.8125rem) /* 413px */ {
+@media (min-width: 25.8125rem) {
     .wsm\:leading-9 {
         @apply leading-9;
     }
@@ -502,23 +549,26 @@ body {
     }
 }
 
-@media (min-width: 23.437rem) /* 374px */ {
+@media (max-width: 23.4375rem) {
+    .wxs\:w-10 {
+        @apply !w-10;
+    }
+
+    .wxs\:gap-2 {
+        @apply !gap-2;
+    }
+
+    .wxs\:text-xl {
+        @apply !text-xl;
+    }
+
+    .wxs\:text-xs {
+        @apply !text-xs;
+    }
+}
+
+@media (min-width: 23.437rem) {
     .wsm\:block {
         @apply block;
     }
 }
-
-@media (min-height: 41.75rem) /* 668px */ {
-    .hsm\:inline-flex {
-        @apply inline-flex;
-    }
-}
-
-@media (min-height: 46.5625rem) /* 745 */ {
-    .hsm\:dmt {
-        --panel-height: 0px;
-        --dynamic-margin: clamp(16px, calc(43.7vh - 17.24rem - var(--panel-height)), 6rem);
-        @apply mt-[var(--dynamic-margin)];
-    }
-}
-
