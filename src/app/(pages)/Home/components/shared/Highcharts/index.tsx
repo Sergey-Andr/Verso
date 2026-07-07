@@ -160,7 +160,7 @@ const DayHighchartsMetrics = ({
         dangerouslySetInnerHTML={{ __html: jsonldString }}
       />
 
-      <div className="relative z-50 h-fit w-full touch-none">
+      <div className="relative z-50 h-fit w-full touch-pan-y">
         {isInitialized && HighchartsInst ? (
           <HighchartsReact
             highcharts={HighchartsInst}

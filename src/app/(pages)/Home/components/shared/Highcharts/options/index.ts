@@ -138,6 +138,7 @@ export const options = ({
       },
     },
     tooltip: {
+      followTouchMove: true,
       backgroundColor: "rgba(48, 43, 76, 0.8)",
       borderColor: "rgba(179, 151, 253, 0.35)",
       borderWidth: 1,
