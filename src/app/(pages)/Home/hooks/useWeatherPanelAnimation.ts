@@ -28,16 +28,8 @@ const readSafeAreaTop = (): number => {
   return cachedSafeTop;
 };
 
-// Скрытие адресной строки на мобильных генерирует серию событий resize у
-// window и visualViewport. Пересчёт метрик панели выполняется один раз после
-// того, как вьюпорт устоялся.
 const RESIZE_DEBOUNCE_MS = 150;
 
-// Бинарные стили панели для закрытого и открытого состояний. Пишутся одним
-// коммитом в момент фиксации состояния (конец жеста, toggle, ресайз), а не
-// производятся от panelY на каждом кадре: смена display, overflow и height
-// вызывает layout, а borderRadius и boxShadow — перерисовку полноэкранного
-// слоя с backdrop-filter. Сами blur и фильтры не изменяются.
 const PANEL_VISUALS = {
   open: {
     mainWeatherDisplay: "none",
@@ -103,8 +95,6 @@ const animationInitialization = ({
     isInitialized ? clamp(v, -10, 10) : 0,
   );
 
-  // Бинарные значения состояния панели: обновляются через commitPanelVisuals
-  // в конце жеста, а не на каждом кадре от panelY.
   const mainWeatherDisplay = useMotionValue<string>(
     PANEL_VISUALS.closed.mainWeatherDisplay,
   );
@@ -182,7 +172,6 @@ export const useWeatherPanelAnimation = () => {
       const calcInitialY =
         innerHeight - (m.isHorizontal ? m.visibleShort : m.visible);
 
-      // Ничего не изменилось — ни setState, ни снапа панели.
       const p = prev.m;
       if (
         p &&
@@ -204,16 +193,12 @@ export const useWeatherPanelAnimation = () => {
       root.style.setProperty("--pull-up", `${m.pullUp}px`);
       root.style.setProperty("--panel-visible", `${m.visible}px`);
 
-      // Сброс прокрутки только при смене ориентации, а не на каждое движение
-      // адресной строки.
       if (!m.isHorizontal && horizontalChanged && scrollRef.current) {
         scrollRef.current.scrollTop = 0;
       }
 
       setInitialY(calcInitialY);
 
-      // Открытое состояние переживает ресайз: панель не схлопывается от
-      // движения адресной строки.
       const nextOpen = !m.isHorizontal && !isFirst && openRef.current;
       openRef.current = nextOpen;
       setPanelOpen(nextOpen);
@@ -236,8 +221,6 @@ export const useWeatherPanelAnimation = () => {
     window.visualViewport?.addEventListener("resize", onResize, {
       passive: true,
     });
-    // ResizeObserver на documentElement удалён: он дублировал события resize
-    // и дополнительно срабатывал на любое изменение высоты контента.
 
     const idle = (cb: () => void) =>
       (window.requestIdleCallback || ((fn: any) => setTimeout(fn, 0)))(cb);

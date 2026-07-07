@@ -11,6 +11,7 @@ import {
   getDetailedIconName,
   getWeatherIcon,
   getWeatherIconName,
+  weatherIconCorrection,
 } from "@/utils/getWeatherIcon";
 import customParseFormat from "dayjs/plugin/customParseFormat";
 import AllowGeolocationPanel from "@/app/(components)/AllowGeolocationPanel";
@@ -35,10 +36,9 @@ const MainInfo = ({
 }: MainInfoProps) => {
   const [activeDay, setActiveDay] = useState(currentDay);
   const weatherCode = forecast[activeDay].weatherCode;
-  const precip = getPrecipitation(weatherCode);
+  const precip = getPrecipitation(weatherIconCorrection(weatherCode).code);
   const weatherIcon = getWeatherIcon(weatherCode);
   const { t, i18n } = useTranslation();
-
   const cityPanelRef = useRef(null);
   const cloudRef = useRef<HTMLImageElement>(null);
 
@@ -108,6 +108,10 @@ const MainInfo = ({
       <WeatherPrecipitation
         precip={precip}
         emitterRef={cloudRef}
+        cone_spread={0.2}
+        cone_lean={0.25}
+        cone_exp={1}
+        fullscreenFlash={false}
         className="z-50"
       />
       <Image
@@ -133,7 +137,7 @@ const MainInfo = ({
         height="128"
         loading="lazy"
         className={cx(
-          "cloud-drift absolute top-24 left-[500px] z-40 h-auto w-32 !-rotate-5",
+          "cloud-drift absolute top-0 left-[500px] z-40 h-auto !-rotate-5",
           !sun && "hidden",
         )}
       />

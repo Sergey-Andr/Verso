@@ -1,13 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 
-// Управляет присутствием модалки в DOM с сохранением CSS-переходов
-// появления и закрытия. Открытие: узел сначала монтируется в закрытом
-// состоянии, и только на следующий кадр включается видимость — transition
-// стартует из корректных начальных стилей. Закрытие: видимость снимается
-// сразу, размонтирование откладывается до конца перехода.
-// Пока модалка закрыта, её поддерево полностью отсутствует в DOM: нет
-// композитных слоёв от will-change и полноэкранных blur-элементов.
 export const usePresence = (isOpen: boolean, exitMs = 220) => {
   const [mounted, setMounted] = useState(isOpen);
   const [visible, setVisible] = useState(false);
@@ -21,8 +14,6 @@ export const usePresence = (isOpen: boolean, exitMs = 220) => {
         timerRef.current = null;
       }
       setMounted(true);
-      // Два кадра: первый гарантирует коммит закрытых стилей после монтажа,
-      // второй запускает переход к открытым.
       rafRef.current = requestAnimationFrame(() => {
         rafRef.current = requestAnimationFrame(() => {
           rafRef.current = null;

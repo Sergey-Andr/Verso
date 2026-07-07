@@ -15,9 +15,6 @@ const weatherFnGeneral = ({ lon, lat }: ForecastProps, init?: RequestInit) => {
   });
   return fetch(`https://api.open-meteo.com/v1/forecast?${p.toString()}`, {
     method: "GET",
-    // Кэш по URL (координаты входят в URL) на 15 минут: SSR перестаёт бить в
-    // API на каждый запрос страницы, TTFB падает. На таком окне данные погоды
-    // практически не меняются. При переданном signal запрос остаётся живым.
     next: { revalidate: 900 },
     ...init,
   });

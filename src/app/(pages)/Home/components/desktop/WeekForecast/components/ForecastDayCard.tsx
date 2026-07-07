@@ -38,7 +38,7 @@ const ForecastDayCard = ({
       : dayWeek.slice(0, 1).toUpperCase() + dayWeek.slice(1);
 
   return (
-    <li className="relative flex h-full w-24 rounded-full px-2.5 py-6 pb-12">
+    <li className="group relative flex h-full w-24 rounded-full px-2.5 py-6 pb-12">
       <div className="relative z-60 flex h-full w-full flex-col items-center justify-between">
         <div className="flex w-full flex-col items-center">
           <h4 className="mb-3 text-lg leading-6">
@@ -71,13 +71,13 @@ const ForecastDayCard = ({
           °C
         </span>
       </div>
-      <div className="absolute top-0 left-0 z-50 h-full w-full rounded-full shadow-[4px_4px_10px_rgba(0,0,0,0.25)]" />
+      <div className="absolute top-0 left-0 z-50 h-full w-full rounded-3xl shadow-[4px_4px_10px_rgba(0,0,0,0.25)]" />
       <button
         onClick={handleClick}
-        className="absolute z-100 h-full w-full cursor-pointer"
+        className="absolute inset-0 z-100 h-full w-full cursor-pointer"
       />
       <div
-        className={`absolute top-0 left-0 isolate z-50 h-full w-full rounded-full border-1 border-white bg-[#43298e]/20 mix-blend-overlay backdrop-blur-2xl duration-300 ${selectedDay === day.date && "brightness-155 contrast-95"}`}
+        className={`surface-card absolute top-0 left-0 z-50 h-full w-full rounded-3xl duration-200 group-hover:border-white/70 ${selectedDay === day.date && "!border-white/70"}`}
       />
     </li>
   );

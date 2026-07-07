@@ -56,7 +56,7 @@ export const options = ({
     : [];
   return {
     chart: {
-      height: isMobile ? 228 : 285,
+      height: isMobile ? 228 : 200,
       type: "column",
       backgroundColor: "transparent",
     },
@@ -74,7 +74,7 @@ export const options = ({
     plotOptions: {
       column: {
         borderWidth: 0,
-        maxPointWidth: isMobile ? 16 : 18,
+        maxPointWidth: isMobile ? 16 : 20,
         pointPadding: 0.1,
         groupPadding: 0.1,
       },
@@ -162,7 +162,9 @@ export const options = ({
         ) {
           feels = ` · ${t("highcharts.feels_short")} ${formatChartValue(chosenMetric, overlaySeries.data[idx], t)}`;
         }
-        return `<span style="color:rgba(237,235,255,0.65)">${hourStr}</span> · <b>${valueString}</b>${feels}`;
+        if (isMobile)
+          return `<span style="color:rgba(237,235,255,0.65)">${hourStr}</span> · <b>${valueString}</b>${feels}`;
+        else return `<b>${valueString}</b>${feels}`;
       },
     },
     series: [

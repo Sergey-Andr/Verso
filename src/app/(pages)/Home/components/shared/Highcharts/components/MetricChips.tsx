@@ -1,9 +1,9 @@
 "use client";
-import React, {useEffect, useRef, useState} from "react";
+import React, { useEffect, useRef, useState } from "react";
 import cx from "clsx";
-import {useTranslation} from "react-i18next";
-import {MetricKey} from "@/app/(pages)/Home/components/shared/Highcharts/types";
-import {METRICS} from "@/app/(pages)/Home/components/shared/Highcharts/constants";
+import { useTranslation } from "react-i18next";
+import { MetricKey } from "@/app/(pages)/Home/components/shared/Highcharts/types";
+import { METRICS } from "@/app/(pages)/Home/components/shared/Highcharts/constants";
 
 type Props = {
   metrics: Record<MetricKey, { label: string }>;
@@ -27,9 +27,6 @@ const MetricChips = ({ metrics, chosen, onSelect }: Props) => {
 
   useEffect(() => {
     updateArrows();
-    // Серия resize при скрытии адресной строки схлопывается в одно измерение
-    // на кадр: updateArrows читает layout (scrollWidth/clientWidth), поэтому
-    // без коалесинга каждый resize давал бы принудительный рефлоу.
     let raf = 0;
     const onResize = () => {
       cancelAnimationFrame(raf);
@@ -60,7 +57,7 @@ const MetricChips = ({ metrics, chosen, onSelect }: Props) => {
     scrollRef.current?.scrollBy({ left: dir * 150, behavior: "smooth" });
 
   return (
-    <div className="relative z-50 -mx-4 mt-4 mb-1 w-[calc(100%+2rem)] min-w-0">
+    <div className="relative z-50 -mx-4 mb-1 w-[calc(100%+2rem)] min-w-0">
       <div
         ref={scrollRef}
         role="radiogroup"

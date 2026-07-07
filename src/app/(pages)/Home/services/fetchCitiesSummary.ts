@@ -1,8 +1,6 @@
 import { CitiesSummary } from "@/app/(pages)/Home/types/citiesSummary";
 import { CITIES } from "@/constants/apiRequests";
 
-// Модалка поиска монтируется только при открытии; кэш на уровне модуля
-// не даёт перезапрашивать сводку городов при каждом повторном открытии.
 const CACHE_TTL_MS = 10 * 60 * 1000;
 const cache = new Map<string, { at: number; data: CitiesSummary }>();
 

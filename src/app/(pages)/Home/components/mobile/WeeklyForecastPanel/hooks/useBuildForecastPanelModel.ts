@@ -22,10 +22,6 @@ export const useBuildForecastPanelModel = ({
   contentWidth,
 }: useBuildForecastPanelModelParams) => {
   useEffect(() => {
-    // Ширина панели дедуплицируется по значению. Скрытие адресной строки на
-    // Android шлёт серию resize, но меняется высота, а не ширина, поэтому
-    // setContentWidth (и вызванный им ререндер панели посреди жеста) не
-    // срабатывает вхолостую. Оконный resize вдобавок дебаунсится.
     let last = -1;
     let timer: number | null = null;
 
@@ -90,9 +86,6 @@ export const useBuildForecastPanelModel = ({
     return t("panel.wind_direction.north_west");
   }
 
-  // Отступ меняется вместе с бинарным состоянием панели (коммит в конце
-  // жеста), а не от прозрачности на каждом кадре: смена margin вызывает
-  // layout контента панели.
   const marginBottom = useTransform(mainWeatherDisplay, (display: string) =>
     display === "none" ? 0 : 16,
   );

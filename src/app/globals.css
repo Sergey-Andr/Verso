@@ -197,11 +197,6 @@ html[data-display-fx] body {
     }
 }
 
-/* Пульсация ореола переведена с анимации filter drop-shadow на opacity.
-   Анимируемый drop-shadow заставлял перерастеризовывать слой каждый кадр
-   даже в видимом состоянии. Статичная тень растеризуется один раз и
-   переиспользуется композитором (в том числе при вращении sun-spin), а
-   «дыхание» глоу обеспечивает дешёвая композитная анимация opacity. */
 @keyframes sun-glow {
     0%, 100% {
         opacity: 0.88;
@@ -228,8 +223,6 @@ html[data-display-fx] body {
     cloud-organic-transform 21s ease-in-out infinite alternate;
 }
 
-/* Сцена скрыта под полностью раскрытой панелью: бесконечные анимации
-   облаков и солнца ставятся на паузу, чтобы не тикать под перекрытием. */
 .scene-paused .cloud-drift,
 .scene-paused .cloud-back {
     animation-play-state: paused;
@@ -474,6 +467,7 @@ body {
     }
 }
 
+/*noinspection CssUnresolvedCustomProperty*/
 @keyframes settingsCloudBob {
     from {
         transform: translateY(calc(var(--cloud-bob, 6px) * -1));
@@ -484,17 +478,14 @@ body {
 }
 
 .fadeBothEdges {
-    -webkit-mask-image: linear-gradient(to right, transparent 4%, white 25%, white 80%, transparent 99%);
     mask-image: linear-gradient(to right, transparent 4%, white 25%, white 80%, transparent 99%);
 }
 
 .fadeToLeft {
-    -webkit-mask-image: linear-gradient(to left, white 80%, transparent 97%);
     mask-image: linear-gradient(to left, white 80%, transparent 97%);
 }
 
 .fadeToRight {
-    -webkit-mask-image: linear-gradient(to right, white 80%, transparent 99%);
     mask-image: linear-gradient(to right, white 80%, transparent 99%);
 }
 

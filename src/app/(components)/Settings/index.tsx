@@ -1,17 +1,25 @@
-import React, {memo, useEffect, useId, useLayoutEffect, useMemo, useRef, useState,} from "react";
+import React, {
+  memo,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import cx from "clsx";
-import {useTranslation} from "react-i18next";
+import { useTranslation } from "react-i18next";
 import Image from "next/image";
 import dayjs from "@/utils/dayjs";
 import CloudsTrackAnimation from "@/app/(components)/Settings/components/CloudsTrackAnimation";
 import Link from "next/link";
 import Select from "@/app/(components)/Select";
-import {DEFAULT_LANG_STORE_NAME} from "@/constants/i18n";
-import {TIMESTAMP} from "@/app/(pages)/Home/constants/shared";
-import {usePWAInstall} from "@/providers/PWAInstallProvider";
-import {setCookie} from "@/utils/store";
-import {PREV_PATH} from "@/constants";
-import {usePathname} from "next/navigation";
+import { DEFAULT_LANG_STORE_NAME } from "@/constants/i18n";
+import { TIMESTAMP } from "@/app/(pages)/Home/constants/shared";
+import { usePWAInstall } from "@/providers/PWAInstallProvider";
+import { setCookie } from "@/utils/store";
+import { PREV_PATH } from "@/constants";
+import { usePathname } from "next/navigation";
 
 export const SHIFT_ANIMATION_THRESHOLD = 280;
 export const HIDE_ANIMATION_THRESHOLD = 200;
@@ -73,9 +81,7 @@ const Settings = ({
       setShouldShiftAnimation(offset < SHIFT_ANIMATION_THRESHOLD);
       setIsEnoughSpace(offset >= HIDE_ANIMATION_THRESHOLD);
     };
-    // Серия resize при скрытии адресной строки коалесится в один пересчёт на
-    // кадр (check читает layout через getBoundingClientRect). setState с тем же
-    // булевым значением React отсекает сам, лишних ререндеров не будет.
+
     let raf = 0;
     const schedule = () => {
       cancelAnimationFrame(raf);

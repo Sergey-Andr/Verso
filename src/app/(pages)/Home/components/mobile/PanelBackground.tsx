@@ -8,8 +8,6 @@ type PanelBackgroundProps = {
   stationaryContentY: MotionValue<number>;
   backgroundOverlayOpacity: MotionValue<number>;
   borderRadius: MotionValue<string>;
-  // Тень слоя приходит из useWeatherPanelAnimation и меняется одним коммитом
-  // в конце жеста, а не производится от прозрачности на каждом кадре.
   panelBoxShadow: MotionValue<string>;
 };
 
@@ -47,8 +45,6 @@ const PanelBackground = ({
           className="!fixed !inset-y-16 z-1"
         />
       </motion.div>
-      {/* Слой backdrop-filter: сам блюр не трогаем. boxShadow убран отсюда,
-          чтобы бинарный коммит тени не перерисовывал дорогой блюр-слой. */}
       <motion.div
         className={cx(
           "bg-violet/5 absolute inset-0 z-10 h-full w-full touch-none backdrop-blur-2xl",
@@ -57,8 +53,6 @@ const PanelBackground = ({
           borderRadius,
         }}
       />
-      {/* Верхний внутренний блик — отдельный тонкий слой без backdrop-filter.
-          Смена boxShadow при открытии/закрытии перерисовывает только его. */}
       <motion.div
         aria-hidden
         className="pointer-events-none absolute inset-0 z-10 h-full w-full"

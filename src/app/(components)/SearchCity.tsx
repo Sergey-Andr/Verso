@@ -102,10 +102,6 @@ const SearchCity = ({ isMobile = false }: { isMobile?: boolean }) => {
 
         const withSummary: PreparedCities = [];
         if (isMobile) {
-          // Запросы идут чанками с ограничением параллелизма. Promise.allSettled
-          // не даёт ошибке отдельного города пробросить исключение дальше по
-          // пути: неуспешные города просто не попадают в результат. Порядок
-          // сохраняется — чанки и элементы внутри них обрабатываются по порядку.
           const CHUNK = 4;
           for (let i = 0; i < base.length; i += CHUNK) {
             if (ac.signal.aborted) return;
@@ -137,7 +133,6 @@ const SearchCity = ({ isMobile = false }: { isMobile?: boolean }) => {
           }
           if (ac.signal.aborted) return;
 
-          // Ни один город не загрузился — показываем ошибку, а не пустой успех.
           if (!withSummary.length) {
             setState({
               kind: "error",
