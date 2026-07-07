@@ -197,12 +197,17 @@ html[data-display-fx] body {
     }
 }
 
+/* Пульсация ореола переведена с анимации filter drop-shadow на opacity.
+   Анимируемый drop-shadow заставлял перерастеризовывать слой каждый кадр
+   даже в видимом состоянии. Статичная тень растеризуется один раз и
+   переиспользуется композитором (в том числе при вращении sun-spin), а
+   «дыхание» глоу обеспечивает дешёвая композитная анимация opacity. */
 @keyframes sun-glow {
     0%, 100% {
-        filter: drop-shadow(0 0 8px rgba(255, 200, 80, 0.5));
+        opacity: 0.88;
     }
     50% {
-        filter: drop-shadow(0 0 20px rgba(255, 200, 80, 0.85));
+        opacity: 1;
     }
 }
 
@@ -213,6 +218,7 @@ html[data-display-fx] body {
 }
 
 .icon-sun {
+    filter: drop-shadow(0 0 12px rgba(255, 200, 80, 0.7));
     --icon-extra-anim: sun-glow 4s ease-in-out infinite, sun-spin 60s linear infinite;
 }
 
@@ -220,6 +226,13 @@ html[data-display-fx] body {
     animation: cloud-drift-x 20s ease-in-out infinite alternate,
     cloud-drift-y 14s ease-in-out infinite alternate,
     cloud-organic-transform 21s ease-in-out infinite alternate;
+}
+
+/* Сцена скрыта под полностью раскрытой панелью: бесконечные анимации
+   облаков и солнца ставятся на паузу, чтобы не тикать под перекрытием. */
+.scene-paused .cloud-drift,
+.scene-paused .cloud-back {
+    animation-play-state: paused;
 }
 
 @keyframes fade-in {

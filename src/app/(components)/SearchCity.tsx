@@ -102,19 +102,49 @@ const SearchCity = ({ isMobile = false }: { isMobile?: boolean }) => {
 
         const withSummary: PreparedCities = [];
         if (isMobile) {
-          for (const item of base) {
-            const res = await fetchDetailedSummary({
-              lat: item.lat,
-              lon: item.lon,
-              city: item.city,
+          // Запросы идут чанками с ограничением параллелизма. Promise.allSettled
+          // не даёт ошибке отдельного города пробросить исключение дальше по
+          // пути: неуспешные города просто не попадают в результат. Порядок
+          // сохраняется — чанки и элементы внутри них обрабатываются по порядку.
+          const CHUNK = 4;
+          for (let i = 0; i < base.length; i += CHUNK) {
+            if (ac.signal.aborted) return;
+            const slice = base.slice(i, i + CHUNK);
+            const results = await Promise.allSettled(
+              slice.map((item) =>
+                fetchDetailedSummary({
+                  lat: item.lat,
+                  lon: item.lon,
+                  city: item.city,
+                }),
+              ),
+            );
+            results.forEach((res, j) => {
+              if (res.status !== "fulfilled") {
+                console.error(
+                  `Summary failed for ${slice[j].city}:`,
+                  res.reason,
+                );
+                return;
+              }
+              withSummary.push({
+                ...res.value,
+                country: slice[j].country,
+                admin: slice[j].admin,
+                needTranslate: slice[j].needTranslate,
+              } as PreparedCity);
             });
+          }
+          if (ac.signal.aborted) return;
 
-            withSummary.push({
-              ...res,
-              country: item.country,
-              admin: item.admin,
-              needTranslate: item.needTranslate,
-            } as PreparedCity);
+          // Ни один город не загрузился — показываем ошибку, а не пустой успех.
+          if (!withSummary.length) {
+            setState({
+              kind: "error",
+              message: t("header.search_city.city_not_found"),
+            });
+            subscription({ key: REQUESTED_CITIES, value: { status: "error" } });
+            return;
           }
 
           setStoredData(REQUESTED_CITIES, withSummary);

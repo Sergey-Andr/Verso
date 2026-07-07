@@ -1,5 +1,5 @@
-import React, { memo, useRef } from "react";
-import { motion, MotionValue } from "framer-motion";
+import React, { memo, useRef, useState } from "react";
+import { motion, MotionValue, useMotionValueEvent } from "framer-motion";
 import Image from "next/image";
 import { WeatherForecastData } from "@/types/forecast";
 import { TFunction } from "i18next";
@@ -48,6 +48,20 @@ const MainWeatherDisplay = ({
 
   const cloudRef = useRef<HTMLImageElement>(null);
   const cityRef = useRef<HTMLHeadingElement>(null);
+
+  // Полностью раскрытая панель закрывает сцену непрозрачным оверлеем.
+  // В этот момент домик, облака, солнце и канвас осадков прячутся и ставятся
+  // на паузу, чтобы бесконечные анимации не жгли кадры под перекрытием.
+  // Гистерезис порогов защищает от дребезга на границе.
+  const [sceneHidden, setSceneHidden] = useState(false);
+  const sceneHiddenRef = useRef(false);
+  useMotionValueEvent(backgroundOverlayOpacity, "change", (v) => {
+    const next = sceneHiddenRef.current ? v > 0.95 : v > 0.98;
+    if (next !== sceneHiddenRef.current) {
+      sceneHiddenRef.current = next;
+      setSceneHidden(next);
+    }
+  });
 
   const { sun } = getDetailedIconName(weatherCode, isNight);
 
@@ -105,7 +119,10 @@ const MainWeatherDisplay = ({
           экране (fluid-размер вместо старого hidden от высоты).
           Размеры облаков — в % от квадратного контейнера, чтобы
           масштабироваться вместе с домиком */}
-      <div className="mobile-house">
+      <div
+        className={cx("mobile-house", sceneHidden && "scene-paused")}
+        style={{ visibility: sceneHidden ? "hidden" : undefined }}
+      >
         <Image
           src="/shared/house.mobile.webp"
           alt=""
@@ -119,6 +136,7 @@ const MainWeatherDisplay = ({
           precip={precip}
           emitterRef={cloudRef}
           className="-z-2"
+          paused={sceneHidden}
         />
         <Image
           ref={cloudRef}

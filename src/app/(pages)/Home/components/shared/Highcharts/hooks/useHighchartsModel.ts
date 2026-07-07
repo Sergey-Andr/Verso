@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { getStoredData } from "@/utils/store";
 import { ACTIVE_DAY, TIMESTAMP } from "@/app/(pages)/Home/constants/shared";
 import { useSubscription } from "@/providers/WebSocketProvider";
@@ -28,6 +28,7 @@ export const useHighchartsModel = ({
   setCurrentTime,
   timestamp,
   containerRef,
+  rootRef,
   setIsOpen,
   isMobile,
   forecast,
@@ -37,7 +38,29 @@ export const useHighchartsModel = ({
   city,
   currentTime,
 }) => {
+  const [canLoadChart, setCanLoadChart] = useState(false);
+
   useEffect(() => {
+    const el = rootRef?.current ?? containerRef.current;
+    if (typeof IntersectionObserver === "undefined" || !el) {
+      setCanLoadChart(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setCanLoadChart(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "200px 0px", threshold: 0 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!canLoadChart) return;
     let mounted = true;
 
     (async () => {
@@ -45,15 +68,17 @@ export const useHighchartsModel = ({
         const hcMod = await import("highcharts");
         const Highcharts = (hcMod as any).default ?? hcMod;
 
-        const accMod = await import("highcharts/modules/accessibility");
-        const initAccessibility = (accMod as any).default ?? accMod;
+        if (!isMobile) {
+          const accMod = await import("highcharts/modules/accessibility");
+          const initAccessibility = (accMod as any).default ?? accMod;
 
-        if (typeof initAccessibility === "function") {
-          initAccessibility(Highcharts);
-        } else {
-          console.warn(
-            "[Highcharts] accessibility module did not export a function; assuming side-effect registration.",
-          );
+          if (typeof initAccessibility === "function") {
+            initAccessibility(Highcharts);
+          } else {
+            console.warn(
+              "[Highcharts] accessibility module did not export a function; assuming side-effect registration.",
+            );
+          }
         }
 
         if (mounted) setHighchartsInst(Highcharts);
@@ -65,7 +90,7 @@ export const useHighchartsModel = ({
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [canLoadChart, isMobile]);
 
   useEffect(() => {
     const time = getStoredData(TIMESTAMP) ?? TIMESTAMP_24H;
@@ -169,25 +194,27 @@ export const useHighchartsModel = ({
     return isMobile ? values.filter((_, i) => i % 2 === 1) : values.slice();
   }, [isMobile, chosenMetric, forecast, selectedDay]);
 
-  const values = useMemo(
-    () => getSeriesSafe(forecast[selectedDay], chosenMetric),
-    [forecast, selectedDay, chosenMetric],
-  );
+  // JSON-LD описывает температурный ряд дня и не зависит от выбранной метрики.
+  // Пересобирается один раз при смене дня (а не на каждый рендер и не при
+  // переключении метрики). datePublished детерминирован по дате дня. Готовая
+  // строка кэшируется здесь, чтобы JSON.stringify не выполнялся в разметке на
+  // каждый рендер.
+  const jsonldString = useMemo(() => {
+    const day = forecast[selectedDay];
+    if (!day) return "";
 
-  const jsonld = useMemo(() => {
-    const label = highchartsMetrics[chosenMetric].label;
-    const unit = getMetricUnitText(chosenMetric, t);
-    const start = dayjs(forecast[selectedDay]?.date)
-      .startOf("day")
-      .toISOString();
-    const end = dayjs(forecast[selectedDay]?.date)
+    const label = highchartsMetrics.temperature.label;
+    const unit = getMetricUnitText("temperature", t);
+    const start = dayjs(day.date).startOf("day").toISOString();
+    const end = dayjs(day.date)
       .hour(23)
       .minute(0)
       .second(0)
       .millisecond(0)
       .toISOString();
+    const temperatureSeries = getSeriesSafe(day, "temperature");
 
-    return {
+    return JSON.stringify({
       "@context": "https://schema.org",
       "@type": "Dataset",
       name: t("highcharts.jsonld.name", {
@@ -202,13 +229,13 @@ export const useHighchartsModel = ({
         selectedDay: dayjs(selectedDay).format("DD MMMM YYYY"),
       }),
       creator: { "@type": "Organization", name: "Verso" },
-      datePublished: new Date().toISOString(),
+      datePublished: start,
       temporalCoverage: `${start}/${end}`,
       variableMeasured: label,
       measurementTechnique: t("highcharts.jsonld.measurementTechnique"),
       dataset: {
-        about: values.map((value: number, index: number) => {
-          const observationMoment = dayjs(forecast[selectedDay].date)
+        about: temperatureSeries.map((value: number, index: number) => {
+          const observationMoment = dayjs(day.date)
             .hour(index)
             .minute(0)
             .second(0)
@@ -222,8 +249,8 @@ export const useHighchartsModel = ({
           };
         }),
       },
-    };
-  }, [chosenMetric, city, selectedDay, highchartsMetrics, forecast, t]);
+    });
+  }, [city, selectedDay, forecast, highchartsMetrics, t]);
 
-  return { highchartsMetrics, jsonld, hours, seriesData, overlaySeries };
+  return { highchartsMetrics, jsonldString, hours, seriesData, overlaySeries };
 };

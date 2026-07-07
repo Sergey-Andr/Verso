@@ -7,6 +7,7 @@ import { MOMENT_FORMAT } from "@/constants";
 import dayjs from "@/utils/dayjs";
 import { WeatherPageProps } from "@/app/(pages)/Home/types";
 import { useWeatherPanelAnimation } from "@/app/(pages)/Home/hooks/useWeatherPanelAnimation";
+import { usePresence } from "@/app/(pages)/Home/hooks/usePresence";
 import PanelBackground from "@/app/(pages)/Home/components/mobile/PanelBackground";
 import {
   HandleCitySearchBtn,
@@ -68,6 +69,12 @@ const WeatherPageMobile = ({
 }: Omit<WeatherPageProps, "country">) => {
   const [isCitySearchOpen, setIsCitySearchOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  // Закрытые модалки полностью отсутствуют в DOM: их полноэкранные деревья
+  // с will-change и blur-слоями не держат композитные слои в GPU-памяти.
+  // usePresence монтирует узел на кадр раньше включения видимости, поэтому
+  // CSS-переход появления сохраняется.
+  const citySearchPresence = usePresence(isCitySearchOpen);
+  const settingsPresence = usePresence(isSettingsOpen);
   const [activeDay, setActiveDay] = useState(dayjs().format(MOMENT_FORMAT));
   const currentHour = dayjs().hour();
   const { t, i18n } = useTranslation();
@@ -99,6 +106,7 @@ const WeatherPageMobile = ({
     borderRadius,
     height,
     y,
+    panelBoxShadow,
   } = useWeatherPanelAnimation();
 
   useEffect(() => {
@@ -190,10 +198,10 @@ const WeatherPageMobile = ({
               }}
             >
               <PanelBackground
-                mainWeatherOpacity={mainWeatherOpacity}
                 stationaryContentY={stationaryContentY}
                 backgroundOverlayOpacity={backgroundOverlayOpacity}
                 borderRadius={borderRadius}
+                panelBoxShadow={panelBoxShadow}
               />
               <button
                 type="button"

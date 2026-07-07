@@ -33,6 +33,7 @@ const DayHighchartsMetrics = ({
   isInitialized = true,
 }: DayHighchartsMetricsProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const listButtonRef = useRef<HTMLButtonElement>(null);
   const { t } = useTranslation();
 
@@ -90,7 +91,7 @@ const DayHighchartsMetrics = ({
     [activeSegment, daySegments],
   );
 
-  const { highchartsMetrics, jsonld, hours, seriesData, overlaySeries } =
+  const { highchartsMetrics, jsonldString, hours, seriesData, overlaySeries } =
     useHighchartsModel({
       setHighchartsInst,
       setTimestamp,
@@ -98,6 +99,7 @@ const DayHighchartsMetrics = ({
       setCurrentTime,
       timestamp,
       containerRef,
+      rootRef,
       setIsOpen,
       isMobile,
       forecast,
@@ -134,10 +136,8 @@ const DayHighchartsMetrics = ({
     highlightRange,
   ]);
 
-  const chartKey = `${selectedDay}-${chosenMetric}-${timestamp}-${isMobile}`;
-
   return (
-    <div className="relative isolate z-60">
+    <div className="relative isolate z-60" ref={rootRef}>
       <WeatherTimeline
         segments={daySegments}
         activeIndex={activeSegment}
@@ -237,15 +237,26 @@ const DayHighchartsMetrics = ({
 
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonld) }}
+        dangerouslySetInnerHTML={{ __html: jsonldString }}
       />
 
       <div className="relative z-50 h-fit w-full touch-none">
-        {isInitialized && HighchartsInst && (
+        {isInitialized && HighchartsInst ? (
+          // Без key: смена дня/метрики/формата обновляет опции на живом
+          // инстансе (chart.update), а не уничтожает и строит чарт заново.
+          // updateArgs: redraw, oneToOne (корректная замена серий) и animation
+          // true — высоты столбцов морфятся при смене метрики, а не меняются
+          // мгновенно.
           <HighchartsReact
-            key={chartKey}
             highcharts={HighchartsInst}
             options={chartOptions}
+            updateArgs={[true, true, true]}
+          />
+        ) : (
+          <div
+            aria-hidden
+            style={{ height: isMobile ? 228 : 285 }}
+            className="w-full"
           />
         )}
 

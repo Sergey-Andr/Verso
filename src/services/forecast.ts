@@ -9,12 +9,16 @@ const weatherFnGeneral = ({ lon, lat }: ForecastProps, init?: RequestInit) => {
     daily:
       "weather_code,uv_index_max,wind_direction_10m_dominant,wind_speed_10m_max,temperature_2m_mean,relative_humidity_2m_mean,precipitation_probability_mean,precipitation_sum,precipitation_hours,sunshine_duration,daylight_duration",
     hourly:
-      "shortwave_radiation,diffuse_radiation,direct_radiation,temperature_2m,cloud_cover_low,cloud_cover_mid,cloud_cover_high,direct_normal_irradiance_instant,apparent_temperature,dew_point_2m,relative_humidity_2m,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility,uv_index,cloud_cover,is_day,weather_code",
+      "temperature_2m,cloud_cover_low,cloud_cover_mid,cloud_cover_high,apparent_temperature,dew_point_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility,uv_index,cloud_cover,is_day,weather_code",
     timezone: "auto",
     past_days: "1",
   });
   return fetch(`https://api.open-meteo.com/v1/forecast?${p.toString()}`, {
     method: "GET",
+    // Кэш по URL (координаты входят в URL) на 15 минут: SSR перестаёт бить в
+    // API на каждый запрос страницы, TTFB падает. На таком окне данные погоды
+    // практически не меняются. При переданном signal запрос остаётся живым.
+    next: { revalidate: 900 },
     ...init,
   });
 };
@@ -31,7 +35,7 @@ const weatherFnAir = ({ lon, lat }: ForecastProps, init?: RequestInit) => {
   });
   return fetch(
     `https://air-quality-api.open-meteo.com/v1/air-quality?${p.toString()}`,
-    { method: "GET", ...init },
+    { method: "GET", next: { revalidate: 900 }, ...init },
   );
 };
 
@@ -253,8 +257,7 @@ export const fetchDetailedSummary = async ({ lat, lon, city }) => {
     longitude: String(lon),
     daily:
       "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_mean,wind_speed_10m_max",
-    hourly:
-      "temperature_2m,cloud_cover_low,shortwave_radiation,diffuse_radiation,cloud_cover_mid,cloud_cover_high,direct_normal_irradiance_instant,cloud_cover",
+    hourly: "temperature_2m",
     current: "is_day",
     timezone: "auto",
     forecast_days: "1",

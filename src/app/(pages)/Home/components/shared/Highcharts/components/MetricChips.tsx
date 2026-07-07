@@ -27,9 +27,19 @@ const MetricChips = ({ metrics, chosen, onSelect }: Props) => {
 
   useEffect(() => {
     updateArrows();
-    const onResize = () => updateArrows();
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
+    // Серия resize при скрытии адресной строки схлопывается в одно измерение
+    // на кадр: updateArrows читает layout (scrollWidth/clientWidth), поэтому
+    // без коалесинга каждый resize давал бы принудительный рефлоу.
+    let raf = 0;
+    const onResize = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(updateArrows);
+    };
+    window.addEventListener("resize", onResize, { passive: true });
+    return () => {
+      window.removeEventListener("resize", onResize);
+      cancelAnimationFrame(raf);
+    };
   }, []);
 
   useEffect(() => {

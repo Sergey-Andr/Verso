@@ -28,6 +28,35 @@ const readSafeAreaTop = (): number => {
   return cachedSafeTop;
 };
 
+// Скрытие адресной строки на мобильных генерирует серию событий resize у
+// window и visualViewport. Пересчёт метрик панели выполняется один раз после
+// того, как вьюпорт устоялся.
+const RESIZE_DEBOUNCE_MS = 150;
+
+// Бинарные стили панели для закрытого и открытого состояний. Пишутся одним
+// коммитом в момент фиксации состояния (конец жеста, toggle, ресайз), а не
+// производятся от panelY на каждом кадре: смена display, overflow и height
+// вызывает layout, а borderRadius и boxShadow — перерисовку полноэкранного
+// слоя с backdrop-filter. Сами blur и фильтры не изменяются.
+const PANEL_VISUALS = {
+  open: {
+    mainWeatherDisplay: "none",
+    panelHeaderDisplay: "flex",
+    overflowY: "scroll",
+    height: "48px",
+    y: "16px",
+    boxShadow: "inset 0px 5px 5px -4px #FFFFFF33",
+  },
+  closed: {
+    mainWeatherDisplay: "inline-flex",
+    panelHeaderDisplay: "none",
+    overflowY: "hidden",
+    height: "24px",
+    y: "64px",
+    boxShadow: "inset 0px 5px 5px -4px #ffffff",
+  },
+} as const;
+
 const animationInitialization = ({
   panelY,
   initialY,
@@ -57,17 +86,7 @@ const animationInitialization = ({
     isInitialized && !isHorizontal ? [1, 0] : [1, 1],
   );
 
-  const mainWeatherDisplay = useTransform(
-    mainWeatherOpacity,
-    [1, 0],
-    ["inline-flex", "none"],
-  );
   const panelHeaderOpacity = useTransform(mainWeatherOpacity, [1, 0], [0, 1]);
-  const panelHeaderDisplay = useTransform(
-    mainWeatherOpacity,
-    [1, 0],
-    ["none", "flex"],
-  );
 
   const followerY = useSpring(panelY, {
     stiffness: 260,
@@ -84,18 +103,19 @@ const animationInitialization = ({
     isInitialized ? clamp(v, -10, 10) : 0,
   );
 
-  const overflowY = useTransform(mainWeatherOpacity, (latestState) =>
-    latestState * 100 < 5 ? "scroll" : "hidden",
+  // Бинарные значения состояния панели: обновляются через commitPanelVisuals
+  // в конце жеста, а не на каждом кадре от panelY.
+  const mainWeatherDisplay = useMotionValue<string>(
+    PANEL_VISUALS.closed.mainWeatherDisplay,
   );
-  const borderRadius = useTransform(mainWeatherOpacity, (latestState) =>
-    latestState * 100 < 5 ? "0px" : isHorizontal ? "0px" : "32px",
+  const panelHeaderDisplay = useMotionValue<string>(
+    PANEL_VISUALS.closed.panelHeaderDisplay,
   );
-  const height = useTransform(mainWeatherOpacity, (latestState) =>
-    latestState * 100 < 5 ? "48px" : "24px",
-  );
-  const y = useTransform(mainWeatherOpacity, (latestState) =>
-    latestState * 100 < 5 ? "16px" : "64px",
-  );
+  const overflowY = useMotionValue<string>(PANEL_VISUALS.closed.overflowY);
+  const borderRadius = useMotionValue<string>(isHorizontal ? "0px" : "32px");
+  const height = useMotionValue<string>(PANEL_VISUALS.closed.height);
+  const y = useMotionValue<string>(PANEL_VISUALS.closed.y);
+  const panelBoxShadow = useMotionValue<string>(PANEL_VISUALS.closed.boxShadow);
 
   return {
     stationaryContentY,
@@ -109,6 +129,7 @@ const animationInitialization = ({
     borderRadius,
     height,
     y,
+    panelBoxShadow,
   };
 };
 
@@ -134,41 +155,89 @@ export const useWeatherPanelAnimation = () => {
     isHorizontal,
   });
 
+  const commitPanelVisuals = (open: boolean, horizontal: boolean) => {
+    const v = open ? PANEL_VISUALS.open : PANEL_VISUALS.closed;
+    animationValues.mainWeatherDisplay.set(v.mainWeatherDisplay);
+    animationValues.panelHeaderDisplay.set(v.panelHeaderDisplay);
+    animationValues.overflowY.set(v.overflowY);
+    animationValues.height.set(v.height);
+    animationValues.y.set(v.y);
+    animationValues.panelBoxShadow.set(v.boxShadow);
+    animationValues.borderRadius.set(open || horizontal ? "0px" : "32px");
+  };
+
   useLayoutEffect(() => {
-    const check = () => {
+    let resizeTimer: number | null = null;
+    const prev: { m: PanelMetrics | null; initialY: number | null } = {
+      m: null,
+      initialY: null,
+    };
+
+    const check = (isFirst: boolean) => {
       const vv = window.visualViewport;
       const innerHeight = vv?.height ?? window.innerHeight;
       const innerWidth = vv?.width ?? window.innerWidth;
 
       const m = getPanelMetrics(innerHeight, innerWidth, readSafeAreaTop());
+      const calcInitialY =
+        innerHeight - (m.isHorizontal ? m.visibleShort : m.visible);
+
+      // Ничего не изменилось — ни setState, ни снапа панели.
+      const p = prev.m;
+      if (
+        p &&
+        p.isHorizontal === m.isHorizontal &&
+        p.pullUp === m.pullUp &&
+        p.visible === m.visible &&
+        p.visibleShort === m.visibleShort &&
+        prev.initialY === calcInitialY
+      ) {
+        return;
+      }
+      const horizontalChanged = !p || p.isHorizontal !== m.isHorizontal;
+      prev.m = m;
+      prev.initialY = calcInitialY;
+
       setMetrics(m);
 
       const root = document.documentElement;
       root.style.setProperty("--pull-up", `${m.pullUp}px`);
       root.style.setProperty("--panel-visible", `${m.visible}px`);
 
-      const calcInitialY =
-        innerHeight - (m.isHorizontal ? m.visibleShort : m.visible);
+      // Сброс прокрутки только при смене ориентации, а не на каждое движение
+      // адресной строки.
+      if (!m.isHorizontal && horizontalChanged && scrollRef.current) {
+        scrollRef.current.scrollTop = 0;
+      }
 
-      if (!m.isHorizontal && scrollRef.current) scrollRef.current.scrollTop = 0;
       setInitialY(calcInitialY);
-      panelY.set(m.isHorizontal ? m.pullUp : calcInitialY);
-      setPanelOpen(
-        !m.isHorizontal &&
-          m.pullUp < calcInitialY &&
-          panelY.get() <= (m.pullUp + calcInitialY) / 2,
+
+      // Открытое состояние переживает ресайз: панель не схлопывается от
+      // движения адресной строки.
+      const nextOpen = !m.isHorizontal && !isFirst && openRef.current;
+      openRef.current = nextOpen;
+      setPanelOpen(nextOpen);
+      panelY.set(
+        m.isHorizontal ? m.pullUp : nextOpen ? m.pullUp : calcInitialY,
       );
+      commitPanelVisuals(nextOpen, m.isHorizontal);
     };
 
-    check();
-    const onResize = () => check();
+    check(true);
+
+    const onResize = () => {
+      if (resizeTimer !== null) window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        resizeTimer = null;
+        check(false);
+      }, RESIZE_DEBOUNCE_MS);
+    };
     window.addEventListener("resize", onResize, { passive: true });
     window.visualViewport?.addEventListener("resize", onResize, {
       passive: true,
     });
-
-    const ro = new ResizeObserver(onResize);
-    ro.observe(document.documentElement);
+    // ResizeObserver на documentElement удалён: он дублировал события resize
+    // и дополнительно срабатывал на любое изменение высоты контента.
 
     const idle = (cb: () => void) =>
       (window.requestIdleCallback || ((fn: any) => setTimeout(fn, 0)))(cb);
@@ -177,7 +246,7 @@ export const useWeatherPanelAnimation = () => {
     return () => {
       window.removeEventListener("resize", onResize);
       window.visualViewport?.removeEventListener("resize", onResize);
-      ro.disconnect();
+      if (resizeTimer !== null) window.clearTimeout(resizeTimer);
       (window.cancelIdleCallback || clearTimeout)(idleId as number);
     };
   }, []);
@@ -199,7 +268,9 @@ export const useWeatherPanelAnimation = () => {
         ? initialY * 0.15
         : initialY * 0.85;
 
-    animate(panelY, panelY.get() < threshold ? pullUp : initialY, {
+    const willOpen = panelY.get() < threshold;
+    commitPanelVisuals(willOpen, isHorizontal);
+    animate(panelY, willOpen ? pullUp : initialY, {
       type: "spring",
       bounce: 0.2,
       duration: 0.4,
@@ -208,8 +279,13 @@ export const useWeatherPanelAnimation = () => {
 
   const togglePanel = () => {
     if (initialY == null) return;
-    const target = panelOpen ? initialY : pullUp;
-    animate(panelY, target, { type: "spring", bounce: 0.2, duration: 0.4 });
+    const willOpen = !panelOpen;
+    commitPanelVisuals(willOpen, isHorizontal);
+    animate(panelY, willOpen ? pullUp : initialY, {
+      type: "spring",
+      bounce: 0.2,
+      duration: 0.4,
+    });
   };
 
   const startDrag = (e) => {

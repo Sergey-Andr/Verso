@@ -8,7 +8,7 @@ type useBuildForecastPanelModelParams = {
   setContentWidth: Dispatch<SetStateAction<number | null>>;
   panelRef: RefObject<HTMLElement>;
   t: TFunction;
-  mainWeatherOpacity: MotionValue<number>;
+  mainWeatherDisplay: MotionValue<string>;
   weather: WeatherForecastData;
   contentWidth: number;
 };
@@ -17,30 +17,48 @@ export const useBuildForecastPanelModel = ({
   setContentWidth,
   panelRef,
   t,
-  mainWeatherOpacity,
+  mainWeatherDisplay,
   weather,
   contentWidth,
 }: useBuildForecastPanelModelParams) => {
   useEffect(() => {
-    if (panelRef.current) {
-      const rect = panelRef.current.getBoundingClientRect();
-      setContentWidth(rect.width);
-    } else {
-      setContentWidth(window.innerWidth);
-    }
+    // Ширина панели дедуплицируется по значению. Скрытие адресной строки на
+    // Android шлёт серию resize, но меняется высота, а не ширина, поэтому
+    // setContentWidth (и вызванный им ререндер панели посреди жеста) не
+    // срабатывает вхолостую. Оконный resize вдобавок дебаунсится.
+    let last = -1;
+    let timer: number | null = null;
+
+    const commit = (w: number) => {
+      const rounded = Math.round(w);
+      if (rounded === last) return;
+      last = rounded;
+      setContentWidth(rounded);
+    };
+
+    const measure = () => {
+      const el = panelRef.current;
+      commit(el ? el.getBoundingClientRect().width : window.innerWidth);
+    };
+
+    measure();
 
     const ro = new ResizeObserver((entries) => {
       const w = entries[0]?.contentRect.width;
-      setContentWidth(typeof w === "number" ? w : null);
+      if (typeof w === "number") commit(w);
     });
     if (panelRef.current) ro.observe(panelRef.current);
 
-    const onResize = () => setContentWidth(window.innerWidth);
-    window.addEventListener("resize", onResize);
+    const onResize = () => {
+      if (timer !== null) window.clearTimeout(timer);
+      timer = window.setTimeout(measure, 150);
+    };
+    window.addEventListener("resize", onResize, { passive: true });
 
     return () => {
       ro.disconnect();
       window.removeEventListener("resize", onResize);
+      if (timer !== null) window.clearTimeout(timer);
     };
   }, [panelRef, setContentWidth]);
 
@@ -72,8 +90,11 @@ export const useBuildForecastPanelModel = ({
     return t("panel.wind_direction.north_west");
   }
 
-  const marginBottom = useTransform(mainWeatherOpacity, (latest: number) =>
-    latest * 100 < 5 ? 0 : 16,
+  // Отступ меняется вместе с бинарным состоянием панели (коммит в конце
+  // жеста), а не от прозрачности на каждом кадре: смена margin вызывает
+  // layout контента панели.
+  const marginBottom = useTransform(mainWeatherDisplay, (display: string) =>
+    display === "none" ? 0 : 16,
   );
 
   const currentHour = dayjs().hour();

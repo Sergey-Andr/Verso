@@ -1,17 +1,26 @@
-import React, {memo, RefObject, Suspense, useMemo, useRef, useState,} from "react";
-import {motion, MotionValue} from "framer-motion";
-import {WeatherForecastData} from "@/types/forecast";
-import {useTranslation} from "react-i18next";
+import React, {
+  memo,
+  RefObject,
+  Suspense,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { motion, MotionValue } from "framer-motion";
+import { WeatherForecastData } from "@/types/forecast";
+import { useTranslation } from "react-i18next";
 import Image from "next/image";
-import {useSubscription} from "@/providers/WebSocketProvider";
-import {CHOSEN_METRIC} from "@/app/(pages)/Home/constants/shared";
-import {formatChartValue, getMetricLabel, METRICS_REGISTRY, MetricSelection,} from "@/metrics/registry";
+import { useSubscription } from "@/providers/WebSocketProvider";
+import { CHOSEN_METRIC } from "@/app/(pages)/Home/constants/shared";
 import {
-    useBuildForecastPanelModel
-} from "@/app/(pages)/Home/components/mobile/WeeklyForecastPanel/hooks/useBuildForecastPanelModel";
+  formatChartValue,
+  getMetricLabel,
+  METRICS_REGISTRY,
+  MetricSelection,
+} from "@/metrics/registry";
+import { useBuildForecastPanelModel } from "@/app/(pages)/Home/components/mobile/WeeklyForecastPanel/hooks/useBuildForecastPanelModel";
 import WeeklySlider from "@/app/(pages)/Home/components/mobile/WeeklyForecastPanel/components/WeeklySlider";
-import WeeklyForecastStatic
-    from "@/app/(pages)/Home/components/mobile/WeeklyForecastPanel/components/WeeklyForecastStatic";
+import WeeklyForecastStatic from "@/app/(pages)/Home/components/mobile/WeeklyForecastPanel/components/WeeklyForecastStatic";
 
 type WeeklyForecastPanelProps = {
   weather: WeatherForecastData;
@@ -43,7 +52,7 @@ const WeeklyForecastPanel = ({
     days,
     useSwiper,
   } = useBuildForecastPanelModel({
-    mainWeatherOpacity,
+    mainWeatherDisplay,
     panelRef,
     t,
     setContentWidth,

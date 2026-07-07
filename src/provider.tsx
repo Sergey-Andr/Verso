@@ -26,12 +26,11 @@ const Provider = ({
 
   return (
     <I18nProvider locale={locale} resources={resources}>
-      <DisplayFxProvider>
-        <PWAInstallProvider>{pageContent}</PWAInstallProvider>
-      </DisplayFxProvider>
+      {/*<DisplayFxProvider>*/}
+      <PWAInstallProvider>{pageContent}</PWAInstallProvider>
+      {/*</DisplayFxProvider>*/}
     </I18nProvider>
   );
 };
 
 export default Provider;
-

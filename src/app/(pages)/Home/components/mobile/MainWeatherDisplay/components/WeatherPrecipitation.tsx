@@ -17,6 +17,10 @@ type Props = {
   emitterYFactor?: number;
   emitterInset?: number;
   className?: string;
+  // Внешняя пауза: сцена перекрыта непрозрачной панелью, цикл кадров
+  // останавливается. IntersectionObserver этот случай не ловит — канвас
+  // геометрически остаётся во вьюпорте.
+  paused?: boolean;
 };
 
 type Kind = "rain" | "snow" | "hail";
@@ -131,9 +135,16 @@ const WeatherPrecipitation = ({
   emitterYFactor = 0.62,
   emitterInset = 0.18,
   className = "",
+  paused = false,
 }: Props) => {
   const { rain = 0, snow = 0, hail = 0, lightning = 0, fog = 0 } = precip;
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  // Пауза читается через ref, чтобы не перезапускать основной эффект
+  // (перезапуск пересоздаёт частицы и оверлей вспышки).
+  const pausedRef = useRef(paused);
+  const controlsRef = useRef<{ start: () => void; stop: () => void } | null>(
+    null,
+  );
 
   useEffect(() => {
     if (!rain && !snow && !hail && !lightning && !fog) return;
@@ -416,6 +427,7 @@ const WeatherPrecipitation = ({
     };
 
     const start = () => {
+      if (pausedRef.current) return;
       if (reduce) {
         staticFrame();
         return;
@@ -431,6 +443,8 @@ const WeatherPrecipitation = ({
       running = false;
       cancelAnimationFrame(raf);
     };
+
+    controlsRef.current = { start, stop };
 
     resize();
 
@@ -458,9 +472,12 @@ const WeatherPrecipitation = ({
 
     return () => {
       stop();
+      controlsRef.current = null;
       ro.disconnect();
       io.disconnect();
       document.removeEventListener("visibilitychange", onVis);
+      // Оверлей вспышки создаётся эффектом и должен удаляться вместе с ним.
+      flashOverlay.remove();
     };
   }, [
     rain,
@@ -472,6 +489,12 @@ const WeatherPrecipitation = ({
     emitterYFactor,
     emitterInset,
   ]);
+
+  useEffect(() => {
+    pausedRef.current = paused;
+    if (paused) controlsRef.current?.stop();
+    else controlsRef.current?.start();
+  }, [paused]);
 
   if (!rain && !snow && !hail && !lightning && !fog) return null;
 

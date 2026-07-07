@@ -1,27 +1,24 @@
 import React, { memo } from "react";
 import cx from "clsx";
-import { motion, MotionValue, useTransform } from "framer-motion";
+import { motion, MotionValue } from "framer-motion";
 import Image from "next/image";
 import { BLURED_NIGHT_SKY_MOBILE } from "@/constants";
 
 type PanelBackgroundProps = {
-  mainWeatherOpacity: MotionValue<number>;
   stationaryContentY: MotionValue<number>;
   backgroundOverlayOpacity: MotionValue<number>;
   borderRadius: MotionValue<string>;
+  // Тень слоя приходит из useWeatherPanelAnimation и меняется одним коммитом
+  // в конце жеста, а не производится от прозрачности на каждом кадре.
+  panelBoxShadow: MotionValue<string>;
 };
 
 const PanelBackground = ({
-  mainWeatherOpacity,
   stationaryContentY,
   backgroundOverlayOpacity,
   borderRadius,
+  panelBoxShadow,
 }: PanelBackgroundProps) => {
-  const boxShadow = useTransform(mainWeatherOpacity, (latestState: number) =>
-    latestState * 100 < 5
-      ? "inset 0px 5px 5px -4px #FFFFFF33"
-      : "inset 0px 5px 5px -4px #ffffff",
-  );
   return (
     <>
       <motion.div
@@ -50,13 +47,24 @@ const PanelBackground = ({
           className="!fixed !inset-y-16 z-1"
         />
       </motion.div>
+      {/* Слой backdrop-filter: сам блюр не трогаем. boxShadow убран отсюда,
+          чтобы бинарный коммит тени не перерисовывал дорогой блюр-слой. */}
       <motion.div
         className={cx(
           "bg-violet/5 absolute inset-0 z-10 h-full w-full touch-none backdrop-blur-2xl",
         )}
         style={{
           borderRadius,
-          boxShadow,
+        }}
+      />
+      {/* Верхний внутренний блик — отдельный тонкий слой без backdrop-filter.
+          Смена boxShadow при открытии/закрытии перерисовывает только его. */}
+      <motion.div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 z-10 h-full w-full"
+        style={{
+          borderRadius,
+          boxShadow: panelBoxShadow,
         }}
       />
       <motion.div

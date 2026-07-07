@@ -61,7 +61,7 @@ export const options = ({
       backgroundColor: "transparent",
     },
     accessibility: {
-      enabled: true,
+      enabled: !isMobile,
       point: {
         valueDescriptionFormat: "{xDescription}, значення: {value}{unit}",
       },
