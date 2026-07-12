@@ -108,7 +108,7 @@ export default async function RootLayout({
             <div
               id="main-wrapper"
               className={cx(
-                `fixed isolate flex h-[1080px] w-[1920px] flex-col overflow-hidden p-16 font-[inter] antialiased`,
+                `fixed isolate flex h-[1080px] w-[1920px] flex-col overflow-hidden py-10 pr-10 pl-[21.25rem] font-[inter] antialiased`,
               )}
             >
               <Image

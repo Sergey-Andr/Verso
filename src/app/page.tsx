@@ -5,7 +5,6 @@ import { fetchForecast } from "@/services/forecast";
 import { WeatherForecastData } from "@/types/forecast";
 import WeatherPageMobile from "@/app/(pages)/Home/page.mobile";
 import WeatherPage from "@/app/(pages)/Home/page.desktop";
-import HomeDesktopFooter from "@/app/(components)/HomeDesktopFooter";
 import CityLabelSync from "@/app/(components)/CityLabelSync";
 
 type Geo = {
@@ -78,7 +77,6 @@ export default async function Page() {
         city={city}
         isFirstEnter={isFirstEnter}
       />
-      <HomeDesktopFooter />
     </>
   );
 }

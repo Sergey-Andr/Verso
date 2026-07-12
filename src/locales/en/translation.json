@@ -101,6 +101,16 @@
   "footer": {
     "label": "Weather in other cities of Ukraine"
   },
+  "sidebar": {
+    "my_cities": "My cities",
+    "add_city": "Add city",
+    "city_added": "City is already in the list",
+    "show_more": "Show {{count}} more",
+    "collapse": "Collapse",
+    "remove_city": "Remove from list",
+    "settings": "Settings",
+    "empty_my_cities": "Add a city to keep it at hand"
+  },
   "header": {
     "search_city": {
       "placeholder": "Find your city",

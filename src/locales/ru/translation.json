@@ -101,6 +101,16 @@
   "footer": {
     "label": "Погода в других городах Украины"
   },
+  "sidebar": {
+    "my_cities": "Мои города",
+    "add_city": "Добавить город",
+    "city_added": "Город уже в списке",
+    "show_more": "Показать ещё {{count}}",
+    "collapse": "Свернуть",
+    "remove_city": "Убрать из списка",
+    "settings": "Настройки",
+    "empty_my_cities": "Добавьте город, чтобы он всегда был под рукой"
+  },
   "header": {
     "search_city": {
       "placeholder": "Найдите ваш город",

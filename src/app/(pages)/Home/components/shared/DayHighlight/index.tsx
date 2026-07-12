@@ -38,6 +38,8 @@ type Props = {
   forecast: WeatherForecastData;
   currentDay: string;
   isMobile?: boolean;
+  /* narrow — компактная сетка 2 колонки для правой колонки десктопной сетки */
+  variant?: "wide" | "narrow";
 };
 
 const toInt = (n: number | string | undefined | null) =>
@@ -65,7 +67,13 @@ const gridVariants = {
   show: { transition: { staggerChildren: 0.05 } },
 };
 
-const DayHighlight = ({ forecast, currentDay, isMobile = false }: Props) => {
+const DayHighlight = ({
+  forecast,
+  currentDay,
+  isMobile = false,
+  variant = "wide",
+}: Props) => {
+  const isNarrow = variant === "narrow";
   const { t, i18n } = useTranslation();
   const [activeDay, setActiveDay] = useState(currentDay);
   const [selected, setSelected] = useState<MetricSelection>("overview");
@@ -282,10 +290,14 @@ const DayHighlight = ({ forecast, currentDay, isMobile = false }: Props) => {
             isOverview
               ? isMobile
                 ? "h-fit auto-rows-[148px] grid-cols-[repeat(2,calc(50%-0.5rem))] gap-4"
-                : "h-[calc(100%-3rem)] grid-cols-[208px_208px_288px] grid-rows-2 gap-6"
+                : isNarrow
+                  ? "h-fit auto-rows-[126px] grid-cols-2 gap-4"
+                  : "h-[calc(100%-3rem)] grid-cols-[208px_208px_288px] grid-rows-2 gap-6"
               : isMobile
                 ? "h-fit auto-rows-[148px] grid-cols-[repeat(2,calc(50%-0.5rem))] gap-4"
-                : `h-fit auto-rows-[134px] grid-cols-[208px_208px_288px] gap-6 ${selected === "cloudCover" && !isMobile && "!auto-rows-[100px]"}`,
+                : isNarrow
+                  ? `h-fit auto-rows-[122px] grid-cols-2 gap-4 ${selected === "cloudCover" && "!auto-rows-[96px]"}`
+                  : `h-fit auto-rows-[134px] grid-cols-[208px_208px_288px] gap-6 ${selected === "cloudCover" && !isMobile && "!auto-rows-[100px]"}`,
           )}
           style={{ contentVisibility: "auto" }}
         >
@@ -468,6 +480,7 @@ const DayHighlight = ({ forecast, currentDay, isMobile = false }: Props) => {
               <MetricCard
                 onClick={() => select("uvIndex")}
                 selectLabel={getMetricLabel("uvIndex", t)}
+                className={isNarrow ? "col-span-2" : undefined}
               >
                 <CardLabel
                   className="mb-2"
