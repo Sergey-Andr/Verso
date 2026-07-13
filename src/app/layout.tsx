@@ -1,6 +1,5 @@
 import Image from "next/image";
 import React, { ReactNode } from "react";
-import ScreenScalar from "@/app/(pages)/Home/components/desktop/ScreenScalar";
 import "./globals.css";
 import { cookies, headers } from "next/headers";
 import { useTranslation } from "@/../i18n.server";
@@ -10,15 +9,13 @@ import uk from "@/locales/uk/translation.json";
 import ru from "@/locales/ru/translation.json";
 import en from "@/locales/en/translation.json";
 import Provider from "@/provider";
+import DesktopSky from "@/app/(components)/DesktopSky";
 import { ResourcesOptions } from "@/types/i18n";
 import cx from "clsx";
 import Script from "next/script";
 import { Inter } from "next/font/google";
-import {
-  BLURED_NIGHT_SKY,
-  BLURED_NIGHT_SKY_MOBILE,
-  USER_AGENT,
-} from "@/constants";
+import { BLURED_NIGHT_SKY_MOBILE, USER_AGENT } from "@/constants";
+import Header from "@/app/(Header)";
 
 const inter = Inter({
   subsets: ["latin", "cyrillic"],
@@ -75,7 +72,10 @@ export default async function RootLayout({
     <html
       lang={lng}
       dir="ltr"
-      className={cx("main-content h-full w-full", inter.variable)}
+      className={cx(
+        "main-content h-full w-full [scrollbar-color:rgba(179,151,253,.3)_rgba(12,9,32,.9)] [scrollbar-width:thin]",
+        inter.variable,
+      )}
       style={{ paddingBottom: "env(safe-area-inset-bottom, 24px)" }}
     >
       <head>
@@ -108,35 +108,19 @@ export default async function RootLayout({
             <div
               id="main-wrapper"
               className={cx(
-                `fixed isolate flex h-[1080px] w-[1920px] flex-col overflow-hidden py-10 pr-10 pl-[21.25rem] font-[inter] antialiased`,
+                `relative isolate flex h-fit min-h-dvh w-full flex-col items-center px-4 py-6 font-[inter] antialiased [scrollbar-color:rgba(179,151,253,.3)_transparent] [scrollbar-width:thin] sm:px-6 lg:py-8 lg:pr-8 lg:pl-[19.5rem] 2xl:py-10 2xl:pr-10 2xl:pl-[21.25rem]`,
               )}
             >
-              <Image
-                className="bg-soft-purple absolute top-0 left-0 -z-2 h-[115.75rem] w-[267.875rem] max-w-none -translate-x-2/12 -translate-y-1/3 opacity-10"
-                src="/background/bg-filter.svg"
-                alt=""
-                width={4286}
-                height={1852}
-                priority
-              />
-              <Image
-                className="absolute top-0 left-0 -z-3 h-full w-full object-cover contrast-115"
-                src="/background/v1.jpg"
-                alt=""
-                fill
-                priority
-                placeholder="blur"
-                blurDataURL={BLURED_NIGHT_SKY}
-              />
+              <DesktopSky />
               <Provider
                 locale={lng}
                 resources={resources}
                 deviceType={deviceType}
               >
+                <Header />
                 {children}
               </Provider>
             </div>
-            <ScreenScalar />
             <Script id="force-manifest" strategy="beforeInteractive">
               {`
               (function(){

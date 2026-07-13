@@ -125,24 +125,24 @@
     },
     "settings": {
       "label_settings": "Настройки",
-      "display": {
-        "label": "Дисплей",
-        "saturation": "Насыщенность",
-        "contrast": "Контраст",
-        "reset": "Сбросить",
-        "hint": "Подстройка под матрицу экрана"
-      },
+      "aria_close": "Закрыть",
       "label_about_us": "О нас",
       "open_settings": "Открыть настройки",
       "language": "Язык",
-      "time": "Время",
+      "language_sub": "Интерфейс и подписи",
+      "time": "Формат времени",
+      "time_sub": "Отображение часов",
       "language_ru": "Русский",
       "language_uk": "Украинский",
       "language_ru_short": "Рус",
       "language_uk_short": "Укр",
       "download_app": "Скачать приложение",
+      "download_app_btn": "Скачать",
       "privacy_policy": "Политика конфиденциальности",
+      "privacy_policy_sub": "Как обрабатываются данные",
+      "privacy_policy_btn": "Читать",
       "data_source": "Источник данных",
+      "data_source_sub": "Прогноз и качество воздуха",
       "ios_download": {
         "label": "Как установить на iOS",
         "l1": "Нажмите «Поделиться» в Safari",
@@ -223,7 +223,8 @@
     },
     "table_data": "Данные графика",
     "table_detailed_data": "Подробные данные {{chosenMetric}} за 24 часа на {{selectedDay}}",
-    "table_hour": "Часа"
+    "table_hour": "Часа",
+    "hourly_label": "Почасовой прогноз"
   },
   "day_highlight": {
     "label": "Главное за день",
@@ -286,7 +287,9 @@
         "avoid_sun": "Избегать солнца",
         "extreme": "Экстремально"
       }
-    }
+    },
+    "hint": "нажмите плитку — подробнее",
+    "linked": "Плитки и график связаны: выбор метрики здесь или в чипах над графиком включает подробный режим."
   },
   "measures": {
     "km": "км/ч",
@@ -347,6 +350,12 @@
     }
   },
   "hero": {
+    "max": "Макс",
+    "min": "Мин",
+    "precip": "Осадки",
+    "vs_warmer": "на {{value}}° теплее, чем вчера",
+    "vs_colder": "на {{value}}° холоднее, чем вчера",
+    "wind_badge": "Ветер: {{value}} км/ч · {{dir}}",
     "aria": "Сводка дня",
     "colder": "на {{value}} холоднее, чем вчера",
     "warmer": "на {{value}} теплее, чем вчера",

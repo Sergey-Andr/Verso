@@ -7,6 +7,7 @@ import { subscription } from "@/services/subscription";
 import { DailyWeatherForecastData } from "@/types/forecast";
 import { ACTIVE_DAY } from "@/app/(pages)/Home/constants/shared";
 import { getDetailedIconName } from "@/utils/getWeatherIcon";
+import { codeToGlyph } from "@/app/(pages)/Home/components/shared/Highcharts/components/WeatherTimeline";
 
 type ForecastDayRowProps = {
   day: DailyWeatherForecastData;
@@ -15,7 +16,8 @@ type ForecastDayRowProps = {
   i18n: any;
 };
 
-/* Строка вертикального недельного списка: день · иконка+осадки · макс/мин */
+const badWeather = ["fog", "snow", "thunder", "rain"];
+
 const ForecastDayRow = ({ day, selectedDay, t, i18n }: ForecastDayRowProps) => {
   const handleClick = () => {
     subscription({
@@ -39,6 +41,10 @@ const ForecastDayRow = ({ day, selectedDay, t, i18n }: ForecastDayRowProps) => {
 
   const precipitation = Math.floor(day.precipitation ?? 0);
   const isSelected = selectedDay === day.date;
+
+  const sunClassName = badWeather.includes(codeToGlyph(+code, isNight))
+    ? "-top-1.5 scale-105"
+    : "top-0";
 
   return (
     <li className="group relative flex-1">
@@ -66,7 +72,7 @@ const ForecastDayRow = ({ day, selectedDay, t, i18n }: ForecastDayRowProps) => {
               alt={t(`weather.${day.weatherCode}.description`)}
               width={36}
               height={36}
-              className="relative z-10 h-9 w-9 object-contain"
+              className="h-9 w-9 object-contain"
             />
             {sun && (
               <Image
@@ -76,7 +82,10 @@ const ForecastDayRow = ({ day, selectedDay, t, i18n }: ForecastDayRowProps) => {
                 width={16}
                 height={16}
                 loading="lazy"
-                className="absolute -top-1.5 -right-1 z-0 h-auto w-4 -rotate-15"
+                className={cx(
+                  "absolute right-0 z-0 h-auto w-4 -rotate-15",
+                  sunClassName,
+                )}
               />
             )}
           </span>
@@ -96,12 +105,16 @@ const ForecastDayRow = ({ day, selectedDay, t, i18n }: ForecastDayRowProps) => {
           </span>
         </span>
       </button>
+      {isSelected && (
+        <div
+          aria-hidden
+          className="bg-vivid-blue/40 pointer-events-none absolute top-1/2 left-1/4 -z-1 h-12 w-12 -translate-x-1/2 -translate-y-1/2 rounded-full blur-2xl brightness-125"
+        />
+      )}
       <div
         className={cx(
-          "surface-card absolute inset-0 rounded-2xl duration-200",
-          isSelected
-            ? "!border-white/70"
-            : "opacity-0 group-hover:opacity-100",
+          "absolute inset-0 rounded-2xl border border-transparent duration-200",
+          isSelected ? "v-row-active" : "group-hover:bg-white/5",
         )}
       />
     </li>

@@ -5,12 +5,14 @@ import { CardLabel } from "@/app/(pages)/Home/components/shared/DayHighlight/com
 export function HeroInsightCard({
   insight,
   className: classes,
+  custom,
 }: {
   insight: Insight;
   className?: string;
+  custom?: number;
 }) {
   return (
-    <MetricCard className={`col-span-full` + " " + classes}>
+    <MetricCard custom={custom} className={`col-span-full` + " " + classes}>
       <div className="flex h-full w-full items-center justify-between gap-3">
         <div className="min-w-0">
           <CardLabel>{insight.label}</CardLabel>

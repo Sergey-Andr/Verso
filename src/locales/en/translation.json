@@ -125,29 +125,29 @@
     },
     "settings": {
       "label_settings": "Settings",
-      "display": {
-        "label": "Display",
-        "saturation": "Saturation",
-        "contrast": "Contrast",
-        "reset": "Reset",
-        "hint": "Tune for your screen panel"
-      },
+      "aria_close": "Close",
       "label_about_us": "About us",
       "open_settings": "Open settings",
       "language": "Language",
-      "time": "Time",
+      "language_sub": "Interface and labels",
+      "time": "Time format",
+      "time_sub": "Clock display",
       "language_ru": "Russian",
       "language_uk": "Ukrainian",
       "language_ru_short": "Rus",
       "language_uk_short": "Ukr",
       "download_app": "Download app",
-      "privacy_policy": "Privacy Policy",
+      "download_app_btn": "Download",
+      "privacy_policy": "Privacy policy",
+      "privacy_policy_sub": "How data is processed",
+      "privacy_policy_btn": "Read",
       "data_source": "Data source",
+      "data_source_sub": "Forecast and air quality",
       "ios_download": {
         "label": "How to install on iOS",
-        "l1": "Tap “Share” in Safari",
-        "l2": "Select “Add to Home Screen”",
-        "l3": "Confirm the installation",
+        "l1": "Tap 'Share' in Safari",
+        "l2": "Select 'Add to Home Screen'",
+        "l3": "Confirm installation",
         "apply": "Got it"
       }
     }
@@ -223,7 +223,8 @@
     },
     "table_data": "Chart data",
     "table_detailed_data": "Detailed {{chosenMetric}} data for 24 hours on {{selectedDay}}",
-    "table_hour": "Hour"
+    "table_hour": "Hour",
+    "hourly_label": "Hourly forecast"
   },
   "day_highlight": {
     "label": "Highlights of the day",
@@ -286,7 +287,9 @@
         "avoid_sun": "Avoid sun",
         "extreme": "Extreme"
       }
-    }
+    },
+    "hint": "click a tile for details",
+    "linked": "Tiles and the chart are linked: picking a metric here or in the chips above the chart opens the detailed mode."
   },
   "measures": {
     "km": "km/h",
@@ -347,6 +350,12 @@
     }
   },
   "hero": {
+    "max": "Max",
+    "min": "Min",
+    "precip": "Precipitation",
+    "vs_warmer": "{{value}}° warmer than yesterday",
+    "vs_colder": "{{value}}° colder than yesterday",
+    "wind_badge": "Wind: {{value}} km/h · {{dir}}",
     "aria": "Day summary",
     "colder": "{{value}} colder than yesterday",
     "warmer": "{{value}} warmer than yesterday",

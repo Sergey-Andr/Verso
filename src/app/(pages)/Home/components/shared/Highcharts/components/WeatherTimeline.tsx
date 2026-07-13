@@ -229,8 +229,10 @@ const WeatherTimeline = ({
       <div className="mb-2 flex items-baseline justify-between gap-2">
         <span
           className={cx(
-            "truncate text-white/60",
-            isMobile ? "text-xs" : "text-sm",
+            "truncate",
+            isMobile
+              ? "text-xs text-white/60"
+              : "text-[10.5px] font-bold tracking-[0.12em] text-white/45 uppercase",
           )}
         >
           {t("insights.timeline")}
@@ -254,7 +256,10 @@ const WeatherTimeline = ({
       </div>
 
       <ul
-        className="surface-card flex w-full overflow-hidden rounded-xl"
+        className={cx(
+          "flex w-full",
+          isMobile ? "surface-card overflow-hidden rounded-xl" : "gap-1",
+        )}
         aria-label={t("insights.timeline")}
         role="tablist"
       >
@@ -266,13 +271,21 @@ const WeatherTimeline = ({
             <li
               key={`${segment.from}-${segment.glyph}`}
               style={{ flexGrow: length, flexBasis: 0 }}
-              className="relative min-w-0 border-l border-white/15 first:border-l-0"
+              className={cx(
+                "relative min-w-0",
+                isMobile && "border-l border-white/15 first:border-l-0",
+              )}
             >
               {isActive && (
                 <motion.span
                   layoutId="weather-timeline-active"
                   transition={{ type: "spring", stiffness: 400, damping: 34 }}
-                  className="absolute inset-0 bg-[#b98bff]/25"
+                  className={cx(
+                    "absolute inset-0",
+                    isMobile
+                      ? "bg-[#b98bff]/25"
+                      : "rounded-lg border border-[rgba(179,151,253,.5)] bg-[linear-gradient(180deg,rgba(151,120,244,.3),rgba(108,84,178,.14))] shadow-[0_0_16px_rgba(139,92,246,.3),inset_0_1px_0_rgba(255,255,255,.12)]",
+                  )}
                   aria-hidden
                 />
               )}
@@ -283,11 +296,20 @@ const WeatherTimeline = ({
                 title={`${description}, ${pad(segment.from)}:00–${pad(segment.to + 1)}:00`}
                 onClick={() => onSelect(index)}
                 className={cx(
-                  "relative flex h-11 w-full cursor-pointer items-center justify-center",
-                  isActive ? "text-white" : "text-white/60",
+                  "relative flex w-full cursor-pointer items-center justify-center gap-2",
+                  isMobile
+                    ? "h-11"
+                    : "h-10 rounded-lg border border-[rgba(179,151,253,.1)] bg-[rgba(10,8,29,.4)] px-2 duration-200 hover:border-[rgba(179,151,253,.32)]",
+                  isActive ? "text-white" : "text-white/60 hover:text-white",
+                  isActive && !isMobile && "border-transparent bg-transparent",
                 )}
               >
                 <Glyph kind={segment.glyph} />
+                {!isMobile && length >= 4 && (
+                  <span className="truncate text-[11.5px] font-semibold">
+                    {description}
+                  </span>
+                )}
                 <span className="sr-only">
                   {description}, {pad(segment.from)}:00–{pad(segment.to + 1)}
                   :00

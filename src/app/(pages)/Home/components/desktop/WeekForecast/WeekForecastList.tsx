@@ -5,11 +5,8 @@ import ForecastDayRow from "@/app/(pages)/Home/components/desktop/WeekForecast/c
 import { WeatherForecastData } from "@/types/forecast";
 import { useSubscription } from "@/providers/WebSocketProvider";
 import { ACTIVE_DAY } from "@/app/(pages)/Home/constants/shared";
+import dayjs from "@/utils/dayjs";
 
-/*
- * Вертикальный вариант недельного прогноза для левой колонки сетки.
- * Логика выбора дня идентична горизонтальному WeekForecast (pub/sub ACTIVE_DAY).
- */
 const WeekForecastList = ({
   forecast,
   currentDay,
@@ -24,11 +21,24 @@ const WeekForecastList = ({
     setIsSelected(value);
   });
 
+  const days = Object.values(forecast);
+  const range =
+    days.length > 1
+      ? `${dayjs(days[0].date).locale(i18n.language).format("D")}–${dayjs(
+          days[days.length - 1].date,
+        )
+          .locale(i18n.language)
+          .format("D MMMM")}`
+      : "";
+
   return (
     <>
-      <h3 className="relative z-50 mb-3 flex text-3xl">
-        {t("week_forecast.label")}
-      </h3>
+      <div className="relative z-50 mb-3 flex items-baseline gap-2.5">
+        <h3 className="text-[15px] font-bold tracking-wide">
+          {t("week_forecast.label")}
+        </h3>
+        <span className="text-xs font-medium text-white/40">{range}</span>
+      </div>
       <ul className="relative z-10 flex h-full w-full flex-col justify-between gap-1">
         {Object.values(forecast).map((day) => (
           <ForecastDayRow
@@ -40,8 +50,18 @@ const WeekForecastList = ({
           />
         ))}
       </ul>
-      <div className="bg-violet/60 absolute top-1/4 left-1/4 -z-1 h-40 w-40 rounded-3xl blur-2xl brightness-125" />
-      <div className="bg-violet/60 absolute bottom-1/4 right-1/4 -z-1 h-40 w-40 rounded-3xl blur-2xl brightness-125" />
+      <div
+        aria-hidden
+        className="bg-neon-violet pointer-events-none absolute inset-6 h-4 w-52 rounded-full blur-[60px]"
+      />
+      <div
+        aria-hidden
+        className="bg-vivid-blue/30 pointer-events-none absolute top-16 left-[12rem] h-10/12 w-[5rem] -translate-x-2/2 rounded-full blur-[60px] 2xl:left-[12.5rem]"
+      />
+      <div
+        aria-hidden
+        className="bg-vivid-blue/30 pointer-events-none absolute right-0 -bottom-6 h-48 w-32 rounded-full blur-[60px]"
+      />
     </>
   );
 };

@@ -349,7 +349,7 @@ const WeatherPrecipitation = ({
     const flashOverlay = document.createElement("div");
     Object.assign(flashOverlay.style, {
       position: fullscreenFlash ? "fixed" : "absolute",
-      inset: "0",
+      inset: fullscreenFlash ? "0" : "-100px",
       background: "#dfe7ff",
       pointerEvents: "none",
       opacity: "0",
@@ -362,10 +362,6 @@ const WeatherPrecipitation = ({
       document.body.appendChild(flashOverlay);
     } else {
       flashHost = canvas.parentElement ?? document.body;
-      flashHostWasStatic =
-        flashHost !== document.body &&
-        getComputedStyle(flashHost).position === "static";
-      if (flashHostWasStatic) flashHost.style.position = "relative";
       flashOverlay.style.zIndex = "60";
       flashHost.appendChild(flashOverlay);
     }
@@ -517,7 +513,7 @@ const WeatherPrecipitation = ({
       className={className}
       style={{
         position: "absolute",
-        top: "-150px",
+        top: fullscreenFlash ? "-150px" : "0",
         left: 0,
         width: "100%",
         height: "calc(100% + 150px)",

@@ -1,11 +1,13 @@
+import { motion } from "framer-motion";
 import { Insight } from "@/metrics/registry";
 import { useTranslation } from "react-i18next";
+import { fadeSlide } from "@/app/(pages)/Home/components/shared/DayHighlight/utils/motion";
 
 export function InsightStrip({ insights }: { insights: Insight[] }) {
   const { t } = useTranslation();
   if (!insights.length) return null;
   return (
-    <div className="relative z-10 mb-4 w-full p-3">
+    <motion.div variants={fadeSlide} className="relative z-10 mb-4 w-full p-3">
       <ul className="grid auto-cols-fr grid-flow-col gap-1">
         {insights.map((insight) => (
           <li
@@ -27,6 +29,6 @@ export function InsightStrip({ insights }: { insights: Insight[] }) {
         ))}
       </ul>
       <div className="surface-card absolute top-0 left-0 -z-1 h-full w-full rounded-3xl" />
-    </div>
+    </motion.div>
   );
 }

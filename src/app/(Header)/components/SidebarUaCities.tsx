@@ -7,6 +7,10 @@ import { useTranslation } from "react-i18next";
 import { fetchCitiesSummary } from "@/app/(pages)/Home/services/fetchCitiesSummary";
 import { CitiesSummary } from "@/app/(pages)/Home/types/citiesSummary";
 import { getDetailedIconName } from "@/utils/getWeatherIcon";
+import { setCookie } from "@/utils/store";
+import { publish } from "@/providers/WebSocketProvider";
+import { LATEST_CITY } from "@/constants";
+import { CITY_LABEL } from "@/app/(pages)/Home/constants/shared";
 import {
   ASYNC_PANEL,
   ASYNC_PANEL_FETCHED,
@@ -51,6 +55,18 @@ const SidebarUaCities = () => {
             <li key={`${city.city}-${city.lat}-${city.lon}`}>
               <Link
                 href={`/погода/${encodeURIComponent(city.city)}/${city.lat}/${city.lon}`}
+                onClick={() => {
+                  setCookie(
+                    LATEST_CITY,
+                    JSON.stringify({
+                      cityLabel: city.city,
+                      country: city.country,
+                      lat: city.lat,
+                      lon: city.lon,
+                    }),
+                  );
+                  publish(CITY_LABEL, city.city);
+                }}
                 className="flex cursor-pointer items-center gap-2.5 rounded-2xl px-2.5 py-2 duration-200 hover:bg-white/5"
               >
                 <span className="relative h-7 w-7 shrink-0">

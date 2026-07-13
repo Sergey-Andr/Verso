@@ -9,9 +9,10 @@ type Props = {
   metrics: Record<MetricKey, { label: string }>;
   chosen: MetricKey;
   onSelect: (metric: MetricKey) => void;
+  accent?: boolean;
 };
 
-const MetricChips = ({ metrics, chosen, onSelect }: Props) => {
+const MetricChips = ({ metrics, chosen, onSelect, accent = false }: Props) => {
   const { t } = useTranslation();
   const activeRef = useRef<HTMLButtonElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -87,8 +88,12 @@ const MetricChips = ({ metrics, chosen, onSelect }: Props) => {
               className={cx(
                 "relative shrink-0 cursor-pointer rounded-full border px-3.5 py-2 text-sm whitespace-nowrap duration-200",
                 isActive
-                  ? "bg-violet/20 border-white/40 text-white brightness-125 contrast-175"
-                  : "border-white/20 bg-white/5 text-white/60",
+                  ? accent
+                    ? "v-chip-on border-transparent font-semibold text-white"
+                    : "bg-violet/20 border-white/40 text-white brightness-125 contrast-175"
+                  : accent
+                    ? "border-[rgba(179,151,253,.16)] bg-transparent text-white/60 hover:border-[rgba(179,151,253,.36)] hover:text-white"
+                    : "border-white/20 bg-white/5 text-white/60",
               )}
             >
               {metrics[metric].label}

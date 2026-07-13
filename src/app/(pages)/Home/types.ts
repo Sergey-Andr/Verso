@@ -1,6 +1,7 @@
 import { WeatherForecastData } from "@/types/forecast";
 
 export type WeatherPageProps = {
+  country?: string;
   weather: WeatherForecastData;
   city: string;
   lat: number;

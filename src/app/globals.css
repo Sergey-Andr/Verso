@@ -12,6 +12,7 @@
     --fake-blend-mode: oklch(0.3587 0.1247 281.64);
     --deep-blue: oklch(0.7747 0.1166 204.21);
     --medium-blue: oklch(0.4885 0.1466 265.87);
+    --vivid-blue: oklch(0.5532 0.1729 263.58);
     --neon-violet: oklch(0.648 0.2181 319.3);
     --radiant-orchid: oklch(0.6421 0.2099 332.52);
     --acc-uv: #f5c451;
@@ -27,6 +28,8 @@
     --color-charcoal-indigo: var(--charcoal-indigo);
     --color-fake-blend-mode: var(--fake-blend-mode);
     --color-deep-blue: var(--deep-blue);
+    --color-vivid-blue: var(--vivid-blue);
+    --color-neon-violet: var(--neon-violet);
     --color-medium-blue: var(--medium-blue);
     --color-radiant-orchid: var(--radiant-orchid);
     --color-acc-uv: var(--acc-uv);
@@ -83,6 +86,7 @@
     --house-bottom: calc(var(--panel-visible) - var(--house-size) * 0.421);
     --week-cards-h: clamp(7.5rem, 15.45svh, 9rem);
     --hairline: 1px;
+    --tr: .22s cubic-bezier(.2, .7, .3, 1);
 }
 
 @media (min-resolution: 2dppx) {
@@ -94,8 +98,6 @@
 :root {
     --fx-sat-auto: 1;
     --fx-con-auto: 1;
-    --fx-sat-user: 1;
-    --fx-con-user: 1;
 }
 
 @media (color-gamut: p3) {
@@ -106,13 +108,12 @@
 
 @media (prefers-contrast: more) {
     :root {
-        --fx-sat-auto: 1;
         --fx-con-auto: 1.08;
     }
 }
 
 html[data-display-fx] body {
-    filter: saturate(calc(var(--fx-sat-auto) * var(--fx-sat-user))) contrast(calc(var(--fx-con-auto) * var(--fx-con-user)));
+    filter: saturate(var(--fx-sat-auto)) contrast(var(--fx-con-auto));
 }
 
 @media (prefers-contrast: more) {
@@ -128,6 +129,43 @@ html[data-display-fx] body {
             oklch(0.4436 0.1852 296.43 / 0%) 65%,
             var(--violet) 90%
     );
+}
+
+@utility v-card {
+    background: linear-gradient(180deg, rgba(151, 120, 244, 0.13), rgba(108, 84, 178, 0.05));
+    border: 1px solid rgba(179, 151, 253, 0.18);
+    border-radius: 1.5rem;
+    box-shadow: 0 0 22px rgba(139, 92, 246, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+@utility v-tile {
+    background: linear-gradient(180deg, rgba(151, 120, 244, 0.10), rgba(108, 84, 178, 0.04));
+    border: 1px solid rgba(179, 151, 253, 0.14);
+}
+
+@utility v-row-active {
+    background: linear-gradient(180deg, rgba(151, 120, 244, 0.24), rgba(108, 84, 178, 0.10));
+    border-color: rgba(179, 151, 253, 0.36) !important;
+    box-shadow: 0 0 18px rgba(139, 92, 246, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+
+@utility v-chip-on {
+    background: linear-gradient(90deg, var(--medium-blue), var(--neon-violet), var(--radiant-orchid));
+    background-size: 105% 101%;
+    background-position: center;
+    box-shadow: 0 0 18px rgba(197, 86, 230, 0.35);
+}
+
+@utility v-kbd {
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1;
+    padding: 4px 6px;
+    border-radius: 6px;
+    color: rgba(226, 219, 255, 0.64);
+    background: rgba(151, 120, 244, 0.14);
+    border: 1px solid rgba(179, 151, 253, 0.24);
+    box-shadow: inset 0 -1.5px 0 rgba(10, 8, 29, 0.6);
 }
 
 @utility surface-card {
@@ -280,6 +318,15 @@ body {
     100% {
         transform: translateX(0);
     }
+}
+
+.highcharts-series-group .highcharts-series-0 {
+    filter: drop-shadow(0px 0px 16px color-mix(in oklch, var(--soft-purple) 40%, transparent));
+}
+
+.highcharts-container,
+.highcharts-root {
+    overflow: visible !important;
 }
 
 .swiper-hint-animation {
@@ -574,5 +621,29 @@ body {
 @media (min-width: 23.437rem) {
     .wsm\:block {
         @apply block;
+    }
+}
+
+@keyframes v-floaty {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-12px);
+    }
+}
+
+.v-floaty {
+    animation: v-floaty 7s ease-in-out infinite;
+}
+
+.v-floaty-slow {
+    animation: v-floaty 9s ease-in-out infinite;
+    animation-delay: -3s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .v-floaty, .v-floaty-slow {
+        animation: none;
     }
 }

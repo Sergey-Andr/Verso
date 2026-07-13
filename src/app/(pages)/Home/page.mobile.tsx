@@ -35,9 +35,12 @@ const SearchCityMobile = dynamic(
   { ssr: false },
 );
 
-const SettingsMobile = dynamic(() => import("@/app/(components)/Settings"), {
-  ssr: false,
-});
+const SettingsMobile = dynamic(
+  () => import("@/app/(pages)/Home/components/mobile/Settings"),
+  {
+    ssr: false,
+  },
+);
 
 const WeeklyForecastPanel = dynamic(
   () => import("@/app/(pages)/Home/components/mobile/WeeklyForecastPanel"),

@@ -2,9 +2,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import cx from "clsx";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
-import { LATEST_CITY, MY_CITIES } from "@/constants";
+import { FIRST_CITY, LATEST_CITY, MY_CITIES } from "@/constants";
 import {
   getCookie,
   getStoredData,
@@ -14,7 +14,7 @@ import {
 } from "@/utils/store";
 import { fetchDetailedSummary } from "@/services/forecast";
 import { getDetailedIconName } from "@/utils/getWeatherIcon";
-import { useSubscription } from "@/providers/WebSocketProvider";
+import { publish, useSubscription } from "@/providers/WebSocketProvider";
 import { CITY_LABEL } from "@/app/(pages)/Home/constants/shared";
 
 type StoredCity = {
@@ -34,8 +34,9 @@ const sameCity = (a: StoredCity, b: StoredCity) =>
   Math.abs(a.lat - b.lat) < 0.01 && Math.abs(a.lon - b.lon) < 0.01;
 
 const readLatest = (): StoredCity | null => {
-  const raw = getCookie(LATEST_CITY);
-  const parsed = safeJsonParse<any>(raw);
+  const parsed =
+    safeJsonParse<any>(getCookie(LATEST_CITY)) ??
+    safeJsonParse<any>(getCookie(FIRST_CITY));
   if (!parsed?.lat || !parsed?.lon) return null;
   return {
     cityLabel: parsed.cityLabel || parsed.cityEn || "",
@@ -47,6 +48,7 @@ const readLatest = (): StoredCity | null => {
 
 const SidebarMyCities = () => {
   const router = useRouter();
+  const pathname = usePathname();
   const { t } = useTranslation();
   const [cities, setCities] = useState<StoredCity[]>([]);
   const [weather, setWeather] = useState<Record<string, CityWeather>>({});
@@ -55,8 +57,11 @@ const SidebarMyCities = () => {
   useEffect(() => {
     const stored = getStoredData(MY_CITIES);
     if (Array.isArray(stored)) setCities(stored);
-    setCurrent(readLatest());
   }, []);
+
+  useEffect(() => {
+    setCurrent(readLatest());
+  }, [pathname]);
 
   useSubscription(CITY_LABEL, () => setCurrent(readLatest()));
 
@@ -80,9 +85,7 @@ const SidebarMyCities = () => {
               temperature: summary.temperature,
             },
           }));
-        } catch {
-          /* оставляем строку без иконки */
-        }
+        } catch {}
       }
     })();
     return () => {
@@ -121,6 +124,7 @@ const SidebarMyCities = () => {
           lon: city.lon,
         }),
       );
+      publish(CITY_LABEL, city.cityLabel);
       router.push(
         `/погода/${encodeURIComponent(city.cityLabel)}/${city.lat}/${city.lon}`,
       );
@@ -194,7 +198,7 @@ const SidebarMyCities = () => {
                 {isActive && (
                   <span
                     aria-hidden
-                    className="surface-card absolute inset-0 rounded-2xl !border-white/40"
+                    className="v-row-active absolute inset-0 rounded-2xl border border-transparent"
                   />
                 )}
               </button>

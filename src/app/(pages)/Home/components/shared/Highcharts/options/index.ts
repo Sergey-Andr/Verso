@@ -50,13 +50,13 @@ export const options = ({
         {
           from: bandIndices[0] - 0.5,
           to: bandIndices[bandIndices.length - 1] + 0.5,
-          color: "rgba(255,255,255,0.07)",
+          color: "rgba(179,151,253,0.14)",
         },
       ]
     : [];
   return {
     chart: {
-      height: isMobile ? 228 : 200,
+      height: 228,
       type: "column",
       backgroundColor: "transparent",
     },
@@ -80,6 +80,7 @@ export const options = ({
       },
       series: {
         borderRadius: 4,
+        clip: false,
       },
       vector: {
         borderRadius: "50%",
@@ -92,9 +93,9 @@ export const options = ({
       plotBands,
       labels: {
         style: {
-          fontSize: isMobile ? 12 : 15,
+          fontSize: isMobile ? 12 : 12.5,
           letterSpacing: "0.5px",
-          color: "#FFFFFF7F",
+          color: "rgba(226,219,255,0.45)",
         },
         step: isMobile ? 2 : 1,
         rotation: 0,
@@ -109,13 +110,13 @@ export const options = ({
     yAxis: {
       visible: true,
       gridLineWidth: 1,
-      gridLineColor: "#FFFFFF7F",
+      gridLineColor: "rgba(179,151,253,0.14)",
       tickInterval,
       max: overlaySeries
         ? Math.ceil(Math.max(0, ...valuesOnly, ...overlaySeries.data) * 1.05)
         : Math.max(0, ...valuesOnly),
       labels: {
-        style: { fontSize: 14, color: "#FFFFFF7F" },
+        style: { fontSize: 12, color: "rgba(226,219,255,0.45)" },
       },
       title: "",
     },
@@ -127,8 +128,8 @@ export const options = ({
       padding: 0,
       symbolRadius: 6,
       itemStyle: {
-        color: "#FFFFFF7F",
-        fontSize: isMobile ? "12px" : "14px",
+        color: "rgba(226,219,255,0.6)",
+        fontSize: isMobile ? "12px" : "12px",
         fontWeight: "400",
       },
       itemHoverStyle: { color: "#FFFFFF" },
@@ -139,7 +140,7 @@ export const options = ({
     },
     tooltip: {
       followTouchMove: true,
-      backgroundColor: "rgba(48, 43, 76, 0.8)",
+      backgroundColor: "rgba(16, 12, 38, 0.94)",
       borderColor: "rgba(179, 151, 253, 0.35)",
       borderWidth: 1,
       borderRadius: 10,
@@ -187,7 +188,7 @@ export const options = ({
               type: "spline" as const,
               name: overlaySeries.name,
               data: overlaySeries.data,
-              color: "rgba(255,255,255,0.55)",
+              color: "rgba(240,235,255,0.7)",
               lineWidth: 2,
               dashStyle: "ShortDash" as const,
               marker: { enabled: false },
