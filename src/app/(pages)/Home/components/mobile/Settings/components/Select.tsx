@@ -1,11 +1,4 @@
-import React, {
-  Dispatch,
-  SetStateAction,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-} from "react";
+import React, { Dispatch, SetStateAction, useEffect, useId, useRef, useState, } from "react";
 import cx from "clsx";
 import Image from "next/image";
 import { useTranslation } from "react-i18next";
@@ -63,7 +56,6 @@ const Select = ({ options, type, i18nPath, isMobile = false }: SelectProps) => {
   }, [isOpen]);
 
   const commit = async ({ option, setSelected, setIsOpen, type }: TCommit) => {
-    const { i18n } = useTranslation();
     setSelected(option);
     setIsOpen(false);
     setStoredData(type, option.value);
