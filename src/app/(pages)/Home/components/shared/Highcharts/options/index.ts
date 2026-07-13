@@ -1,5 +1,4 @@
 import { toH24 } from "@/app/(pages)/Home/components/shared/Highcharts/utils/toH24";
-import { pickNearestIndex } from "@/app/(pages)/Home/components/shared/Highcharts/utils/pickNearestIndex";
 import { TFunction } from "i18next";
 import { ChartMetricId, formatChartValue } from "@/metrics/registry";
 
@@ -15,6 +14,7 @@ export type HighchartsOptionsProps = {
   t: TFunction;
   overlaySeries?: { name: string; data: number[] } | null;
   highlightRange?: { from: number; to: number } | null;
+  categoryHours: number[];
 };
 
 export const options = ({
@@ -27,6 +27,7 @@ export const options = ({
   t,
   overlaySeries,
   highlightRange,
+  categoryHours,
 }: HighchartsOptionsProps) => {
   const valuesOnly = seriesData.map((p: any) =>
     typeof p === "number" ? p : (p?.y ?? 0),
@@ -34,8 +35,7 @@ export const options = ({
 
   const bandIndices: number[] = [];
   if (highlightRange) {
-    customCategories.forEach((category, index) => {
-      const hour = toH24(category);
+    categoryHours.forEach((hour, index) => {
       if (
         Number.isFinite(hour) &&
         hour >= highlightRange.from &&
@@ -45,6 +45,7 @@ export const options = ({
       }
     });
   }
+
   const plotBands = bandIndices.length
     ? [
         {

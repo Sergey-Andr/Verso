@@ -1,5 +1,5 @@
 "use client";
-import React, { memo, useMemo } from "react";
+import React, { memo, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import dayjs from "@/utils/dayjs";
 import { MOMENT_FORMAT } from "@/constants";
@@ -213,7 +213,9 @@ const HeroStrip = ({
 
   if (!model) return null;
 
-  callback && callback(model);
+  useEffect(() => {
+    callback && callback(model);
+  }, [model]);
 
   return (
     <section

@@ -1,4 +1,11 @@
-import React, { Dispatch, SetStateAction, useEffect, useId, useRef, useState, } from "react";
+import React, {
+  Dispatch,
+  SetStateAction,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import cx from "clsx";
 import Image from "next/image";
 import { useTranslation } from "react-i18next";

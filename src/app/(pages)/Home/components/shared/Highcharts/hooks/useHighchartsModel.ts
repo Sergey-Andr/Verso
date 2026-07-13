@@ -36,6 +36,7 @@ export const useHighchartsModel = ({
   t,
   city,
   currentTime,
+  nowHour,
 }) => {
   const [canLoadChart, setCanLoadChart] = useState(false);
 
@@ -102,27 +103,31 @@ export const useHighchartsModel = ({
   useEffect(() => {
     setCurrentTime(
       +timestamp === TIMESTAMP_24H
-        ? dayjs().hour()
-        : dayjs().locale("en").format("h A"),
+        ? nowHour
+        : dayjs().hour(nowHour).locale("en").format("h A"),
     );
   }, [timestamp]);
 
-  const hours = useMemo(() => {
+  const { hours, categoryHours } = useMemo(() => {
     const formatter =
       +timestamp === TIMESTAMP_24H ? "HH:mm" : ("hh:mm A" as const);
-    return Array.from(
-      { length: isMobile ? TIMESTAMP_12H : TIMESTAMP_24H },
-      (_, i) => {
-        const hour = isMobile ? i * TIME_STEP + 1 : i;
-        return dayjs()
+    const length = isMobile ? TIMESTAMP_12H : TIMESTAMP_24H;
+    const hoursArr: string[] = [];
+    const hourNums: number[] = [];
+    for (let i = 0; i < length; i++) {
+      const hour = isMobile ? i * TIME_STEP + 1 : i;
+      hourNums.push(hour);
+      hoursArr.push(
+        dayjs()
           .hour(hour)
           .minute(0)
           .second(0)
           .millisecond(0)
           .locale("en")
-          .format(formatter);
-      },
-    );
+          .format(formatter),
+      );
+    }
+    return { hours: hoursArr, categoryHours: hourNums };
   }, [isMobile, timestamp]);
 
   const highlightIndex = useMemo(() => {
@@ -221,5 +226,12 @@ export const useHighchartsModel = ({
     });
   }, [city, selectedDay, forecast, highchartsMetrics, t]);
 
-  return { highchartsMetrics, jsonldString, hours, seriesData, overlaySeries };
+  return {
+    highchartsMetrics,
+    jsonldString,
+    hours,
+    categoryHours,
+    seriesData,
+    overlaySeries,
+  };
 };

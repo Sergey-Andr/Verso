@@ -25,6 +25,7 @@ import WeatherTimeline, {
 import MetricChips from "@/app/(pages)/Home/components/shared/Highcharts/components/MetricChips";
 import ChartStats from "@/app/(pages)/Home/components/shared/Highcharts/components/ChartStats";
 import { MOMENT_FORMAT } from "@/constants";
+import { useNowHour } from "@/app/(pages)/Home/components/shared/Highcharts/hooks/useNowHour";
 
 const DayHighchartsMetrics = ({
   forecast,
@@ -41,9 +42,8 @@ const DayHighchartsMetrics = ({
   const [selectedDay, setSelectedDay] = useState(currentDay);
   const [chosenMetric, setChosenMetric] = useState<MetricKey>("temperature");
   const [timestamp, setTimestamp] = useState<number>(TIMESTAMP_24H);
-  const [currentTime, setCurrentTime] = useState<number | string>(
-    dayjs().hour(),
-  );
+  const [currentTime, setCurrentTime] = useState<number | string>(useNowHour());
+  const nowHour = useNowHour();
 
   useSubscription(CHOSEN_METRIC, (value) => {
     if (
@@ -65,13 +65,12 @@ const DayHighchartsMetrics = ({
   const activeSegment = useMemo(() => {
     if (chosenSegment !== null && daySegments[chosenSegment])
       return chosenSegment;
-    const nowHour = dayjs().hour();
     const current = daySegments.findIndex(
       (s) => nowHour >= s.from && nowHour <= s.to,
     );
     if (current !== -1) return current;
     return daySegments.length ? 0 : null;
-  }, [chosenSegment, daySegments]);
+  }, [chosenSegment, daySegments, nowHour]);
 
   const highlightRange = useMemo(
     () =>
@@ -84,23 +83,30 @@ const DayHighchartsMetrics = ({
     [activeSegment, daySegments],
   );
 
-  const { highchartsMetrics, jsonldString, hours, seriesData, overlaySeries } =
-    useHighchartsModel({
-      setHighchartsInst,
-      setTimestamp,
-      setSelectedDay,
-      setCurrentTime,
-      timestamp,
-      containerRef,
-      rootRef,
-      isMobile,
-      forecast,
-      selectedDay,
-      chosenMetric,
-      t,
-      city,
-      currentTime,
-    });
+  const {
+    highchartsMetrics,
+    jsonldString,
+    hours,
+    seriesData,
+    overlaySeries,
+    categoryHours,
+  } = useHighchartsModel({
+    setHighchartsInst,
+    setTimestamp,
+    setSelectedDay,
+    setCurrentTime,
+    timestamp,
+    containerRef,
+    rootRef,
+    isMobile,
+    forecast,
+    selectedDay,
+    chosenMetric,
+    t,
+    city,
+    currentTime,
+    nowHour,
+  });
 
   const chartOptions = useMemo(() => {
     return options({
@@ -115,6 +121,7 @@ const DayHighchartsMetrics = ({
       t,
       overlaySeries,
       highlightRange,
+      categoryHours,
     } as HighchartsOptionsProps);
   }, [
     HighchartsInst,
