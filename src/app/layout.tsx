@@ -1,6 +1,6 @@
 import Image from "next/image";
 import React, { ReactNode } from "react";
-import ScreenScalar from "@/app/(pages)/Home/components/desktop/ScreenScalar";
+import { preconnect } from "react-dom";
 import "./globals.css";
 import { cookies, headers } from "next/headers";
 import { useTranslation } from "@/../i18n.server";
@@ -10,15 +10,13 @@ import uk from "@/locales/uk/translation.json";
 import ru from "@/locales/ru/translation.json";
 import en from "@/locales/en/translation.json";
 import Provider from "@/provider";
+import DesktopSky from "@/app/(components)/DesktopSky";
 import { ResourcesOptions } from "@/types/i18n";
 import cx from "clsx";
 import Script from "next/script";
 import { Inter } from "next/font/google";
-import {
-  BLURED_NIGHT_SKY,
-  BLURED_NIGHT_SKY_MOBILE,
-  USER_AGENT,
-} from "@/constants";
+import { BLURED_NIGHT_SKY_MOBILE, USER_AGENT } from "@/constants";
+import Header from "@/app/(Header)";
 
 const inter = Inter({
   subsets: ["latin", "cyrillic"],
@@ -71,74 +69,39 @@ export default async function RootLayout({
   await useTranslation();
   const deviceType = (await cookies()).get(USER_AGENT)?.value;
 
+  preconnect("https://api.open-meteo.com");
+  preconnect("https://air-quality-api.open-meteo.com");
+
   return (
     <html
       lang={lng}
       dir="ltr"
-      className={cx("main-content h-full w-full", inter.variable)}
+      className={cx(
+        "main-content h-full w-full [scrollbar-color:rgba(179,151,253,.3)_rgba(12,9,32,.9)] [scrollbar-width:thin]",
+        inter.variable,
+      )}
       style={{ paddingBottom: "env(safe-area-inset-bottom, 24px)" }}
     >
-      <head>
-        <link
-          rel="preconnect"
-          href="https://api.open-meteo.com"
-          crossOrigin=""
-        />
-        <link
-          rel="preconnect"
-          href="https://air-quality-api.open-meteo.com"
-          crossOrigin=""
-        />
-        <link
-          rel="preload"
-          as="image"
-          imageSrcSet="/shared/house.webp"
-          imageSizes="(min-width:1280px) 450px, 90vw"
-        />
-        <link
-          rel="preload"
-          as="image"
-          imageSrcSet="/shared/house.mobile.webp"
-          imageSizes="(min-width:1280px) 360px, 360px"
-        />
-      </head>
       {deviceType === "desktop" ? (
-        <>
-          <body>
-            <div
-              id="main-wrapper"
-              className={cx(
-                `fixed isolate flex h-[1080px] w-[1920px] flex-col overflow-hidden p-16 font-[inter] antialiased`,
-              )}
+        <body>
+          <div
+            id="main-wrapper"
+            className={cx(
+              `relative isolate flex h-fit min-h-dvh w-full flex-col items-center px-4 py-6 font-[inter] antialiased [scrollbar-color:rgba(179,151,253,.3)_transparent] [scrollbar-width:thin] sm:px-6 lg:py-8 lg:pr-8 lg:pl-[19.5rem] 2xl:py-10 2xl:pr-10 2xl:pl-[21.25rem]`,
+            )}
+          >
+            <DesktopSky />
+            <Provider
+              locale={lng}
+              resources={resources}
+              deviceType={deviceType}
             >
-              <Image
-                className="bg-soft-purple absolute top-0 left-0 -z-2 h-[115.75rem] w-[267.875rem] max-w-none -translate-x-2/12 -translate-y-1/3 opacity-10"
-                src="/background/bg-filter.svg"
-                alt=""
-                width={4286}
-                height={1852}
-                priority
-              />
-              <Image
-                className="absolute top-0 left-0 -z-3 h-full w-full object-cover contrast-115"
-                src="/background/v1.jpg"
-                alt=""
-                fill
-                priority
-                placeholder="blur"
-                blurDataURL={BLURED_NIGHT_SKY}
-              />
-              <Provider
-                locale={lng}
-                resources={resources}
-                deviceType={deviceType}
-              >
-                {children}
-              </Provider>
-            </div>
-            <ScreenScalar />
-            <Script id="force-manifest" strategy="beforeInteractive">
-              {`
+              <Header />
+              {children}
+            </Provider>
+          </div>
+          <Script id="force-manifest" strategy="beforeInteractive">
+            {`
               (function(){
                 var h = document.head, b = document.body;
                 var inHead = h.querySelector('link[rel="manifest"]');
@@ -155,9 +118,8 @@ export default async function RootLayout({
                 });
               })();
             `}
-            </Script>
-          </body>
-        </>
+          </Script>
+        </body>
       ) : (
         <body className="h-full w-full">
           <Image

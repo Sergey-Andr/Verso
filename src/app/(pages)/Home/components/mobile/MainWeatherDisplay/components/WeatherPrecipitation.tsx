@@ -17,10 +17,12 @@ type Props = {
   emitterYFactor?: number;
   emitterInset?: number;
   className?: string;
-  // Внешняя пауза: сцена перекрыта непрозрачной панелью, цикл кадров
-  // останавливается. IntersectionObserver этот случай не ловит — канвас
-  // геометрически остаётся во вьюпорте.
   paused?: boolean;
+  cone_spread?: number;
+  cone_lean?: number;
+  cone_exp?: number;
+  fullscreenFlash?: boolean;
+  fogHeightFactor?: number;
 };
 
 type Kind = "rain" | "snow" | "hail";
@@ -46,10 +48,6 @@ const SPRITES = {
   hail: "/weather/sprites/hail.png",
   lightning: "/weather/sprites/lightning.png",
 };
-
-const CONE_SPREAD = 0.4;
-const CONE_LEAN = 0.32;
-const CONE_EXP = 2;
 
 type KindCfg = {
   max: number;
@@ -134,13 +132,16 @@ const WeatherPrecipitation = ({
   emitterRef,
   emitterYFactor = 0.62,
   emitterInset = 0.18,
+  cone_spread = 0.4,
+  cone_lean = 0.32,
+  cone_exp = 2,
+  fullscreenFlash = true,
+  fogHeightFactor = 1,
   className = "",
   paused = false,
 }: Props) => {
   const { rain = 0, snow = 0, hail = 0, lightning = 0, fog = 0 } = precip;
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  // Пауза читается через ref, чтобы не перезапускать основной эффект
-  // (перезапуск пересоздаёт частицы и оверлей вспышки).
   const pausedRef = useRef(paused);
   const controlsRef = useRef<{ start: () => void; stop: () => void } | null>(
     null,
@@ -188,8 +189,8 @@ const WeatherPrecipitation = ({
     ): number => {
       const span = H - emitY;
       const progress = span > 0 ? clamp01((y - emitY) / span) : 0;
-      const spread = W * CONE_SPREAD * spreadMul * Math.pow(progress, CONE_EXP);
-      const lean = -W * CONE_LEAN * leanMul * progress;
+      const spread = W * cone_spread * spreadMul * Math.pow(progress, cone_exp);
+      const lean = -W * cone_lean * leanMul * progress;
       return emitX + lean + fan * spread;
     };
 
@@ -295,7 +296,7 @@ const WeatherPrecipitation = ({
       for (let i = 0; i < 5; i++) {
         puffs.push({
           x: Math.random() * W,
-          y: H * (0.78 + Math.random() * 0.18),
+          y: H * (0.78 + Math.random() * 0.18) * fogHeightFactor,
           r: W * (0.35 + Math.random() * 0.35),
           a: 0.7 + Math.random() * 0.1,
           vx: (Math.random() < 0.5 ? -1 : 1) * (4 + Math.random() * 8),
@@ -307,6 +308,7 @@ const WeatherPrecipitation = ({
 
     const drawFog = (now: number, dt: number) => {
       const peak = clamp01(fog);
+
       for (const p of puffs) {
         p.x += p.vx * dt;
         if (p.x < -p.r) p.x = W + p.r;
@@ -349,14 +351,23 @@ const WeatherPrecipitation = ({
 
     const flashOverlay = document.createElement("div");
     Object.assign(flashOverlay.style, {
-      position: "fixed",
-      inset: "0",
+      position: fullscreenFlash ? "fixed" : "absolute",
+      inset: fullscreenFlash ? "0" : "-100px",
       background: "#dfe7ff",
       pointerEvents: "none",
       opacity: "0",
       willChange: "opacity",
     });
-    document.body.appendChild(flashOverlay);
+
+    let flashHost: HTMLElement = document.body;
+    let flashHostWasStatic = false;
+    if (fullscreenFlash) {
+      document.body.appendChild(flashOverlay);
+    } else {
+      flashHost = canvas.parentElement ?? document.body;
+      flashOverlay.style.zIndex = "60";
+      flashHost.appendChild(flashOverlay);
+    }
 
     const drawLightning = (now: number) => {
       if (now >= nextFlash) {
@@ -476,8 +487,8 @@ const WeatherPrecipitation = ({
       ro.disconnect();
       io.disconnect();
       document.removeEventListener("visibilitychange", onVis);
-      // Оверлей вспышки создаётся эффектом и должен удаляться вместе с ним.
       flashOverlay.remove();
+      if (flashHostWasStatic) flashHost.style.position = "";
     };
   }, [
     rain,
@@ -505,10 +516,10 @@ const WeatherPrecipitation = ({
       className={className}
       style={{
         position: "absolute",
-        top: "-150px",
+        top: fullscreenFlash ? "-150px" : "0",
         left: 0,
         width: "100%",
-        height: "calc(100% + 150px)",
+        height: fullscreenFlash ? "calc(100% + 150px)" : "",
         pointerEvents: "none",
       }}
     />

@@ -3,8 +3,8 @@ import React, { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import cx from "clsx";
-import { MOMENT_FORMAT } from "@/constants";
 import dayjs from "@/utils/dayjs";
+import { getCityClockFromWeather } from "@/utils/cityTime";
 import { WeatherPageProps } from "@/app/(pages)/Home/types";
 import { useWeatherPanelAnimation } from "@/app/(pages)/Home/hooks/useWeatherPanelAnimation";
 import { usePresence } from "@/app/(pages)/Home/hooks/usePresence";
@@ -35,9 +35,12 @@ const SearchCityMobile = dynamic(
   { ssr: false },
 );
 
-const SettingsMobile = dynamic(() => import("@/app/(components)/Settings"), {
-  ssr: false,
-});
+const SettingsMobile = dynamic(
+  () => import("@/app/(pages)/Home/components/mobile/Settings"),
+  {
+    ssr: false,
+  },
+);
 
 const WeeklyForecastPanel = dynamic(
   () => import("@/app/(pages)/Home/components/mobile/WeeklyForecastPanel"),
@@ -69,14 +72,8 @@ const WeatherPageMobile = ({
 }: Omit<WeatherPageProps, "country">) => {
   const [isCitySearchOpen, setIsCitySearchOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  // Закрытые модалки полностью отсутствуют в DOM: их полноэкранные деревья
-  // с will-change и blur-слоями не держат композитные слои в GPU-памяти.
-  // usePresence монтирует узел на кадр раньше включения видимости, поэтому
-  // CSS-переход появления сохраняется.
-  const citySearchPresence = usePresence(isCitySearchOpen);
-  const settingsPresence = usePresence(isSettingsOpen);
-  const [activeDay, setActiveDay] = useState(dayjs().format(MOMENT_FORMAT));
-  const currentHour = dayjs().hour();
+  const { hour: currentHour, todayKey } = getCityClockFromWeather(weather);
+  const [activeDay, setActiveDay] = useState(todayKey);
   const { t, i18n } = useTranslation();
   const [liveCity, setLiveCity] = useState(city);
   useSubscription(CITY_LABEL, (v) => setLiveCity(v));
@@ -210,7 +207,7 @@ const WeatherPageMobile = ({
                 aria-expanded={panelOpen}
                 onClick={togglePanel}
               >
-                {panelOpen ? t("panel.collapse") : t("panel.expand")}
+                {panelOpen ? t("panel.collapse_panel") : t("panel.expand_panel")}
               </button>
               <motion.button
                 className={cx("absolute inset-0 z-100 h-6 w-full touch-none")}

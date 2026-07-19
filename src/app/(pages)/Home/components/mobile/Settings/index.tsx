@@ -1,17 +1,25 @@
-import React, {memo, useEffect, useId, useLayoutEffect, useMemo, useRef, useState,} from "react";
+import React, {
+  memo,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import cx from "clsx";
-import {useTranslation} from "react-i18next";
+import { useTranslation } from "react-i18next";
 import Image from "next/image";
-import dayjs from "@/utils/dayjs";
-import CloudsTrackAnimation from "@/app/(components)/Settings/components/CloudsTrackAnimation";
 import Link from "next/link";
-import Select from "@/app/(components)/Select";
-import {DEFAULT_LANG_STORE_NAME} from "@/constants/i18n";
-import {TIMESTAMP} from "@/app/(pages)/Home/constants/shared";
-import {usePWAInstall} from "@/providers/PWAInstallProvider";
-import {setCookie} from "@/utils/store";
-import {PREV_PATH} from "@/constants";
-import {usePathname} from "next/navigation";
+import { DEFAULT_LANG_STORE_NAME } from "@/constants/i18n";
+import { TIMESTAMP } from "@/app/(pages)/Home/constants/shared";
+import { usePWAInstall } from "@/providers/PWAInstallProvider";
+import { setCookie } from "@/utils/store";
+import { PREV_PATH } from "@/constants";
+import { usePathname } from "next/navigation";
+import dayjs from "@/utils/dayjs";
+import Select from "@/app/(pages)/Home/components/mobile/Settings/components/Select";
+import CloudsTrackAnimation from "@/app/(pages)/Home/components/mobile/Settings/components/CloudsTrackAnimation";
 
 export const SHIFT_ANIMATION_THRESHOLD = 280;
 export const HIDE_ANIMATION_THRESHOLD = 200;
@@ -48,7 +56,6 @@ const Settings = ({
 
   const [isIOSClicked, setIsIOSClicked] = useState(false);
   const { canInstall, install, isInstalled, isIOS } = usePWAInstall();
-  // const { fx, setFx, reset, isNeutral } = useDisplayFx();
 
   const { language, timestamp } = useMemo(() => {
     return {
@@ -73,9 +80,7 @@ const Settings = ({
       setShouldShiftAnimation(offset < SHIFT_ANIMATION_THRESHOLD);
       setIsEnoughSpace(offset >= HIDE_ANIMATION_THRESHOLD);
     };
-    // Серия resize при скрытии адресной строки коалесится в один пересчёт на
-    // кадр (check читает layout через getBoundingClientRect). setState с тем же
-    // булевым значением React отсекает сам, лишних ререндеров не будет.
+
     let raf = 0;
     const schedule = () => {
       cancelAnimationFrame(raf);
@@ -184,7 +189,7 @@ const Settings = ({
           <div className="relative z-50 mb-10 flex h-fit w-fit">
             <button
               type="button"
-              aria-label={t("header.settings.close")}
+              aria-label={t("header.settings.aria_close")}
               onClick={() => handleSettingsBtn(false)}
               className="h-8 w-8 before:absolute before:top-2 before:left-0 before:h-1 before:w-4 before:-rotate-45 before:bg-stone-400 after:absolute after:bottom-2.5 after:left-0 after:h-1 after:w-4 after:rotate-45 after:bg-stone-400"
             />
@@ -221,79 +226,6 @@ const Settings = ({
               />
             </ul>
           </article>
-
-          {/*<h2 className="relative mb-6 w-full text-center text-sm tracking-[1px] text-white/75 uppercase">*/}
-          {/*  {t("header.settings.display.label")}*/}
-          {/*</h2>*/}
-          {/*<article className="relative mb-10 h-fit w-full p-4">*/}
-          {/*  <div className="absolute inset-0 rounded-2xl border border-white bg-[#48319D]/20 mix-blend-overlay" />*/}
-          {/*  <ul>*/}
-          {/*    <li className="relative z-50 flex w-full items-center justify-between gap-3">*/}
-          {/*      <label*/}
-          {/*        htmlFor="fx-saturation"*/}
-          {/*        className="shrink-0 font-bold tracking-wide"*/}
-          {/*      >*/}
-          {/*        {t("header.settings.display.saturation")}*/}
-          {/*      </label>*/}
-          {/*      <input*/}
-          {/*        id="fx-saturation"*/}
-          {/*        type="range"*/}
-          {/*        min={FX_LIMITS.saturation.min}*/}
-          {/*        max={FX_LIMITS.saturation.max}*/}
-          {/*        step={1}*/}
-          {/*        value={fx.saturation}*/}
-          {/*        onChange={(e) => setFx({ saturation: +e.target.value })}*/}
-          {/*        className="accent-soft-purple w-full min-w-0"*/}
-          {/*      />*/}
-          {/*      <span className="w-12 shrink-0 text-right text-sm text-white/75">*/}
-          {/*        {fx.saturation}%*/}
-          {/*      </span>*/}
-          {/*    </li>*/}
-
-          {/*    <hr className="relative z-50 my-4 -ml-[0.91rem] block h-0.5 w-[calc(100%+1.8rem)] border-none bg-white/60 mix-blend-overlay" />*/}
-
-          {/*    <li className="relative z-50 flex w-full items-center justify-between gap-3">*/}
-          {/*      <label*/}
-          {/*        htmlFor="fx-contrast"*/}
-          {/*        className="shrink-0 font-bold tracking-wide"*/}
-          {/*      >*/}
-          {/*        {t("header.settings.display.contrast")}*/}
-          {/*      </label>*/}
-          {/*      <input*/}
-          {/*        id="fx-contrast"*/}
-          {/*        type="range"*/}
-          {/*        min={FX_LIMITS.contrast.min}*/}
-          {/*        max={FX_LIMITS.contrast.max}*/}
-          {/*        step={1}*/}
-          {/*        value={fx.contrast}*/}
-          {/*        onChange={(e) => setFx({ contrast: +e.target.value })}*/}
-          {/*        className="accent-soft-purple w-full min-w-0"*/}
-          {/*      />*/}
-          {/*      <span className="w-12 shrink-0 text-right text-sm text-white/75">*/}
-          {/*        {fx.contrast}%*/}
-          {/*      </span>*/}
-          {/*    </li>*/}
-
-          {/*    <hr className="relative z-50 my-4 -ml-[0.91rem] block h-0.5 w-[calc(100%+1.8rem)] border-none bg-white/60 mix-blend-overlay" />*/}
-
-          {/*    <li className="relative z-50 flex w-full items-center justify-between">*/}
-          {/*      <p className="text-sm text-white/60">*/}
-          {/*        {t("header.settings.display.hint")}*/}
-          {/*      </p>*/}
-          {/*      <button*/}
-          {/*        type="button"*/}
-          {/*        onClick={reset}*/}
-          {/*        disabled={isNeutral}*/}
-          {/*        className={cx(*/}
-          {/*          "shrink-0 font-bold tracking-wide",*/}
-          {/*          isNeutral ? "opacity-40" : "cursor-pointer",*/}
-          {/*        )}*/}
-          {/*      >*/}
-          {/*        {t("header.settings.display.reset")}*/}
-          {/*      </button>*/}
-          {/*    </li>*/}
-          {/*  </ul>*/}
-          {/*</article>*/}
 
           <h2 className="relative mb-6 w-full text-center text-sm tracking-[1px] text-white/75 uppercase">
             {t("header.settings.label_about_us")}
@@ -457,7 +389,7 @@ const Settings = ({
               isMobile ? "wsm:mt-4" : "",
             )}
           >
-            {t("version")}: 1.0.0
+            {t("version")}: 2.0.0
           </p>
         </div>
       </div>

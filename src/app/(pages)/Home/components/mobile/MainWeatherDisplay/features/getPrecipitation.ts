@@ -5,9 +5,9 @@ export function getPrecipitation(code: number): Precip {
 
   const p: Precip = {};
 
-  if ([51, 53, 55].includes(code)) p.rain = 0.25;
-  else if ([61, 63, 80].includes(code)) p.rain = 0.45;
-  else if ([65, 81, 82].includes(code)) p.rain = 0.75;
+  if ([61].includes(code)) p.rain = 0.25;
+  else if ([63].includes(code)) p.rain = 0.45;
+  else if ([65].includes(code)) p.rain = 0.75;
 
   if ([56, 66].includes(code)) {
     p.rain = 0.25;

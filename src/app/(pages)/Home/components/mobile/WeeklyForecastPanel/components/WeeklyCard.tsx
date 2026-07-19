@@ -11,6 +11,8 @@ import {
 import { subscription } from "@/services/subscription";
 import { ACTIVE_DAY } from "@/app/(pages)/Home/constants/shared";
 import { getDetailedIconName } from "@/utils/getWeatherIcon";
+import { isNightForDay } from "@/utils/dayNight";
+import { getDayDisplayCode } from "@/app/(pages)/Home/components/shared/Highcharts/components/WeatherTimeline";
 import cx from "clsx";
 import { useTranslation } from "react-i18next";
 
@@ -41,8 +43,9 @@ const WeeklyCard = ({
     v * 100 < 5 ? "125%" : "135%",
   );
   const filterMv = useMotionTemplate`brightness(${brightnessMv}) contrast(115%)`;
-  const isNight = day.isDay?.[currentHour] === 0;
-  const { code, sun } = getDetailedIconName(day.weatherCode, isNight);
+  const isNight = isNightForDay(day);
+  const displayCode = getDayDisplayCode(day) ?? day.weatherCode;
+  const { code, sun } = getDetailedIconName(displayCode, isNight);
 
   return (
     <motion.div
@@ -56,7 +59,7 @@ const WeeklyCard = ({
       </h3>
       <Image
         src={`/weather/${code}.png`}
-        alt={t(`weather.${day.weatherCode}.description`)}
+        alt={t(`weather.${displayCode}.description`)}
         width="32"
         height="32"
         loading="lazy"

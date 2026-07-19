@@ -4,6 +4,7 @@ import cx from "clsx";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { DailyWeatherForecastData } from "@/types/forecast";
+import { isNightForDayAtHour } from "@/utils/dayNight";
 
 export type GlyphKind =
   | "clear-day"
@@ -160,7 +161,7 @@ export const buildDaySegments = (
   codes.slice(0, 24).forEach((value, hour) => {
     const code = Number(value);
     if (!Number.isFinite(code)) return;
-    const night = day.isDay?.[hour] === 0;
+    const night = isNightForDayAtHour(day, hour);
     const glyph = codeToGlyph(code, night);
     const last = raw[raw.length - 1];
     if (last && last.glyph === glyph && last.to === hour - 1) last.to = hour;
@@ -200,6 +201,58 @@ export const buildDaySegments = (
   return smoothed;
 };
 
+export const getDayDisplayCode = (
+  day?: DailyWeatherForecastData,
+): number | null => {
+  const segments = buildDaySegments(day);
+  if (!segments.length) return null;
+  return segments.reduce(
+    (worst, s) => (s.code > worst ? s.code : worst),
+    segments[0].code,
+  );
+};
+
+export const findRepresentativeSegment = (
+  segments: TimelineSegment[],
+  dayCode?: number,
+): number => {
+  if (!segments.length) return -1;
+  const len = (i: number) => segments[i].to - segments[i].from;
+  const pickLongest = (indices: number[]) =>
+    indices.reduce(
+      (best, i) => (best === -1 || len(i) > len(best) ? i : best),
+      -1,
+    );
+
+  if (Number.isFinite(dayCode)) {
+    const code = Number(dayCode);
+    const byCode = pickLongest(
+      segments.flatMap((s, i) => (s.code === code ? [i] : [])),
+    );
+    if (byCode !== -1) return byCode;
+
+    const glyphs = [codeToGlyph(code, false), codeToGlyph(code, true)];
+    const byGlyph = pickLongest(
+      segments.flatMap((s, i) => (glyphs.includes(s.glyph) ? [i] : [])),
+    );
+    if (byGlyph !== -1) return byGlyph;
+  }
+
+  return pickLongest(segments.map((_, i) => i));
+};
+
+export const getSegmentCodeAtHour = (
+  day: DailyWeatherForecastData | undefined,
+  hour: number,
+): number | null => {
+  const segment = buildDaySegments(day).find(
+    (s) => hour >= s.from && hour <= s.to,
+  );
+  if (segment) return segment.code;
+  const raw = Number(day?.hourlyWeatherCode?.[hour]);
+  return Number.isFinite(raw) ? raw : null;
+};
+
 const pad = (n: number) => String(n).padStart(2, "0");
 
 type Props = {
@@ -229,8 +282,10 @@ const WeatherTimeline = ({
       <div className="mb-2 flex items-baseline justify-between gap-2">
         <span
           className={cx(
-            "truncate text-white/60",
-            isMobile ? "text-xs" : "text-sm",
+            "truncate",
+            isMobile
+              ? "text-xs text-white/60"
+              : "text-[10.5px] font-bold tracking-[0.12em] text-white/45 uppercase",
           )}
         >
           {t("insights.timeline")}
@@ -254,7 +309,10 @@ const WeatherTimeline = ({
       </div>
 
       <ul
-        className="surface-card flex w-full overflow-hidden rounded-xl"
+        className={cx(
+          "flex w-full",
+          isMobile ? "surface-card overflow-hidden rounded-xl" : "gap-1",
+        )}
         aria-label={t("insights.timeline")}
         role="tablist"
       >
@@ -266,13 +324,21 @@ const WeatherTimeline = ({
             <li
               key={`${segment.from}-${segment.glyph}`}
               style={{ flexGrow: length, flexBasis: 0 }}
-              className="relative min-w-0 border-l border-white/15 first:border-l-0"
+              className={cx(
+                "relative min-w-0",
+                isMobile && "border-l border-white/15 first:border-l-0",
+              )}
             >
               {isActive && (
                 <motion.span
                   layoutId="weather-timeline-active"
                   transition={{ type: "spring", stiffness: 400, damping: 34 }}
-                  className="absolute inset-0 bg-[#b98bff]/25"
+                  className={cx(
+                    "absolute inset-0",
+                    isMobile
+                      ? "bg-[#b98bff]/25"
+                      : "rounded-lg border border-[rgba(179,151,253,.5)] bg-[linear-gradient(180deg,rgba(151,120,244,.3),rgba(108,84,178,.14))] shadow-[0_0_16px_rgba(139,92,246,.3),inset_0_1px_0_rgba(255,255,255,.12)]",
+                  )}
                   aria-hidden
                 />
               )}
@@ -283,11 +349,20 @@ const WeatherTimeline = ({
                 title={`${description}, ${pad(segment.from)}:00–${pad(segment.to + 1)}:00`}
                 onClick={() => onSelect(index)}
                 className={cx(
-                  "relative flex h-11 w-full cursor-pointer items-center justify-center",
-                  isActive ? "text-white" : "text-white/60",
+                  "relative flex w-full cursor-pointer items-center justify-center gap-2",
+                  isMobile
+                    ? "h-11"
+                    : "h-10 rounded-lg border border-[rgba(179,151,253,.1)] bg-[rgba(10,8,29,.4)] px-2 duration-200 hover:border-[rgba(179,151,253,.32)]",
+                  isActive ? "text-white" : "text-white/60 hover:text-white",
+                  isActive && !isMobile && "border-transparent bg-transparent",
                 )}
               >
                 <Glyph kind={segment.glyph} />
+                {!isMobile && length >= 4 && (
+                  <span className="truncate text-[11.5px] font-semibold">
+                    {description}
+                  </span>
+                )}
                 <span className="sr-only">
                   {description}, {pad(segment.from)}:00–{pad(segment.to + 1)}
                   :00

@@ -1,8 +1,8 @@
 import { Dispatch, RefObject, SetStateAction, useEffect, useMemo } from "react";
 import { MotionValue, useTransform } from "framer-motion";
 import type { TFunction } from "i18next";
-import dayjs from "@/utils/dayjs";
 import { WeatherForecastData } from "@/types/forecast";
+import { getCityClockFromWeather } from "@/utils/cityTime";
 
 type useBuildForecastPanelModelParams = {
   setContentWidth: Dispatch<SetStateAction<number | null>>;
@@ -22,10 +22,6 @@ export const useBuildForecastPanelModel = ({
   contentWidth,
 }: useBuildForecastPanelModelParams) => {
   useEffect(() => {
-    // Ширина панели дедуплицируется по значению. Скрытие адресной строки на
-    // Android шлёт серию resize, но меняется высота, а не ширина, поэтому
-    // setContentWidth (и вызванный им ререндер панели посреди жеста) не
-    // срабатывает вхолостую. Оконный resize вдобавок дебаунсится.
     let last = -1;
     let timer: number | null = null;
 
@@ -90,15 +86,15 @@ export const useBuildForecastPanelModel = ({
     return t("panel.wind_direction.north_west");
   }
 
-  // Отступ меняется вместе с бинарным состоянием панели (коммит в конце
-  // жеста), а не от прозрачности на каждом кадре: смена margin вызывает
-  // layout контента панели.
   const marginBottom = useTransform(mainWeatherDisplay, (display: string) =>
     display === "none" ? 0 : 16,
   );
 
-  const currentHour = dayjs().hour();
-  const days = useMemo(() => Object.values(weather), [weather]);
+  const { hour: currentHour, todayKey } = getCityClockFromWeather(weather);
+  const days = useMemo(
+    () => Object.values(weather).filter((d) => d.date >= todayKey),
+    [weather, todayKey],
+  );
   const useSwiper = contentWidth !== null && contentWidth < 504;
 
   return {

@@ -21,9 +21,13 @@ import { publish, useSubscription } from "@/providers/WebSocketProvider";
 import { CHOSEN_METRIC } from "@/app/(pages)/Home/constants/shared";
 import WeatherTimeline, {
   buildDaySegments,
-  PRECIP_GLYPHS,
+  findRepresentativeSegment,
+  getDayDisplayCode,
 } from "@/app/(pages)/Home/components/shared/Highcharts/components/WeatherTimeline";
 import MetricChips from "@/app/(pages)/Home/components/shared/Highcharts/components/MetricChips";
+import ChartStats from "@/app/(pages)/Home/components/shared/Highcharts/components/ChartStats";
+import { useNowHour } from "@/app/(pages)/Home/components/shared/Highcharts/hooks/useNowHour";
+import { getCityClock, getCityUtcOffsetSeconds } from "@/utils/cityTime";
 
 const DayHighchartsMetrics = ({
   forecast,
@@ -34,17 +38,15 @@ const DayHighchartsMetrics = ({
 }: DayHighchartsMetricsProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
-  const listButtonRef = useRef<HTMLButtonElement>(null);
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   const [HighchartsInst, setHighchartsInst] = useState<HC | null>(null);
   const [selectedDay, setSelectedDay] = useState(currentDay);
-  const [isOpen, setIsOpen] = useState(false);
   const [chosenMetric, setChosenMetric] = useState<MetricKey>("temperature");
   const [timestamp, setTimestamp] = useState<number>(TIMESTAMP_24H);
-  const [currentTime, setCurrentTime] = useState<number | string>(
-    dayjs().hour(),
-  );
+  const cityOffset = getCityUtcOffsetSeconds(forecast);
+  const nowHour = useNowHour(cityOffset);
+  const [currentTime, setCurrentTime] = useState<number | string>(nowHour);
 
   useSubscription(CHOSEN_METRIC, (value) => {
     if (
@@ -66,19 +68,22 @@ const DayHighchartsMetrics = ({
   const activeSegment = useMemo(() => {
     if (chosenSegment !== null && daySegments[chosenSegment])
       return chosenSegment;
-    const precip = daySegments.findIndex((s) =>
-      PRECIP_GLYPHS.includes(s.glyph),
-    );
-    if (precip !== -1) return precip;
-    if (selectedDay === currentDay) {
-      const nowHour = dayjs().hour();
+    const isToday = selectedDay === getCityClock(cityOffset).todayKey;
+    if (isToday) {
       const current = daySegments.findIndex(
         (s) => nowHour >= s.from && nowHour <= s.to,
       );
       if (current !== -1) return current;
+    } else {
+      const representative = findRepresentativeSegment(
+        daySegments,
+        getDayDisplayCode(forecast[selectedDay]) ??
+          forecast[selectedDay]?.weatherCode,
+      );
+      if (representative !== -1) return representative;
     }
     return daySegments.length ? 0 : null;
-  }, [chosenSegment, daySegments, selectedDay, currentDay]);
+  }, [chosenSegment, daySegments, nowHour, selectedDay, forecast, cityOffset]);
 
   const highlightRange = useMemo(
     () =>
@@ -91,24 +96,30 @@ const DayHighchartsMetrics = ({
     [activeSegment, daySegments],
   );
 
-  const { highchartsMetrics, jsonldString, hours, seriesData, overlaySeries } =
-    useHighchartsModel({
-      setHighchartsInst,
-      setTimestamp,
-      setSelectedDay,
-      setCurrentTime,
-      timestamp,
-      containerRef,
-      rootRef,
-      setIsOpen,
-      isMobile,
-      forecast,
-      selectedDay,
-      chosenMetric,
-      t,
-      city,
-      currentTime,
-    });
+  const {
+    highchartsMetrics,
+    jsonldString,
+    hours,
+    seriesData,
+    overlaySeries,
+    categoryHours,
+  } = useHighchartsModel({
+    setHighchartsInst,
+    setTimestamp,
+    setSelectedDay,
+    setCurrentTime,
+    timestamp,
+    containerRef,
+    rootRef,
+    isMobile,
+    forecast,
+    selectedDay,
+    chosenMetric,
+    t,
+    city,
+    currentTime,
+    nowHour,
+  });
 
   const chartOptions = useMemo(() => {
     return options({
@@ -123,6 +134,7 @@ const DayHighchartsMetrics = ({
       t,
       overlaySeries,
       highlightRange,
+      categoryHours,
     } as HighchartsOptionsProps);
   }, [
     HighchartsInst,
@@ -136,103 +148,50 @@ const DayHighchartsMetrics = ({
     highlightRange,
   ]);
 
+  const daySub = useMemo(() => {
+    const isToday = selectedDay === getCityClock(cityOffset).todayKey;
+    const d = dayjs(selectedDay, "YYYY-MM-DD").locale(i18n.language);
+    const formatted = d.format("D MMMM");
+    const label = isToday ? t("week_forecast.today") : d.format("dd");
+    return `${label} · ${formatted}`;
+  }, [selectedDay, t, i18n.language, cityOffset]);
+
   return (
     <div className="relative isolate z-60" ref={rootRef}>
+      {!isMobile && (
+        <div className="relative z-50 mb-3 flex items-baseline gap-2.5">
+          <h3 className="text-[15px] font-bold tracking-wide">
+            {t("highcharts.hourly_label")}
+          </h3>
+          <span className="text-xs font-medium text-white/40 first-letter:uppercase">
+            {daySub}
+          </span>
+          <div
+            aria-hidden
+            className="bg-violet pointer-events-none absolute -inset-6 -z-1 h-full w-64 rounded-full blur-[60px]"
+          />
+        </div>
+      )}
       <WeatherTimeline
         segments={daySegments}
         activeIndex={activeSegment}
         onSelect={setChosenSegment}
         isMobile={isMobile}
       />
+
       <div
-        className="items-top mb-2 flex h-fit w-full justify-between"
+        className="items-top flex h-fit w-full justify-between"
         ref={containerRef}
       >
-        {!isMobile && (
-          <h3 className="relative z-50 mb-6 flex text-3xl">
-            {t("highcharts.label")}
-          </h3>
-        )}
-        {isMobile ? (
-          <MetricChips
-            metrics={highchartsMetrics}
-            chosen={chosenMetric}
-            onSelect={(metric) => {
-              setChosenMetric(metric);
-              publish(CHOSEN_METRIC, metric);
-            }}
-          />
-        ) : (
-          <div className={cx("relative h-11", "w-64")}>
-            <button
-              ref={listButtonRef}
-              onClick={(e) => {
-                e.stopPropagation();
-                setIsOpen((s) => !s);
-              }}
-              className="relative z-50 flex h-full w-full cursor-pointer items-center rounded-full p-4"
-              aria-haspopup="listbox"
-              aria-expanded={isOpen}
-              aria-controls="metrics-list"
-              type="button"
-            >
-              <p className={cx("relative z-50", isMobile && "text-sm")}>
-                {highchartsMetrics[chosenMetric].label}
-              </p>
-              <div className="absolute top-1/2 right-5 -translate-y-1/2">
-                <span
-                  className={cx(
-                    "absolute -top-1 right-0 block h-2.5 w-0.5 rotate-45 rounded-full bg-white duration-300",
-                    isOpen ? "rotate-[145deg]" : "rotate-45",
-                  )}
-                />
-                <span
-                  className={cx(
-                    "absolute -top-1 -left-2 block h-2.5 w-0.5 -rotate-45 rounded-full bg-white duration-300",
-                    isOpen ? "-rotate-[145deg]" : "-rotate-45",
-                  )}
-                />
-              </div>
-              <div className="bg-violet/20 absolute inset-0 z-20 rounded-full border border-white/40 brightness-125 contrast-175" />
-            </button>
-
-            <ul
-              className={cx(
-                "absolute top-[calc(100%+1rem)] z-[100] w-full origin-top rounded-xl transition-all duration-250",
-                isOpen
-                  ? "pointer-events-auto scale-y-100 opacity-100"
-                  : "pointer-events-none scale-y-25 opacity-0",
-              )}
-              id="metrics-list"
-              role="listbox"
-            >
-              {METRICS.map((metric) => (
-                <li
-                  key={metric}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setChosenMetric(metric);
-                    publish(CHOSEN_METRIC, metric);
-                    setIsOpen(false);
-                  }}
-                  className="hover:bg-violet cursor-pointer p-2 duration-100 first:rounded-t-xl first:pt-4 last:rounded-b-xl last:pb-4"
-                  role="option"
-                  aria-selected={chosenMetric === metric}
-                >
-                  {highchartsMetrics[metric].label}
-                </li>
-              ))}
-            </ul>
-            <div
-              style={{
-                clipPath: isOpen
-                  ? "inset(0% 0% 0% 0% round 12px)"
-                  : "inset(10% 90% 90% 15% round 12px)",
-              }}
-              className="bg-fake-blend-mode/40 absolute top-[calc(100%+1rem)] left-0 z-90 h-64 w-full overflow-hidden rounded-2xl border border-white/50 backdrop-blur-md duration-300"
-            />
-          </div>
-        )}
+        <MetricChips
+          metrics={highchartsMetrics}
+          chosen={chosenMetric}
+          accent={true}
+          onSelect={(metric) => {
+            setChosenMetric(metric);
+            publish(CHOSEN_METRIC, metric);
+          }}
+        />
       </div>
 
       <script
@@ -240,18 +199,15 @@ const DayHighchartsMetrics = ({
         dangerouslySetInnerHTML={{ __html: jsonldString }}
       />
 
-      <div className="relative z-50 h-fit w-full touch-none">
+      <div className="relative z-50 h-fit w-full touch-pan-y">
         {isInitialized && HighchartsInst ? (
-          // Без key: смена дня/метрики/формата обновляет опции на живом
-          // инстансе (chart.update), а не уничтожает и строит чарт заново.
-          // updateArgs: redraw, oneToOne (корректная замена серий) и animation
-          // true — высоты столбцов морфятся при смене метрики, а не меняются
-          // мгновенно.
-          <HighchartsReact
-            highcharts={HighchartsInst}
-            options={chartOptions}
-            updateArgs={[true, true, true]}
-          />
+          <>
+            <HighchartsReact
+              highcharts={HighchartsInst}
+              options={chartOptions}
+              updateArgs={[true, true, true]}
+            />
+          </>
         ) : (
           <div
             aria-hidden
@@ -289,27 +245,28 @@ const DayHighchartsMetrics = ({
           </tbody>
         </table>
 
-        <div
-          className={cx(
-            "bg-violet/40 absolute top-5/12 left-16 -z-[1] h-48 w-64 -translate-y-1/2 rounded-full blur-2xl brightness-125",
-            isMobile && "hidden",
-          )}
-        />
-        <div
-          className={cx(
-            "bg-violet/40 absolute top-5/12 left-[51.5%] -z-[1] h-48 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full blur-2xl brightness-125",
-            isMobile && "hidden",
-          )}
-        />
+        {!isMobile && (
+          <ChartStats day={forecast[selectedDay]} metric={chosenMetric} />
+        )}
         <div
           className={cx(
             "absolute rounded-full blur-2xl brightness-125",
-            isMobile
-              ? "bg-violet/15 inset-0 -z-[1] h-full w-full"
-              : "bg-violet/40 top-5/12 right-8 -z-[1] h-48 w-64 -translate-y-1/2",
+            isMobile ? "bg-violet/15 inset-0 -z-[1] h-full w-full" : "hidden",
           )}
         />
       </div>
+      <div
+        aria-hidden
+        className="from-deep-blue/40 via-violet/40 via-vivid-blue/40 to-neon-violet/40 pointer-events-none absolute top-28 left-0 -z-1 h-4 w-8/12 rounded-full bg-gradient-to-r blur-[60px]"
+      />
+      <div
+        aria-hidden
+        className="bg-vivid-blue/20 pointer-events-none absolute top-6 -right-0 -z-1 h-52 w-52 translate-x-1/3 rounded-full blur-[60px]"
+      />
+      <div
+        aria-hidden
+        className="from-deep-blue via-violet via-vivid-blue to-neon-violet pointer-events-none absolute bottom-0 left-0 -z-1 h-4 w-full translate-y-24/12 rounded-full bg-gradient-to-r blur-[60px]"
+      />
     </div>
   );
 };

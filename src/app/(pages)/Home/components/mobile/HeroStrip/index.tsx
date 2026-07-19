@@ -1,8 +1,7 @@
 "use client";
-import React, { memo, useMemo } from "react";
+import React, { memo, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import dayjs from "@/utils/dayjs";
-import { MOMENT_FORMAT } from "@/constants";
 import { WeatherForecastData } from "@/types/forecast";
 import {
   buildDaySegments,
@@ -10,10 +9,20 @@ import {
   TimelineSegment,
 } from "@/app/(pages)/Home/components/shared/Highcharts/components/WeatherTimeline";
 import { formatMetricDeltaAbs } from "@/metrics/registry";
+import { getCityClockFromDay } from "@/utils/cityTime";
+import cx from "clsx";
 
 type Props = {
   weather: WeatherForecastData;
   activeDay: string;
+  isMobile?: boolean;
+  callback?: (s: any) => void;
+};
+
+export type Model = {
+  phrase: string;
+  chip: string;
+  chipTone: "cold" | "warm";
 };
 
 const GUSTS_THRESHOLD = 30;
@@ -29,16 +38,20 @@ const toNumbers = (raw: unknown): number[] =>
 
 const dayStr = (date: string) => dayjs(date).format("YYYY-MM-DD");
 
-const HeroStrip = ({ weather, activeDay }: Props) => {
+const HeroStrip = ({
+  weather,
+  activeDay,
+  isMobile = true,
+  callback,
+}: Props) => {
   const { t, i18n } = useTranslation();
   const day = weather[activeDay];
 
-  const model = useMemo(() => {
+  const model: Model = useMemo(() => {
     if (!day) return null;
 
-    const now = dayjs();
-    const currentHour = now.hour();
-    const isToday = dayStr(day.date) === dayStr(now.format(MOMENT_FORMAT));
+    const { hour: currentHour, todayKey } = getCityClockFromDay(day);
+    const isToday = dayStr(day.date) === todayKey;
 
     const describe = (code: number) => t(`weather.${code}.description`);
     const lower = (text: string) =>
@@ -143,9 +156,8 @@ const HeroStrip = ({ weather, activeDay }: Props) => {
       if (!arr.length) return null;
       return arr[Math.min(currentHour, arr.length - 1)];
     };
-    const nowStr = dayStr(now.format(MOMENT_FORMAT));
     const todayData = Object.values(weather).find(
-      (d) => dayStr(d.date) === nowStr,
+      (d) => dayStr(d.date) === todayKey,
     );
 
     let chip: string | null = null;
@@ -199,10 +211,25 @@ const HeroStrip = ({ weather, activeDay }: Props) => {
 
   if (!model) return null;
 
+  useEffect(() => {
+    callback && callback(model);
+  }, [model]);
+
   return (
-    <section aria-label={t("hero.aria")} className="relative z-50 mb-4 w-full">
-      <div className="relative flex flex-wrap items-center gap-x-2 gap-y-1.5 p-4">
-        <span aria-hidden className="text-soft-purple shrink-0">
+    <section
+      aria-label={t("hero.aria")}
+      className={cx("relative z-50 w-full", isMobile && "mb-4")}
+    >
+      <div
+        className={cx(
+          "relative flex flex-wrap items-center gap-x-2 gap-y-1.5",
+          isMobile && "p-4",
+        )}
+      >
+        <span
+          aria-hidden
+          className={cx("text-soft-purple shrink-0", !isMobile && "hidden")}
+        >
           <svg width={18} height={18} viewBox="0 0 24 24">
             <path
               fill="currentColor"
@@ -210,7 +237,7 @@ const HeroStrip = ({ weather, activeDay }: Props) => {
             />
           </svg>
         </span>
-        {model.chip && (
+        {model.chip && isMobile && (
           <span
             className={`inline-flex shrink-0 items-center rounded-full border px-2.5 py-0.5 text-[13px] ${
               model.chipTone === "cold"
@@ -224,11 +251,21 @@ const HeroStrip = ({ weather, activeDay }: Props) => {
           </span>
         )}
         {model.phrase && (
-          <p className="min-w-0 text-sm leading-5 text-white/80">
+          <p
+            className={cx(
+              "min-w-0 text-sm leading-5 text-white/60",
+              isMobile && "text-white/80",
+            )}
+          >
             {model.phrase}
           </p>
         )}
-        <div className="surface-card absolute top-0 left-0 -z-1 h-full w-full rounded-3xl" />
+        <div
+          className={cx(
+            "surface-card absolute top-0 left-0 -z-1 h-full w-full rounded-3xl",
+            !isMobile && "hidden",
+          )}
+        />
       </div>
     </section>
   );

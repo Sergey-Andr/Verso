@@ -1,5 +1,4 @@
 import { toH24 } from "@/app/(pages)/Home/components/shared/Highcharts/utils/toH24";
-import { pickNearestIndex } from "@/app/(pages)/Home/components/shared/Highcharts/utils/pickNearestIndex";
 import { TFunction } from "i18next";
 import { ChartMetricId, formatChartValue } from "@/metrics/registry";
 
@@ -15,6 +14,7 @@ export type HighchartsOptionsProps = {
   t: TFunction;
   overlaySeries?: { name: string; data: number[] } | null;
   highlightRange?: { from: number; to: number } | null;
+  categoryHours: number[];
 };
 
 export const options = ({
@@ -27,6 +27,7 @@ export const options = ({
   t,
   overlaySeries,
   highlightRange,
+  categoryHours,
 }: HighchartsOptionsProps) => {
   const valuesOnly = seriesData.map((p: any) =>
     typeof p === "number" ? p : (p?.y ?? 0),
@@ -34,8 +35,7 @@ export const options = ({
 
   const bandIndices: number[] = [];
   if (highlightRange) {
-    customCategories.forEach((category, index) => {
-      const hour = toH24(category);
+    categoryHours.forEach((hour, index) => {
       if (
         Number.isFinite(hour) &&
         hour >= highlightRange.from &&
@@ -45,18 +45,19 @@ export const options = ({
       }
     });
   }
+
   const plotBands = bandIndices.length
     ? [
         {
           from: bandIndices[0] - 0.5,
           to: bandIndices[bandIndices.length - 1] + 0.5,
-          color: "rgba(255,255,255,0.07)",
+          color: "rgba(179,151,253,0.14)",
         },
       ]
     : [];
   return {
     chart: {
-      height: isMobile ? 228 : 285,
+      height: 228,
       type: "column",
       backgroundColor: "transparent",
     },
@@ -74,12 +75,13 @@ export const options = ({
     plotOptions: {
       column: {
         borderWidth: 0,
-        maxPointWidth: isMobile ? 16 : 18,
+        maxPointWidth: isMobile ? 16 : 20,
         pointPadding: 0.1,
         groupPadding: 0.1,
       },
       series: {
         borderRadius: 4,
+        clip: false,
       },
       vector: {
         borderRadius: "50%",
@@ -92,9 +94,9 @@ export const options = ({
       plotBands,
       labels: {
         style: {
-          fontSize: isMobile ? 12 : 15,
+          fontSize: isMobile ? 12 : 12.5,
           letterSpacing: "0.5px",
-          color: "#FFFFFF7F",
+          color: "rgba(226,219,255,0.45)",
         },
         step: isMobile ? 2 : 1,
         rotation: 0,
@@ -109,13 +111,13 @@ export const options = ({
     yAxis: {
       visible: true,
       gridLineWidth: 1,
-      gridLineColor: "#FFFFFF7F",
+      gridLineColor: "rgba(179,151,253,0.14)",
       tickInterval,
       max: overlaySeries
         ? Math.ceil(Math.max(0, ...valuesOnly, ...overlaySeries.data) * 1.05)
         : Math.max(0, ...valuesOnly),
       labels: {
-        style: { fontSize: 14, color: "#FFFFFF7F" },
+        style: { fontSize: 12, color: "rgba(226,219,255,0.45)" },
       },
       title: "",
     },
@@ -127,8 +129,8 @@ export const options = ({
       padding: 0,
       symbolRadius: 6,
       itemStyle: {
-        color: "#FFFFFF7F",
-        fontSize: isMobile ? "12px" : "14px",
+        color: "rgba(226,219,255,0.6)",
+        fontSize: isMobile ? "12px" : "12px",
         fontWeight: "400",
       },
       itemHoverStyle: { color: "#FFFFFF" },
@@ -138,7 +140,8 @@ export const options = ({
       },
     },
     tooltip: {
-      backgroundColor: "rgba(48, 43, 76, 0.8)",
+      followTouchMove: true,
+      backgroundColor: "rgba(16, 12, 38, 0.94)",
       borderColor: "rgba(179, 151, 253, 0.35)",
       borderWidth: 1,
       borderRadius: 10,
@@ -162,7 +165,9 @@ export const options = ({
         ) {
           feels = ` · ${t("highcharts.feels_short")} ${formatChartValue(chosenMetric, overlaySeries.data[idx], t)}`;
         }
-        return `<span style="color:rgba(237,235,255,0.65)">${hourStr}</span> · <b>${valueString}</b>${feels}`;
+        if (isMobile)
+          return `<span style="color:rgba(237,235,255,0.65)">${hourStr}</span> · <b>${valueString}</b>${feels}`;
+        else return `<b>${valueString}</b>${feels}`;
       },
     },
     series: [
@@ -184,7 +189,7 @@ export const options = ({
               type: "spline" as const,
               name: overlaySeries.name,
               data: overlaySeries.data,
-              color: "rgba(255,255,255,0.55)",
+              color: "rgba(240,235,255,0.7)",
               lineWidth: 2,
               dashStyle: "ShortDash" as const,
               marker: { enabled: false },

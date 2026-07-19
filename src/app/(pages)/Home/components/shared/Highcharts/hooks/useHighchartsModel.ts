@@ -29,7 +29,6 @@ export const useHighchartsModel = ({
   timestamp,
   containerRef,
   rootRef,
-  setIsOpen,
   isMobile,
   forecast,
   selectedDay,
@@ -37,6 +36,7 @@ export const useHighchartsModel = ({
   t,
   city,
   currentTime,
+  nowHour,
 }) => {
   const [canLoadChart, setCanLoadChart] = useState(false);
 
@@ -103,47 +103,31 @@ export const useHighchartsModel = ({
   useEffect(() => {
     setCurrentTime(
       +timestamp === TIMESTAMP_24H
-        ? dayjs().hour()
-        : dayjs().locale("en").format("h A"),
+        ? nowHour
+        : dayjs().hour(nowHour).locale("en").format("h A"),
     );
   }, [timestamp]);
 
-  useEffect(() => {
-    const onDocClick = (e: MouseEvent) => {
-      if (!containerRef.current) return;
-      const target = e.target as Node;
-      if (!containerRef.current.contains(target)) {
-        setIsOpen(false);
-      }
-    };
-    document.addEventListener("click", onDocClick, true);
-    return () => document.removeEventListener("click", onDocClick, true);
-  }, []);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setIsOpen(false);
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, []);
-
-  const hours = useMemo(() => {
+  const { hours, categoryHours } = useMemo(() => {
     const formatter =
       +timestamp === TIMESTAMP_24H ? "HH:mm" : ("hh:mm A" as const);
-    return Array.from(
-      { length: isMobile ? TIMESTAMP_12H : TIMESTAMP_24H },
-      (_, i) => {
-        const hour = isMobile ? i * TIME_STEP + 1 : i;
-        return dayjs()
+    const length = isMobile ? TIMESTAMP_12H : TIMESTAMP_24H;
+    const hoursArr: string[] = [];
+    const hourNums: number[] = [];
+    for (let i = 0; i < length; i++) {
+      const hour = isMobile ? i * TIME_STEP + 1 : i;
+      hourNums.push(hour);
+      hoursArr.push(
+        dayjs()
           .hour(hour)
           .minute(0)
           .second(0)
           .millisecond(0)
           .locale("en")
-          .format(formatter);
-      },
-    );
+          .format(formatter),
+      );
+    }
+    return { hours: hoursArr, categoryHours: hourNums };
   }, [isMobile, timestamp]);
 
   const highlightIndex = useMemo(() => {
@@ -189,16 +173,6 @@ export const useHighchartsModel = ({
     { label: string; value: MetricKey; tickInterval: number }
   > = useMemo(() => buildChartMetricOptions(t), [t]);
 
-  const charts = useMemo<number[]>(() => {
-    const values = getSeriesSafe(forecast[selectedDay], chosenMetric);
-    return isMobile ? values.filter((_, i) => i % 2 === 1) : values.slice();
-  }, [isMobile, chosenMetric, forecast, selectedDay]);
-
-  // JSON-LD описывает температурный ряд дня и не зависит от выбранной метрики.
-  // Пересобирается один раз при смене дня (а не на каждый рендер и не при
-  // переключении метрики). datePublished детерминирован по дате дня. Готовая
-  // строка кэшируется здесь, чтобы JSON.stringify не выполнялся в разметке на
-  // каждый рендер.
   const jsonldString = useMemo(() => {
     const day = forecast[selectedDay];
     if (!day) return "";
@@ -252,5 +226,12 @@ export const useHighchartsModel = ({
     });
   }, [city, selectedDay, forecast, highchartsMetrics, t]);
 
-  return { highchartsMetrics, jsonldString, hours, seriesData, overlaySeries };
+  return {
+    highchartsMetrics,
+    jsonldString,
+    hours,
+    categoryHours,
+    seriesData,
+    overlaySeries,
+  };
 };

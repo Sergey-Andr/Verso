@@ -14,7 +14,8 @@ import {
 import { cookies, headers } from "next/headers";
 import Link from "next/link";
 import Image from "next/image";
-import { PREV_PATH } from "@/constants";
+import { PREV_PATH, USER_AGENT } from "@/constants";
+import cx from "clsx";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await useTranslation();
@@ -39,11 +40,7 @@ export default async function PrivacyLayout({
   const { t } = await useTranslation();
   const header = await headers();
   const cookie = await cookies();
-  const deviceType = /Mobile|Android|iPhone|iPad|iPod/i.test(
-    header.get("user-agent") ?? "",
-  )
-    ? "mobile"
-    : "desktop";
+  const deviceType = (await cookies()).get(USER_AGENT)?.value;
 
   const orgJsonLd = {
     "@context": "https://schema.org",
@@ -65,15 +62,26 @@ export default async function PrivacyLayout({
     <main className="h-fit w-full">
       <div className="relative mx-auto max-w-3xl">
         <div
-          className="from-deep-indigo to-charcoal-indigo absolute inset-0 isolate -z-1 h-full w-full scale-x-105 rounded-xl bg-linear-145"
+          className={cx(
+            "absolute inset-0 isolate -z-1 h-full w-full scale-x-105 rounded-xl",
+            deviceType === "desktop"
+              ? "v-card backdrop-blur-xs"
+              : "from-deep-indigo to-charcoal-indigo bg-linear-145",
+          )}
           aria-hidden
         />
         <div
-          className="bg-soft-purple/10 will-change-filter absolute inset-0 isolate -z-1 h-full w-full scale-x-105 rounded-xl blur-3xl"
+          className={cx(
+            "bg-soft-purple/10 will-change-filter absolute inset-0 isolate -z-1 h-full w-full scale-x-105 rounded-xl blur-3xl",
+            deviceType === "desktop" && "hidden",
+          )}
           aria-hidden
         />
         <div
-          className="to-soft-purple/20 absolute inset-0 isolate -z-1 h-full w-full scale-x-105 rounded-xl bg-gradient-to-b from-transparent from-50%"
+          className={cx(
+            "to-soft-purple/20 absolute inset-0 isolate -z-1 h-full w-full scale-x-105 rounded-xl bg-gradient-to-b from-transparent from-50%",
+            deviceType === "desktop" && "hidden",
+          )}
           aria-hidden
         />
         <script
@@ -81,13 +89,18 @@ export default async function PrivacyLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
         />
 
-        <div className="h-screen w-full overflow-y-auto px-4 py-8 text-white">
+        <div
+          className={cx(
+            "h-screen w-full overflow-y-auto px-4 py-8 text-white",
+            deviceType === "desktop" && "!h-fit",
+          )}
+        >
           <header className="mb-8">
             {deviceType === "mobile" ? (
               <div className="relative z-50 mb-10 flex h-fit w-fit">
                 <Link
                   href={redirectTo}
-                  aria-label={t("header.settings.close")}
+                  aria-label={t("header.settings.aria_close")}
                   className="mr-4 flex cursor-pointer items-center"
                 >
                   <Image
@@ -163,7 +176,7 @@ export default async function PrivacyLayout({
             </h2>
             <ul className="list-disc space-y-2 pl-6">
               <li>{t("privacy.legal_basis.consent")}</li>
-              <li>{t("privacy.legal_basis.legitimate_interest")}</li>
+              <li>{t("privacy.legal_basis.legit_interest")}</li>
               <li>{t("privacy.legal_basis.note")}</li>
             </ul>
           </section>

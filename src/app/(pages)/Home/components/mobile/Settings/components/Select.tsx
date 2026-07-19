@@ -1,9 +1,16 @@
-import React, { useEffect, useId, useRef, useState } from "react";
+import React, {
+  Dispatch,
+  SetStateAction,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import cx from "clsx";
 import Image from "next/image";
 import { useTranslation } from "react-i18next";
-import { subscription } from "@/services/subscription";
 import { getStoredData, setCookie, setStoredData } from "@/utils/store";
+import { subscription } from "@/services/subscription";
 import { DEFAULT_LANG_STORE_NAME } from "@/constants/i18n";
 import { TIMESTAMP } from "@/app/(pages)/Home/constants/shared";
 
@@ -13,6 +20,13 @@ type SelectProps = {
   type: typeof DEFAULT_LANG_STORE_NAME | typeof TIMESTAMP;
   i18nPath: string;
   isMobile?: boolean;
+};
+
+type TCommit = {
+  option: SelectProps["options"][number];
+  type: SelectProps["type"];
+  setSelected: Dispatch<SetStateAction<SelectProps["options"][number]>>;
+  setIsOpen: Dispatch<SetStateAction<boolean>>;
 };
 
 const Select = ({ options, type, i18nPath, isMobile = false }: SelectProps) => {
@@ -48,15 +62,15 @@ const Select = ({ options, type, i18nPath, isMobile = false }: SelectProps) => {
     return () => document.removeEventListener("pointerdown", onPD);
   }, [isOpen]);
 
-  const commit = async (opt: Option) => {
-    setSelected(opt);
+  const commit = async ({ option, setSelected, setIsOpen, type }: TCommit) => {
+    setSelected(option);
     setIsOpen(false);
-    setStoredData(type, opt.value);
-    await subscription({ key: type, value: opt.value });
+    setStoredData(type, option.value);
+    await subscription({ key: type, value: option.value });
 
     if (type === DEFAULT_LANG_STORE_NAME) {
-      await i18n.changeLanguage(opt.value);
-      setCookie(type, opt.value);
+      await i18n.changeLanguage(option.value);
+      setCookie(type, option.value);
     }
   };
 
@@ -176,7 +190,14 @@ const Select = ({ options, type, i18nPath, isMobile = false }: SelectProps) => {
                 >
                   <button
                     type="button"
-                    onClick={() => commit(option)}
+                    onClick={() =>
+                      commit({
+                        option,
+                        setSelected,
+                        type,
+                        setIsOpen,
+                      })
+                    }
                     className="flex h-fit w-full cursor-pointer items-center justify-center text-nowrap"
                   >
                     <p className="ml-6 text-nowrap">{option.label}</p>&nbsp;

@@ -1,7 +1,6 @@
 "use client";
-import dayjs from "@/utils/dayjs";
-import { MOMENT_FORMAT } from "@/constants";
 import { WeatherPageProps } from "@/app/(pages)/Home/types";
+import { getCityClockFromWeather } from "@/utils/cityTime";
 import { TFunction } from "i18next";
 
 export function buildWeatherPageModel({
@@ -15,8 +14,8 @@ export function buildWeatherPageModel({
   t: TFunction<"translation", undefined>;
   language: string;
 }) {
-  const currentDay = dayjs().format(MOMENT_FORMAT);
-  const currentHour = dayjs().hour();
+  const { hour: currentHour, todayKey: currentDay } =
+    getCityClockFromWeather(weather);
 
   const days = Object.values(weather)
     .map((d) => d.date)
@@ -47,8 +46,10 @@ export function buildWeatherPageModel({
       name: city,
       geo: { "@type": "GeoCoordinates", latitude: lat, longitude: lon },
     },
-    keywords: t("jsonld.keywords", { city }),
-    variableMeasured: t("jsonld.variableMeasured"),
+    keywords: t("jsonld.keywords", { returnObjects: true, city }) as string[],
+    variableMeasured: t("jsonld.variableMeasured", {
+      returnObjects: true,
+    }) as string[],
     publisher: {
       "@type": "Organization",
       name: "Verso",

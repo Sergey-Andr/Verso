@@ -13,6 +13,7 @@ import {
   ASYNC_PANEL_PENDING,
 } from "@/constants";
 import { getDetailedIconName, getWeatherIcon } from "@/utils/getWeatherIcon";
+import { resolveIsNight } from "@/utils/dayNight";
 
 const CitiesHeap = () => {
   const [cities, setCities] = useState([]);
@@ -38,7 +39,12 @@ const CitiesHeap = () => {
         const descriptionLength = t(
           `weather.${city.weatherCode}.description`,
         ).length;
-        const isNight = city.isDay === 0;
+        const isNight = resolveIsNight({
+          lat: city.lat,
+          lon: city.lon,
+          timezone: city.timezone,
+          utcOffsetSeconds: city.utcOffsetSeconds,
+        });
         const icon = getDetailedIconName(city.weatherCode, isNight);
 
         return (
@@ -50,7 +56,7 @@ const CitiesHeap = () => {
               href={`/погода/${encodeURIComponent(city.city)}/${city.lat}/${city.lon}`}
               className="h-fit"
             >
-              <div className="relative z-50 flex h-full w-full flex-col p-4 text-white">
+              <div className="relative z-50 flex h-full w-full flex-col p-4 text-nowrap text-white">
                 <h5 className="mb-4 text-3xl">{city.city}</h5>
                 <div className="mb-2 flex items-center justify-between">
                   <div className="relative shrink-0">
@@ -75,17 +81,13 @@ const CitiesHeap = () => {
                   </div>
                   <p
                     className={cx(
-                      "text-end font-medium text-white/60",
-                      descriptionLength > 9 && descriptionLength <= 15
-                        ? "tracking-tight"
-                        : descriptionLength > 15
-                          ? "w-[130px] truncate"
-                          : "text-lg",
+                      "flex h-[10px] flex-col text-end text-wrap text-white/60 duration-200 group-hover:text-white",
+                      descriptionLength > 11
+                        ? "justify-center"
+                        : "justify-end text-lg",
                     )}
                   >
-                    <span className="duration-200 group-hover:text-white">
-                      {t(`weather.${city.weatherCode}.description`)}
-                    </span>
+                    {t(`weather.${city.weatherCode}.description`)}
                   </p>
                 </div>
                 <p className="mb-4 flex items-center justify-between text-4xl">

@@ -1,6 +1,6 @@
 "use server";
-import dayjs from "@/utils/dayjs";
-import { MOMENT_FORMAT, USER_AGENT } from "@/constants";
+import { USER_AGENT } from "@/constants";
+import { getCityClockFromWeather } from "@/utils/cityTime";
 import { Metadata } from "next";
 import React from "react";
 import { fetchForecast } from "@/services/forecast";
@@ -18,27 +18,28 @@ export async function generateMetadata({ params }): Promise<Metadata> {
     lon: +lon,
   });
 
-  const currentDay = dayjs().format(MOMENT_FORMAT);
-  const currentHour = dayjs().hour();
+  const { hour: currentHour, todayKey: currentDay } =
+    getCityClockFromWeather(weather);
+  const today = weather[currentDay] ?? Object.values(weather)[0];
 
   const { t } = await useTranslation();
 
   return {
     title: t("city.title", { cityName }),
     description: t("city.description", {
-      maxTemperature: weather[currentDay].maxTemperature,
-      minTemperature: weather[currentDay].minTemperature,
-      feelsLike: weather[currentDay].feelsLike[currentHour],
-      windSpeed: weather[currentDay].windSpeed[currentHour],
+      maxTemperature: today.maxTemperature,
+      minTemperature: today.minTemperature,
+      feelsLike: today.feelsLike[currentHour],
+      windSpeed: today.windSpeed[currentHour],
     }),
     robots: "index, follow",
     openGraph: {
       title: t("city.title", { cityName }),
       description: t("city.description", {
-        maxTemperature: weather[currentDay].maxTemperature,
-        minTemperature: weather[currentDay].minTemperature,
-        feelsLike: weather[currentDay].feelsLike[currentHour],
-        windSpeed: weather[currentDay].windSpeed[currentHour],
+        maxTemperature: today.maxTemperature,
+        minTemperature: today.minTemperature,
+        feelsLike: today.feelsLike[currentHour],
+        windSpeed: today.windSpeed[currentHour],
       }),
       images: "https://i.imgur.com/2EjC9xO.png",
       url: `https://weatherspotthree.vercel.app/${cityName}/${lat}/${lon}`,

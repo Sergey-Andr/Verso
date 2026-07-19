@@ -1,17 +1,18 @@
 "use client";
-import React, {useEffect, useRef, useState} from "react";
+import React, { useEffect, useRef, useState } from "react";
 import cx from "clsx";
-import {useTranslation} from "react-i18next";
-import {MetricKey} from "@/app/(pages)/Home/components/shared/Highcharts/types";
-import {METRICS} from "@/app/(pages)/Home/components/shared/Highcharts/constants";
+import { useTranslation } from "react-i18next";
+import { MetricKey } from "@/app/(pages)/Home/components/shared/Highcharts/types";
+import { METRICS } from "@/app/(pages)/Home/components/shared/Highcharts/constants";
 
 type Props = {
   metrics: Record<MetricKey, { label: string }>;
   chosen: MetricKey;
   onSelect: (metric: MetricKey) => void;
+  accent?: boolean;
 };
 
-const MetricChips = ({ metrics, chosen, onSelect }: Props) => {
+const MetricChips = ({ metrics, chosen, onSelect, accent = false }: Props) => {
   const { t } = useTranslation();
   const activeRef = useRef<HTMLButtonElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -27,9 +28,6 @@ const MetricChips = ({ metrics, chosen, onSelect }: Props) => {
 
   useEffect(() => {
     updateArrows();
-    // Серия resize при скрытии адресной строки схлопывается в одно измерение
-    // на кадр: updateArrows читает layout (scrollWidth/clientWidth), поэтому
-    // без коалесинга каждый resize давал бы принудительный рефлоу.
     let raf = 0;
     const onResize = () => {
       cancelAnimationFrame(raf);
@@ -60,7 +58,7 @@ const MetricChips = ({ metrics, chosen, onSelect }: Props) => {
     scrollRef.current?.scrollBy({ left: dir * 150, behavior: "smooth" });
 
   return (
-    <div className="relative z-50 -mx-4 mt-4 mb-1 w-[calc(100%+2rem)] min-w-0">
+    <div className="relative z-50 -mx-4 mb-1 w-[calc(100%+2rem)] min-w-0">
       <div
         ref={scrollRef}
         role="radiogroup"
@@ -90,8 +88,12 @@ const MetricChips = ({ metrics, chosen, onSelect }: Props) => {
               className={cx(
                 "relative shrink-0 cursor-pointer rounded-full border px-3.5 py-2 text-sm whitespace-nowrap duration-200",
                 isActive
-                  ? "bg-violet/20 border-white/40 text-white brightness-125 contrast-175"
-                  : "border-white/20 bg-white/5 text-white/60",
+                  ? accent
+                    ? "v-chip-on border-transparent font-semibold text-white"
+                    : "bg-violet/20 border-white/40 text-white brightness-125 contrast-175"
+                  : accent
+                    ? "border-[rgba(179,151,253,.16)] bg-transparent text-white/60 hover:border-[rgba(179,151,253,.36)] hover:text-white"
+                    : "border-white/20 bg-white/5 text-white/60",
               )}
             >
               {metrics[metric].label}

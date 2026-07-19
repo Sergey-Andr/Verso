@@ -9,10 +9,17 @@ import {
   getDetailedIconName,
   getWeatherIcon,
   getWeatherIconName,
+  weatherIconCorrection,
 } from "@/utils/getWeatherIcon";
 import cx from "clsx";
 import WeatherPrecipitation from "@/app/(pages)/Home/components/mobile/MainWeatherDisplay/components/WeatherPrecipitation";
 import AllowGeolocationPanel from "@/app/(components)/AllowGeolocationPanel";
+import {
+  getDayDisplayCode,
+  getSegmentCodeAtHour,
+} from "@/app/(pages)/Home/components/shared/Highcharts/components/WeatherTimeline";
+import { getCityClockFromDay } from "@/utils/cityTime";
+import { isNightForDay } from "@/utils/dayNight";
 
 type MainWeatherDisplayProps = {
   mainWeatherOpacity: MotionValue<number>;
@@ -41,18 +48,18 @@ const MainWeatherDisplay = ({
   t,
   isFirstEnter,
 }: MainWeatherDisplayProps) => {
-  const weatherCode = weather[activeDay].weatherCode;
-  const precip = getPrecipitation(weatherCode);
+  const day = weather[activeDay];
+  const isToday = activeDay === getCityClockFromDay(day).todayKey;
+  const weatherCode = isToday
+    ? (getSegmentCodeAtHour(day, currentHour) ?? day.weatherCode)
+    : (getDayDisplayCode(day) ?? day.weatherCode);
+  const precip = getPrecipitation(weatherIconCorrection(weatherCode).code);
   const weatherIcon = getWeatherIcon(weatherCode);
-  const isNight = weather[activeDay].isDay?.[currentHour] === 0;
+  const isNight = isNightForDay(day);
 
   const cloudRef = useRef<HTMLImageElement>(null);
   const cityRef = useRef<HTMLHeadingElement>(null);
 
-  // Полностью раскрытая панель закрывает сцену непрозрачным оверлеем.
-  // В этот момент домик, облака, солнце и канвас осадков прячутся и ставятся
-  // на паузу, чтобы бесконечные анимации не жгли кадры под перекрытием.
-  // Гистерезис порогов защищает от дребезга на границе.
   const [sceneHidden, setSceneHidden] = useState(false);
   const sceneHiddenRef = useRef(false);
   useMotionValueEvent(backgroundOverlayOpacity, "change", (v) => {
@@ -86,7 +93,7 @@ const MainWeatherDisplay = ({
         </h1>
         <sub className="vp:description-main inline-grid grid-cols-2 gap-x-2 font-semibold text-shadow-[1px_2px_5px_black]">
           <p className="col-span-2 w-full text-center text-white/60">
-            {t(`weather.${weather[activeDay].weatherCode}.description`)}
+            {t(`weather.${weatherCode}.description`)}
           </p>
 
           <span className="text-right">
@@ -111,14 +118,10 @@ const MainWeatherDisplay = ({
           <span className="text-base">
             {Math.floor(weather[activeDay].temperature[currentHour])}
             °&nbsp;·&nbsp;
-            {t(`weather.${weather[activeDay].weatherCode}.description`)}
+            {t(`weather.${weatherCode}.description`)}
           </span>
         </h2>
       </motion.section>
-      {/* Домик-маскот: класс mobile-house гарантирует видимость на любом
-          экране (fluid-размер вместо старого hidden от высоты).
-          Размеры облаков — в % от квадратного контейнера, чтобы
-          масштабироваться вместе с домиком */}
       <div
         className={cx("mobile-house", sceneHidden && "scene-paused")}
         style={{ visibility: sceneHidden ? "hidden" : undefined }}
