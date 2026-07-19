@@ -14,6 +14,7 @@ import {
 } from "@/utils/store";
 import { fetchDetailedSummary } from "@/services/forecast";
 import { getDetailedIconName } from "@/utils/getWeatherIcon";
+import { resolveIsNight } from "@/utils/dayNight";
 import { publish, useSubscription } from "@/providers/WebSocketProvider";
 import { CITY_LABEL } from "@/app/(pages)/Home/constants/shared";
 
@@ -83,6 +84,12 @@ const SidebarMyCities = () => {
             [key]: {
               weatherCode: summary.weatherCode,
               temperature: summary.temperature,
+              isNight: resolveIsNight({
+                lat: c.lat,
+                lon: c.lon,
+                timezone: summary.timezone,
+                utcOffsetSeconds: summary.utcOffsetSeconds,
+              }),
             },
           }));
         } catch {}
@@ -155,7 +162,7 @@ const SidebarMyCities = () => {
           const w = weather[key];
           const icon =
             w?.weatherCode !== undefined
-              ? getDetailedIconName(w.weatherCode, false)
+              ? getDetailedIconName(w.weatherCode, w.isNight ?? false)
               : null;
           const isActive = current ? sameCity(c, current) : false;
           return (

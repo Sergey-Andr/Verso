@@ -100,7 +100,7 @@ export default async function PrivacyLayout({
               <div className="relative z-50 mb-10 flex h-fit w-fit">
                 <Link
                   href={redirectTo}
-                  aria-label={t("header.settings.close")}
+                  aria-label={t("header.settings.aria_close")}
                   className="mr-4 flex cursor-pointer items-center"
                 >
                   <Image
@@ -176,7 +176,7 @@ export default async function PrivacyLayout({
             </h2>
             <ul className="list-disc space-y-2 pl-6">
               <li>{t("privacy.legal_basis.consent")}</li>
-              <li>{t("privacy.legal_basis.legitimate_interest")}</li>
+              <li>{t("privacy.legal_basis.legit_interest")}</li>
               <li>{t("privacy.legal_basis.note")}</li>
             </ul>
           </section>

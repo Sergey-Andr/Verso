@@ -15,12 +15,17 @@ import {
 } from "@/utils/getWeatherIcon";
 import customParseFormat from "dayjs/plugin/customParseFormat";
 import AllowGeolocationPanel from "@/app/(components)/AllowGeolocationPanel";
-import WeatherPrecipitation from "@/app/(pages)/Home/components/mobile/MainWeatherDisplay/components/WeatherPrecipitation";
+import WeatherPrecipitation
+  from "@/app/(pages)/Home/components/mobile/MainWeatherDisplay/components/WeatherPrecipitation";
 import cx from "clsx";
 import { getPrecipitation } from "@/app/(pages)/Home/components/mobile/MainWeatherDisplay/features/getPrecipitation";
-import HeroStrip, {
-  Model,
-} from "@/app/(pages)/Home/components/mobile/HeroStrip";
+import HeroStrip, { Model, } from "@/app/(pages)/Home/components/mobile/HeroStrip";
+import {
+  getDayDisplayCode,
+  getSegmentCodeAtHour,
+} from "@/app/(pages)/Home/components/shared/Highcharts/components/WeatherTimeline";
+import { getCityClockFromDay } from "@/utils/cityTime";
+import { isNightForDay } from "@/utils/dayNight";
 
 type MainInfoProps = {
   forecast: WeatherForecastData;
@@ -53,9 +58,7 @@ const MainInfo = ({
   const [activeDay, setActiveDay] = useState(currentDay);
   const [model, setModel] = useState<Model>(null);
   const day = forecast[activeDay] ?? forecast[currentDay];
-  const weatherCode = day.weatherCode;
-  const precip = getPrecipitation(weatherIconCorrection(weatherCode).code);
-  const weatherIcon = getWeatherIcon(weatherCode);
+  const { hour: cityHour, todayKey } = getCityClockFromDay(day);
   const { t, i18n } = useTranslation();
   const cityPanelRef = useRef(null);
   const cloudRef = useRef<HTMLImageElement>(null);
@@ -72,10 +75,10 @@ const MainInfo = ({
       .format("dddd");
 
     const dayStr = dayjs(day.date, MOMENT_FORMAT).format(MOMENT_FORMAT);
-    const isCurrentDay = dayStr === dayjs().format(MOMENT_FORMAT);
+    const isCurrentDay = dayStr === todayKey;
 
     return { formattedDate, dateTime, dayOfWeek, isCurrentDay };
-  }, [day.date, i18n.language]);
+  }, [day.date, i18n.language, todayKey]);
 
   useSubscription(ACTIVE_DAY, (value) => {
     setActiveDay(value);
@@ -88,9 +91,14 @@ const MainInfo = ({
     [activeDay],
   );
 
-  const currentHour = dayjs().hour();
+  const currentHour = cityHour;
   const hourIndex = isCurrentDay ? currentHour : PEAK_TIME;
-  const isNight = isCurrentDay && day.isDay?.[currentHour] === 0;
+  const isNight = isCurrentDay && isNightForDay(day);
+  const weatherCode = isCurrentDay
+    ? (getSegmentCodeAtHour(day, currentHour) ?? day.weatherCode)
+    : (getDayDisplayCode(day) ?? day.weatherCode);
+  const precip = getPrecipitation(weatherIconCorrection(weatherCode).code);
+  const weatherIcon = getWeatherIcon(weatherCode);
   const { sun } = getDetailedIconName(weatherCode, isNight);
 
   const bigTemp = Math.floor(
@@ -204,7 +212,7 @@ const MainInfo = ({
       </div>
 
       <div
-        className="pointer-events-none hidden min-w-[260px] flex-1 md:block"
+        className="pointer-events-none -z-30 hidden min-w-[260px] flex-1 md:block"
         aria-hidden
       >
         <Image
@@ -223,7 +231,11 @@ const MainInfo = ({
           cone_lean={0.25}
           cone_exp={1}
           fullscreenFlash={false}
-          className="z-30"
+          fogHeightFactor={2}
+          className={cx(
+            "!-inset-6 z-30 !h-[calc(100%+3rem)] !w-[calc(100%+3rem)]",
+            weatherCode === 45 ? "" : "",
+          )}
         />
         <Image
           ref={cloudRef}

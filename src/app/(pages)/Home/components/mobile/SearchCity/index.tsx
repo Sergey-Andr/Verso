@@ -103,7 +103,7 @@ const SearchCityMobile = ({
     >
       <button
         ref={closeBtnRef}
-        aria-label={t("header.settings.close")}
+        aria-label={t("header.settings.aria_close")}
         onClick={() => handleCitySearchBtn(false)}
         className="relative z-50 mb-4 h-8 w-8 before:absolute before:top-2 before:left-0 before:h-1 before:w-4 before:-rotate-45 before:bg-stone-400 after:absolute after:top-4 after:left-0 after:h-1 after:w-4 after:rotate-45 after:bg-stone-400"
       >

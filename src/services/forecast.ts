@@ -1,8 +1,18 @@
 import dayjs from "@/utils/dayjs";
 import { MOMENT_FORMAT } from "@/constants";
 import { ForecastProps, WeatherForecastData } from "@/types/forecast";
+import { getCityClock } from "@/utils/cityTime";
 
-const weatherFnGeneral = ({ lon, lat }: ForecastProps, init?: RequestInit) => {
+const cacheInit = (fresh?: boolean): RequestInit =>
+  fresh
+    ? ({ cache: "no-store" } as RequestInit)
+    : ({ next: { revalidate: 900 } } as RequestInit);
+
+const weatherFnGeneral = (
+  { lon, lat }: ForecastProps,
+  init?: RequestInit,
+  fresh?: boolean,
+) => {
   const p = new URLSearchParams({
     latitude: String(lat),
     longitude: String(lon),
@@ -15,12 +25,16 @@ const weatherFnGeneral = ({ lon, lat }: ForecastProps, init?: RequestInit) => {
   });
   return fetch(`https://api.open-meteo.com/v1/forecast?${p.toString()}`, {
     method: "GET",
-    next: { revalidate: 900 },
+    ...cacheInit(fresh),
     ...init,
   });
 };
 
-const weatherFnAir = ({ lon, lat }: ForecastProps, init?: RequestInit) => {
+const weatherFnAir = (
+  { lon, lat }: ForecastProps,
+  init?: RequestInit,
+  fresh?: boolean,
+) => {
   const p = new URLSearchParams({
     latitude: String(lat),
     longitude: String(lon),
@@ -32,7 +46,7 @@ const weatherFnAir = ({ lon, lat }: ForecastProps, init?: RequestInit) => {
   });
   return fetch(
     `https://air-quality-api.open-meteo.com/v1/air-quality?${p.toString()}`,
-    { method: "GET", next: { revalidate: 900 }, ...init },
+    { method: "GET", ...cacheInit(fresh), ...init },
   );
 };
 
@@ -42,13 +56,14 @@ const avgOf = (values: number[]): number | null => {
   return finite.reduce((sum, v) => sum + v, 0) / finite.length;
 };
 
-export const fetchForecast = async (
+const loadForecast = async (
   { lat, lon }: ForecastProps,
   { signal }: { signal?: AbortSignal } = {},
+  fresh = false,
 ): Promise<WeatherForecastData> => {
   const [data, airData] = await Promise.all([
-    weatherFnGeneral({ lat, lon }, { signal }),
-    weatherFnAir({ lat, lon }, { signal }),
+    weatherFnGeneral({ lat, lon }, { signal }, fresh),
+    weatherFnAir({ lat, lon }, { signal }, fresh),
   ]);
 
   if (!data.ok || !airData.ok) {
@@ -71,6 +86,14 @@ export const fetchForecast = async (
   }
 
   const weatherForecast: WeatherForecastData = {};
+  const rawOffset = Number(forecastData.utc_offset_seconds);
+  const utcOffsetSeconds = Number.isFinite(rawOffset) ? rawOffset : undefined;
+  const timezone =
+    typeof forecastData.timezone === "string"
+      ? forecastData.timezone
+      : undefined;
+  const gridLat = Number(forecastData.latitude);
+  const gridLon = Number(forecastData.longitude);
   let hourlyIndex = 0;
   let yesterdayAverages: Partial<
     Record<
@@ -89,6 +112,7 @@ export const fetchForecast = async (
 
   try {
     for (let dayIndex = 0; dayIndex < 8; dayIndex++) {
+      if (!forecastData.daily?.time?.[dayIndex]) break;
       const temperature: number[] = [];
       const feelsLike: number[] = [];
       const windSpeed: number[] = [];
@@ -199,6 +223,10 @@ export const fetchForecast = async (
         },
         isDay,
         hourlyWeatherCode,
+        utcOffsetSeconds,
+        timezone,
+        lat: Number.isFinite(gridLat) ? gridLat : lat,
+        lon: Number.isFinite(gridLon) ? gridLon : lon,
         weatherCode: forecastData.daily.weather_code[dayIndex],
         precipitation:
           forecastData.daily.precipitation_probability_mean[dayIndex],
@@ -245,7 +273,42 @@ export const fetchForecast = async (
     console.error("forecast error: ", e, " hourlyIndex: ", hourlyIndex);
   }
 
+  const { todayKey: cityTodayKey } = getCityClock(utcOffsetSeconds);
+  for (const key of Object.keys(weatherForecast)) {
+    if (key < cityTodayKey) delete weatherForecast[key];
+  }
+
   return weatherForecast;
+};
+
+const FORECAST_HORIZON_DAYS = 6;
+
+const addDaysToKey = (key: string, days: number): string => {
+  const d = new Date(`${key}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+};
+
+export const fetchForecast = async (
+  coords: ForecastProps,
+  opts: { signal?: AbortSignal } = {},
+): Promise<WeatherForecastData> => {
+  const cached = await loadForecast(coords, opts, false);
+  const keys = Object.keys(cached).sort();
+  const offset = cached[keys[0]]?.utcOffsetSeconds;
+  const horizon = addDaysToKey(
+    getCityClock(offset).todayKey,
+    FORECAST_HORIZON_DAYS,
+  );
+  if (keys.length && keys[keys.length - 1] >= horizon) return cached;
+
+  try {
+    const fresh = await loadForecast(coords, opts, true);
+    if (Object.keys(fresh).length >= keys.length) return fresh;
+  } catch (e) {
+    console.error("forecast self-heal refetch failed:", e);
+  }
+  return cached;
 };
 
 export const fetchDetailedSummary = async ({ lat, lon, city }) => {
@@ -254,28 +317,36 @@ export const fetchDetailedSummary = async ({ lat, lon, city }) => {
     longitude: String(lon),
     daily:
       "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_mean,wind_speed_10m_max",
-    hourly: "temperature_2m",
-    current: "is_day",
+    current: "weather_code,temperature_2m",
     timezone: "auto",
     forecast_days: "1",
   });
   const response = await fetch(
     `https://api.open-meteo.com/v1/forecast?${params.toString()}`,
-    { cache: "force-cache" },
+    { next: { revalidate: 900 } },
   );
 
   if (!response.ok) throw new Error(`Failed to fetch for ${city}`);
   const forecastData = await response.json();
-  const currentHour = dayjs().hour();
 
   return {
     city,
     lon: forecastData.longitude,
     lat: forecastData.latitude,
-    weatherCode: forecastData.daily.weather_code[0],
+    weatherCode:
+      forecastData.current?.weather_code ?? forecastData.daily.weather_code[0],
+    timezone:
+      typeof forecastData.timezone === "string"
+        ? forecastData.timezone
+        : undefined,
+    utcOffsetSeconds: Number.isFinite(Number(forecastData.utc_offset_seconds))
+      ? Number(forecastData.utc_offset_seconds)
+      : undefined,
     tempMin: forecastData.daily.temperature_2m_min[0],
     tempMax: forecastData.daily.temperature_2m_max[0],
-    temperature: forecastData.hourly.temperature_2m[currentHour],
+    temperature:
+      forecastData.current?.temperature_2m ??
+      forecastData.daily.temperature_2m_max[0],
     windSpeed: forecastData.daily.wind_speed_10m_max[0],
     precipitation: forecastData.daily.precipitation_probability_mean[0],
   };

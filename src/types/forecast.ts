@@ -39,6 +39,10 @@ export type WeatherForecastData = {
     pollen?: PollenData;
     isDay?: number[];
     hourlyWeatherCode?: number[];
+    utcOffsetSeconds?: number;
+    timezone?: string;
+    lat?: number;
+    lon?: number;
     weatherCode: number;
     precipitation: number;
     precipitationSum: number;

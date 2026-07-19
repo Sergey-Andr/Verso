@@ -189,7 +189,7 @@ const Settings = ({
           <div className="relative z-50 mb-10 flex h-fit w-fit">
             <button
               type="button"
-              aria-label={t("header.settings.close")}
+              aria-label={t("header.settings.aria_close")}
               onClick={() => handleSettingsBtn(false)}
               className="h-8 w-8 before:absolute before:top-2 before:left-0 before:h-1 before:w-4 before:-rotate-45 before:bg-stone-400 after:absolute after:bottom-2.5 after:left-0 after:h-1 after:w-4 after:rotate-45 after:bg-stone-400"
             />

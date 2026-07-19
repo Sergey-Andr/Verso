@@ -22,6 +22,7 @@ type Props = {
   cone_lean?: number;
   cone_exp?: number;
   fullscreenFlash?: boolean;
+  fogHeightFactor?: number;
 };
 
 type Kind = "rain" | "snow" | "hail";
@@ -135,6 +136,7 @@ const WeatherPrecipitation = ({
   cone_lean = 0.32,
   cone_exp = 2,
   fullscreenFlash = true,
+  fogHeightFactor,
   className = "",
   paused = false,
 }: Props) => {
@@ -294,7 +296,7 @@ const WeatherPrecipitation = ({
       for (let i = 0; i < 5; i++) {
         puffs.push({
           x: Math.random() * W,
-          y: H * (0.78 + Math.random() * 0.18),
+          y: H * (0.78 + Math.random() * 0.18) * fogHeightFactor,
           r: W * (0.35 + Math.random() * 0.35),
           a: 0.7 + Math.random() * 0.1,
           vx: (Math.random() < 0.5 ? -1 : 1) * (4 + Math.random() * 8),
@@ -306,6 +308,7 @@ const WeatherPrecipitation = ({
 
     const drawFog = (now: number, dt: number) => {
       const peak = clamp01(fog);
+
       for (const p of puffs) {
         p.x += p.vx * dt;
         if (p.x < -p.r) p.x = W + p.r;
@@ -516,7 +519,7 @@ const WeatherPrecipitation = ({
         top: fullscreenFlash ? "-150px" : "0",
         left: 0,
         width: "100%",
-        height: "calc(100% + 150px)",
+        height: fullscreenFlash ? "calc(100% + 150px)" : "",
         pointerEvents: "none",
       }}
     />

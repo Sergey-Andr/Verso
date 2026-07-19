@@ -4,6 +4,7 @@ import cx from "clsx";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { DailyWeatherForecastData } from "@/types/forecast";
+import { isNightForDayAtHour } from "@/utils/dayNight";
 
 export type GlyphKind =
   | "clear-day"
@@ -160,7 +161,7 @@ export const buildDaySegments = (
   codes.slice(0, 24).forEach((value, hour) => {
     const code = Number(value);
     if (!Number.isFinite(code)) return;
-    const night = day.isDay?.[hour] === 0;
+    const night = isNightForDayAtHour(day, hour);
     const glyph = codeToGlyph(code, night);
     const last = raw[raw.length - 1];
     if (last && last.glyph === glyph && last.to === hour - 1) last.to = hour;
@@ -198,6 +199,58 @@ export const buildDaySegments = (
   }
 
   return smoothed;
+};
+
+export const getDayDisplayCode = (
+  day?: DailyWeatherForecastData,
+): number | null => {
+  const segments = buildDaySegments(day);
+  if (!segments.length) return null;
+  return segments.reduce(
+    (worst, s) => (s.code > worst ? s.code : worst),
+    segments[0].code,
+  );
+};
+
+export const findRepresentativeSegment = (
+  segments: TimelineSegment[],
+  dayCode?: number,
+): number => {
+  if (!segments.length) return -1;
+  const len = (i: number) => segments[i].to - segments[i].from;
+  const pickLongest = (indices: number[]) =>
+    indices.reduce(
+      (best, i) => (best === -1 || len(i) > len(best) ? i : best),
+      -1,
+    );
+
+  if (Number.isFinite(dayCode)) {
+    const code = Number(dayCode);
+    const byCode = pickLongest(
+      segments.flatMap((s, i) => (s.code === code ? [i] : [])),
+    );
+    if (byCode !== -1) return byCode;
+
+    const glyphs = [codeToGlyph(code, false), codeToGlyph(code, true)];
+    const byGlyph = pickLongest(
+      segments.flatMap((s, i) => (glyphs.includes(s.glyph) ? [i] : [])),
+    );
+    if (byGlyph !== -1) return byGlyph;
+  }
+
+  return pickLongest(segments.map((_, i) => i));
+};
+
+export const getSegmentCodeAtHour = (
+  day: DailyWeatherForecastData | undefined,
+  hour: number,
+): number | null => {
+  const segment = buildDaySegments(day).find(
+    (s) => hour >= s.from && hour <= s.to,
+  );
+  if (segment) return segment.code;
+  const raw = Number(day?.hourlyWeatherCode?.[hour]);
+  return Number.isFinite(raw) ? raw : null;
 };
 
 const pad = (n: number) => String(n).padStart(2, "0");

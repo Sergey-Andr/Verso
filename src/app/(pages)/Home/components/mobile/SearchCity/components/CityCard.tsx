@@ -4,6 +4,7 @@ import Link from "next/link";
 import { TFunction } from "i18next";
 import { HandleCitySearchBtn } from "@/app/(pages)/Home/types/handlers";
 import { getDetailedIconName } from "@/utils/getWeatherIcon";
+import { resolveIsNight } from "@/utils/dayNight";
 import { SearchedCities } from "@/app/(pages)/Home/components/mobile/SearchCity";
 import { CitiesSummary } from "@/app/(pages)/Home/types/citiesSummary";
 import cx from "clsx";
@@ -18,7 +19,12 @@ type CityCardProps = {
 };
 
 const CityCard = ({ city, t, i, handleCitySearchBtn }: CityCardProps) => {
-  const isNight = city.isDay === 0;
+  const isNight = resolveIsNight({
+    lat: city.lat,
+    lon: city.lon,
+    timezone: city.timezone,
+    utcOffsetSeconds: city.utcOffsetSeconds,
+  });
   const icon = getDetailedIconName(city.weatherCode, isNight);
 
   return (

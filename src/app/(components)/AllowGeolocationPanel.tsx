@@ -15,28 +15,71 @@ import { fetchCityByCords } from "@/services/geolocation";
 import { getCookie, setCookie } from "@/utils/store";
 import { LATEST_CITY } from "@/constants";
 
+type UserAgentInfo = {
+  isPC: boolean;
+  isWindows: boolean;
+  isMac: boolean;
+  isIOS: boolean;
+  isStandalone: boolean;
+};
+
 type AllowGeolocationPanelProps = {
   isFirstEnter: boolean;
   isMobile?: boolean;
-  ref: RefObject<HTMLHeadingElement>;
+  ref?: RefObject<HTMLHeadingElement | null>;
 };
 
-const getSteps = ({ userAgent, t }) => {
-  const platform = userAgent?.isPC ? "desktop" : "mobile";
-  const os = userAgent?.isPC
-    ? userAgent?.isWindows
+const detectUserAgent = (): UserAgentInfo => {
+  const ua = navigator.userAgent;
+
+  const isStandalone =
+    window.matchMedia("(display-mode: standalone)").matches ||
+    ("standalone" in navigator && (navigator as any).standalone === true);
+
+  const isIPadOS =
+    /Macintosh/i.test(ua) &&
+    typeof navigator.maxTouchPoints === "number" &&
+    navigator.maxTouchPoints > 1;
+
+  const isIOS = /iPad|iPhone|iPod/i.test(ua) || isIPadOS;
+  const isAndroid = /Android/i.test(ua);
+
+  const platformData = (navigator as any).userAgentData?.platform;
+  const isWindows = platformData === "Windows" || /Windows/i.test(ua);
+  const isMac =
+    (platformData === "macOS" || /Macintosh|Mac OS X/i.test(ua)) && !isIPadOS;
+
+  const isPC = !isAndroid && !isIOS;
+
+  return { isPC, isWindows, isMac, isIOS, isStandalone };
+};
+
+const getSteps = ({
+  userAgent,
+  t,
+}: {
+  userAgent: UserAgentInfo | null;
+  t: (key: string, opts?: Record<string, unknown>) => unknown;
+}): { steps: string[]; stepsKey: string } => {
+  if (!userAgent) return { steps: [], stepsKey: "" };
+
+  const platform = userAgent.isPC ? "desktop" : "mobile";
+  const os = userAgent.isPC
+    ? userAgent.isWindows
       ? "windows"
-      : userAgent?.isMac
+      : userAgent.isMac
         ? "mac"
         : "linux"
-    : userAgent?.isIOS
+    : userAgent.isIOS
       ? "ios"
       : "android";
-  const mode = userAgent?.isStandalone ? "standalone" : "browser";
+  const mode = userAgent.isStandalone ? "standalone" : "browser";
   const key = `missedCity.groups.${platform}.${os}.${mode}.steps`;
 
+  const value = t(key, { returnObjects: true });
+
   return {
-    steps: t(key, { returnObjects: true }) as string[],
+    steps: Array.isArray(value) ? (value as string[]) : [],
     stepsKey: key,
   };
 };
@@ -51,18 +94,18 @@ export default function AllowGeolocationPanel({
   const { t, i18n } = useTranslation();
   const router = useRouter();
 
-  const [isPanelOpen, setPanelOpen] = useState(
-    isFirstEnter && !getCookie("isRejected"),
-  );
+  const [isPanelOpen, setPanelOpen] = useState(false);
+  const [userAgent, setUserAgent] = useState<UserAgentInfo | null>(null);
   const [isRejected, setIsRejected] = useState(false);
   const [isLocating, setIsLocating] = useState(false);
 
   const dialogRef = useRef<HTMLDialogElement>(null);
   const openerRef = useRef<HTMLButtonElement | null>(null);
 
-  const geoSupported =
-    typeof window !== "undefined" && "geolocation" in navigator;
-  const isSecure = typeof window !== "undefined" && window.isSecureContext;
+  useEffect(() => {
+    setUserAgent(detectUserAgent());
+    if (isFirstEnter && !getCookie("isRejected")) setPanelOpen(true);
+  }, [isFirstEnter]);
 
   const getFocusable = () => {
     const dlg = dialogRef.current;
@@ -95,58 +138,37 @@ export default function AllowGeolocationPanel({
 
   useEffect(() => {
     const dlg = dialogRef.current;
-    if (!dlg) return;
 
     const onCancel = (e: Event) => {
       e.preventDefault();
-      if (dlg.open) dlg.close();
+      if (dlg?.open) dlg.close();
       openerRef.current?.focus();
     };
-    dlg.addEventListener("cancel", onCancel);
+    dlg?.addEventListener("cancel", onCancel);
 
-    if (!ref || !ref.current) return;
+    let ro: ResizeObserver | undefined;
+    const target = ref?.current;
 
-    const ro = new ResizeObserver(([entry]) => {
-      document.documentElement.style.setProperty(
-        "--panel-height",
-        `${entry.contentRect.height}px`,
-      );
-    });
-    ro.observe(ref.current);
+    if (target && typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(([entry]) => {
+        document.documentElement.style.setProperty(
+          "--panel-height",
+          `${entry.contentRect.height}px`,
+        );
+      });
+      ro.observe(target);
+    }
 
     return () => {
-      dlg.removeEventListener("cancel", onCancel);
-      ro.disconnect();
+      dlg?.removeEventListener("cancel", onCancel);
+      ro?.disconnect();
     };
-  }, []);
+  }, [ref]);
 
-  const { steps, stepsKey } = useMemo(() => {
-    const ua = navigator.userAgent;
-
-    const isStandalone =
-      window.matchMedia("(display-mode: standalone)").matches ||
-      ("standalone" in navigator && (navigator as any).standalone === true);
-
-    const isIPadOS =
-      /Macintosh/i.test(ua) &&
-      navigator.maxTouchPoints &&
-      navigator.maxTouchPoints > 1;
-
-    const isIOS = /iPad|iPhone|iPod/i.test(ua) || isIPadOS;
-    const isAndroid = /Android/i.test(ua);
-
-    const platformData = (navigator as any).userAgentData?.platform;
-    const isWindows = platformData === "Windows" || /Windows/i.test(ua);
-    const isMac =
-      (platformData === "macOS" || /Macintosh|Mac OS X/i.test(ua)) && !isIPadOS;
-
-    const isPC = !isAndroid && !isIOS;
-
-    return getSteps({
-      userAgent: { isPC, isWindows, isMac, isIOS, isStandalone },
-      t,
-    });
-  }, [i18n.language]);
+  const { steps, stepsKey } = useMemo(
+    () => getSteps({ userAgent, t }),
+    [userAgent, i18n.language, t],
+  );
 
   const getGeoPermission = useCallback(async () => {
     try {
@@ -162,6 +184,9 @@ export default function AllowGeolocationPanel({
   }, []);
 
   const requestGeolocation = useCallback(async () => {
+    const geoSupported = "geolocation" in navigator;
+    const isSecure = window.isSecureContext;
+
     if (!isSecure || !geoSupported) {
       console.warn("Geolocation unsupported or insecure context");
       setIsRejected(true);
@@ -171,7 +196,7 @@ export default function AllowGeolocationPanel({
     const perm = await getGeoPermission();
     if (perm === "denied") {
       setIsRejected(true);
-      if (ref.current) ref.current.dataset.isRejected = "true";
+      if (ref?.current) ref.current.dataset.isRejected = "true";
       return;
     }
 
@@ -216,7 +241,7 @@ export default function AllowGeolocationPanel({
       setIsLocating(false);
       setIsRejected(true);
     }
-  }, [geoSupported, isSecure, getGeoPermission, i18n.language, router]);
+  }, [getGeoPermission, i18n.language, router, ref]);
 
   const handleDialogOpen = (e: React.MouseEvent<HTMLButtonElement>) => {
     openerRef.current = e.currentTarget;
@@ -336,7 +361,7 @@ export default function AllowGeolocationPanel({
             </div>
 
             <ol className="flex list-none flex-col gap-2 rounded-xl bg-white/5 p-3">
-              {steps?.map((_, i) => (
+              {steps.map((_, i) => (
                 <li
                   key={i}
                   className="flex flex-wrap items-center gap-1.5 text-sm text-white/80"

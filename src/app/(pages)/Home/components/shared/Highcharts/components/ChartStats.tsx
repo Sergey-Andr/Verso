@@ -11,6 +11,7 @@ import {
   METRICS_REGISTRY,
 } from "@/metrics/registry";
 import { getSeriesSafe } from "@/app/(pages)/Home/components/shared/Highcharts/utils/getSeriesSafe";
+import { getCityClockFromDay } from "@/utils/cityTime";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -28,12 +29,9 @@ const ChartStats = ({ day, metric }: Props) => {
     const values = def.getHourly(day).slice(0, 24);
     if (!values.length) return null;
 
-    const isToday =
-      dayjs(day.date).format(MOMENT_FORMAT) === dayjs().format(MOMENT_FORMAT);
-    const hourIndex = Math.min(
-      isToday ? dayjs().hour() : PEAK_TIME,
-      values.length - 1,
-    );
+    const { hour: cityHour, todayKey } = getCityClockFromDay(day);
+    const isToday = dayjs(day.date).format(MOMENT_FORMAT) === todayKey;
+    const hourIndex = Math.min(isToday ? cityHour : PEAK_TIME, values.length - 1);
 
     let maxI = 0;
     let minI = 0;
@@ -68,7 +66,7 @@ const ChartStats = ({ day, metric }: Props) => {
       });
     } else {
       cells.push({
-        k: isToday ? t("insights.now") : t("insights.short"),
+        k: isToday ? t("insights.now") : t("insights.peak"),
         v: fmt(values[hourIndex]),
         s: isToday ? "" : atTime(hourIndex),
       });

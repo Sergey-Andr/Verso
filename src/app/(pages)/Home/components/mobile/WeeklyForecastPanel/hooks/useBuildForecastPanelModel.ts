@@ -1,8 +1,8 @@
 import { Dispatch, RefObject, SetStateAction, useEffect, useMemo } from "react";
 import { MotionValue, useTransform } from "framer-motion";
 import type { TFunction } from "i18next";
-import dayjs from "@/utils/dayjs";
 import { WeatherForecastData } from "@/types/forecast";
+import { getCityClockFromWeather } from "@/utils/cityTime";
 
 type useBuildForecastPanelModelParams = {
   setContentWidth: Dispatch<SetStateAction<number | null>>;
@@ -90,8 +90,11 @@ export const useBuildForecastPanelModel = ({
     display === "none" ? 0 : 16,
   );
 
-  const currentHour = dayjs().hour();
-  const days = useMemo(() => Object.values(weather), [weather]);
+  const { hour: currentHour, todayKey } = getCityClockFromWeather(weather);
+  const days = useMemo(
+    () => Object.values(weather).filter((d) => d.date >= todayKey),
+    [weather, todayKey],
+  );
   const useSwiper = contentWidth !== null && contentWidth < 504;
 
   return {

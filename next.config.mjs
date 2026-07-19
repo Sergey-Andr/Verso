@@ -35,8 +35,8 @@ const nextConfig = {
   async rewrites() {
     return [
       {
-        source: "/погода/:country/:city/:lat/:lon",
-        destination: "/weather/:country/:city/:lat/:lon",
+        source: "/погода/:city/:lat/:lon",
+        destination: "/weather/:city/:lat/:lon",
       },
     ];
   },

@@ -1,19 +1,28 @@
 "use client";
 import { HUNDRED_YEARS_STORE } from "@/constants";
 
+const hasDOM = (): boolean =>
+  typeof window !== "undefined" && typeof document !== "undefined";
+
 export const getStoredData = (
   name: string,
   option: "session" | "locale" = "locale",
 ): any | null => {
-  let data;
-  if (option === "locale") data = localStorage.getItem(name);
-  else data = sessionStorage.getItem(name);
+  if (typeof window === "undefined") return null;
+
+  let data: string | null;
+  try {
+    if (option === "locale") data = localStorage.getItem(name);
+    else data = sessionStorage.getItem(name);
+  } catch {
+    return null;
+  }
 
   if (!data) return null;
 
   try {
     return JSON.parse(data);
-  } catch (e) {
+  } catch {
     return data;
   }
 };
@@ -23,19 +32,27 @@ export const setStoredData = (
   data: any,
   option: "session" | "locale" = "locale",
 ) => {
-  if (option === "locale") localStorage.setItem(name, JSON.stringify(data));
-  else sessionStorage.setItem(name, JSON.stringify(data));
+  if (typeof window === "undefined") return;
+
+  try {
+    if (option === "locale") localStorage.setItem(name, JSON.stringify(data));
+    else sessionStorage.setItem(name, JSON.stringify(data));
+  } catch {}
 };
 
-export function getCookie(name) {
+export function getCookie(name: string): string | null {
+  if (!hasDOM()) return null;
+
   const match = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
   return match ? decodeURIComponent(match[2]) : null;
 }
 
-export function setCookie(name, value) {
-  const expires = new Date(Date.now() + HUNDRED_YEARS_STORE).toUTCString();
+export function setCookie(name: string, value: string): void {
+  if (!hasDOM()) return;
 
-  const secure = location.protocol === "https:" ? "; Secure" : "";
+  const expires = new Date(Date.now() + HUNDRED_YEARS_STORE).toUTCString();
+  const secure = window.location.protocol === "https:" ? "; Secure" : "";
+
   document.cookie = `${name}=${encodeURIComponent(value)}; expires=${expires}; path=/; SameSite=Lax${secure}`;
 }
 

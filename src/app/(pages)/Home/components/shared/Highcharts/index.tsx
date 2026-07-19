@@ -21,11 +21,13 @@ import { publish, useSubscription } from "@/providers/WebSocketProvider";
 import { CHOSEN_METRIC } from "@/app/(pages)/Home/constants/shared";
 import WeatherTimeline, {
   buildDaySegments,
+  findRepresentativeSegment,
+  getDayDisplayCode,
 } from "@/app/(pages)/Home/components/shared/Highcharts/components/WeatherTimeline";
 import MetricChips from "@/app/(pages)/Home/components/shared/Highcharts/components/MetricChips";
 import ChartStats from "@/app/(pages)/Home/components/shared/Highcharts/components/ChartStats";
-import { MOMENT_FORMAT } from "@/constants";
 import { useNowHour } from "@/app/(pages)/Home/components/shared/Highcharts/hooks/useNowHour";
+import { getCityClock, getCityUtcOffsetSeconds } from "@/utils/cityTime";
 
 const DayHighchartsMetrics = ({
   forecast,
@@ -42,8 +44,9 @@ const DayHighchartsMetrics = ({
   const [selectedDay, setSelectedDay] = useState(currentDay);
   const [chosenMetric, setChosenMetric] = useState<MetricKey>("temperature");
   const [timestamp, setTimestamp] = useState<number>(TIMESTAMP_24H);
-  const [currentTime, setCurrentTime] = useState<number | string>(useNowHour());
-  const nowHour = useNowHour();
+  const cityOffset = getCityUtcOffsetSeconds(forecast);
+  const nowHour = useNowHour(cityOffset);
+  const [currentTime, setCurrentTime] = useState<number | string>(nowHour);
 
   useSubscription(CHOSEN_METRIC, (value) => {
     if (
@@ -65,12 +68,22 @@ const DayHighchartsMetrics = ({
   const activeSegment = useMemo(() => {
     if (chosenSegment !== null && daySegments[chosenSegment])
       return chosenSegment;
-    const current = daySegments.findIndex(
-      (s) => nowHour >= s.from && nowHour <= s.to,
-    );
-    if (current !== -1) return current;
+    const isToday = selectedDay === getCityClock(cityOffset).todayKey;
+    if (isToday) {
+      const current = daySegments.findIndex(
+        (s) => nowHour >= s.from && nowHour <= s.to,
+      );
+      if (current !== -1) return current;
+    } else {
+      const representative = findRepresentativeSegment(
+        daySegments,
+        getDayDisplayCode(forecast[selectedDay]) ??
+          forecast[selectedDay]?.weatherCode,
+      );
+      if (representative !== -1) return representative;
+    }
     return daySegments.length ? 0 : null;
-  }, [chosenSegment, daySegments, nowHour]);
+  }, [chosenSegment, daySegments, nowHour, selectedDay, forecast, cityOffset]);
 
   const highlightRange = useMemo(
     () =>
@@ -136,12 +149,12 @@ const DayHighchartsMetrics = ({
   ]);
 
   const daySub = useMemo(() => {
-    const isToday = selectedDay === dayjs().format(MOMENT_FORMAT);
-    const d = dayjs(selectedDay, MOMENT_FORMAT).locale(i18n.language);
+    const isToday = selectedDay === getCityClock(cityOffset).todayKey;
+    const d = dayjs(selectedDay, "YYYY-MM-DD").locale(i18n.language);
     const formatted = d.format("D MMMM");
     const label = isToday ? t("week_forecast.today") : d.format("dd");
     return `${label} · ${formatted}`;
-  }, [selectedDay, t, i18n.language]);
+  }, [selectedDay, t, i18n.language, cityOffset]);
 
   return (
     <div className="relative isolate z-60" ref={rootRef}>

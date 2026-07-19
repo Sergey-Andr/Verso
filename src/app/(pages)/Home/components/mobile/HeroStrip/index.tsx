@@ -2,7 +2,6 @@
 import React, { memo, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import dayjs from "@/utils/dayjs";
-import { MOMENT_FORMAT } from "@/constants";
 import { WeatherForecastData } from "@/types/forecast";
 import {
   buildDaySegments,
@@ -10,6 +9,7 @@ import {
   TimelineSegment,
 } from "@/app/(pages)/Home/components/shared/Highcharts/components/WeatherTimeline";
 import { formatMetricDeltaAbs } from "@/metrics/registry";
+import { getCityClockFromDay } from "@/utils/cityTime";
 import cx from "clsx";
 
 type Props = {
@@ -50,9 +50,8 @@ const HeroStrip = ({
   const model: Model = useMemo(() => {
     if (!day) return null;
 
-    const now = dayjs();
-    const currentHour = now.hour();
-    const isToday = dayStr(day.date) === dayStr(now.format(MOMENT_FORMAT));
+    const { hour: currentHour, todayKey } = getCityClockFromDay(day);
+    const isToday = dayStr(day.date) === todayKey;
 
     const describe = (code: number) => t(`weather.${code}.description`);
     const lower = (text: string) =>
@@ -157,9 +156,8 @@ const HeroStrip = ({
       if (!arr.length) return null;
       return arr[Math.min(currentHour, arr.length - 1)];
     };
-    const nowStr = dayStr(now.format(MOMENT_FORMAT));
     const todayData = Object.values(weather).find(
-      (d) => dayStr(d.date) === nowStr,
+      (d) => dayStr(d.date) === todayKey,
     );
 
     let chip: string | null = null;

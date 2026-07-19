@@ -1,18 +1,22 @@
 import { useEffect, useState } from "react";
-import dayjs from "@/utils/dayjs";
+import { getCityClock } from "@/utils/cityTime";
 
 const POLL_MS = 30_000;
 
-export const useNowHour = () => {
-  const [nowHour, setNowHour] = useState(() => dayjs().hour());
+export const useNowHour = (utcOffsetSeconds?: number) => {
+  const [nowHour, setNowHour] = useState(
+    () => getCityClock(utcOffsetSeconds).hour,
+  );
 
   useEffect(() => {
-    const id = setInterval(() => {
-      const h = dayjs().hour();
+    const update = () => {
+      const h = getCityClock(utcOffsetSeconds).hour;
       setNowHour((prev) => (prev === h ? prev : h));
-    }, POLL_MS);
+    };
+    update();
+    const id = setInterval(update, POLL_MS);
     return () => clearInterval(id);
-  }, []);
+  }, [utcOffsetSeconds]);
 
   return nowHour;
 };

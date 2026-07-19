@@ -1,5 +1,6 @@
 import Image from "next/image";
 import React, { ReactNode } from "react";
+import { preconnect } from "react-dom";
 import "./globals.css";
 import { cookies, headers } from "next/headers";
 import { useTranslation } from "@/../i18n.server";
@@ -68,6 +69,9 @@ export default async function RootLayout({
   await useTranslation();
   const deviceType = (await cookies()).get(USER_AGENT)?.value;
 
+  preconnect("https://api.open-meteo.com");
+  preconnect("https://air-quality-api.open-meteo.com");
+
   return (
     <html
       lang={lng}
@@ -78,51 +82,26 @@ export default async function RootLayout({
       )}
       style={{ paddingBottom: "env(safe-area-inset-bottom, 24px)" }}
     >
-      <head>
-        <link
-          rel="preconnect"
-          href="https://api.open-meteo.com"
-          crossOrigin=""
-        />
-        <link
-          rel="preconnect"
-          href="https://air-quality-api.open-meteo.com"
-          crossOrigin=""
-        />
-        <link
-          rel="preload"
-          as="image"
-          imageSrcSet="/shared/house.webp"
-          imageSizes="(min-width:1280px) 450px, 90vw"
-        />
-        <link
-          rel="preload"
-          as="image"
-          imageSrcSet="/shared/house.mobile.webp"
-          imageSizes="(min-width:1280px) 360px, 360px"
-        />
-      </head>
       {deviceType === "desktop" ? (
-        <>
-          <body>
-            <div
-              id="main-wrapper"
-              className={cx(
-                `relative isolate flex h-fit min-h-dvh w-full flex-col items-center px-4 py-6 font-[inter] antialiased [scrollbar-color:rgba(179,151,253,.3)_transparent] [scrollbar-width:thin] sm:px-6 lg:py-8 lg:pr-8 lg:pl-[19.5rem] 2xl:py-10 2xl:pr-10 2xl:pl-[21.25rem]`,
-              )}
+        <body>
+          <div
+            id="main-wrapper"
+            className={cx(
+              `relative isolate flex h-fit min-h-dvh w-full flex-col items-center px-4 py-6 font-[inter] antialiased [scrollbar-color:rgba(179,151,253,.3)_transparent] [scrollbar-width:thin] sm:px-6 lg:py-8 lg:pr-8 lg:pl-[19.5rem] 2xl:py-10 2xl:pr-10 2xl:pl-[21.25rem]`,
+            )}
+          >
+            <DesktopSky />
+            <Provider
+              locale={lng}
+              resources={resources}
+              deviceType={deviceType}
             >
-              <DesktopSky />
-              <Provider
-                locale={lng}
-                resources={resources}
-                deviceType={deviceType}
-              >
-                <Header />
-                {children}
-              </Provider>
-            </div>
-            <Script id="force-manifest" strategy="beforeInteractive">
-              {`
+              <Header />
+              {children}
+            </Provider>
+          </div>
+          <Script id="force-manifest" strategy="beforeInteractive">
+            {`
               (function(){
                 var h = document.head, b = document.body;
                 var inHead = h.querySelector('link[rel="manifest"]');
@@ -139,9 +118,8 @@ export default async function RootLayout({
                 });
               })();
             `}
-            </Script>
-          </body>
-        </>
+          </Script>
+        </body>
       ) : (
         <body className="h-full w-full">
           <Image

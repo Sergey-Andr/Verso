@@ -179,7 +179,8 @@
     "precipitation_fallout": "Precipitation",
     "precipitation_hours": "Duration",
     "precipitation_hours_short": "up to",
-    "precipitation_hours_metric": "h"
+    "precipitation_hours_metric": "h",
+    "precipitation_sum_metric": "mm"
   },
   "panel": {
     "wind_speed": {
@@ -347,7 +348,8 @@
       "sum": "Amount",
       "hours": "Hours",
       "pollen": "Pollen"
-    }
+    },
+    "peak": "Day peak"
   },
   "hero": {
     "max": "Max",
@@ -530,30 +532,30 @@
     "uzhhorod": "Uzhhorod"
   },
   "jsonld": {
-    "name": "Weather {city}",
+    "name": "Weather {{city}}",
     "description": {
-      "full": "Detailed weather forecast for {city} for today and the next {daysCount} days: temperature from {minTemp}°C to {maxTemp}°C, feels like {feelsLike}°C. Wind speed {windSpeed} m/s.",
-      "fallback": "Weather forecast for {city}"
+      "full": "Detailed weather forecast for {{city}} for today and the next {{daysCount}} days: temperature from {{minTemp}}°C to {{maxTemp}}°C, feels like {{feelsLike}}°C. Wind speed {{windSpeed}} m/s.",
+      "fallback": "Weather forecast for {{city}}"
     },
     "keywords": [
       "weather forecast",
       "weather",
-      "{city}",
+      "{{city}}",
       "temperature",
       "wind",
       "humidity",
       "cloudiness",
       "air quality",
       "UV index",
-      "{city} weather tomorrow",
-      "{city} 3-day weather forecast",
-      "weather in {city} for the week",
-      "{city} weather 7 days",
-      "{city} weekend weather",
-      "{city} hourly weather",
-      "current air temperature {city} today",
-      "what is the temperature now {city}",
-      "{city} wind speed today",
+      "{{city}} weather tomorrow",
+      "{{city}} 3-day weather forecast",
+      "weather in {{city}} for the week",
+      "{{city}} weather 7 days",
+      "{{city}} weekend weather",
+      "{{city}} hourly weather",
+      "current air temperature {{city}} today",
+      "what is the temperature now {{city}}",
+      "{{city}} wind speed today",
       "weather tomorrow",
       "weather today",
       "weekend weather"
@@ -644,5 +646,8 @@
       "title": "11. Changes to this policy",
       "text": "We may periodically update this policy. The new version takes effect upon publication at /privacy. The date of the current version is indicated at the beginning of the document."
     }
+  },
+  "a11y": {
+    "loading": "Loading…"
   }
 }

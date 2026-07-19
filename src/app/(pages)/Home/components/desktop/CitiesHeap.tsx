@@ -13,6 +13,7 @@ import {
   ASYNC_PANEL_PENDING,
 } from "@/constants";
 import { getDetailedIconName, getWeatherIcon } from "@/utils/getWeatherIcon";
+import { resolveIsNight } from "@/utils/dayNight";
 
 const CitiesHeap = () => {
   const [cities, setCities] = useState([]);
@@ -38,7 +39,12 @@ const CitiesHeap = () => {
         const descriptionLength = t(
           `weather.${city.weatherCode}.description`,
         ).length;
-        const isNight = city.isDay === 0;
+        const isNight = resolveIsNight({
+          lat: city.lat,
+          lon: city.lon,
+          timezone: city.timezone,
+          utcOffsetSeconds: city.utcOffsetSeconds,
+        });
         const icon = getDetailedIconName(city.weatherCode, isNight);
 
         return (

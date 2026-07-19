@@ -6,6 +6,9 @@ import { subscription } from "@/services/subscription";
 import { DailyWeatherForecastData } from "@/types/forecast";
 import { ACTIVE_DAY } from "@/app/(pages)/Home/constants/shared";
 import { getDetailedIconName } from "@/utils/getWeatherIcon";
+import { getCityClockFromDay } from "@/utils/cityTime";
+import { isNightForDay } from "@/utils/dayNight";
+import { getDayDisplayCode } from "@/app/(pages)/Home/components/shared/Highcharts/components/WeatherTimeline";
 
 type ForecastDayCardProps = {
   day: DailyWeatherForecastData;
@@ -27,13 +30,15 @@ const ForecastDayCard = ({
     });
   };
 
-  const isNight = day.isDay?.[dayjs().hour()] === 0;
-  const { code, sun } = getDetailedIconName(day.weatherCode, isNight);
+  const { todayKey } = getCityClockFromDay(day);
+  const isNight = isNightForDay(day);
+  const displayCode = getDayDisplayCode(day) ?? day.weatherCode;
+  const { code, sun } = getDetailedIconName(displayCode, isNight);
 
   const dayWeek = dayjs(day.date).locale(i18n.language).format("dd");
   const dateTime = dayjs(day.date, MOMENT_FORMAT).toISOString();
   const formattedDayWeek =
-    dayWeek === dayjs().locale(i18n.language).format("dd")
+    day.date === todayKey
       ? t("week_forecast.today")
       : dayWeek.slice(0, 1).toUpperCase() + dayWeek.slice(1);
 
@@ -48,7 +53,7 @@ const ForecastDayCard = ({
           <div className="relative w-full">
             <Image
               src={`/weather/${code}.png`}
-              alt={t(`weather.${day.weatherCode}.description`)}
+              alt={t(`weather.${displayCode}.description`)}
               width={80}
               height={80}
               className="relative z-10 h-fit w-full"

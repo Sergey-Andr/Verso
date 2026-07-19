@@ -6,6 +6,7 @@ import { WeatherForecastData } from "@/types/forecast";
 import { useSubscription } from "@/providers/WebSocketProvider";
 import { ACTIVE_DAY } from "@/app/(pages)/Home/constants/shared";
 import dayjs from "@/utils/dayjs";
+import { getCityClockFromWeather } from "@/utils/cityTime";
 
 const WeekForecastList = ({
   forecast,
@@ -21,7 +22,8 @@ const WeekForecastList = ({
     setIsSelected(value);
   });
 
-  const days = Object.values(forecast);
+  const { todayKey } = getCityClockFromWeather(forecast);
+  const days = Object.values(forecast).filter((d) => d.date >= todayKey);
   const range =
     days.length > 1
       ? `${dayjs(days[0].date).locale(i18n.language).format("D")}–${dayjs(
@@ -40,7 +42,7 @@ const WeekForecastList = ({
         <span className="text-xs font-medium text-white/40">{range}</span>
       </div>
       <ul className="relative z-10 flex h-full w-full flex-col justify-between gap-1">
-        {Object.values(forecast).map((day) => (
+        {days.map((day) => (
           <ForecastDayRow
             key={day.date}
             day={day}

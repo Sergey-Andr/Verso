@@ -3,10 +3,13 @@ import React, { memo } from "react";
 import Image from "next/image";
 import { useTranslation } from "react-i18next";
 import { WeatherForecastData } from "@/types/forecast";
-import dayjs from "@/utils/dayjs";
 import { getDetailedIconName } from "@/utils/getWeatherIcon";
+import { getCityClockFromDay } from "@/utils/cityTime";
+import { isNightForDay } from "@/utils/dayNight";
 import {
   codeToGlyph,
+  getDayDisplayCode,
+  getSegmentCodeAtHour,
   PRECIP_GLYPHS,
 } from "@/app/(pages)/Home/components/shared/Highcharts/components/WeatherTimeline";
 import cx from "clsx";
@@ -36,8 +39,12 @@ const WeatherHighlight = ({ weather, activeDay }: Props) => {
   const day = weather[activeDay];
   if (!day) return null;
 
-  const code = day.weatherCode;
-  const isNight = day.isDay?.[dayjs().hour()] === 0;
+  const { hour: cityHour, todayKey } = getCityClockFromDay(day);
+  const isToday = day.date === todayKey;
+  const code = isToday
+    ? (getSegmentCodeAtHour(day, cityHour) ?? day.weatherCode)
+    : (getDayDisplayCode(day) ?? day.weatherCode);
+  const isNight = isNightForDay(day);
   const glyph = codeToGlyph(code, isNight);
   const desc = t(`weather.${code}.description`);
   const accent = ACCENT[glyph] ?? "#c9bef5";

@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { fetchCitiesSummary } from "@/app/(pages)/Home/services/fetchCitiesSummary";
 import { CitiesSummary } from "@/app/(pages)/Home/types/citiesSummary";
 import { getDetailedIconName } from "@/utils/getWeatherIcon";
+import { resolveIsNight } from "@/utils/dayNight";
 import { setCookie } from "@/utils/store";
 import { publish } from "@/providers/WebSocketProvider";
 import { LATEST_CITY } from "@/constants";
@@ -49,7 +50,12 @@ const SidebarUaCities = () => {
         className="flex flex-col gap-1"
       >
         {visible.map((city) => {
-          const isNight = city.isDay === 0;
+          const isNight = resolveIsNight({
+            lat: city.lat,
+            lon: city.lon,
+            timezone: city.timezone,
+            utcOffsetSeconds: city.utcOffsetSeconds,
+          });
           const icon = getDetailedIconName(city.weatherCode, isNight);
           return (
             <li key={`${city.city}-${city.lat}-${city.lon}`}>

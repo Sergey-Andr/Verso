@@ -6,7 +6,6 @@ import cx from "clsx";
 import { AnimatePresence, motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { publish, useSubscription } from "@/providers/WebSocketProvider";
-import { MOMENT_FORMAT } from "@/constants";
 import { WeatherForecastData } from "@/types/forecast";
 import {
   ACTIVE_DAY,
@@ -27,6 +26,7 @@ import {
   METRICS_REGISTRY,
   MetricSelection,
 } from "@/metrics/registry";
+import { getCityClockFromDay } from "@/utils/cityTime";
 import { InsightStrip } from "@/app/(pages)/Home/components/shared/DayHighlight/components/InsightStrip";
 import { AirQualityPanel } from "@/app/(pages)/Home/components/shared/DayHighlight/components/AirQualityPanel";
 import { MetricCard } from "@/app/(pages)/Home/components/shared/DayHighlight/components/MetricCard";
@@ -90,9 +90,8 @@ const DayHighlight = ({
   const [selected, setSelected] = useState<MetricSelection>("overview");
 
   const day = forecast[activeDay] ?? forecast[currentDay];
-  const now = dayjs();
-  const currentHour = now.hour();
-  const isToday = day ? isSameDay(day.date, now.format(MOMENT_FORMAT)) : false;
+  const { hour: currentHour, todayKey } = getCityClockFromDay(day);
+  const isToday = day ? isSameDay(day.date, todayKey) : false;
   const hourIndex = isToday ? currentHour : PEAK_TIME;
 
   useSubscription(ACTIVE_DAY, (value) => setActiveDay(value));
