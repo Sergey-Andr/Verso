@@ -136,7 +136,7 @@ const WeatherPrecipitation = ({
   cone_lean = 0.32,
   cone_exp = 2,
   fullscreenFlash = true,
-  fogHeightFactor,
+  fogHeightFactor = 1,
   className = "",
   paused = false,
 }: Props) => {
