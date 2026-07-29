@@ -9,7 +9,8 @@
     "start": "next start -p 8080",
     "postbuild": "next-sitemap",
     "lint": "next lint",
-    "check:daynight": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/checkDayNight.ts"
+    "check:daynight": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/checkDayNight.ts",
+    "geonames:build": "node scripts/geonames/build.mjs"
   },
   "dependencies": {
     "@next/bundle-analyzer": "^16.0.5",

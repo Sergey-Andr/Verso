@@ -10,22 +10,15 @@ const config = {
     process.env.SERVER_URL ??
     "https://esverso.com",
   generateRobotsTxt: true,
+  autoLastmod: false,
 
-  additionalPaths: async (config) => {
-    const filePath = path.join(process.cwd(), "public", "UA.tsv");
-    const cities = await readFile(filePath, "utf-8");
-    const lines = cities.split("\n").filter(Boolean);
+  additionalPaths: async () => {
+    const filePath = path.join(process.cwd(), "public", "cities.json");
+    const { cities } = JSON.parse(await readFile(filePath, "utf-8"));
 
-    return lines.map((line) => {
-      const [cityName, lat, lon] = line.split("\t");
-
-      return {
-        loc: `/${weather}/${encodeURIComponent(cityName)}/${lat}/${lon}`,
-        changefreq: "daily",
-        lastmod: new Date().toISOString(),
-        priority: 0.7,
-      };
-    });
+    return cities.map(({ name, lat, lon }) => ({
+      loc: `/${weather}/${encodeURIComponent(name)}/${lat}/${lon}`,
+    }));
   },
 };
 
