@@ -709,7 +709,7 @@
     },
     {
       "id": 692975,
-      "name": "Kadiyivka",
+      "name": "Кадіївка",
       "nameRu": "Кадиевка",
       "nameIntl": "Kadiyivka",
       "region": "Луганська Область",
@@ -917,7 +917,7 @@
     },
     {
       "id": 692105,
-      "name": "Dovzhansk",
+      "name": "Довжанськ",
       "nameRu": null,
       "nameIntl": "Dovzhansk",
       "region": "Луганська Область",
@@ -943,7 +943,7 @@
     },
     {
       "id": 707601,
-      "name": "Inhulets",
+      "name": "Інгулець",
       "nameRu": null,
       "nameIntl": "Inhulets",
       "region": "Дніпропетровська область",
@@ -995,7 +995,7 @@
     },
     {
       "id": 704422,
-      "name": "Pokrovsk",
+      "name": "Покровськ",
       "nameRu": "Покровск",
       "nameIntl": "Pokrovsk",
       "region": "Донецька Область",
@@ -1021,7 +1021,7 @@
     },
     {
       "id": 706466,
-      "name": "Khartsyz’k",
+      "name": "Харцизьк",
       "nameRu": "Харцызск",
       "nameIntl": "Khartsyzk",
       "region": "Донецька Область",
@@ -1151,7 +1151,7 @@
     },
     {
       "id": 713259,
-      "name": "Antratsyt",
+      "name": "Антрацит",
       "nameRu": "Антрацит",
       "nameIntl": "Antratsyt",
       "region": "Луганська Область",
@@ -1242,7 +1242,7 @@
     },
     {
       "id": 707292,
-      "name": "Izyum",
+      "name": "Ізюм",
       "nameRu": "Изюм",
       "nameIntl": "Izyum",
       "region": "Харківська Область",
@@ -1567,7 +1567,7 @@
     },
     {
       "id": 697592,
-      "name": "Sokolohirs'k",
+      "name": "Сокологірськ",
       "nameRu": "Первомайск",
       "nameIntl": "Sokolohirsk",
       "region": "Луганська Область",
@@ -2048,7 +2048,7 @@
     },
     {
       "id": 705809,
-      "name": "Kirovs’k",
+      "name": "Голубівка",
       "nameRu": "Кировск",
       "nameIntl": "Holubivka",
       "region": "Луганська Область",
@@ -2269,7 +2269,7 @@
     },
     {
       "id": 697488,
-      "name": "Pisochyn",
+      "name": "Пісочин",
       "nameRu": "Песочин",
       "nameIntl": "Pisochyn",
       "region": "Харківська Область",
@@ -2438,7 +2438,7 @@
     },
     {
       "id": 694677,
-      "name": "Selydove",
+      "name": "Селидове",
       "nameRu": "Селидово",
       "nameIntl": "Selydove",
       "region": "Донецька Область",
@@ -2464,7 +2464,7 @@
     },
     {
       "id": 712590,
-      "name": "Bilohorodka",
+      "name": "Білогородка",
       "nameRu": "Белогородка",
       "nameIntl": "Bilohorodka",
       "region": "Київська область",
@@ -2542,7 +2542,7 @@
     },
     {
       "id": 692254,
-      "name": "Sukhodil’s’k",
+      "name": "Суходільськ",
       "nameRu": "Суходольск",
       "nameIntl": "Sukhodilsk",
       "region": "Луганська Область",
@@ -2594,7 +2594,7 @@
     },
     {
       "id": 702417,
-      "name": "Liubotyn",
+      "name": "Люботин",
       "nameRu": "Люботин",
       "nameIntl": "Liubotyn",
       "region": "Харківська Область",

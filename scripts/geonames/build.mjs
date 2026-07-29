@@ -49,6 +49,10 @@ const ALT = {
   isHistoric: 7,
 };
 
+const TRANSLATE_MODEL = "gpt-4o-mini";
+const TRANSLATE_LIMIT = 50;
+const CYRILLIC = /^[Ѐ-ӿ' ’-]+$/;
+
 const arg = (name, fallback) => {
   const hit = process.argv.find((a) => a.startsWith(`--${name}=`));
   return hit ? hit.slice(name.length + 3) : fallback;
@@ -148,6 +152,66 @@ const buildLocalNames = (altRows, languages) => {
   return byLanguage;
 };
 
+const buildWikiNames = (altRows) => {
+  const index = new Map();
+  for (const row of altRows) {
+    if (row[ALT.language] !== "link") continue;
+    const url = row[ALT.name] ?? "";
+    if (!url.startsWith("https://uk.wikipedia.org/wiki/")) continue;
+
+    const title = decodeURIComponent(url.split("/wiki/")[1] ?? "")
+      .replace(/_/g, " ")
+      .replace(/\s*\([^)]*\)\s*$/, "")
+      .trim();
+    if (title && !index.has(row[ALT.geonameId]))
+      index.set(row[ALT.geonameId], title);
+  }
+  return index;
+};
+
+const translateNames = async (cities) => {
+  if (!process.env.OPENAI_API_KEY) {
+    log("OPENAI_API_KEY не задан, перевод пропущен");
+    return {};
+  }
+  if (cities.length > TRANSLATE_LIMIT)
+    throw new Error(
+      `к переводу заявлено ${cities.length} названий при пороге ${TRANSLATE_LIMIT}; проверьте отбор, прежде чем тратить запросы`,
+    );
+
+  const { default: OpenAI } = await import("openai");
+  const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+  const payload = cities.map((city) => ({
+    id: String(city.id),
+    name: city.nameIntl,
+    region: city.region,
+  }));
+
+  log(`запрашиваю у ${TRANSLATE_MODEL} названий: ${payload.length}`);
+  const response = await openai.chat.completions.create({
+    model: TRANSLATE_MODEL,
+    temperature: 0,
+    max_tokens: 40 * payload.length + 40,
+    response_format: { type: "json_object" },
+    messages: [
+      {
+        role: "system",
+        content: `Ukrainian settlements. For every item in the input array return the current official Ukrainian name in Cyrillic. Answer with one JSON object containing exactly ${payload.length} keys — one per input id, no id omitted. Values are names only, no explanations.`,
+      },
+      { role: "user", content: JSON.stringify(payload) },
+    ],
+  });
+
+  const parsed = JSON.parse(response.choices[0]?.message?.content ?? "{}");
+  const accepted = {};
+  for (const [id, name] of Object.entries(parsed)) {
+    if (typeof name === "string" && CYRILLIC.test(name.trim()))
+      accepted[id] = name.trim();
+    else log(`ответ по id ${id} отклонён: «${name}» не кириллица`);
+  }
+  return accepted;
+};
+
 const buildAdminIndex = (codeRows, localNames) => {
   const index = new Map();
   for (const row of codeRows) {
@@ -189,6 +253,12 @@ const main = async () => {
   const localNames = buildLocalNames(altRows, ["uk", "ru"]);
   const uk = localNames.get("uk");
   const ru = localNames.get("ru");
+  const wiki = buildWikiNames(altRows);
+  const cyrillic = (value) => (value && CYRILLIC.test(value) ? value : null);
+  const ukName = (id) =>
+    cyrillic(overrides[id]) ??
+    cyrillic(uk.get(id)?.name) ??
+    cyrillic(wiki.get(id));
   const admin1 = buildAdminIndex(rows(admin1Txt), uk);
   const admin2 = buildAdminIndex(rows(admin2Txt), uk);
 
@@ -201,10 +271,7 @@ const main = async () => {
     )
     .map((row) => ({
       id: Number(row[GEONAME.id]),
-      name:
-        overrides[row[GEONAME.id]] ??
-        uk.get(row[GEONAME.id])?.name ??
-        row[GEONAME.name],
+      name: ukName(row[GEONAME.id]) ?? row[GEONAME.name],
       nameRu: ru.get(row[GEONAME.id])?.name ?? null,
       nameIntl: row[GEONAME.name],
       region: admin1.get(`${COUNTRY}.${row[GEONAME.admin1]}`)?.name ?? null,
@@ -223,8 +290,35 @@ const main = async () => {
     );
 
   const cities = populated.slice(0, limit);
+  const fromWiki = cities.filter(
+    (city) =>
+      !cyrillic(overrides[city.id]) &&
+      !cyrillic(uk.get(String(city.id))?.name) &&
+      cyrillic(wiki.get(String(city.id))),
+  );
+  const translated = await translateNames(
+    cities.filter((city) => !ukName(String(city.id))),
+  );
+
+  if (Object.keys(translated).length) {
+    const merged = { ...overrides, ...translated };
+    await writeFile(
+      OVERRIDES_PATH,
+      `${JSON.stringify(merged, null, 2)}\n`,
+      "utf8",
+    );
+    for (const city of cities) {
+      const name = translated[String(city.id)];
+      if (name) city.name = name;
+    }
+    cities.sort(
+      (a, b) =>
+        b.population - a.population || a.name.localeCompare(b.name, "uk"),
+    );
+  }
+
   const withoutUk = cities.filter(
-    (city) => !uk.get(String(city.id)) && !overrides[city.id],
+    (city) => !ukName(String(city.id)) && !translated[city.id],
   );
   const withoutRegion = cities.filter((city) => !city.region).length;
 
@@ -245,6 +339,16 @@ const main = async () => {
     `отобрано ${cities.length}, наименьшее население ${cities.at(-1)?.population}`,
   );
   log(`исключено вручную: ${EXCLUDED_IDS.size}, без области: ${withoutRegion}`);
+  if (fromWiki.length)
+    log(
+      `название взято по ссылке на украинскую Вікіпедію: ${fromWiki
+        .map((city) => city.name)
+        .join(", ")}`,
+    );
+  if (Object.keys(translated).length)
+    log(
+      `переведено моделью и записано в ${OVERRIDES_PATH}: ${Object.values(translated).join(", ")}`,
+    );
   if (withoutUk.length) {
     log(
       `без украинского названия ${withoutUk.length}: ${withoutUk
