@@ -56,9 +56,12 @@
   canonical и почему публичный путь города — `/погода/...`, а не `/weather/...`.
 - [[Implementation Details/Forecast Cache|Кеш прогноза]] — что кешируется в запросах к Open-Meteo,
   почему пятнадцати минут хватает пользователю и не хватает краулеру.
+- [[Implementation Details/City Catalog|Каталог городов]] — откуда берутся города, почему их двести
+  вместо тридцати четырёх тысяч, как пересобрать каталог и почему из карты сайта убраны
+  `changefreq` и `lastmod`.
 - [[Implementation Details/Mobile Panel|Мобильная панель]] — почему `useTransform` вынесены в хук.
-- [[Implementation Details/Desktop/Page Resolution|Разрешение десктопной страницы]] — откуда
-  ограничение `1920x1080` и почему макет ломается на меньших экранах.
+- [[Implementation Details/Desktop/Page Resolution|Разрешение десктопной страницы]] — почему
+  прежнее ограничение `1920x1080` снято и как раскладка ведёт себя после редизайна.
 - [[Implementation Details/Desktop/Main Big Backgroud|Большой фон на десктопе]] — откуда размеры
   `4286px` и `1852px`.
 
