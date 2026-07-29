@@ -15,7 +15,7 @@ import { ResourcesOptions } from "@/types/i18n";
 import cx from "clsx";
 import Script from "next/script";
 import { Inter } from "next/font/google";
-import { BLURED_NIGHT_SKY_MOBILE, USER_AGENT } from "@/constants";
+import { BLURED_NIGHT_SKY_MOBILE, SITE_URL, USER_AGENT } from "@/constants";
 import Header from "@/app/(Header)";
 
 const inter = Inter({
@@ -37,6 +37,7 @@ export const generateViewport = (): Viewport => {
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await useTranslation();
   return {
+    metadataBase: new URL(SITE_URL),
     title: "Verso",
     description: t("root.description"),
     icons: {

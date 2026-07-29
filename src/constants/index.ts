@@ -1,3 +1,11 @@
+export const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  process.env.SERVER_URL ??
+  "https://esverso.com";
+
+export const cityPagePath = (city: string, lat: string, lon: string) =>
+  `/${encodeURIComponent("погода")}/${encodeURIComponent(city)}/${lat}/${lon}`;
+
 export const MOMENT_FORMAT = "YYYY-MM-DD";
 export const LATEST_CITY = "latest-city";
 export const FIRST_CITY = "first-enter";

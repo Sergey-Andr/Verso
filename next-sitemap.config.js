@@ -5,7 +5,10 @@ import { readFile } from "node:fs/promises";
 const weather = encodeURIComponent("погода");
 
 const config = {
-  siteUrl: "https://example.com",
+  siteUrl:
+    process.env.NEXT_PUBLIC_SITE_URL ??
+    process.env.SERVER_URL ??
+    "https://esverso.com",
   generateRobotsTxt: true,
 
   additionalPaths: async (config) => {

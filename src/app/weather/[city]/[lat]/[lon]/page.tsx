@@ -1,5 +1,5 @@
 "use server";
-import { USER_AGENT } from "@/constants";
+import { SITE_URL, USER_AGENT, cityPagePath } from "@/constants";
 import { getCityClockFromWeather } from "@/utils/cityTime";
 import { Metadata } from "next";
 import React from "react";
@@ -41,8 +41,20 @@ export async function generateMetadata({ params }): Promise<Metadata> {
         feelsLike: today.feelsLike[currentHour],
         windSpeed: today.windSpeed[currentHour],
       }),
-      images: "https://i.imgur.com/2EjC9xO.png",
-      url: `https://weatherspotthree.vercel.app/${cityName}/${lat}/${lon}`,
+      images: [
+        {
+          url: "/web-app-manifest-512x512.png",
+          width: 512,
+          height: 512,
+          alt: "Verso",
+        },
+      ],
+      url: `${SITE_URL}${cityPagePath(cityName, lat, lon)}`,
+      siteName: "Verso",
+      type: "website",
+    },
+    alternates: {
+      canonical: `${SITE_URL}${cityPagePath(cityName, lat, lon)}`,
     },
   };
 }

@@ -2,6 +2,7 @@
 import { WeatherPageProps } from "@/app/(pages)/Home/types";
 import { getCityClockFromWeather } from "@/utils/cityTime";
 import { TFunction } from "i18next";
+import { SITE_URL } from "@/constants";
 
 export function buildWeatherPageModel({
   city,
@@ -53,7 +54,7 @@ export function buildWeatherPageModel({
     publisher: {
       "@type": "Organization",
       name: "Verso",
-      url: "https://verso.app",
+      url: SITE_URL,
     },
     inLanguage: language,
   };
