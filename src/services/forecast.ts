@@ -3,6 +3,48 @@ import { MOMENT_FORMAT } from "@/constants";
 import { ForecastProps, WeatherForecastData } from "@/types/forecast";
 import { getCityClock } from "@/utils/cityTime";
 
+export class ForecastUnavailableError extends Error {
+  readonly status?: number;
+
+  constructor(message: string, status?: number) {
+    super(message);
+    this.name = "ForecastUnavailableError";
+    this.status = status;
+  }
+}
+
+const LAST_KNOWN_LIMIT = 200;
+const RATE_LIMIT_COOLDOWN_MS = 15 * 60 * 1000;
+const RATE_LIMIT_COOLDOWN_MAX_MS = 60 * 60 * 1000;
+
+const lastKnown = new Map<string, WeatherForecastData>();
+let providerBlockedUntil = 0;
+
+const coordsKey = ({ lat, lon }: ForecastProps): string =>
+  `${Number(lat).toFixed(2)},${Number(lon).toFixed(2)}`;
+
+const rememberForecast = (key: string, data: WeatherForecastData): void => {
+  if (!Object.keys(data).length) return;
+  lastKnown.delete(key);
+  lastKnown.set(key, data);
+  if (lastKnown.size > LAST_KNOWN_LIMIT) {
+    const oldest = lastKnown.keys().next().value;
+    if (oldest !== undefined) lastKnown.delete(oldest);
+  }
+};
+
+const isProviderBlocked = (): boolean => Date.now() < providerBlockedUntil;
+
+const blockProvider = (retryAfter?: string | null): void => {
+  const seconds = Number(retryAfter);
+  const requested =
+    Number.isFinite(seconds) && seconds > 0
+      ? seconds * 1000
+      : RATE_LIMIT_COOLDOWN_MS;
+  providerBlockedUntil =
+    Date.now() + Math.min(requested, RATE_LIMIT_COOLDOWN_MAX_MS);
+};
+
 const cacheInit = (fresh?: boolean): RequestInit =>
   fresh
     ? ({ cache: "no-store" } as RequestInit)
@@ -61,17 +103,30 @@ const loadForecast = async (
   { signal }: { signal?: AbortSignal } = {},
   fresh = false,
 ): Promise<WeatherForecastData> => {
+  if (isProviderBlocked()) {
+    throw new ForecastUnavailableError("provider cooldown after 429", 429);
+  }
+
   const [data, airData] = await Promise.all([
     weatherFnGeneral({ lat, lon }, { signal }, fresh),
     weatherFnAir({ lat, lon }, { signal }, fresh),
   ]);
+
+  if (data.status === 429 || airData.status === 429) {
+    blockProvider(
+      data.headers.get("retry-after") ?? airData.headers.get("retry-after"),
+    );
+  }
 
   if (!data.ok || !airData.ok) {
     console.error("API request failed:", {
       status: data.status,
       airStatus: airData.status,
     });
-    throw new Error("Failed to fetch weather data from API");
+    throw new ForecastUnavailableError(
+      "Failed to fetch weather data from API",
+      data.ok ? airData.status : data.status,
+    );
   }
 
   const forecastData = await data.json();
@@ -82,7 +137,7 @@ const loadForecast = async (
       forecastData,
       forecastAirData,
     });
-    throw new Error("Invalid data structure from weather API");
+    throw new ForecastUnavailableError("Invalid data structure from weather API");
   }
 
   const weatherForecast: WeatherForecastData = {};
@@ -293,8 +348,29 @@ export const fetchForecast = async (
   coords: ForecastProps,
   opts: { signal?: AbortSignal } = {},
 ): Promise<WeatherForecastData> => {
-  const cached = await loadForecast(coords, opts, false);
+  const key = coordsKey(coords);
+  let cached: WeatherForecastData;
+
+  try {
+    cached = await loadForecast(coords, opts, false);
+  } catch (error) {
+    const fallback = lastKnown.get(key);
+    if (fallback) {
+      console.error("forecast fell back to last known data:", error);
+      return fallback;
+    }
+    throw error instanceof ForecastUnavailableError
+      ? error
+      : new ForecastUnavailableError("Forecast provider unavailable");
+  }
+
   const keys = Object.keys(cached).sort();
+  if (!keys.length) {
+    const fallback = lastKnown.get(key);
+    if (fallback) return fallback;
+  }
+  rememberForecast(key, cached);
+
   const offset = cached[keys[0]]?.utcOffsetSeconds;
   const horizon = addDaysToKey(
     getCityClock(offset).todayKey,
@@ -304,7 +380,10 @@ export const fetchForecast = async (
 
   try {
     const fresh = await loadForecast(coords, opts, true);
-    if (Object.keys(fresh).length >= keys.length) return fresh;
+    if (Object.keys(fresh).length >= keys.length) {
+      rememberForecast(key, fresh);
+      return fresh;
+    }
   } catch (e) {
     console.error("forecast self-heal refetch failed:", e);
   }
@@ -312,6 +391,10 @@ export const fetchForecast = async (
 };
 
 export const fetchDetailedSummary = async ({ lat, lon, city }) => {
+  if (isProviderBlocked()) {
+    throw new ForecastUnavailableError("provider cooldown after 429", 429);
+  }
+
   const params = new URLSearchParams({
     latitude: String(lat),
     longitude: String(lon),
@@ -326,7 +409,16 @@ export const fetchDetailedSummary = async ({ lat, lon, city }) => {
     { next: { revalidate: 900 } },
   );
 
-  if (!response.ok) throw new Error(`Failed to fetch for ${city}`);
+  if (response.status === 429) {
+    blockProvider(response.headers.get("retry-after"));
+  }
+
+  if (!response.ok) {
+    throw new ForecastUnavailableError(
+      `Failed to fetch for ${city}`,
+      response.status,
+    );
+  }
   const forecastData = await response.json();
 
   return {

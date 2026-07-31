@@ -8,21 +8,41 @@ import { useTranslation } from "../../../../../../i18n.server";
 import WeatherPage from "@/app/(pages)/Home/page.desktop";
 import WeatherPageMobile from "@/app/(pages)/Home/page.mobile";
 import { cookies, headers } from "next/headers";
+import { WeatherForecastData } from "@/types/forecast";
+import WeatherUnavailable from "@/app/(components)/WeatherUnavailable";
 
 export async function generateMetadata({ params }): Promise<Metadata> {
   const { city, lat, lon } = await params;
   const cityName = decodeURIComponent(city);
 
-  const weather = await fetchForecast({
-    lat: +lat,
-    lon: +lon,
-  });
-
-  const { hour: currentHour, todayKey: currentDay } =
-    getCityClockFromWeather(weather);
-  const today = weather[currentDay] ?? Object.values(weather)[0];
+  let weather: WeatherForecastData | null = null;
+  try {
+    weather = await fetchForecast({
+      lat: +lat,
+      lon: +lon,
+    });
+  } catch (e) {
+    console.error("city metadata: forecast unavailable:", e);
+  }
 
   const { t } = await useTranslation();
+
+  const { hour: currentHour, todayKey: currentDay } = getCityClockFromWeather(
+    weather ?? {},
+  );
+  const today = weather
+    ? (weather[currentDay] ?? Object.values(weather)[0])
+    : undefined;
+
+  if (!today) {
+    return {
+      title: t("city.title", { cityName }),
+      robots: "noindex, follow",
+      alternates: {
+        canonical: `${SITE_URL}${cityPagePath(cityName, lat, lon)}`,
+      },
+    };
+  }
 
   return {
     title: t("city.title", { cityName }),
@@ -62,16 +82,21 @@ export async function generateMetadata({ params }): Promise<Metadata> {
 export default async function WeatherContent({ params }) {
   const { city, country, lat, lon } = await params;
   const deviceType = (await cookies()).get(USER_AGENT)?.value;
-  const weather = await fetchForecast({
-    lat: +lat,
-    lon: +lon,
-  });
-
-  if (deviceType === "mobile" && !weather) {
-    return <></>;
+  let weather: WeatherForecastData | null = null;
+  try {
+    weather = await fetchForecast({
+      lat: +lat,
+      lon: +lon,
+    });
+  } catch (e) {
+    console.error("city page: forecast unavailable:", e);
   }
 
-  if (deviceType === "mobile" && weather) {
+  if (!weather || !Object.keys(weather).length) {
+    return <WeatherUnavailable city={decodeURIComponent(city)} />;
+  }
+
+  if (deviceType === "mobile") {
     return (
       <WeatherPageMobile
         weather={weather}

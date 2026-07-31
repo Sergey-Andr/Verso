@@ -649,5 +649,13 @@
   },
   "a11y": {
     "loading": "Loading…"
+  },
+  "errors": {
+    "forecast_title": "Forecast is temporarily unavailable",
+    "forecast_title_city": "Forecast for {{cityName}} is temporarily unavailable",
+    "forecast_text": "The data source is not responding. We will show the weather as soon as it is back — try reloading the page in a minute.",
+    "generic_title": "Something went wrong",
+    "generic_text": "The page could not be rendered. Please try again.",
+    "retry": "Try again"
   }
 }
