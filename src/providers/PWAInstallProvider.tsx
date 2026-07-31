@@ -38,51 +38,50 @@ export function PWAInstallProvider({
   const registeredOnce = useRef(false);
 
   useEffect(() => {
+    if (registeredOnce.current) return;
+    registeredOnce.current = true;
+
+    const onBIP = (e: Event) => {
+      e.preventDefault();
+      deferred.current = e as BIP;
+      setCanInstall(true);
+    };
+    const onInstalled = () => {
+      deferred.current = null;
+      setCanInstall(false);
+      setIsInstalled(true);
+    };
+
+    window.addEventListener("beforeinstallprompt", onBIP as any);
+    window.addEventListener("appinstalled", onInstalled);
+
+    const ua = navigator.userAgent || navigator.vendor;
+    const isiOS =
+      /iphone|ipad|ipod/i.test(ua) ||
+      (navigator.platform === "MacIntel" &&
+        (navigator as any).maxTouchPoints > 1);
+    setIsIOS(isiOS);
+
+    const checkStandalone =
+      window.matchMedia?.("(display-mode: standalone)").matches ||
+      (navigator as any).standalone === true;
+    setIsInstalled(checkStandalone);
+
     (async () => {
-      if (registeredOnce.current) return;
-      registeredOnce.current = true;
-
-      if ("serviceWorker" in navigator) {
-        try {
-          const existing = await navigator.serviceWorker.getRegistration("/");
-          if (existing) await existing.update();
-          else await navigator.serviceWorker.register("/sw.js", { scope: "/" });
-          await navigator.serviceWorker.ready;
-        } catch (e) {
-          console.error("SW register failed", e);
-        }
+      if (!("serviceWorker" in navigator)) return;
+      try {
+        const existing = await navigator.serviceWorker.getRegistration("/");
+        if (existing) await existing.update();
+        else await navigator.serviceWorker.register("/sw.js", { scope: "/" });
+        await navigator.serviceWorker.ready;
+      } catch (e) {
+        console.error("SW register failed", e);
       }
-
-      const ua = navigator.userAgent || navigator.vendor;
-      const isiOS =
-        /iphone|ipad|ipod/i.test(ua) ||
-        (navigator.platform === "MacIntel" &&
-          (navigator as any).maxTouchPoints > 1);
-      setIsIOS(isiOS);
-
-      const checkStandalone =
-        window.matchMedia?.("(display-mode: standalone)").matches ||
-        (navigator as any).standalone === true;
-      setIsInstalled(checkStandalone);
-
-      const onBIP = (e: Event) => {
-        e.preventDefault();
-        deferred.current = e as BIP;
-        setCanInstall(true);
-      };
-      const onInstalled = () => {
-        deferred.current = null;
-        setCanInstall(false);
-        setIsInstalled(true);
-      };
-      window.addEventListener("beforeinstallprompt", onBIP as any, {
-        once: true,
-      });
-      window.addEventListener("appinstalled", onInstalled);
     })();
 
     return () => {
-      window.removeEventListener("appinstalled", () => {});
+      window.removeEventListener("beforeinstallprompt", onBIP as any);
+      window.removeEventListener("appinstalled", onInstalled);
     };
   }, []);
 

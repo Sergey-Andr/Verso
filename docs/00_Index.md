@@ -58,6 +58,10 @@
 
 - [[Implementation Details/Site URL|Адрес сайта]] — единый источник домена, `metadataBase`,
   canonical и почему публичный путь города — `/погода/...`, а не `/weather/...`.
+- [[Implementation Details/Install Prompt|Кнопка установки]] — почему кнопка зависит от порядка
+  строк в провайдере, а не от возможности установки.
+- [[Implementation Details/Hydration|Гидратация]] — почему на `<html>` стоит
+  `suppressHydrationWarning` и когда этот флаг был бы ошибкой.
 - [[Implementation Details/Offline|Работа без сети]] — что service worker сохраняет на устройстве,
   четыре стратегии по типу запроса и почему проверка шла не в браузере.
 - [[Implementation Details/Forecast Failure|Отказ провайдера прогноза]] — что видит человек, когда

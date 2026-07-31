@@ -123,15 +123,17 @@ const MainInfo = ({
                 {city}
               </h1>
             </div>
+            <div className="absolute top-full left-0 z-30">
+              <AllowGeolocationPanel
+                isFirstEnter={isFirstEnter}
+                ref={cityPanelRef}
+              />
+            </div>
           </div>
           <p className="text-[13px] text-white/45 first-letter:uppercase">
             <span className="first-letter:uppercase">{dayOfWeek}</span>,{" "}
             <time dateTime={dateTime}>{formattedDate}</time>
           </p>
-          <AllowGeolocationPanel
-            isFirstEnter={isFirstEnter}
-            ref={cityPanelRef}
-          />
         </div>
 
         <div className="relative mt-4 flex items-start leading-none">

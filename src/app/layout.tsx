@@ -75,6 +75,7 @@ export default async function RootLayout({
 
   return (
     <html
+      suppressHydrationWarning
       lang={lng}
       dir="ltr"
       className={cx(
