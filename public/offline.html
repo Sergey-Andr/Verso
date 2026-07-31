@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>Verso — немає з'єднання</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        padding: 1.5rem;
+        text-align: center;
+        background: #0c0920;
+        color: #fff;
+        font-family: system-ui, Arial, sans-serif;
+      }
+      h1 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin: 0;
+      }
+      p {
+        max-width: 28rem;
+        opacity: 0.7;
+        margin: 0;
+      }
+      button {
+        margin-top: 0.5rem;
+        border: none;
+        border-radius: 9999px;
+        background: rgba(255, 255, 255, 0.15);
+        color: #fff;
+        padding: 0.5rem 1.5rem;
+        cursor: pointer;
+        font: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Немає з'єднання</h1>
+    <p>
+      Verso працює без мережі тільки з містами, які ви вже відкривали. Це місто
+      ще не збережене на пристрої.
+    </p>
+    <button type="button" onclick="location.reload()">Спробувати ще раз</button>
+  </body>
+</html>

@@ -45,8 +45,8 @@ export function PWAInstallProvider({
       if ("serviceWorker" in navigator) {
         try {
           const existing = await navigator.serviceWorker.getRegistration("/");
-          if (!existing)
-            await navigator.serviceWorker.register("/sw.js", { scope: "/" });
+          if (existing) await existing.update();
+          else await navigator.serviceWorker.register("/sw.js", { scope: "/" });
           await navigator.serviceWorker.ready;
         } catch (e) {
           console.error("SW register failed", e);
