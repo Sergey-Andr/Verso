@@ -278,12 +278,12 @@ export default function AllowGeolocationPanel({
         aria-label={t("missedCity.panelLabel")}
         aria-live="polite"
         className={cx(
-          "panel-enter relative flex h-fit w-fit flex-col items-center rounded-3xl bg-white/3 px-4 py-2 text-white outline-2 outline-white/10 duration-500",
-          "after:absolute after:h-0 after:w-0 after:border-white/20 after:border-r-transparent after:border-l-transparent",
+          "panel-enter relative flex h-fit w-fit flex-col items-center rounded-3xl px-4 py-2 text-white outline-2 outline-white/10 duration-500",
+          "text-nowrap after:absolute after:h-0 after:w-0 after:border-white/20 after:border-r-transparent after:border-l-transparent",
           isPanelOpen ? "block" : "hidden",
           isMobile
-            ? "mb-4 after:-bottom-[15px] after:border-t-[15px] after:border-r-[7.5px] after:border-l-[7.5px]"
-            : "z-10 mt-4 after:-top-[15px] after:border-r-[7.5px] after:border-b-[15px] after:border-l-[7.5px]",
+            ? "mb-4 bg-white/3 after:-bottom-[15px] after:border-t-[15px] after:border-r-[7.5px] after:border-l-[7.5px]"
+            : "z-10 mt-4 bg-[rgba(16,12,44,.96)] backdrop-blur-md after:-top-[15px] after:left-5 after:border-r-[7.5px] after:border-b-[15px] after:border-l-[7.5px]",
         )}
       >
         <p role="heading" aria-level={3} className="relative z-1 h-fit">

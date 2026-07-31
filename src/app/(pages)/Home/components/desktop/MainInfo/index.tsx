@@ -123,7 +123,7 @@ const MainInfo = ({
                 {city}
               </h1>
             </div>
-            <div className="absolute top-full left-0 z-30">
+            <div className="absolute top-full left-0 z-40 w-max">
               <AllowGeolocationPanel
                 isFirstEnter={isFirstEnter}
                 ref={cityPanelRef}

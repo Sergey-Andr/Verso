@@ -58,6 +58,8 @@
 
 - [[Implementation Details/Site URL|Адрес сайта]] — единый источник домена, `metadataBase`,
   canonical и почему публичный путь города — `/погода/...`, а не `/weather/...`.
+- [[Implementation Details/Favorite Cities|Сохранённые города]] — по какому признаку два места
+  считаются одним городом и чем этот признак приходится оплачивать.
 - [[Implementation Details/Install Prompt|Кнопка установки]] — почему кнопка зависит от порядка
   строк в провайдере, а не от возможности установки.
 - [[Implementation Details/Hydration|Гидратация]] — почему на `<html>` стоит

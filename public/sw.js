@@ -96,7 +96,7 @@ self.addEventListener("activate", (event) => {
 
 const handleNavigation = async (request) => {
   try {
-    const response = await fetchWithTimeout(request, NETWORK_TIMEOUT_MS);
+    const response = await fetch(request);
     await putInCache(PAGES_CACHE, request, response, PAGES_LIMIT);
     return response;
   } catch {

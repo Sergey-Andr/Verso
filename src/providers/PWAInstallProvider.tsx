@@ -19,6 +19,12 @@ type Ctx = {
   isIOS: boolean;
 };
 
+const LOCAL_HOSTS = ["localhost", "127.0.0.1", "[::1]", "::1"];
+
+const IS_LOCAL_HOST =
+  typeof window !== "undefined" &&
+  LOCAL_HOSTS.includes(window.location.hostname);
+
 const C = createContext<Ctx>({
   canInstall: false,
   install: () => {},
@@ -70,6 +76,21 @@ export function PWAInstallProvider({
     (async () => {
       if (!("serviceWorker" in navigator)) return;
       try {
+        if (IS_LOCAL_HOST) {
+          const registrations =
+            await navigator.serviceWorker.getRegistrations();
+          await Promise.all(registrations.map((r) => r.unregister()));
+          if ("caches" in window) {
+            const names = await caches.keys();
+            await Promise.all(
+              names
+                .filter((name) => name.startsWith("verso-"))
+                .map((name) => caches.delete(name)),
+            );
+          }
+          return;
+        }
+
         const existing = await navigator.serviceWorker.getRegistration("/");
         if (existing) await existing.update();
         else await navigator.serviceWorker.register("/sw.js", { scope: "/" });
