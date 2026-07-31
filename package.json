@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start -p 8080",
     "postbuild": "next-sitemap",
-    "lint": "next lint",
+    "lint": "eslint src scripts",
     "check:daynight": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/checkDayNight.ts",
     "geonames:build": "node scripts/geonames/build.mjs"
   },

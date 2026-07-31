@@ -28,6 +28,12 @@ const eslintConfig = [
     },
     ignores: ["**/*.md", "docs/**"],
   },
+  {
+    files: ["scripts/**/*.{ts,mts,mjs,js}"],
+    rules: {
+      "import/extensions": "off",
+    },
+  },
 ];
 
 export default eslintConfig;
