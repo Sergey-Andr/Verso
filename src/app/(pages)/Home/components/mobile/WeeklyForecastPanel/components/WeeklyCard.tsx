@@ -12,7 +12,11 @@ import { subscription } from "@/services/subscription";
 import { ACTIVE_DAY } from "@/app/(pages)/Home/constants/shared";
 import { getDetailedIconName } from "@/utils/getWeatherIcon";
 import { isNightForDay } from "@/utils/dayNight";
-import { getDayDisplayCode } from "@/app/(pages)/Home/components/shared/Highcharts/components/WeatherTimeline";
+import {
+  getDayDisplayCode,
+  getSegmentCodeAtHour,
+} from "@/app/(pages)/Home/components/shared/Highcharts/components/WeatherTimeline";
+import { getCityClockFromDay } from "@/utils/cityTime";
 import cx from "clsx";
 import { useTranslation } from "react-i18next";
 
@@ -44,7 +48,11 @@ const WeeklyCard = ({
   );
   const filterMv = useMotionTemplate`brightness(${brightnessMv}) contrast(115%)`;
   const isNight = isNightForDay(day);
-  const displayCode = getDayDisplayCode(day) ?? day.weatherCode;
+  const { todayKey } = getCityClockFromDay(day);
+  const displayCode =
+    day.date === todayKey
+      ? (getSegmentCodeAtHour(day, currentHour) ?? day.weatherCode)
+      : (getDayDisplayCode(day) ?? day.weatherCode);
   const { code, sun } = getDetailedIconName(displayCode, isNight);
 
   return (

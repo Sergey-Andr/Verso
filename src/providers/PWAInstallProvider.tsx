@@ -19,11 +19,23 @@ type Ctx = {
   isIOS: boolean;
 };
 
+import { SW_ON_LOCALHOST } from "@/constants";
+
 const LOCAL_HOSTS = ["localhost", "127.0.0.1", "[::1]", "::1"];
 
-const IS_LOCAL_HOST =
+const isLocalHost = () =>
   typeof window !== "undefined" &&
   LOCAL_HOSTS.includes(window.location.hostname);
+
+const isWorkerForcedOnLocalHost = () => {
+  try {
+    return window.localStorage.getItem(SW_ON_LOCALHOST) === "1";
+  } catch {
+    return false;
+  }
+};
+
+const shouldSkipWorker = () => isLocalHost() && !isWorkerForcedOnLocalHost();
 
 const C = createContext<Ctx>({
   canInstall: false,
@@ -76,7 +88,7 @@ export function PWAInstallProvider({
     (async () => {
       if (!("serviceWorker" in navigator)) return;
       try {
-        if (IS_LOCAL_HOST) {
+        if (shouldSkipWorker()) {
           const registrations =
             await navigator.serviceWorker.getRegistrations();
           await Promise.all(registrations.map((r) => r.unregister()));

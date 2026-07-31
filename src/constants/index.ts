@@ -12,6 +12,7 @@ export const FIRST_CITY = "first-enter";
 export const HUNDRED_YEARS_STORE = 100 * 365 * 24 * 60 * 60 * 1000;
 export const REQUESTED_CITIES = "requested-cities" as const;
 export const MY_CITIES = "my-cities" as const;
+export const SW_ON_LOCALHOST = "verso-sw-on-localhost" as const;
 export const USER_AGENT = "device-type";
 export const ASYNC_PANEL = "async-panel";
 export const ASYNC_PANEL_PENDING = "pending";

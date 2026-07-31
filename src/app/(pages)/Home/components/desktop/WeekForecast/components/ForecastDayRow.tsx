@@ -12,6 +12,7 @@ import { isNightForDay } from "@/utils/dayNight";
 import {
   codeToGlyph,
   getDayDisplayCode,
+  getSegmentCodeAtHour,
 } from "@/app/(pages)/Home/components/shared/Highcharts/components/WeatherTimeline";
 
 type ForecastDayRowProps = {
@@ -31,9 +32,12 @@ const ForecastDayRow = ({ day, selectedDay, t, i18n }: ForecastDayRowProps) => {
     });
   };
 
-  const { todayKey } = getCityClockFromDay(day);
+  const { hour: currentHour, todayKey } = getCityClockFromDay(day);
   const isNight = isNightForDay(day);
-  const displayCode = getDayDisplayCode(day) ?? day.weatherCode;
+  const isToday = day.date === todayKey;
+  const displayCode = isToday
+    ? (getSegmentCodeAtHour(day, currentHour) ?? day.weatherCode)
+    : (getDayDisplayCode(day) ?? day.weatherCode);
   const { code, sun } = getDetailedIconName(displayCode, isNight);
 
   const dayWeek = dayjs(day.date).locale(i18n.language).format("dd");

@@ -20,7 +20,6 @@ const SHELL_URLS = [
 
 const PAGES_LIMIT = 20;
 const DATA_LIMIT = 40;
-const NETWORK_TIMEOUT_MS = 3500;
 
 const DATA_HOSTS = [
   "api.open-meteo.com",
@@ -43,21 +42,6 @@ const putInCache = async (cacheName, request, response, limit) => {
   await cache.put(request, response.clone());
   if (limit) await trim(cacheName, limit);
 };
-
-const fetchWithTimeout = (request, ms) =>
-  new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error("network timeout")), ms);
-    fetch(request).then(
-      (response) => {
-        clearTimeout(timer);
-        resolve(response);
-      },
-      (error) => {
-        clearTimeout(timer);
-        reject(error);
-      },
-    );
-  });
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -94,22 +78,34 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+const isServerFailure = (response) =>
+  response.status === 429 || response.status >= 500;
+
+const navigationFallback = async (request) => {
+  const cached = await caches.match(request);
+  if (cached) return cached;
+
+  const home = await caches.match("/");
+  if (home) return home;
+
+  return caches.match("/offline.html");
+};
+
 const handleNavigation = async (request) => {
   try {
     const response = await fetch(request);
+
+    if (isServerFailure(response)) {
+      const fallback = await navigationFallback(request);
+      if (fallback) return fallback;
+      return response;
+    }
+
     await putInCache(PAGES_CACHE, request, response, PAGES_LIMIT);
     return response;
   } catch {
-    const cached = await caches.match(request);
-    if (cached) return cached;
-
-    const home = await caches.match("/");
-    if (home) return home;
-
-    const offline = await caches.match("/offline.html");
-    if (offline) return offline;
-
-    return Response.error();
+    const fallback = await navigationFallback(request);
+    return fallback ?? Response.error();
   }
 };
 
@@ -124,7 +120,14 @@ const handleAsset = async (request) => {
 
 const handleData = async (request) => {
   try {
-    const response = await fetchWithTimeout(request, NETWORK_TIMEOUT_MS);
+    const response = await fetch(request);
+
+    if (isServerFailure(response)) {
+      const cached = await caches.match(request);
+      if (cached) return cached;
+      return response;
+    }
+
     await putInCache(DATA_CACHE, request, response, DATA_LIMIT);
     return response;
   } catch (error) {
