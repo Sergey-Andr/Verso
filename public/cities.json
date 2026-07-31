@@ -1,9 +1,9 @@
 {
   "source": "https://download.geonames.org/export/dump/UA.zip",
-  "builtAt": "2026-07-29",
+  "builtAt": "2026-07-31",
   "country": "UA",
   "limit": 200,
-  "populatedPlaces": 32456,
+  "populatedPlaces": 32454,
   "cities": [
     {
       "id": 703448,
@@ -1109,19 +1109,6 @@
       "population": 53462,
       "featureCode": "PPL",
       "modified": "2025-12-15"
-    },
-    {
-      "id": 13607655,
-      "name": "Ханжонківський район",
-      "nameRu": null,
-      "nameIntl": "Khanzhonkivskyi",
-      "region": "Донецька Область",
-      "district": "Donetskyi Raion",
-      "lat": "48.09512",
-      "lon": "38.04202",
-      "population": 53040,
-      "featureCode": "PPL",
-      "modified": "2026-03-17"
     },
     {
       "id": 709276,
@@ -2604,6 +2591,19 @@
       "population": 20001,
       "featureCode": "PPL",
       "modified": "2025-09-11"
+    },
+    {
+      "id": 704608,
+      "name": "Ківшарівка",
+      "nameRu": "Ківшарівка",
+      "nameIntl": "Kivsharivka",
+      "region": "Харківська Область",
+      "district": "Kup”yans’ka Mis’krada",
+      "lat": "49.63026",
+      "lon": "37.6775",
+      "population": 19738,
+      "featureCode": "PPL",
+      "modified": "2022-10-27"
     }
   ]
 }
