@@ -10,14 +10,15 @@ import Image from "next/image";
 import { useTranslation } from "react-i18next";
 import { HandleSettingsBtn } from "@/app/(pages)/Home/types/handlers";
 import BodyPortal from "@/app/(components)/BodyPortal";
-import { DEFAULT_LANG_STORE_NAME } from "@/constants/i18n";
+import { DEFAULT_LANG_STORE_NAME, toLanguage } from "@/constants/i18n";
 import { useSubscription } from "@/providers/WebSocketProvider";
 import { getStoredData, setCookie, setStoredData } from "@/utils/store";
 import { TIMESTAMP } from "@/app/(pages)/Home/constants/shared";
 import { subscription } from "@/services/subscription";
+import { swapLanguageInPath } from "@/middleware/localePath";
 import Link from "next/link";
 import { PREV_PATH } from "@/constants";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { usePWAInstall } from "@/providers/PWAInstallProvider";
 import cx from "clsx";
 import dayjs from "@/utils/dayjs";
@@ -38,11 +39,12 @@ const linkChip =
 
 const SettingsDesktop = () => {
   const [open, setOpen] = useState(false);
-  const [selected, setSelected] = useState({
-    lang: getStoredData(DEFAULT_LANG_STORE_NAME),
-    time: getStoredData(TIMESTAMP),
-  });
+  const [selected, setSelected] = useState<{
+    lang: string | null;
+    time: string | null;
+  }>({ lang: null, time: null });
   const pathnane = usePathname();
+  const router = useRouter();
   const wrapperRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -133,6 +135,7 @@ const SettingsDesktop = () => {
     if (type === DEFAULT_LANG_STORE_NAME) {
       await i18n.changeLanguage(option.value);
       setCookie(type, option.value);
+      router.push(swapLanguageInPath(pathnane, toLanguage(option.value)));
     }
   };
 
@@ -149,6 +152,23 @@ const SettingsDesktop = () => {
       ],
     };
   }, [i18n.language]);
+
+  useEffect(() => {
+    const storedLang = getStoredData(DEFAULT_LANG_STORE_NAME);
+    const storedTime = getStoredData(TIMESTAMP);
+    const knownLang = language.some((o) => o.value === storedLang);
+    const knownTime = timestamp.some((o) => o.value === storedTime);
+
+    const activeLang =
+      language.find((o) => o.value === i18n.language) ??
+      language.find((o) => i18n.language?.startsWith(o.value)) ??
+      language[0];
+
+    setSelected({
+      lang: knownLang ? storedLang : activeLang.value,
+      time: knownTime ? storedTime : timestamp[0].value,
+    });
+  }, [i18n.language, language, timestamp]);
 
   return (
     <div ref={wrapperRef} className="w-full">

@@ -1,9 +1,9 @@
 import { TFunction } from "i18next";
 import { DailyWeatherForecastData } from "@/types/forecast";
+import { windDirectionFullKey } from "@/utils/windDirection";
 
 export const CHART_METRIC_IDS = [
   "temperature",
-  "feelsLike",
   "windSpeed",
   "humidity",
   "uvIndex",
@@ -14,6 +14,7 @@ export type ChartMetricId = (typeof CHART_METRIC_IDS)[number];
 
 export const METRIC_IDS = [
   ...CHART_METRIC_IDS,
+  "feelsLike",
   "airQuality",
   "precipitation",
 ] as const;
@@ -40,7 +41,12 @@ export type MetricDef = {
   chart?: {
     tickInterval: number;
     formatShort: (value: number, t: TFunction) => string;
-    overlay?: { field: string; labelKey: string; minDelta?: number };
+    overlay?: {
+      field: string;
+      labelKey: string;
+      shortLabelKey?: string;
+      minDelta?: number;
+    };
   };
   scale?: { min: number; max: number };
   describe?: (value: number, t: TFunction) => string;
@@ -68,7 +74,7 @@ export const METRICS_REGISTRY: Record<MetricId, MetricDef> = {
       overlay: {
         field: "feelsLike",
         labelKey: "metrics.feels_like",
-        minDelta: 2,
+        shortLabelKey: "highcharts.feels_short",
       },
     },
   },
@@ -431,7 +437,7 @@ export const buildMetricInsights = (
         push({
           key: "direction",
           label: t("insights.wind_direction"),
-          value: `${Math.floor(directionNow)}°`,
+          value: t(windDirectionFullKey(directionNow)),
           caption: nowCaption,
         });
       }

@@ -3,6 +3,7 @@ import { MotionValue, useTransform } from "framer-motion";
 import type { TFunction } from "i18next";
 import { WeatherForecastData } from "@/types/forecast";
 import { getCityClockFromWeather } from "@/utils/cityTime";
+import { windDirectionShortKey } from "@/utils/windDirection";
 
 type useBuildForecastPanelModelParams = {
   setContentWidth: Dispatch<SetStateAction<number | null>>;
@@ -75,15 +76,7 @@ export const useBuildForecastPanelModel = ({
   }
 
   function windDirection(windDeg: number): string {
-    if (windDeg >= 337.5 || windDeg < 22.5)
-      return t("panel.wind_direction.north");
-    if (windDeg < 67.5) return t("panel.wind_direction.north_east");
-    if (windDeg < 112.5) return t("panel.wind_direction.east");
-    if (windDeg < 157.5) return t("panel.wind_direction.south_east");
-    if (windDeg < 202.5) return t("panel.wind_direction.south");
-    if (windDeg < 247.5) return t("panel.wind_direction.south_west");
-    if (windDeg < 292.5) return t("panel.wind_direction.west");
-    return t("panel.wind_direction.north_west");
+    return t(windDirectionShortKey(windDeg));
   }
 
   const marginBottom = useTransform(mainWeatherDisplay, (display: string) =>

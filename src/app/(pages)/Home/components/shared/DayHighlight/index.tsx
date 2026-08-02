@@ -27,6 +27,7 @@ import {
   MetricSelection,
 } from "@/metrics/registry";
 import { getCityClockFromDay } from "@/utils/cityTime";
+import { windDirectionFullKey } from "@/utils/windDirection";
 import { InsightStrip } from "@/app/(pages)/Home/components/shared/DayHighlight/components/InsightStrip";
 import { AirQualityPanel } from "@/app/(pages)/Home/components/shared/DayHighlight/components/AirQualityPanel";
 import { MetricCard } from "@/app/(pages)/Home/components/shared/DayHighlight/components/MetricCard";
@@ -406,7 +407,7 @@ const DayHighlight = ({
                           {t("day_highlight.sr_only.wind_direction")}:
                         </dt>
                         <dd className="mt-1 text-[13px] font-normal whitespace-nowrap text-white/60">
-                          {data!.windDirection}&nbsp;Н.
+                          {t(windDirectionFullKey(data!.windDirection))}
                         </dd>
                       </div>
                     </dl>

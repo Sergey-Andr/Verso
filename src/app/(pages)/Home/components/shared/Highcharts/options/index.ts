@@ -12,7 +12,11 @@ export type HighchartsOptionsProps = {
   metricLabel?: string;
   isMobile: boolean;
   t: TFunction;
-  overlaySeries?: { name: string; data: number[] } | null;
+  overlaySeries?: {
+    name: string;
+    shortName?: string;
+    data: number[];
+  } | null;
   highlightRange?: { from: number; to: number } | null;
   categoryHours: number[];
 };
@@ -157,17 +161,17 @@ export const options = ({
         const hourStr = `${String(Number.isFinite(hour) ? hour : 0).padStart(2, "0")}:00`;
         const valueString = formatChartValue(chosenMetric, this.y, t);
         const idx = this.point?.index ?? this.index ?? -1;
-        let feels = "";
+        let overlay = "";
         if (
           overlaySeries &&
           idx >= 0 &&
           Number.isFinite(overlaySeries.data[idx])
         ) {
-          feels = ` · ${t("highcharts.feels_short")} ${formatChartValue(chosenMetric, overlaySeries.data[idx], t)}`;
+          overlay = ` · ${overlaySeries.shortName ?? overlaySeries.name} ${formatChartValue(chosenMetric, overlaySeries.data[idx], t)}`;
         }
         if (isMobile)
-          return `<span style="color:rgba(237,235,255,0.65)">${hourStr}</span> · <b>${valueString}</b>${feels}`;
-        else return `<b>${valueString}</b>${feels}`;
+          return `<span style="color:rgba(237,235,255,0.65)">${hourStr}</span> · <b>${valueString}</b>${overlay}`;
+        else return `<b>${valueString}</b>${overlay}`;
       },
     },
     series: [

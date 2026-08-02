@@ -165,7 +165,11 @@ export const useHighchartsModel = ({
       );
       if (!diverges) return null;
     }
-    return { name: t(overlay.labelKey), data };
+    return {
+      name: t(overlay.labelKey),
+      shortName: t(overlay.shortLabelKey ?? overlay.labelKey),
+      data,
+    };
   }, [chosenMetric, forecast, selectedDay, isMobile, seriesValues, t]);
 
   const highchartsMetrics: Record<
