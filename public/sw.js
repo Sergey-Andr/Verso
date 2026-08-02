@@ -1,4 +1,4 @@
-const VERSION = "v1";
+const VERSION = "v2";
 const SHELL_CACHE = `verso-shell-${VERSION}`;
 const PAGES_CACHE = `verso-pages-${VERSION}`;
 const ASSETS_CACHE = `verso-assets-${VERSION}`;
@@ -81,6 +81,23 @@ self.addEventListener("activate", (event) => {
 const isServerFailure = (response) =>
   response.status === 429 || response.status >= 500;
 
+const NETWORK_STATE = "verso-network-state";
+let lastReachable = null;
+
+const reportNetwork = async (reachable) => {
+  if (lastReachable === reachable) return;
+  lastReachable = reachable;
+
+  const clients = await self.clients.matchAll({ includeUncontrolled: true });
+  for (const client of clients) {
+    client.postMessage({
+      type: NETWORK_STATE,
+      reachable,
+      at: Date.now(),
+    });
+  }
+};
+
 const navigationFallback = async (request) => {
   const cached = await caches.match(request);
   if (cached) return cached;
@@ -96,14 +113,17 @@ const handleNavigation = async (request) => {
     const response = await fetch(request);
 
     if (isServerFailure(response)) {
+      await reportNetwork(false);
       const fallback = await navigationFallback(request);
       if (fallback) return fallback;
       return response;
     }
 
+    await reportNetwork(true);
     await putInCache(PAGES_CACHE, request, response, PAGES_LIMIT);
     return response;
   } catch {
+    await reportNetwork(false);
     const fallback = await navigationFallback(request);
     return fallback ?? Response.error();
   }
@@ -123,14 +143,17 @@ const handleData = async (request) => {
     const response = await fetch(request);
 
     if (isServerFailure(response)) {
+      await reportNetwork(false);
       const cached = await caches.match(request);
       if (cached) return cached;
       return response;
     }
 
+    await reportNetwork(true);
     await putInCache(DATA_CACHE, request, response, DATA_LIMIT);
     return response;
   } catch (error) {
+    await reportNetwork(false);
     const cached = await caches.match(request);
     if (cached) return cached;
     throw error;

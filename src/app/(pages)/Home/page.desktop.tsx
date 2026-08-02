@@ -31,6 +31,8 @@ function WeatherPage({
   lat,
   city,
   isFirstEnter = false,
+  fetchedAt,
+  isStale,
 }: WeatherPageProps) {
   const [liveCity, setLiveCity] = useState(city);
   const { t, i18n } = useTranslation();
@@ -67,6 +69,8 @@ function WeatherPage({
               city={liveCity}
               currentDay={currentDay}
               isFirstEnter={isFirstEnter}
+              fetchedAt={fetchedAt}
+              isStale={isStale}
             />
           </section>
         </div>

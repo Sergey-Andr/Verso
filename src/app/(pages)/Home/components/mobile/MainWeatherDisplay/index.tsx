@@ -20,6 +20,7 @@ import {
 } from "@/app/(pages)/Home/components/shared/Highcharts/components/WeatherTimeline";
 import { getCityClockFromDay } from "@/utils/cityTime";
 import { isNightForDay } from "@/utils/dayNight";
+import OfflineNotice from "@/app/(components)/OfflineNotice";
 
 type MainWeatherDisplayProps = {
   mainWeatherOpacity: MotionValue<number>;
@@ -33,6 +34,8 @@ type MainWeatherDisplayProps = {
   currentHour: number;
   t: TFunction<"translation", undefined>;
   isFirstEnter: boolean;
+  fetchedAt?: number;
+  isStale?: boolean;
 };
 
 const MainWeatherDisplay = ({
@@ -47,6 +50,8 @@ const MainWeatherDisplay = ({
   currentHour,
   t,
   isFirstEnter,
+  fetchedAt,
+  isStale,
 }: MainWeatherDisplayProps) => {
   const day = weather[activeDay];
   const isToday = activeDay === getCityClockFromDay(day).todayKey;
@@ -100,6 +105,13 @@ const MainWeatherDisplay = ({
             В:&nbsp;{Math.floor(weather[activeDay].maxTemperature)}°
           </span>
           <span>Н:&nbsp;{Math.floor(weather[activeDay].minTemperature)}°</span>
+          <span className="col-span-2 flex justify-center">
+            <OfflineNotice
+              fetchedAt={fetchedAt}
+              isStale={isStale}
+              variant="block"
+            />
+          </span>
         </sub>
       </motion.section>
       <motion.section

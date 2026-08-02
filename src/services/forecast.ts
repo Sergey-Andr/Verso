@@ -17,7 +17,17 @@ const LAST_KNOWN_LIMIT = 200;
 const RATE_LIMIT_COOLDOWN_MS = 15 * 60 * 1000;
 const RATE_LIMIT_COOLDOWN_MAX_MS = 60 * 60 * 1000;
 
-const lastKnown = new Map<string, WeatherForecastData>();
+type KnownForecast = { data: WeatherForecastData; at: number };
+
+const lastKnown = new Map<string, KnownForecast>();
+
+export type ForecastFreshness = { fetchedAt: number; stale: boolean };
+
+const freshness = new Map<string, ForecastFreshness>();
+
+export const readForecastFreshness = (
+  coords: ForecastProps,
+): ForecastFreshness | null => freshness.get(coordsKey(coords)) ?? null;
 let providerBlockedUntil = 0;
 
 const coordsKey = ({ lat, lon }: ForecastProps): string =>
@@ -25,12 +35,19 @@ const coordsKey = ({ lat, lon }: ForecastProps): string =>
 
 const rememberForecast = (key: string, data: WeatherForecastData): void => {
   if (!Object.keys(data).length) return;
+  const at = Date.now();
   lastKnown.delete(key);
-  lastKnown.set(key, data);
+  lastKnown.set(key, { data, at });
+  freshness.set(key, { fetchedAt: at, stale: false });
   if (lastKnown.size > LAST_KNOWN_LIMIT) {
     const oldest = lastKnown.keys().next().value;
     if (oldest !== undefined) lastKnown.delete(oldest);
   }
+};
+
+const fallbackTo = (key: string, known: KnownForecast): WeatherForecastData => {
+  freshness.set(key, { fetchedAt: known.at, stale: true });
+  return known.data;
 };
 
 const isProviderBlocked = (): boolean => Date.now() < providerBlockedUntil;
@@ -357,8 +374,9 @@ export const fetchForecast = async (
     const fallback = lastKnown.get(key);
     if (fallback) {
       console.error("forecast fell back to last known data:", error);
-      return fallback;
+      return fallbackTo(key, fallback);
     }
+    freshness.delete(key);
     throw error instanceof ForecastUnavailableError
       ? error
       : new ForecastUnavailableError("Forecast provider unavailable");
@@ -367,7 +385,7 @@ export const fetchForecast = async (
   const keys = Object.keys(cached).sort();
   if (!keys.length) {
     const fallback = lastKnown.get(key);
-    if (fallback) return fallback;
+    if (fallback) return fallbackTo(key, fallback);
   }
   rememberForecast(key, cached);
 

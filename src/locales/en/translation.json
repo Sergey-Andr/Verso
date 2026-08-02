@@ -656,6 +656,26 @@
     "forecast_text": "The data source is not responding. We will show the weather as soon as it is back — try reloading the page in a minute.",
     "generic_title": "Something went wrong",
     "generic_text": "The page could not be rendered. Please try again.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "not_found_title": "No such page",
+    "not_found_text": "The address is incomplete or wrong — either the city or the coordinates. Check the link or find the city through search.",
+    "not_found_action": "Go to the main page"
+  },
+  "wind_direction_full": {
+    "north": "North",
+    "north_east": "Northeast",
+    "east": "East",
+    "south_east": "Southeast",
+    "south": "South",
+    "south_west": "Southwest",
+    "west": "West",
+    "north_west": "Northwest"
+  },
+  "offline": {
+    "title": "No internet",
+    "server_title": "Server is not responding",
+    "updated": "data from {{time}}",
+    "updated_full": "data from {{date}}, {{time}}",
+    "stale_title": "Data is not updating"
   }
 }

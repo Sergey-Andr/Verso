@@ -69,6 +69,8 @@ const WeatherPageMobile = ({
   lat,
   city,
   isFirstEnter = false,
+  fetchedAt,
+  isStale,
 }: Omit<WeatherPageProps, "country">) => {
   const [isCitySearchOpen, setIsCitySearchOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
@@ -160,6 +162,8 @@ const WeatherPageMobile = ({
           currentHour={currentHour}
           t={t}
           isFirstEnter={isFirstEnter}
+          fetchedAt={fetchedAt}
+          isStale={isStale}
         />
         {isPanelReady ? (
           <motion.section

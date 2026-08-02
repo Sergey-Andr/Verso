@@ -26,33 +26,26 @@ import {
 } from "@/app/(pages)/Home/components/shared/Highcharts/components/WeatherTimeline";
 import { getCityClockFromDay } from "@/utils/cityTime";
 import { isNightForDay } from "@/utils/dayNight";
+import { windDirectionShortKey } from "@/utils/windDirection";
+import OfflineNotice from "@/app/(components)/OfflineNotice";
 
 type MainInfoProps = {
   forecast: WeatherForecastData;
   city: string;
   currentDay: string;
   isFirstEnter: boolean;
+  fetchedAt?: number;
+  isStale?: boolean;
 };
 
 dayjs.extend(customParseFormat);
-
-const DIR_KEYS = [
-  "north",
-  "north_east",
-  "east",
-  "south_east",
-  "south",
-  "south_west",
-  "west",
-  "north_west",
-] as const;
-
-const dirKey = (deg: number) => DIR_KEYS[Math.round(deg / 45) % 8];
 
 const MainInfo = ({
   forecast,
   city,
   currentDay,
+  fetchedAt,
+  isStale,
   isFirstEnter,
 }: MainInfoProps) => {
   const [activeDay, setActiveDay] = useState(currentDay);
@@ -130,9 +123,12 @@ const MainInfo = ({
               />
             </div>
           </div>
-          <p className="text-[13px] text-white/45 first-letter:uppercase">
-            <span className="first-letter:uppercase">{dayOfWeek}</span>,{" "}
-            <time dateTime={dateTime}>{formattedDate}</time>
+          <p className="flex min-w-0 flex-1 items-center gap-2 text-[13px] text-white/45 first-letter:uppercase">
+            <span className="shrink-0 whitespace-nowrap">
+              <span className="first-letter:uppercase">{dayOfWeek}</span>,{" "}
+              <time dateTime={dateTime}>{formattedDate}</time>
+            </span>
+            <OfflineNotice fetchedAt={fetchedAt} isStale={isStale} />
           </p>
         </div>
 
@@ -195,7 +191,7 @@ const MainInfo = ({
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(102,207,227,.3)] bg-[rgba(102,207,227,.08)] px-3 py-1.5 text-xs font-semibold text-[#a5e6f2]">
                 {t("hero.wind_badge", {
                   value: windSpeed,
-                  dir: t(`panel.wind_direction.${dirKey(windDir)}`),
+                  dir: t(windDirectionShortKey(windDir)),
                 })}
               </span>
             )}

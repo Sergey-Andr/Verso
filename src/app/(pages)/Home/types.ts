@@ -7,4 +7,6 @@ export type WeatherPageProps = {
   lat: number;
   lon: number;
   isFirstEnter?: boolean;
+  fetchedAt?: number;
+  isStale?: boolean;
 };

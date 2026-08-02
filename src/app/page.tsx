@@ -1,7 +1,7 @@
 import { cookies, headers } from "next/headers";
 import { FIRST_CITY, LATEST_CITY, USER_AGENT } from "@/constants";
 import { CITIES } from "@/constants/apiRequests";
-import { fetchForecast } from "@/services/forecast";
+import { fetchForecast, readForecastFreshness } from "@/services/forecast";
 import { WeatherForecastData } from "@/types/forecast";
 import WeatherPageMobile from "@/app/(pages)/Home/page.mobile";
 import WeatherPage from "@/app/(pages)/Home/page.desktop";
@@ -50,6 +50,9 @@ export default async function Page() {
   } catch (e) {
     console.error("forecast failed (server):", e);
   }
+  const freshness = readForecastFreshness({ lat: geo.lat, lon: geo.lon });
+  const fetchedAt = freshness?.fetchedAt;
+  const isStale = freshness?.stale ?? false;
 
   if (!weather || !Object.keys(weather).length)
     return <WeatherUnavailable city={city} />;
@@ -64,6 +67,8 @@ export default async function Page() {
           lon={geo.lon}
           city={city}
           isFirstEnter={isFirstEnter}
+          fetchedAt={fetchedAt}
+          isStale={isStale}
         />
       </>
     );
@@ -78,6 +83,8 @@ export default async function Page() {
         lon={geo.lon}
         city={city}
         isFirstEnter={isFirstEnter}
+        fetchedAt={fetchedAt}
+        isStale={isStale}
       />
     </>
   );
