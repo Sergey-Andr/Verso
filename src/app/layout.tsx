@@ -4,7 +4,11 @@ import { preconnect } from "react-dom";
 import "./globals.css";
 import { cookies, headers } from "next/headers";
 import { useTranslation } from "@/../i18n.server";
-import { DEFAULT_LANG_STORE_NAME } from "@/constants/i18n";
+import {
+  DEFAULT_LANG_STORE_NAME,
+  LANG_HEADER,
+  toLanguage,
+} from "@/constants/i18n";
 import { Metadata, Viewport } from "next";
 import uk from "@/locales/uk/translation.json";
 import ru from "@/locales/ru/translation.json";
@@ -66,7 +70,10 @@ export default async function RootLayout({
 }: {
   children: ReactNode;
 }) {
-  const lng = (await cookies()).get(DEFAULT_LANG_STORE_NAME)?.value || "uk";
+  const lng = toLanguage(
+    (await headers()).get(LANG_HEADER) ??
+      (await cookies()).get(DEFAULT_LANG_STORE_NAME)?.value,
+  );
   await useTranslation();
   const deviceType = (await cookies()).get(USER_AGENT)?.value;
 

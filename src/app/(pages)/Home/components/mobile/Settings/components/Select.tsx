@@ -11,7 +11,9 @@ import Image from "next/image";
 import { useTranslation } from "react-i18next";
 import { getStoredData, setCookie, setStoredData } from "@/utils/store";
 import { subscription } from "@/services/subscription";
-import { DEFAULT_LANG_STORE_NAME } from "@/constants/i18n";
+import { DEFAULT_LANG_STORE_NAME, toLanguage } from "@/constants/i18n";
+import { swapLanguageInPath } from "@/middleware/localePath";
+import { usePathname, useRouter } from "next/navigation";
 import { TIMESTAMP } from "@/app/(pages)/Home/constants/shared";
 
 type Option = { label: string; value: string };
@@ -31,6 +33,8 @@ type TCommit = {
 
 const Select = ({ options, type, i18nPath, isMobile = false }: SelectProps) => {
   const { t, i18n } = useTranslation();
+  const pathname = usePathname();
+  const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [selected, setSelected] = useState<Option | null>(null);
@@ -71,6 +75,7 @@ const Select = ({ options, type, i18nPath, isMobile = false }: SelectProps) => {
     if (type === DEFAULT_LANG_STORE_NAME) {
       await i18n.changeLanguage(option.value);
       setCookie(type, option.value);
+      router.push(swapLanguageInPath(pathname, toLanguage(option.value)));
     }
   };
 

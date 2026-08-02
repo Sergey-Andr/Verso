@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import fetchUserGeolocation from "@/middleware/fetchUserGeolocation";
-import { getRewriteUrl } from "@/middleware/getRewriteUrl";
+import { resolveAddress } from "@/middleware/getRewriteUrl";
 import {
   resolveForceDeviceCookie,
   resolveUserAgentCookie,
 } from "@/middleware/resolveUserAgentCookie";
 import { FIRST_CITY } from "@/constants";
+import { DEFAULT_LANG_STORE_NAME, LANG_HEADER } from "@/constants/i18n";
 
 export async function proxy(req: NextRequest) {
   await fetchUserGeolocation(req);
@@ -21,10 +22,34 @@ export async function proxy(req: NextRequest) {
     );
   }
 
-  const rewriteUrl = getRewriteUrl(req);
-  const res = rewriteUrl
-    ? NextResponse.rewrite(rewriteUrl, { request: { headers: requestHeaders } })
-    : NextResponse.next({ request: { headers: requestHeaders } });
+  const address = resolveAddress(req);
+
+  if (address.kind === "redirect") {
+    const redirectRes = NextResponse.redirect(address.url, 308);
+    redirectRes.cookies.set(DEFAULT_LANG_STORE_NAME, address.lang, {
+      maxAge: 365 * 24 * 60 * 60,
+      path: "/",
+    });
+    return redirectRes;
+  }
+
+  if (address.kind === "rewrite") {
+    requestHeaders.set(LANG_HEADER, address.lang);
+  }
+
+  const res =
+    address.kind === "rewrite"
+      ? NextResponse.rewrite(address.url, {
+          request: { headers: requestHeaders },
+        })
+      : NextResponse.next({ request: { headers: requestHeaders } });
+
+  if (address.kind === "rewrite") {
+    res.cookies.set(DEFAULT_LANG_STORE_NAME, address.lang, {
+      maxAge: 365 * 24 * 60 * 60,
+      path: "/",
+    });
+  }
 
   if (uaCookie) {
     res.cookies.set(uaCookie.name, uaCookie.value, {

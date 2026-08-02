@@ -4,13 +4,14 @@ import Image from "next/image";
 import Link from "next/link";
 import cx from "clsx";
 import { useTranslation } from "react-i18next";
+import { toLanguage } from "@/constants/i18n";
 import { fetchCitiesSummary } from "@/app/(pages)/Home/services/fetchCitiesSummary";
 import { CitiesSummary } from "@/app/(pages)/Home/types/citiesSummary";
 import { getDetailedIconName } from "@/utils/getWeatherIcon";
 import { resolveIsNight } from "@/utils/dayNight";
 import { setCookie } from "@/utils/store";
 import { publish } from "@/providers/WebSocketProvider";
-import { LATEST_CITY } from "@/constants";
+import { LATEST_CITY, cityPagePath } from "@/constants";
 import { CITY_LABEL } from "@/app/(pages)/Home/constants/shared";
 import {
   ASYNC_PANEL,
@@ -60,7 +61,7 @@ const SidebarUaCities = () => {
           return (
             <li key={`${city.city}-${city.lat}-${city.lon}`}>
               <Link
-                href={`/погода/${encodeURIComponent(city.city)}/${city.lat}/${city.lon}`}
+                href={cityPagePath(city.city, city.lat, city.lon, toLanguage(i18n.language))}
                 onClick={() => {
                   setCookie(
                     LATEST_CITY,

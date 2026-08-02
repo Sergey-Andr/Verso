@@ -1,0 +1,94 @@
+import { describe, expect, it } from "vitest";
+import {
+  internalPathFor,
+  languageFromAcceptHeader,
+  localizedCityPath,
+  splitLocalePath,
+  swapLanguageInPath,
+} from "@/middleware/localePath";
+
+describe("splitLocalePath", () => {
+  it("отделяет язык от остального пути", () => {
+    expect(splitLocalePath("/uk/погода/Київ/50.45/30.52")).toEqual({
+      lang: "uk",
+      rest: "/погода/Київ/50.45/30.52",
+    });
+    expect(splitLocalePath("/en")).toEqual({ lang: "en", rest: "/" });
+  });
+
+  it("путь без языка языком не считает", () => {
+    expect(splitLocalePath("/погода/Київ/50.45/30.52")).toBeNull();
+    expect(splitLocalePath("/")).toBeNull();
+    expect(splitLocalePath("/de/погода/Berlin/52.5/13.4")).toBeNull();
+  });
+});
+
+describe("internalPathFor", () => {
+  it("страница города сводится к одному внутреннему маршруту на всех языках", () => {
+    expect(
+      internalPathFor({ lang: "uk", rest: "/погода/Київ/50.45/30.52" }),
+    ).toBe("/weather/Київ/50.45/30.52");
+    expect(internalPathFor({ lang: "ru", rest: "/погода/Киев/50.45/30.52" })).toBe(
+      "/weather/Киев/50.45/30.52",
+    );
+    expect(internalPathFor({ lang: "en", rest: "/weather/Kyiv/50.45/30.52" })).toBe(
+      "/weather/Kyiv/50.45/30.52",
+    );
+  });
+
+  it("неполный адрес города внутренним маршрутом не становится", () => {
+    expect(internalPathFor({ lang: "uk", rest: "/погода/Київ" })).toBeNull();
+    expect(internalPathFor({ lang: "uk", rest: "/погода" })).toBeNull();
+  });
+
+  it("главная и прочие страницы проходят как есть", () => {
+    expect(internalPathFor({ lang: "uk", rest: "/" })).toBe("/");
+    expect(internalPathFor({ lang: "ru", rest: "/privacy" })).toBe("/privacy");
+  });
+});
+
+describe("localizedCityPath", () => {
+  it("сегмент пути зависит от языка", () => {
+    expect(localizedCityPath("Київ", 50.45, 30.52, "uk")).toBe(
+      `/uk/${encodeURIComponent("погода")}/${encodeURIComponent("Київ")}/50.45/30.52`,
+    );
+    expect(localizedCityPath("Kyiv", 50.45, 30.52, "en")).toBe(
+      "/en/weather/Kyiv/50.45/30.52",
+    );
+  });
+});
+
+describe("swapLanguageInPath", () => {
+  it("меняет язык и сегмент, оставляя название и координаты", () => {
+    expect(swapLanguageInPath("/uk/погода/Київ/50.45/30.52", "en")).toBe(
+      "/en/weather/Київ/50.45/30.52",
+    );
+    expect(swapLanguageInPath("/en/weather/Kyiv/50.45/30.52", "ru")).toBe(
+      "/ru/погода/Kyiv/50.45/30.52",
+    );
+  });
+
+  it("на главной и прочих страницах меняется только префикс", () => {
+    expect(swapLanguageInPath("/uk", "ru")).toBe("/ru");
+    expect(swapLanguageInPath("/uk/privacy", "en")).toBe("/en/privacy");
+    expect(swapLanguageInPath("/", "ru")).toBe("/ru");
+  });
+});
+
+describe("languageFromAcceptHeader", () => {
+  it("берёт самый желанный из поддерживаемых", () => {
+    expect(languageFromAcceptHeader("ru-RU,ru;q=0.9,en;q=0.8")).toBe("ru");
+    expect(languageFromAcceptHeader("en-US,en;q=0.9")).toBe("en");
+    expect(languageFromAcceptHeader("uk-UA,uk;q=0.9,ru;q=0.5")).toBe("uk");
+  });
+
+  it("незнакомые языки и пустая строка дают язык по умолчанию", () => {
+    expect(languageFromAcceptHeader("de-DE,de;q=0.9")).toBe("uk");
+    expect(languageFromAcceptHeader(null)).toBe("uk");
+    expect(languageFromAcceptHeader("")).toBe("uk");
+  });
+
+  it("порядок берётся из веса, а не из позиции", () => {
+    expect(languageFromAcceptHeader("de;q=1.0,en;q=0.4,ru;q=0.8")).toBe("ru");
+  });
+});

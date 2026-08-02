@@ -4,8 +4,9 @@ import Image from "next/image";
 import cx from "clsx";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
+import { toLanguage } from "@/constants/i18n";
 import { setCookie } from "@/utils/store";
-import { LATEST_CITY } from "@/constants";
+import { LATEST_CITY, cityPagePath } from "@/constants";
 import { PreparedCities } from "@/types/citySearch";
 import { findCitiesByName } from "@/services/geolocation";
 import { publish } from "@/providers/WebSocketProvider";
@@ -149,7 +150,7 @@ const SidebarSearch = ({ onActiveChange }: Props) => {
       }),
     );
     publish(CITY_LABEL, city.city);
-    router.push(`/погода/${city.city}/${city.lat}/${city.lon}`);
+    router.push(cityPagePath(city.city, city.lat, city.lon, toLanguage(i18n.language)));
     router.refresh();
     clear();
   };

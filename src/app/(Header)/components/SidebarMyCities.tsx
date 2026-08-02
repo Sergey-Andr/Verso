@@ -4,7 +4,8 @@ import Image from "next/image";
 import cx from "clsx";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
-import { FIRST_CITY, LATEST_CITY, MY_CITIES } from "@/constants";
+import { toLanguage } from "@/constants/i18n";
+import { FIRST_CITY, LATEST_CITY, MY_CITIES, cityPagePath } from "@/constants";
 import {
   getCookie,
   getStoredData,
@@ -76,7 +77,7 @@ const readLatest = (): StoredCity | null => {
 const SidebarMyCities = () => {
   const router = useRouter();
   const pathname = usePathname();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [cities, setCities] = useState<StoredCity[]>([]);
   const [weather, setWeather] = useState<Record<string, CityWeather>>({});
   const [current, setCurrent] = useState<StoredCity | null>(null);
@@ -159,11 +160,11 @@ const SidebarMyCities = () => {
       );
       publish(CITY_LABEL, city.cityLabel);
       router.push(
-        `/погода/${encodeURIComponent(city.cityLabel)}/${city.lat}/${city.lon}`,
+        cityPagePath(city.cityLabel, city.lat, city.lon, toLanguage(i18n.language)),
       );
       router.refresh();
     },
-    [router],
+    [router, i18n.language],
   );
 
   const currentSaved = useMemo(

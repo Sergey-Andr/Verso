@@ -1,19 +1,13 @@
 "use client";
 
-import React, {
-  RefObject,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import React, {RefObject, useCallback, useEffect, useMemo, useRef, useState,} from "react";
 import cx from "clsx";
-import { Trans, useTranslation } from "react-i18next";
-import { useRouter } from "next/navigation";
-import { fetchCityByCords } from "@/services/geolocation";
-import { getCookie, setCookie } from "@/utils/store";
-import { LATEST_CITY } from "@/constants";
+import {Trans, useTranslation} from "react-i18next";
+import {toLanguage} from "@/constants/i18n";
+import {useRouter} from "next/navigation";
+import {fetchCityByCords} from "@/services/geolocation";
+import {getCookie, setCookie} from "@/utils/store";
+import {cityPagePath, LATEST_CITY} from "@/constants";
 
 type UserAgentInfo = {
   isPC: boolean;
@@ -216,7 +210,7 @@ export default function AllowGeolocationPanel({
           JSON.stringify({ lat, lon, cityLabel: name, country }),
         );
 
-        router.push(`/погода/${name}/${lat}/${lon}`);
+        router.push(cityPagePath(name, lat, lon, toLanguage(i18n.language)));
       } catch (err) {
         console.error("Failed to resolve city by coordinates", err);
         setIsLocating(false);

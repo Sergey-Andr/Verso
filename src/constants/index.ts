@@ -1,10 +1,17 @@
+import { DEFAULT_LANGUAGE, Language } from "@/constants/i18n";
+import { localizedCityPath } from "@/middleware/localePath";
+
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ??
   process.env.SERVER_URL ??
   "https://esverso.com";
 
-export const cityPagePath = (city: string, lat: string, lon: string) =>
-  `/${encodeURIComponent("погода")}/${encodeURIComponent(city)}/${lat}/${lon}`;
+export const cityPagePath = (
+  city: string,
+  lat: string | number,
+  lon: string | number,
+  lang: Language = DEFAULT_LANGUAGE,
+) => localizedCityPath(city, lat, lon, lang);
 
 export const MOMENT_FORMAT = "YYYY-MM-DD";
 export const LATEST_CITY = "latest-city";
