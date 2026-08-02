@@ -29,6 +29,9 @@ jobs:
       - name: lint
         run: npm run lint
 
+      - name: tests
+        run: npm test
+
   container:
     name: container build
     runs-on: ubuntu-latest

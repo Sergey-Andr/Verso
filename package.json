@@ -9,6 +9,7 @@
     "start": "next start -p 8080",
     "postbuild": "next-sitemap",
     "lint": "eslint src scripts",
+    "test": "vitest run",
     "check:daynight": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/checkDayNight.ts",
     "geonames:build": "node scripts/geonames/build.mjs"
   },
@@ -46,6 +47,7 @@
     "eslint-config-next": "15.3.1",
     "prettier": "^3.5.3",
     "prettier-plugin-tailwindcss": "^0.6.11",
-    "tailwindcss": "^4.1.12"
+    "tailwindcss": "^4.1.12",
+    "vitest": "^4.1.10"
   }
 }
