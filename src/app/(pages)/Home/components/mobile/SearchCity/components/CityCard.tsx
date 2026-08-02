@@ -1,6 +1,12 @@
+"use client";
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useTranslation } from "react-i18next";
+import {
+  announceTranslatedCity,
+  translateCityInBackground,
+} from "@/services/cityLabel";
 import { TFunction } from "i18next";
 import { HandleCitySearchBtn } from "@/app/(pages)/Home/types/handlers";
 import { getDetailedIconName } from "@/utils/getWeatherIcon";
@@ -10,6 +16,7 @@ import { CitiesSummary } from "@/app/(pages)/Home/types/citiesSummary";
 import cx from "clsx";
 import { setCookie } from "@/utils/store";
 import { LATEST_CITY } from "@/constants";
+import { toLanguage } from "@/constants/i18n";
 
 type CityCardProps = {
   city: SearchedCities | CitiesSummary[number];
@@ -19,6 +26,7 @@ type CityCardProps = {
 };
 
 const CityCard = ({ city, t, i, handleCitySearchBtn }: CityCardProps) => {
+  const { i18n } = useTranslation();
   const isNight = resolveIsNight({
     lat: city.lat,
     lon: city.lon,
@@ -26,6 +34,17 @@ const CityCard = ({ city, t, i, handleCitySearchBtn }: CityCardProps) => {
     utcOffsetSeconds: city.utcOffsetSeconds,
   });
   const icon = getDetailedIconName(city.weatherCode, isNight);
+
+  const rememberCity = (target: typeof city) =>
+    setCookie(
+      LATEST_CITY,
+      JSON.stringify({
+        cityLabel: target.city,
+        country: target.country,
+        lat: target.lat,
+        lon: target.lon,
+      }),
+    );
 
   return (
     <li className="relative mb-4 flex h-52 w-full flex-col p-4">
@@ -101,15 +120,11 @@ const CityCard = ({ city, t, i, handleCitySearchBtn }: CityCardProps) => {
       />
       <Link
         onClick={() => {
-          setCookie(
-            LATEST_CITY,
-            JSON.stringify({
-              cityLabel: city.city,
-              country: city.country,
-              lat: city.lat,
-              lon: city.lon,
-            }),
-          );
+          rememberCity(city);
+          translateCityInBackground(city, i18n.language, (translated) => {
+            rememberCity(translated);
+            announceTranslatedCity(translated, toLanguage(i18n.language));
+          });
           handleCitySearchBtn(false);
         }}
         href={`/${encodeURIComponent("погода")}/${city.city}/${city.lat}/${city.lon}`}

@@ -7,10 +7,15 @@ import { useTranslation } from "react-i18next";
 import cx from "clsx";
 import { subscription } from "@/services/subscription";
 import { setCookie, setStoredData } from "@/utils/store";
-import { LATEST_CITY, REQUESTED_CITIES } from "@/constants";
+import { LATEST_CITY, REQUESTED_CITIES, cityPagePath } from "@/constants";
 import { PreparedCities } from "@/types/citySearch";
+import { toLanguage } from "@/constants/i18n";
 import { findCitiesByName } from "@/services/geolocation";
 import { translateBatch } from "@/services/aiTranslate";
+import {
+  announceTranslatedCity,
+  translateCityInBackground,
+} from "@/services/cityLabel";
 import { fetchDetailedSummary } from "@/services/forecast";
 
 type SearchState =
@@ -219,9 +224,7 @@ const SearchCity = ({
     return () => ac.abort();
   }, [debounced, isMobile, i18n.language, t]);
 
-  const submitCity = (city: PreparedCity | undefined) => {
-    if (!city) return;
-
+  const rememberCity = (city: PreparedCity) =>
     setCookie(
       LATEST_CITY,
       JSON.stringify({
@@ -231,7 +234,17 @@ const SearchCity = ({
         lon: city.lon,
       }),
     );
-    router.push(`/погода/${city.city}/${city.lat}/${city.lon}`);
+
+  const submitCity = (city: PreparedCity | undefined) => {
+    if (!city) return;
+
+    rememberCity(city);
+    translateCityInBackground(city, i18n.language, (translated) => {
+      rememberCity(translated);
+      announceTranslatedCity(translated, toLanguage(i18n.language));
+    });
+
+    router.push(cityPagePath(city.city, city.lat, city.lon, toLanguage(i18n.language)));
     router.refresh();
     setDebounced("");
     setCityName("");
