@@ -9,6 +9,12 @@ import {
 } from "@/services/providerCooldown";
 
 describe("provider cooldown without a database", () => {
+  it("asks the database at most once per process", async () => {
+    await isProviderBlocked();
+    await isProviderBlocked();
+    expect(await isProviderBlocked()).toBe(false);
+  });
+
   beforeEach(() => {
     vi.useFakeTimers();
     resetProviderCooldown();

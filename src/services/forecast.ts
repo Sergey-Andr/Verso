@@ -3,10 +3,6 @@ import { MOMENT_FORMAT } from "@/constants";
 import { ForecastProps, WeatherForecastData } from "@/types/forecast";
 import { getCityClock } from "@/utils/cityTime";
 import { blockProvider, isProviderBlocked } from "@/services/providerCooldown";
-import {
-  readSharedForecast,
-  writeSharedForecast,
-} from "@/services/forecastStore";
 
 export class ForecastUnavailableError extends Error {
   readonly status?: number;
@@ -19,7 +15,6 @@ export class ForecastUnavailableError extends Error {
 }
 
 const LAST_KNOWN_LIMIT = 200;
-const SHARED_TTL_MS = 15 * 60 * 1000;
 
 type KnownForecast = { data: WeatherForecastData; at: number };
 
@@ -36,15 +31,12 @@ export const readForecastFreshness = (
 const coordsKey = ({ lat, lon }: ForecastProps): string =>
   `${Number(lat).toFixed(2)},${Number(lon).toFixed(2)}`;
 
-const rememberForecast = (
-  key: string,
-  data: WeatherForecastData,
-  at = Date.now(),
-): void => {
+const rememberForecast = (key: string, data: WeatherForecastData): void => {
   if (!Object.keys(data).length) return;
+  const at = Date.now();
   lastKnown.delete(key);
   lastKnown.set(key, { data, at });
-  freshness.set(key, { fetchedAt: at, stale: Date.now() - at > SHARED_TTL_MS });
+  freshness.set(key, { fetchedAt: at, stale: false });
   if (lastKnown.size > LAST_KNOWN_LIMIT) {
     const oldest = lastKnown.keys().next().value;
     if (oldest !== undefined) lastKnown.delete(oldest);
@@ -360,17 +352,6 @@ export const fetchForecast = async (
   opts: { signal?: AbortSignal } = {},
 ): Promise<WeatherForecastData> => {
   const key = coordsKey(coords);
-  const local = lastKnown.get(key);
-
-  if (!local || Date.now() - local.at > SHARED_TTL_MS) {
-    const shared = await readSharedForecast(key);
-    if (shared && Date.now() - shared.fetchedAt <= SHARED_TTL_MS) {
-      rememberForecast(key, shared.data, shared.fetchedAt);
-      return shared.data;
-    }
-    if (shared && !local) rememberForecast(key, shared.data, shared.fetchedAt);
-  }
-
   let cached: WeatherForecastData;
 
   try {
@@ -393,7 +374,6 @@ export const fetchForecast = async (
     if (fallback) return fallbackTo(key, fallback);
   }
   rememberForecast(key, cached);
-  await writeSharedForecast(key, cached);
 
   const offset = cached[keys[0]]?.utcOffsetSeconds;
   const horizon = addDaysToKey(
@@ -406,7 +386,6 @@ export const fetchForecast = async (
     const fresh = await loadForecast(coords, opts, true);
     if (Object.keys(fresh).length >= keys.length) {
       rememberForecast(key, fresh);
-      await writeSharedForecast(key, fresh);
       return fresh;
     }
   } catch (e) {

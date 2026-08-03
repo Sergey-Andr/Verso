@@ -15,6 +15,13 @@
       "when": 1785781358949,
       "tag": "0001_little_loa",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1785782050444,
+      "tag": "0002_omniscient_scourge",
+      "breakpoints": true
     }
   ]
 }

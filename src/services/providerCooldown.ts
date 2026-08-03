@@ -5,10 +5,9 @@ import { providerState } from "@/db/schema";
 const PROVIDER = "open-meteo";
 const COOLDOWN_MS = 15 * 60 * 1000;
 const COOLDOWN_MAX_MS = 60 * 60 * 1000;
-const READ_INTERVAL_MS = 5000;
 
 let localBlockedUntil = 0;
-let lastReadAt = 0;
+let adopted = false;
 
 const cooldownFrom = (retryAfter?: string | null): number => {
   const seconds = Number(retryAfter);
@@ -19,10 +18,9 @@ const cooldownFrom = (retryAfter?: string | null): number => {
 
 export const isProviderBlocked = async (): Promise<boolean> => {
   if (Date.now() < localBlockedUntil) return true;
-  if (!db) return false;
-  if (Date.now() - lastReadAt < READ_INTERVAL_MS) return false;
+  if (!db || adopted) return false;
 
-  lastReadAt = Date.now();
+  adopted = true;
   try {
     const [row] = await db
       .select({ blockedUntil: providerState.blockedUntil })
@@ -63,5 +61,5 @@ export const blockProvider = async (
 
 export const resetProviderCooldown = (): void => {
   localBlockedUntil = 0;
-  lastReadAt = 0;
+  adopted = false;
 };
