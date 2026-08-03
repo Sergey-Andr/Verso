@@ -8,6 +8,13 @@
       "when": 1785738991945,
       "tag": "0000_confused_mephisto",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1785781358949,
+      "tag": "0001_little_loa",
+      "breakpoints": true
     }
   ]
 }
