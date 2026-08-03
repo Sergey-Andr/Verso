@@ -2,6 +2,7 @@ import dayjs from "@/utils/dayjs";
 import { MOMENT_FORMAT } from "@/constants";
 import { ForecastProps, WeatherForecastData } from "@/types/forecast";
 import { getCityClock } from "@/utils/cityTime";
+import { blockProvider, isProviderBlocked } from "@/services/providerCooldown";
 
 export class ForecastUnavailableError extends Error {
   readonly status?: number;
@@ -14,8 +15,6 @@ export class ForecastUnavailableError extends Error {
 }
 
 const LAST_KNOWN_LIMIT = 200;
-const RATE_LIMIT_COOLDOWN_MS = 15 * 60 * 1000;
-const RATE_LIMIT_COOLDOWN_MAX_MS = 60 * 60 * 1000;
 
 type KnownForecast = { data: WeatherForecastData; at: number };
 
@@ -28,7 +27,6 @@ const freshness = new Map<string, ForecastFreshness>();
 export const readForecastFreshness = (
   coords: ForecastProps,
 ): ForecastFreshness | null => freshness.get(coordsKey(coords)) ?? null;
-let providerBlockedUntil = 0;
 
 const coordsKey = ({ lat, lon }: ForecastProps): string =>
   `${Number(lat).toFixed(2)},${Number(lon).toFixed(2)}`;
@@ -48,18 +46,6 @@ const rememberForecast = (key: string, data: WeatherForecastData): void => {
 const fallbackTo = (key: string, known: KnownForecast): WeatherForecastData => {
   freshness.set(key, { fetchedAt: known.at, stale: true });
   return known.data;
-};
-
-const isProviderBlocked = (): boolean => Date.now() < providerBlockedUntil;
-
-const blockProvider = (retryAfter?: string | null): void => {
-  const seconds = Number(retryAfter);
-  const requested =
-    Number.isFinite(seconds) && seconds > 0
-      ? seconds * 1000
-      : RATE_LIMIT_COOLDOWN_MS;
-  providerBlockedUntil =
-    Date.now() + Math.min(requested, RATE_LIMIT_COOLDOWN_MAX_MS);
 };
 
 const cacheInit = (fresh?: boolean): RequestInit =>
@@ -120,7 +106,7 @@ const loadForecast = async (
   { signal }: { signal?: AbortSignal } = {},
   fresh = false,
 ): Promise<WeatherForecastData> => {
-  if (isProviderBlocked()) {
+  if (await isProviderBlocked()) {
     throw new ForecastUnavailableError("provider cooldown after 429", 429);
   }
 
@@ -130,7 +116,7 @@ const loadForecast = async (
   ]);
 
   if (data.status === 429 || airData.status === 429) {
-    blockProvider(
+    await blockProvider(
       data.headers.get("retry-after") ?? airData.headers.get("retry-after"),
     );
   }
@@ -409,7 +395,7 @@ export const fetchForecast = async (
 };
 
 export const fetchDetailedSummary = async ({ lat, lon, city }) => {
-  if (isProviderBlocked()) {
+  if (await isProviderBlocked()) {
     throw new ForecastUnavailableError("provider cooldown after 429", 429);
   }
 
@@ -428,7 +414,7 @@ export const fetchDetailedSummary = async ({ lat, lon, city }) => {
   );
 
   if (response.status === 429) {
-    blockProvider(response.headers.get("retry-after"));
+    await blockProvider(response.headers.get("retry-after"));
   }
 
   if (!response.ok) {
