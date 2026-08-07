@@ -1,38 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# verso
 
-## Getting Started
+Сайт погоды: прогноз по городу, недельный график, поиск и подсказка городов, перевод названий через
+LLM. Интерфейс на украинском по умолчанию, вторым языком русский. Данные прогноза — Open-Meteo,
+коды погоды WMO.
 
-First, run the development server:
+Позиция продукта — два места одновременно: там, где человек сейчас, и там, где остались его люди.
+Ради чего это делается — `docs/Product/00_Concept.md`.
+
+## Запуск
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run dev     # Next на порту 5174, turbopack
+npm run lint    # eslint по src и scripts
+npm test        # vitest, один прогон
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+> ⚠️ Перед `npm install` проверить `find node_modules -maxdepth 1 -type l` — вывод обязан быть
+> пустым. Симлинк в `node_modules` на `src` однажды привёл к удалению всех исходников при установке
+> пакета: `docs/Development/Dependencies.md`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Стек
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for
-Vercel.
+Next.js 16 на App Router, React, TypeScript. Tailwind 4 для стилей, Highcharts для графиков,
+framer-motion для анимаций, swiper для каруселей, i18next для языков, dayjs для дат, openai для
+перевода названий городов. Серверное состояние — Postgres на Neon через drizzle: `npm run
+db:generate` собирает миграцию, `npm run db:migrate` применяет её.
 
-## Learn More
+## Данные городов
 
-To learn more about Next.js, take a look at the following resources:
+`public/cities.json` — двести городов из дампа GeoNames по Украине, собирается командой
+`npm run geonames:build`. Каталог нужен только карте сайта; страница открывается для любой точки,
+найденной через геокодер. Почему двести, а не все — `docs/Implementation Details/City Catalog.md`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Выкладка
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Продакшен собирается в Docker и живёт в Google Cloud Run, регион `europe-west4`. Выкладка ручная,
+переменные окружения хранятся в самом сервисе, а не передаются командой. Порядок и способ отката —
+`docs/Development/Deploy.md`.
 
-## Deploy on Vercel
+## Документация
 
-The easiest way to deploy your Next.js app is to use
-the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Начинать с `docs/00_Index.md` — оглавление, откуда расходятся статьи по продукту, разработке,
+архитектуре и деталям реализации. Хранилище устроено как Obsidian: ссылки вида
+`[[Architecture/00_Overview]]`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Состояния задач в документации не хранятся, для них есть отдельная доска; заголовки задач проекта
+начинаются с `[verso]`.
