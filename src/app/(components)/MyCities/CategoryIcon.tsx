@@ -1,5 +1,5 @@
 import React from "react";
-import { RoleCategory } from "@/app/(Header)/components/SidebarMyCities/types";
+import { RoleCategory } from "@/app/(components)/MyCities/types";
 
 type CategoryIconProps = {
   category: RoleCategory;

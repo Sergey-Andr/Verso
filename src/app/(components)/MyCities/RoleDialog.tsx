@@ -3,14 +3,14 @@ import React, { useEffect, useRef, useState } from "react";
 import cx from "clsx";
 import { useTranslation } from "react-i18next";
 import BodyPortal from "@/app/(components)/BodyPortal";
-import CategoryIcon from "@/app/(Header)/components/SidebarMyCities/components/CategoryIcon";
-import RolePreview from "@/app/(Header)/components/SidebarMyCities/components/RolePreview";
+import CategoryIcon from "@/app/(components)/MyCities/CategoryIcon";
+import RolePreview from "@/app/(components)/MyCities/RolePreview";
 import {
   CityRole,
   ROLE_CATEGORIES,
   RoleCategory,
-} from "@/app/(Header)/components/SidebarMyCities/types";
-import { CAPTION_MAX_LENGTH } from "@/app/(Header)/components/SidebarMyCities/utils/roles";
+} from "@/app/(components)/MyCities/types";
+import { CAPTION_MAX_LENGTH } from "@/app/(components)/MyCities/utils/roles";
 
 type RoleDialogProps = {
   open: boolean;

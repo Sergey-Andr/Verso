@@ -3,8 +3,8 @@ import {
   ROLE_CATEGORIES,
   RoleCategory,
   StoredCity,
-} from "@/app/(Header)/components/SidebarMyCities/types";
-import { cityKey } from "@/app/(Header)/components/SidebarMyCities/utils/sameCity";
+} from "@/app/(components)/MyCities/types";
+import { cityKey } from "@/app/(components)/MyCities/utils/sameCity";
 
 export const CAPTION_MAX_LENGTH = 14;
 

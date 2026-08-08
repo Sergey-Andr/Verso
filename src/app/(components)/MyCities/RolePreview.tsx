@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import CategoryIcon from "@/app/(Header)/components/SidebarMyCities/components/CategoryIcon";
-import { RoleCategory } from "@/app/(Header)/components/SidebarMyCities/types";
+import CategoryIcon from "@/app/(components)/MyCities/CategoryIcon";
+import { RoleCategory } from "@/app/(components)/MyCities/types";
 
 const TYPE_MS = 90;
 const TYPE_JITTER = 70;

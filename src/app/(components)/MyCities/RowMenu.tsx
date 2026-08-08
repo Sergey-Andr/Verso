@@ -11,7 +11,11 @@ type RowMenuProps = {
   onEditRole: () => void;
   onCompareWith: () => void;
   onDelete: () => void;
+  triggerClassName?: string;
 };
+
+const DEFAULT_TRIGGER =
+  "absolute top-0 right-0 z-20 flex h-6 w-6 cursor-pointer items-center justify-center rounded-lg text-white/45 opacity-70 [transition:var(--tr)] hover:text-white hover:opacity-100 focus-visible:opacity-100";
 
 const itemClass =
   "flex w-full cursor-pointer items-center rounded-lg px-3 py-2 text-left text-[13px] leading-4 text-white/75 [transition:var(--tr)] hover:bg-white/10 hover:text-white";
@@ -21,6 +25,7 @@ const RowMenu = ({
   onEditRole,
   onCompareWith,
   onDelete,
+  triggerClassName,
 }: RowMenuProps) => {
   const { t } = useTranslation();
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -76,7 +81,7 @@ const RowMenu = ({
         aria-haspopup="menu"
         aria-expanded={Boolean(anchor)}
         onClick={toggle}
-        className="absolute top-0 right-0 z-20 flex h-6 w-6 cursor-pointer items-center justify-center rounded-lg text-white/45 opacity-70 [transition:var(--tr)] hover:text-white hover:opacity-100 focus-visible:opacity-100"
+        className={triggerClassName ?? DEFAULT_TRIGGER}
       >
         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
           <circle cx="5" cy="12" r="2" />

@@ -1,4 +1,4 @@
-import { StoredCity } from "@/app/(Header)/components/SidebarMyCities/types";
+import { StoredCity } from "@/app/(components)/MyCities/types";
 
 const SAME_POINT_KM = 1.5;
 const SAME_NAME_KM = 30;

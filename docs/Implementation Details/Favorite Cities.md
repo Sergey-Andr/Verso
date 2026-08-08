@@ -44,8 +44,8 @@
 
 ## Где это живёт
 
-`src/app/(Header)/components/SidebarMyCities/utils/sameCity.ts` — само сравнение; список сохранённых
-и всё остальное — в соседних файлах той же папки ([[Implementation Details/City Roles]]). Хранилище
+`src/app/(components)/MyCities/utils/sameCity.ts` — само сравнение; список сохранённых и всё
+остальное — в соседних файлах той же папки ([[Implementation Details/City Roles]]). Хранилище
 — `localStorage` под ключом `my-cities`. Серверная копия не заведена: хранилище у проекта уже есть
 ([[Development/Database]]), но в нём лежит только состояние провайдера прогноза, а список городов
 остаётся у посетителя.

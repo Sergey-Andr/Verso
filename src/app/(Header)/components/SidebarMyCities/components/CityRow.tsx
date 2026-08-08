@@ -5,13 +5,13 @@ import cx from "clsx";
 import { useTranslation } from "react-i18next";
 import CategoryIcon, {
   HomeIcon,
-} from "@/app/(Header)/components/SidebarMyCities/components/CategoryIcon";
-import RowMenu from "@/app/(Header)/components/SidebarMyCities/components/RowMenu";
+} from "@/app/(components)/MyCities/CategoryIcon";
+import RowMenu from "@/app/(components)/MyCities/RowMenu";
 import {
   CityWeather,
   StoredCity,
-} from "@/app/(Header)/components/SidebarMyCities/types";
-import { canBeHome } from "@/app/(Header)/components/SidebarMyCities/utils/roles";
+} from "@/app/(components)/MyCities/types";
+import { canBeHome } from "@/app/(components)/MyCities/utils/roles";
 import { getDetailedIconName } from "@/utils/getWeatherIcon";
 
 type CityRowProps = {

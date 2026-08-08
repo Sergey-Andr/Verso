@@ -6,12 +6,12 @@ import {
   setRole,
   sortCities,
   withHomeMark,
-} from "@/app/(Header)/components/SidebarMyCities/utils/roles";
+} from "@/app/(components)/MyCities/utils/roles";
 import {
   ROLE_CATEGORIES,
   RoleCategory,
   StoredCity,
-} from "@/app/(Header)/components/SidebarMyCities/types";
+} from "@/app/(components)/MyCities/types";
 import uk from "@/locales/uk/translation.json";
 import ru from "@/locales/ru/translation.json";
 import en from "@/locales/en/translation.json";
