@@ -148,12 +148,12 @@ const SearchCityMobile = ({
         </ul>
       ) : (
         <div className="relative z-50 overflow-auto">
-          <h4 className="mb-3 text-xs tracking-[0.12em] text-white/45 uppercase">
+          <h2 className="relative z-50 mb-6 w-full text-center text-sm tracking-[1px] text-white/75 uppercase">
             {t("sidebar.my_cities")}
-          </h4>
+          </h2>
           <ul>
             {myCities.isEmpty && (
-              <li className="mb-4 text-[13px] leading-4 text-white/45">
+              <li className="relative z-50 mb-6 px-4 text-center text-sm leading-5 text-white/55">
                 {t("sidebar.empty_my_cities")}
               </li>
             )}
@@ -172,28 +172,34 @@ const SearchCityMobile = ({
                 onDelete={() => myCities.removeCity(city)}
               />
             ))}
-            <li className="mb-8">
+            <li className="relative mb-10 h-fit w-full">
               <button
                 type="button"
                 onClick={myCities.addCurrent}
                 disabled={myCities.currentSaved}
                 className={cx(
-                  "w-full cursor-pointer rounded-2xl border border-dashed border-white/25 px-4 py-3 text-sm text-white/55 duration-200",
+                  "relative h-fit w-full p-4 text-center text-base",
                   myCities.currentSaved
-                    ? "cursor-default opacity-50"
-                    : "hover:border-white/50 hover:text-white",
+                    ? "cursor-default text-white/45 opacity-60"
+                    : "cursor-pointer text-white/85",
                 )}
               >
-                {myCities.currentSaved
-                  ? t("sidebar.city_added")
-                  : `+ ${t("sidebar.add_city")}`}
+                <span
+                  aria-hidden
+                  className="absolute inset-0 rounded-2xl border border-white bg-[#48319D]/20 mix-blend-overlay"
+                />
+                <span className="relative z-50">
+                  {myCities.currentSaved
+                    ? t("sidebar.city_added")
+                    : `+ ${t("sidebar.add_city")}`}
+                </span>
               </button>
             </li>
           </ul>
 
-          <h4 className="mb-3 text-xs tracking-[0.12em] text-white/45 uppercase">
+          <h2 className="relative z-50 mb-6 w-full text-center text-sm tracking-[1px] text-white/75 uppercase">
             {t("footer.label")}
-          </h4>
+          </h2>
           {summaryLoading ? (
             <div className="flex justify-center py-8">
               <div className="loader" aria-label={t("a11y.loading")} />
