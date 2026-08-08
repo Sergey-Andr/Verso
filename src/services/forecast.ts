@@ -394,7 +394,7 @@ export const fetchForecast = async (
   return cached;
 };
 
-export const fetchDetailedSummary = async ({ lat, lon, city }) => {
+export const fetchDetailedSummary = async ({ lat, lon, city, days = 1 }) => {
   if (await isProviderBlocked()) {
     throw new ForecastUnavailableError("provider cooldown after 429", 429);
   }
@@ -406,7 +406,7 @@ export const fetchDetailedSummary = async ({ lat, lon, city }) => {
       "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_mean,wind_speed_10m_max",
     current: "weather_code,temperature_2m",
     timezone: "auto",
-    forecast_days: "1",
+    forecast_days: String(days),
   });
   const response = await fetch(
     `https://api.open-meteo.com/v1/forecast?${params.toString()}`,
@@ -445,5 +445,11 @@ export const fetchDetailedSummary = async ({ lat, lon, city }) => {
       forecastData.daily.temperature_2m_max[0],
     windSpeed: forecastData.daily.wind_speed_10m_max[0],
     precipitation: forecastData.daily.precipitation_probability_mean[0],
+    daily: (forecastData.daily.time ?? []).map((date: string, i: number) => ({
+      date,
+      weatherCode: forecastData.daily.weather_code?.[i],
+      tempMax: forecastData.daily.temperature_2m_max?.[i],
+      tempMin: forecastData.daily.temperature_2m_min?.[i],
+    })),
   };
 };

@@ -16,6 +16,7 @@ import {
 import { useSubscription } from "@/providers/WebSocketProvider";
 import { useTranslation } from "react-i18next";
 import { ACTIVE_DAY, CITY_LABEL } from "@/app/(pages)/Home/constants/shared";
+import { OPEN_CITY_SEARCH } from "@/constants";
 import { buildWeatherPageModel } from "@/app/(pages)/Home/utils/buildWeatherPageModel";
 import dynamic from "next/dynamic";
 import MainWeatherDisplay from "@/app/(pages)/Home/components/mobile/MainWeatherDisplay";
@@ -62,6 +63,10 @@ const WeatherHighlight = dynamic(
     ssr: false,
   },
 );
+
+const CityPair = dynamic(() => import("@/app/(components)/CityPair"), {
+  ssr: false,
+});
 
 const WeatherPageMobile = ({
   weather,
@@ -134,6 +139,8 @@ const WeatherPageMobile = ({
   useSubscription(ACTIVE_DAY, (value) => {
     setActiveDay(value);
   });
+
+  useSubscription(OPEN_CITY_SEARCH, () => setIsCitySearchOpen(true));
 
   const handleCitySearchBtn: HandleCitySearchBtn = (state: boolean) => {
     setIsCitySearchOpen(state);
@@ -285,6 +292,13 @@ const WeatherPageMobile = ({
                 </div>
               </motion.div>
               <HeroStrip weather={weather} activeDay={activeDay} />
+              <section className="surface-card relative z-50 mb-4 w-full overflow-hidden rounded-3xl p-4">
+                <CityPair
+                  forecast={weather}
+                  currentDay={todayKey}
+                  city={liveCity}
+                />
+              </section>
               <WeatherHighlight weather={weather} activeDay={activeDay} />
               <DayHighchartsMetrics
                 forecast={weather}

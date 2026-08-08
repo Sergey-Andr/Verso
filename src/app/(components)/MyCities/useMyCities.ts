@@ -112,6 +112,7 @@ export const useMyCities = () => {
     const normalized = withHomeMark(next);
     setCities(normalized);
     setStoredData(MY_CITIES, normalized);
+    publish(MY_CITIES, normalized);
   }, []);
 
   const addCurrent = useCallback(() => {
