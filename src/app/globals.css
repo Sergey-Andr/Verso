@@ -193,6 +193,15 @@ html[data-display-fx] body {
     }
 }
 
+@keyframes rowMarquee {
+    0%, 12% {
+        translate: 0 0;
+    }
+    88%, 100% {
+        translate: var(--row-shift, 0) 0;
+    }
+}
+
 .cloud-drift {
     will-change: transform;
 

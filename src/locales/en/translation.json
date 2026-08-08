@@ -109,7 +109,37 @@
     "collapse": "Collapse",
     "remove_city": "Remove from list",
     "settings": "Settings",
-    "empty_my_cities": "Add a city to keep it at hand"
+    "empty_my_cities": "Save the place you are in now. Add home next — and see both at once",
+    "home_badge": "Home",
+    "role": {
+      "add": "Add a role",
+      "title": "Place role",
+      "intro_title": "Whose place is this?",
+      "intro_hint": "The category gives an icon, the caption gives the meaning",
+      "caption_label": "Caption",
+      "caption_placeholder": "mum, Sasha, cottage",
+      "save": "Save",
+      "category": {
+        "mine": "Mine",
+        "family": "Family",
+        "friends": "Friends",
+        "places": "Places"
+      },
+      "example_1": "Family — mum",
+      "example_2": "Mine — home town",
+      "example_3": "Places — cottage",
+      "example_4": "Friends — Sasha",
+      "example_5": "Friends — Vadym"
+    },
+    "menu": {
+      "aria": "City actions",
+      "edit_role": "Change the role",
+      "compare_with": "Compare with this one",
+      "delete": "Delete",
+      "delete_question": "Remove the city from the list?",
+      "delete_yes": "Remove",
+      "delete_no": "Cancel"
+    }
   },
   "header": {
     "search_city": {
