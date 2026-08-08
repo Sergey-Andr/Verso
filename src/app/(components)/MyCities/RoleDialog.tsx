@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import cx from "clsx";
 import { useTranslation } from "react-i18next";
 import BodyPortal from "@/app/(components)/BodyPortal";
@@ -79,20 +79,19 @@ const RoleDialog = ({
   useEffect(() => {
     if (open) {
       setMounted(true);
-      let inner = 0;
-      const outer = requestAnimationFrame(() => {
-        inner = requestAnimationFrame(() => setShown(true));
-      });
-      return () => {
-        cancelAnimationFrame(outer);
-        cancelAnimationFrame(inner);
-      };
+      return;
     }
 
     setShown(false);
     const timer = setTimeout(() => setMounted(false), CLOSE_MS);
     return () => clearTimeout(timer);
   }, [open]);
+
+  const revealPanel = useCallback((node: HTMLDivElement | null) => {
+    if (!node) return;
+    node.getBoundingClientRect();
+    setShown(true);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -140,6 +139,7 @@ const RoleDialog = ({
         }}
       >
         <div
+          ref={revealPanel}
           role="dialog"
           aria-modal="true"
           aria-label={title}
