@@ -20,6 +20,7 @@ type CityRowProps = {
   isActive: boolean;
   onOpen: () => void;
   onEditRole: () => void;
+  onCompare: () => void;
   onCompareWith: () => void;
   onDelete: () => void;
 };
@@ -32,6 +33,7 @@ const CityRow = ({
   isActive,
   onOpen,
   onEditRole,
+  onCompare,
   onCompareWith,
   onDelete,
 }: CityRowProps) => {
@@ -164,6 +166,7 @@ const CityRow = ({
       <RowMenu
         canBeCompared={canBeHome(city) && !city.isHome}
         onEditRole={onEditRole}
+        onCompare={onCompare}
         onCompareWith={onCompareWith}
         onDelete={onDelete}
       />

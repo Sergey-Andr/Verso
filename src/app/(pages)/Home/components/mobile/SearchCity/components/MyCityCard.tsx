@@ -22,6 +22,7 @@ type MyCityCardProps = {
   index: number;
   onOpen: () => void;
   onEditRole: () => void;
+  onCompare: () => void;
   onCompareWith: () => void;
   onDelete: () => void;
 };
@@ -32,6 +33,7 @@ const MyCityCard = ({
   index,
   onOpen,
   onEditRole,
+  onCompare,
   onCompareWith,
   onDelete,
 }: MyCityCardProps) => {
@@ -140,6 +142,7 @@ const MyCityCard = ({
       <RowMenu
         canBeCompared={canBeHome(city) && !city.isHome}
         onEditRole={onEditRole}
+        onCompare={onCompare}
         onCompareWith={onCompareWith}
         onDelete={onDelete}
         variant="mobile"

@@ -9,6 +9,7 @@ const GAP = 6;
 type RowMenuProps = {
   canBeCompared: boolean;
   onEditRole: () => void;
+  onCompare: () => void;
   onCompareWith: () => void;
   onDelete: () => void;
   triggerClassName?: string;
@@ -30,6 +31,7 @@ const itemClass =
 const RowMenu = ({
   canBeCompared,
   onEditRole,
+  onCompare,
   onCompareWith,
   onDelete,
   triggerClassName,
@@ -124,6 +126,13 @@ const RowMenu = ({
               </>
             ) : (
               <>
+                <button
+                  type="button"
+                  className={itemClass}
+                  onClick={() => run(onCompare)}
+                >
+                  {t("compare.open")}
+                </button>
                 <button
                   type="button"
                   className={itemClass}

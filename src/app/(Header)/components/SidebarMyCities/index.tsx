@@ -7,6 +7,7 @@ import { toLanguage } from "@/constants/i18n";
 import { cityPagePath } from "@/constants";
 import CityRow from "@/app/(Header)/components/SidebarMyCities/components/CityRow";
 import RoleDialog from "@/app/(components)/MyCities/RoleDialog";
+import CompareDialog from "@/app/(components)/Compare/CompareDialog";
 import { StoredCity } from "@/app/(components)/MyCities/types";
 import { cityKey } from "@/app/(components)/MyCities/utils/sameCity";
 import { useMyCities } from "@/app/(components)/MyCities/useMyCities";
@@ -44,10 +45,23 @@ const SidebarMyCities = () => {
             isActive={myCities.isActive(city)}
             onOpen={() => openCity(city)}
             onEditRole={() => myCities.editRole(city)}
+            onCompare={() => myCities.openCompare(city)}
             onCompareWith={() => myCities.compareWith(city)}
             onDelete={() => myCities.removeCity(city)}
           />
         ))}
+
+        {myCities.comparable.length > 0 && (
+          <li>
+            <button
+              type="button"
+              onClick={() => myCities.openCompare()}
+              className="w-full cursor-pointer rounded-2xl border border-[rgba(179,151,253,.35)] bg-[rgba(10,8,29,.4)] px-2.5 py-2 text-[13px] font-semibold text-white/75 duration-200 hover:border-[rgba(179,151,253,.7)] hover:text-white"
+            >
+              {t("compare.open")}
+            </button>
+          </li>
+        )}
 
         <li>
           <button
@@ -75,6 +89,15 @@ const SidebarMyCities = () => {
         initialRole={myCities.dialog?.city.role}
         onSave={myCities.saveRole}
         onClose={myCities.closeDialog}
+      />
+
+      <CompareDialog
+        open={myCities.comparing}
+        here={myCities.here}
+        options={myCities.comparable}
+        selected={myCities.compareTarget}
+        onSelect={myCities.selectCompare}
+        onClose={myCities.closeCompare}
       />
     </nav>
   );

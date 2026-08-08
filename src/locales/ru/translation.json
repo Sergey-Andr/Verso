@@ -141,6 +141,29 @@
       "delete_no": "Отмена"
     }
   },
+  "compare": {
+    "open": "Сравнить",
+    "title": "Здесь и дома",
+    "with_label": "С чем сравнить",
+    "me": "Я",
+    "here_now": "сейчас здесь",
+    "copy": "Скопировать картинку",
+    "copied": "Скопировано",
+    "share": "Поделиться",
+    "download": "Скачать",
+    "failed": "Картинку не удалось собрать",
+    "retry": "Попробовать ещё раз",
+    "empty": "Сохраните второе место — тогда будет с чем сравнивать",
+    "aria_scene": "Сравнение погоды в двух городах",
+    "hero_states": "{{left}} — {{leftState}}, {{right}} — {{rightState}}.",
+    "hero_storm": "{{name}} — гроза, будьте осторожны.",
+    "hero_dry": "Сухо — {{name}}.",
+    "hero_warmer": "Теплее на {{degrees}}° — {{name}}.",
+    "hero_night": "Ночь — {{night}}, день — {{day}}.",
+    "hero_same": "Погода почти одинаковая.",
+    "hero_beach": "На пляж — {{name}}.",
+    "hero_walk": "Прогуляться лучше — {{name}}."
+  },
   "header": {
     "search_city": {
       "placeholder": "Найдите ваш город",

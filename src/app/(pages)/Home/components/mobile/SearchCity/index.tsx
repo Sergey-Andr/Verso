@@ -15,6 +15,7 @@ import { REQUESTED_CITIES } from "@/constants";
 import { SearchingCityStates } from "@/types/subscriptions";
 import { PreparedCities } from "@/types/citySearch";
 import RoleDialog from "@/app/(components)/MyCities/RoleDialog";
+import CompareDialog from "@/app/(components)/Compare/CompareDialog";
 import { useMyCities } from "@/app/(components)/MyCities/useMyCities";
 import { cityKey } from "@/app/(components)/MyCities/utils/sameCity";
 
@@ -168,10 +169,28 @@ const SearchCityMobile = ({
                   handleCitySearchBtn(false);
                 }}
                 onEditRole={() => myCities.editRole(city)}
+                onCompare={() => myCities.openCompare(city)}
                 onCompareWith={() => myCities.compareWith(city)}
                 onDelete={() => myCities.removeCity(city)}
               />
             ))}
+
+            {myCities.comparable.length > 0 && (
+              <li className="relative mb-4 h-fit w-full">
+                <button
+                  type="button"
+                  onClick={() => myCities.openCompare()}
+                  className="relative h-fit w-full cursor-pointer p-4 text-center text-base text-white/85"
+                >
+                  <span
+                    aria-hidden
+                    className="absolute inset-0 rounded-2xl border border-white bg-[#48319D]/20 mix-blend-overlay"
+                  />
+                  <span className="relative z-50">{t("compare.open")}</span>
+                </button>
+              </li>
+            )}
+
             <li className="relative mb-10 h-fit w-full">
               <button
                 type="button"
@@ -227,6 +246,16 @@ const SearchCityMobile = ({
         initialRole={myCities.dialog?.city.role}
         onSave={myCities.saveRole}
         onClose={myCities.closeDialog}
+        variant="mobile"
+      />
+
+      <CompareDialog
+        open={myCities.comparing}
+        here={myCities.here}
+        options={myCities.comparable}
+        selected={myCities.compareTarget}
+        onSelect={myCities.selectCompare}
+        onClose={myCities.closeCompare}
         variant="mobile"
       />
 

@@ -56,6 +56,8 @@ export const useMyCities = () => {
   const [weather, setWeather] = useState<Record<string, CityWeather>>({});
   const [current, setCurrent] = useState<StoredCity | null>(null);
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
+  const [compareTarget, setCompareTarget] = useState<StoredCity | null>(null);
+  const [comparing, setComparing] = useState(false);
 
   useEffect(() => {
     setCities(readStoredCities(getStoredData(MY_CITIES)));
@@ -170,6 +172,24 @@ export const useMyCities = () => {
 
   const ordered = useMemo(() => sortCities(cities), [cities]);
 
+  const comparable = useMemo(
+    () => ordered.filter((city) => !current || !sameCity(city, current)),
+    [ordered, current],
+  );
+
+  const openCompare = useCallback(
+    (city?: StoredCity) => {
+      const target =
+        city ??
+        comparable.find((entry) => entry.isHome) ??
+        comparable[0] ??
+        null;
+      setCompareTarget(target);
+      setComparing(true);
+    },
+    [comparable],
+  );
+
   const currentSaved = useMemo(
     () => (current ? cities.some((city) => sameCity(city, current)) : false),
     [cities, current],
@@ -187,6 +207,13 @@ export const useMyCities = () => {
     currentSaved,
     isActive,
     dialog,
+    here: current,
+    comparable,
+    comparing,
+    compareTarget,
+    openCompare,
+    selectCompare: setCompareTarget,
+    closeCompare: () => setComparing(false),
     addCurrent,
     editRole: (city: StoredCity) => setDialog({ mode: "edit", city }),
     closeDialog: () => setDialog(null),

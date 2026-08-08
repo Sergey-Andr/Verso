@@ -141,6 +141,29 @@
       "delete_no": "Cancel"
     }
   },
+  "compare": {
+    "open": "Compare",
+    "title": "Here and home",
+    "with_label": "Compare with",
+    "me": "Me",
+    "here_now": "here now",
+    "copy": "Copy image",
+    "copied": "Copied",
+    "share": "Share",
+    "download": "Download",
+    "failed": "The image could not be built",
+    "retry": "Try again",
+    "empty": "Save a second place and there will be something to compare",
+    "aria_scene": "Weather comparison of two cities",
+    "hero_states": "{{left}} — {{leftState}}, {{right}} — {{rightState}}.",
+    "hero_storm": "{{name}} — thunderstorm, take care.",
+    "hero_dry": "Dry — {{name}}.",
+    "hero_warmer": "{{degrees}}° warmer — {{name}}.",
+    "hero_night": "Night — {{night}}, day — {{day}}.",
+    "hero_same": "The weather is nearly the same.",
+    "hero_beach": "Beach day — {{name}}.",
+    "hero_walk": "Better for a walk — {{name}}."
+  },
   "header": {
     "search_city": {
       "placeholder": "Find your city",
