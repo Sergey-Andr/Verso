@@ -227,6 +227,7 @@ const SearchCityMobile = ({
         initialRole={myCities.dialog?.city.role}
         onSave={myCities.saveRole}
         onClose={myCities.closeDialog}
+        variant="mobile"
       />
 
       <div

@@ -16,6 +16,7 @@ type RolePreviewProps = {
   categoryLabel: string;
   caption: string;
   examples: string[];
+  plateClassName?: string;
 };
 
 const commonPrefix = (a: string, b: string) => {
@@ -30,6 +31,7 @@ const RolePreview = ({
   categoryLabel,
   caption,
   examples,
+  plateClassName,
 }: RolePreviewProps) => {
   const [motion, setMotion] = useState(true);
   const [index, setIndex] = useState(0);
@@ -85,7 +87,7 @@ const RolePreview = ({
   return (
     <div
       aria-hidden
-      className="mb-5 rounded-2xl border border-[rgba(179,151,253,.2)] bg-[rgba(10,8,29,.45)] px-3 py-2.5"
+      className={`mb-5 rounded-2xl border px-3 py-2.5 ${plateClassName ?? "border-[rgba(179,151,253,.2)] bg-[rgba(10,8,29,.45)]"}`}
     >
       <span className="block truncate text-sm leading-4 text-white">
         {cityLabel}

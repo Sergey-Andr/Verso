@@ -12,7 +12,14 @@ type RowMenuProps = {
   onCompareWith: () => void;
   onDelete: () => void;
   triggerClassName?: string;
+  variant?: "desktop" | "mobile";
 };
+
+const MENU_SKIN = {
+  desktop:
+    "border-[rgba(179,151,253,.3)] bg-[linear-gradient(180deg,#1b1548f5,#110d2dfa)]",
+  mobile: "border-white/35 bg-[linear-gradient(180deg,#4b3aa0f7,#372a76fc)]",
+} as const;
 
 const DEFAULT_TRIGGER =
   "absolute top-0 right-0 z-20 flex h-6 w-6 cursor-pointer items-center justify-center rounded-lg text-white/45 opacity-70 [transition:var(--tr)] hover:text-white hover:opacity-100 focus-visible:opacity-100";
@@ -26,6 +33,7 @@ const RowMenu = ({
   onCompareWith,
   onDelete,
   triggerClassName,
+  variant = "desktop",
 }: RowMenuProps) => {
   const { t } = useTranslation();
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -96,7 +104,7 @@ const RowMenu = ({
           <div
             role="menu"
             style={{ top: anchor.top, left: anchor.left, width: MENU_WIDTH }}
-            className="fixed z-[141] rounded-2xl border border-[rgba(179,151,253,.3)] bg-[linear-gradient(180deg,#1b1548f5,#110d2dfa)] p-1.5 text-white shadow-[0_12px_32px_rgba(5,3,16,.55)]"
+            className={`fixed z-[141] rounded-2xl border p-1.5 text-white shadow-[0_12px_32px_rgba(5,3,16,.55)] ${MENU_SKIN[variant]}`}
           >
             {confirming ? (
               <>

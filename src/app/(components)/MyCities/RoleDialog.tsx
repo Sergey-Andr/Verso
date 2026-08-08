@@ -19,9 +19,26 @@ type RoleDialogProps = {
   initialRole?: CityRole;
   onSave: (role: CityRole) => void;
   onClose: () => void;
+  variant?: "desktop" | "mobile";
 };
 
 const CLOSE_MS = 300;
+
+const SKIN = {
+  desktop: {
+    panel:
+      "border-[rgba(179,151,253,.3)] bg-[linear-gradient(180deg,#1b1548f0,#110d2df8)]",
+    surface: "border-[rgba(179,151,253,.2)] bg-[rgba(10,8,29,.55)]",
+    field: "border-[rgba(179,151,253,.22)] bg-[rgba(10,8,29,.5)]",
+    plate: "border-[rgba(179,151,253,.2)] bg-[rgba(10,8,29,.45)]",
+  },
+  mobile: {
+    panel: "border-white/35 bg-[linear-gradient(180deg,#4b3aa0f5,#372a76fa)]",
+    surface: "border-white/25 bg-[#2f2568]/45",
+    field: "border-white/25 bg-[#2f2568]/45",
+    plate: "border-white/25 bg-[linear-gradient(180deg,#272E68,#444C8D)]",
+  },
+} as const;
 
 const RoleDialog = ({
   open,
@@ -30,8 +47,10 @@ const RoleDialog = ({
   initialRole,
   onSave,
   onClose,
+  variant = "desktop",
 }: RoleDialogProps) => {
   const { t } = useTranslation();
+  const skin = SKIN[variant];
   const [category, setCategory] = useState<RoleCategory | null>(null);
   const [caption, setCaption] = useState("");
   const [mounted, setMounted] = useState(false);
@@ -113,7 +132,8 @@ const RoleDialog = ({
           aria-modal="true"
           aria-label={title}
           className={cx(
-            "w-[min(420px,100%)] rounded-3xl border border-[rgba(179,151,253,.3)] bg-[linear-gradient(180deg,#1b1548f0,#110d2df8)] p-6 text-white [transition:opacity_var(--tr),scale_var(--tr),translate_var(--tr)]",
+            "w-[min(420px,100%)] rounded-3xl border p-6 text-white [transition:opacity_var(--tr),scale_var(--tr),translate_var(--tr)]",
+            skin.panel,
             shown
               ? "opacity-100 [scale:1] [translate:0_0]"
               : "opacity-0 [scale:0.98] [translate:0_24px]",
@@ -125,7 +145,10 @@ const RoleDialog = ({
               type="button"
               onClick={onClose}
               aria-label={t("header.settings.aria_close")}
-              className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[rgba(179,151,253,.22)] bg-[rgba(10,8,29,.5)] text-white/60 [transition:var(--tr)] hover:border-[rgba(179,151,253,.44)] hover:text-white"
+              className={cx(
+                "flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl border text-white/60 [transition:var(--tr)] hover:text-white",
+                skin.field,
+              )}
             >
               <svg
                 width="14"
@@ -152,12 +175,16 @@ const RoleDialog = ({
             }
             caption={caption}
             examples={examples}
+            plateClassName={skin.plate}
           />
 
           <div
             role="group"
             aria-label={t("sidebar.role.title")}
-            className="mb-5 grid grid-cols-2 gap-0.5 rounded-xl border border-[rgba(179,151,253,.2)] bg-[rgba(10,8,29,.55)] p-1 sm:grid-cols-4"
+            className={cx(
+              "mb-5 grid grid-cols-2 gap-0.5 rounded-xl border p-1 sm:grid-cols-4",
+              skin.surface,
+            )}
           >
             {ROLE_CATEGORIES.map((value) => (
               <button
@@ -191,7 +218,10 @@ const RoleDialog = ({
             maxLength={CAPTION_MAX_LENGTH}
             placeholder={t("sidebar.role.caption_placeholder")}
             onChange={(event) => setCaption(event.target.value)}
-            className="mb-5 w-full rounded-xl border border-[rgba(179,151,253,.22)] bg-[rgba(10,8,29,.5)] px-3 py-2.5 text-sm text-white outline-none [transition:var(--tr)] placeholder:text-white/30 focus:border-[rgba(179,151,253,.5)]"
+            className={cx(
+              "mb-5 w-full rounded-xl border px-3 py-2.5 text-sm text-white outline-none [transition:var(--tr)] placeholder:text-white/40 focus:border-white/50",
+              skin.field,
+            )}
           />
 
           <button
@@ -202,7 +232,7 @@ const RoleDialog = ({
               "w-full rounded-xl border px-3 py-2.5 text-sm font-bold [transition:var(--tr)]",
               category
                 ? "cursor-pointer border-[rgba(179,151,253,.5)] bg-[linear-gradient(180deg,rgba(151,120,244,.34),rgba(108,84,178,.2))] text-white hover:shadow-[0_0_16px_rgba(139,92,246,.25)]"
-                : "cursor-default border-[rgba(179,151,253,.14)] bg-[rgba(10,8,29,.4)] text-white/30",
+                : cx("cursor-default text-white/40", skin.field),
             )}
           >
             {t("sidebar.role.save")}

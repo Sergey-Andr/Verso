@@ -146,7 +146,8 @@ const MyCityCard = ({
         onEditRole={onEditRole}
         onCompareWith={onCompareWith}
         onDelete={onDelete}
-        triggerClassName="absolute top-5 right-5 z-60 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[rgba(179,151,253,.22)] bg-[rgba(10,8,29,.55)] text-white/70 backdrop-blur-xs [transition:var(--tr)] hover:text-white"
+        variant="mobile"
+        triggerClassName="absolute top-5 right-5 z-60 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/35 bg-[#4b3aa0]/55 text-white/80 backdrop-blur-xs [transition:var(--tr)] hover:text-white"
       />
     </li>
   );
