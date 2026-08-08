@@ -141,31 +141,6 @@
       "delete_no": "Скасувати"
     }
   },
-  "pair": {
-    "title": "Тут і вдома",
-    "difference_warmer": "тепліше на {{degrees}}°",
-    "difference_colder": "холодніше на {{degrees}}°",
-    "difference_same": "так само",
-    "upcoming_rain": "{{place}}: дощ почнеться {{day}}",
-    "upcoming_snow": "{{place}}: сніг почнеться {{day}}",
-    "upcoming_storm": "{{place}}: гроза почнеться {{day}}",
-    "tomorrow": "завтра",
-    "weekday_0": "у неділю",
-    "weekday_1": "у понеділок",
-    "weekday_2": "у вівторок",
-    "weekday_3": "у середу",
-    "weekday_4": "у четвер",
-    "weekday_5": "у п'ятницю",
-    "weekday_6": "у суботу",
-    "failed": "Прогноз не завантажився",
-    "retry": "Спробувати ще раз",
-    "invite_add_title": "Друге місце ще не обране",
-    "invite_add_text": "Збережіть місто, де дім, — різницю побачите тут",
-    "invite_add_action": "Знайти місто",
-    "invite_role_title": "Друге місце ще не обране",
-    "invite_role_text": "Збережене місто без ролі стане другим, щойно ви призначите її",
-    "invite_role_action": "Мої міста"
-  },
   "header": {
     "search_city": {
       "placeholder": "Знайдіть ваше місто",

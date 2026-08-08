@@ -141,31 +141,6 @@
       "delete_no": "Cancel"
     }
   },
-  "pair": {
-    "title": "Here and home",
-    "difference_warmer": "{{degrees}}° warmer",
-    "difference_colder": "{{degrees}}° colder",
-    "difference_same": "the same",
-    "upcoming_rain": "{{place}}: rain starts {{day}}",
-    "upcoming_snow": "{{place}}: snow starts {{day}}",
-    "upcoming_storm": "{{place}}: a storm starts {{day}}",
-    "tomorrow": "tomorrow",
-    "weekday_0": "on Sunday",
-    "weekday_1": "on Monday",
-    "weekday_2": "on Tuesday",
-    "weekday_3": "on Wednesday",
-    "weekday_4": "on Thursday",
-    "weekday_5": "on Friday",
-    "weekday_6": "on Saturday",
-    "failed": "The forecast did not load",
-    "retry": "Try again",
-    "invite_add_title": "No second place yet",
-    "invite_add_text": "Save the city you call home and the difference shows up here",
-    "invite_add_action": "Find a city",
-    "invite_role_title": "No second place yet",
-    "invite_role_text": "A saved city without a role becomes the second one as soon as you assign it",
-    "invite_role_action": "My cities"
-  },
   "header": {
     "search_city": {
       "placeholder": "Find your city",

@@ -24,9 +24,6 @@ const DayHighlight = dynamic(
     ssr: false,
   },
 );
-const CityPair = dynamic(() => import("@/app/(components)/CityPair"), {
-  ssr: false,
-});
 
 function WeatherPage({
   weather,
@@ -77,13 +74,6 @@ function WeatherPage({
             />
           </section>
         </div>
-        <section className="v-card relative flex w-full min-w-0 flex-col overflow-hidden p-5 backdrop-blur-[2px] 2xl:p-6">
-          <CityPair
-            forecast={weather}
-            currentDay={currentDay}
-            city={liveCity}
-          />
-        </section>
         <div className="flex w-full flex-col gap-6 2xl:min-h-[24.125rem] 2xl:flex-row 2xl:items-stretch 2xl:gap-11">
           <section className="v-card relative flex min-w-0 flex-1 flex-col overflow-hidden p-5 backdrop-blur-[2px] 2xl:p-6">
             <DayHighchartsMetrics

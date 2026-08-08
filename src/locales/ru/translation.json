@@ -141,31 +141,6 @@
       "delete_no": "Отмена"
     }
   },
-  "pair": {
-    "title": "Здесь и дома",
-    "difference_warmer": "теплее на {{degrees}}°",
-    "difference_colder": "холоднее на {{degrees}}°",
-    "difference_same": "так же",
-    "upcoming_rain": "{{place}}: дождь начнётся {{day}}",
-    "upcoming_snow": "{{place}}: снег начнётся {{day}}",
-    "upcoming_storm": "{{place}}: гроза начнётся {{day}}",
-    "tomorrow": "завтра",
-    "weekday_0": "в воскресенье",
-    "weekday_1": "в понедельник",
-    "weekday_2": "во вторник",
-    "weekday_3": "в среду",
-    "weekday_4": "в четверг",
-    "weekday_5": "в пятницу",
-    "weekday_6": "в субботу",
-    "failed": "Прогноз не загрузился",
-    "retry": "Попробовать ещё раз",
-    "invite_add_title": "Второе место ещё не выбрано",
-    "invite_add_text": "Сохраните город, где дом, — разницу увидите здесь",
-    "invite_add_action": "Найти город",
-    "invite_role_title": "Второе место ещё не выбрано",
-    "invite_role_text": "Сохранённый город без роли станет вторым, как только вы её назначите",
-    "invite_role_action": "Мои города"
-  },
   "header": {
     "search_city": {
       "placeholder": "Найдите ваш город",

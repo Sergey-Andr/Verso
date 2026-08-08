@@ -6,10 +6,10 @@ import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { toLanguage } from "@/constants/i18n";
 import { setCookie } from "@/utils/store";
-import { LATEST_CITY, OPEN_CITY_SEARCH, cityPagePath } from "@/constants";
+import { LATEST_CITY, cityPagePath } from "@/constants";
 import { PreparedCities } from "@/types/citySearch";
 import { findCitiesByName } from "@/services/geolocation";
-import { publish, useSubscription } from "@/providers/WebSocketProvider";
+import { publish } from "@/providers/WebSocketProvider";
 import { CITY_LABEL } from "@/app/(pages)/Home/constants/shared";
 import { translateBatch } from "@/services/aiTranslate";
 
@@ -62,11 +62,6 @@ const SidebarSearch = ({ onActiveChange }: Props) => {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
-
-  useSubscription(OPEN_CITY_SEARCH, () => {
-    inputRef.current?.focus();
-    inputRef.current?.scrollIntoView({ block: "nearest" });
-  });
 
   useEffect(() => {
     const ac = new AbortController();
