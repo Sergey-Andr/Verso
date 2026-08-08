@@ -32,6 +32,11 @@ const SKIN = {
     surface: "border-[rgba(179,151,253,.2)] bg-[rgba(10,8,29,.55)]",
     field: "border-[rgba(179,151,253,.22)] bg-[rgba(10,8,29,.5)]",
     plate: "border-[rgba(179,151,253,.2)] bg-[rgba(10,8,29,.45)]",
+    lamps: [
+      "bg-neon-violet/25 absolute -top-4 left-8 h-16 w-44 rounded-full blur-[60px]",
+      "bg-vivid-blue/30 absolute top-1/2 -right-6 h-36 w-20 -translate-y-1/2 rounded-full blur-[60px]",
+      "bg-neon-violet/20 absolute -bottom-8 left-1/2 h-20 w-56 -translate-x-1/2 rounded-full blur-[60px]",
+    ],
   },
   mobile: {
     panel: "bg-dark-indigo border-transparent",
@@ -39,6 +44,11 @@ const SKIN = {
     surface: "border-white/25 bg-white/5",
     field: "border-white/25 bg-white/5",
     plate: "border-white/25 bg-white/5",
+    lamps: [
+      "bg-soft-purple/10 absolute inset-0 h-full w-full blur-3xl",
+      "bg-violet/30 absolute -top-8 left-1/2 h-40 w-40 -translate-x-1/2 rounded-full blur-3xl brightness-125",
+      "bg-violet/25 absolute -bottom-10 -right-6 h-40 w-40 rounded-full blur-3xl brightness-125",
+    ],
   },
 } as const;
 
@@ -134,7 +144,7 @@ const RoleDialog = ({
           aria-modal="true"
           aria-label={title}
           className={cx(
-            "relative w-[min(420px,100%)] rounded-3xl border p-6 text-white [transition:opacity_var(--tr),scale_var(--tr),translate_var(--tr)]",
+            "relative w-[min(420px,100%)] overflow-hidden rounded-3xl border p-6 text-white [transition:opacity_var(--tr),scale_var(--tr),translate_var(--tr)]",
             skin.panel,
             shown
               ? "[translate:0_0] [scale:1] opacity-100"
@@ -142,6 +152,13 @@ const RoleDialog = ({
           )}
         >
           {skin.tint && <span aria-hidden className={skin.tint} />}
+          {skin.lamps.map((lamp) => (
+            <span
+              key={lamp}
+              aria-hidden
+              className={cx("pointer-events-none", lamp)}
+            />
+          ))}
           <div className="relative z-10">
             <div className="mb-1 flex items-start justify-between gap-3">
               <p className="text-base font-bold">{title}</p>
