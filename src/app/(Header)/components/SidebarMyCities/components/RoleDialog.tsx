@@ -4,7 +4,7 @@ import cx from "clsx";
 import { useTranslation } from "react-i18next";
 import BodyPortal from "@/app/(components)/BodyPortal";
 import CategoryIcon from "@/app/(Header)/components/SidebarMyCities/components/CategoryIcon";
-import RoleExamplesTicker from "@/app/(Header)/components/SidebarMyCities/components/RoleExamplesTicker";
+import RolePreview from "@/app/(Header)/components/SidebarMyCities/components/RolePreview";
 import {
   CityRole,
   ROLE_CATEGORIES,
@@ -50,6 +50,9 @@ const RoleDialog = ({
 
   if (!open) return null;
 
+  const title = t(
+    mode === "intro" ? "sidebar.role.intro_title" : "sidebar.role.title",
+  );
   const examples = [1, 2, 3, 4, 5].map((number) =>
     t(`sidebar.role.example_${number}`),
   );
@@ -71,19 +74,11 @@ const RoleDialog = ({
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={t(
-            mode === "intro" ? "sidebar.role.intro_title" : "sidebar.role.title",
-          )}
+          aria-label={title}
           className="w-[min(420px,100%)] rounded-3xl border border-[rgba(179,151,253,.3)] bg-[linear-gradient(180deg,#1b1548f0,#110d2df8)] p-6 text-white"
         >
           <div className="mb-1 flex items-start justify-between gap-3">
-            <p className="text-base font-bold">
-              {t(
-                mode === "intro"
-                  ? "sidebar.role.intro_title"
-                  : "sidebar.role.title",
-              )}
-            </p>
+            <p className="text-base font-bold">{title}</p>
             <button
               type="button"
               onClick={onClose}
@@ -107,11 +102,21 @@ const RoleDialog = ({
             {t("sidebar.role.intro_hint")}
           </p>
 
-          {mode === "intro" && (
-            <RoleExamplesTicker examples={examples} cityLabel={cityLabel} />
-          )}
+          <RolePreview
+            cityLabel={cityLabel}
+            category={category}
+            categoryLabel={
+              category ? t(`sidebar.role.category.${category}`) : ""
+            }
+            caption={caption}
+            examples={examples}
+          />
 
-          <div className="mb-5 grid grid-cols-2 gap-2">
+          <div
+            role="group"
+            aria-label={t("sidebar.role.title")}
+            className="mb-5 grid grid-cols-2 gap-0.5 rounded-xl border border-[rgba(179,151,253,.2)] bg-[rgba(10,8,29,.55)] p-1 sm:grid-cols-4"
+          >
             {ROLE_CATEGORIES.map((value) => (
               <button
                 key={value}
@@ -119,14 +124,14 @@ const RoleDialog = ({
                 onClick={() => setCategory(value)}
                 aria-pressed={category === value}
                 className={cx(
-                  "flex cursor-pointer flex-col items-center gap-2 rounded-2xl border px-3 py-4 [transition:var(--tr)]",
+                  "flex cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs [transition:var(--tr)]",
                   category === value
-                    ? "border-[rgba(179,151,253,.55)] bg-[linear-gradient(180deg,rgba(151,120,244,.34),rgba(108,84,178,.2))] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.12)]"
-                    : "border-[rgba(179,151,253,.18)] bg-[rgba(10,8,29,.45)] text-white/60 hover:border-[rgba(179,151,253,.4)] hover:text-white",
+                    ? "bg-[linear-gradient(180deg,rgba(151,120,244,.34),rgba(108,84,178,.2))] font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,.12)]"
+                    : "text-white/60 hover:text-white",
                 )}
               >
-                <CategoryIcon category={value} className="h-6 w-6" />
-                <span className="text-sm font-semibold">
+                <CategoryIcon category={value} className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">
                   {t(`sidebar.role.category.${value}`)}
                 </span>
               </button>
