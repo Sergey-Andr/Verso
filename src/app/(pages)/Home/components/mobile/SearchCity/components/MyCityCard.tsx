@@ -36,11 +36,9 @@ const MyCityCard = ({
   onDelete,
 }: MyCityCardProps) => {
   const { t, i18n } = useTranslation();
-  const isNight = weather?.isNight ?? false;
-  const icon =
-    weather?.weatherCode !== undefined
-      ? getDetailedIconName(weather.weatherCode, isNight)
-      : null;
+  const ready = weather?.status === "ready" ? weather : null;
+  const isNight = ready?.isNight ?? false;
+  const icon = ready ? getDetailedIconName(ready.weatherCode, isNight) : null;
 
   const roleText = city.role
     ? city.role.caption || t(`sidebar.role.category.${city.role.category}`)
@@ -51,9 +49,7 @@ const MyCityCard = ({
       <div className="items-top flex h-full w-full px-4">
         <div className="mt-4 flex h-full w-full min-w-0 flex-col items-start">
           <h3 className="mb-2 text-6xl">
-            {weather?.temperature !== undefined
-              ? `${Math.floor(weather.temperature)}°`
-              : ""}
+            {ready ? `${Math.floor(ready.temperature)}°` : ""}
           </h3>
           <h4 className="mb-2 flex max-w-full items-center gap-1.5 text-xl text-white/60">
             <span className="truncate">
@@ -111,9 +107,9 @@ const MyCityCard = ({
           )}
         </button>
 
-        {weather?.weatherCode !== undefined && (
+        {ready && (
           <h5 className="shrink-0 pl-3 text-right text-xl">
-            {t(`weather.${weather.weatherCode}.description`)}
+            {t(`weather.${ready.weatherCode}.description`)}
           </h5>
         )}
       </div>

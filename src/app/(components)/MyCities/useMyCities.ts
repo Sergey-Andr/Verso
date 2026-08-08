@@ -15,7 +15,6 @@ import {
   setStoredData,
 } from "@/utils/store";
 import { fetchDetailedSummary } from "@/services/forecast";
-import { resolveIsNight } from "@/utils/dayNight";
 import { publish, useSubscription } from "@/providers/WebSocketProvider";
 import { CITY_LABEL } from "@/app/(pages)/Home/constants/shared";
 import {
@@ -24,6 +23,7 @@ import {
   StoredCity,
 } from "@/app/(components)/MyCities/types";
 import { cityKey, sameCity } from "@/app/(components)/MyCities/utils/sameCity";
+import { cityWeatherFromSummary } from "@/app/(components)/MyCities/utils/cityWeather";
 import {
   moveHome,
   readStoredCities,
@@ -68,11 +68,22 @@ export const useMyCities = () => {
   useSubscription(CITY_LABEL, () => setCurrent(readLatestCity()));
 
   useEffect(() => {
+    const pending = cities.filter(
+      (city) => weather[cityKey(city)]?.status !== "ready",
+    );
+    if (!pending.length) return;
+
     let cancelled = false;
+
+    setWeather((prev) => {
+      const next = { ...prev };
+      for (const city of pending) next[cityKey(city)] = { status: "loading" };
+      return next;
+    });
+
     (async () => {
-      for (const city of cities) {
+      for (const city of pending) {
         const key = cityKey(city);
-        if (weather[key]) continue;
         try {
           const summary = await fetchDetailedSummary({
             lat: city.lat,
@@ -82,20 +93,15 @@ export const useMyCities = () => {
           if (cancelled) return;
           setWeather((prev) => ({
             ...prev,
-            [key]: {
-              weatherCode: summary.weatherCode,
-              temperature: summary.temperature,
-              isNight: resolveIsNight({
-                lat: city.lat,
-                lon: city.lon,
-                timezone: summary.timezone,
-                utcOffsetSeconds: summary.utcOffsetSeconds,
-              }),
-            },
+            [key]: cityWeatherFromSummary(city, summary),
           }));
-        } catch {}
+        } catch {
+          if (cancelled) return;
+          setWeather((prev) => ({ ...prev, [key]: { status: "error" } }));
+        }
       }
     })();
+
     return () => {
       cancelled = true;
     };

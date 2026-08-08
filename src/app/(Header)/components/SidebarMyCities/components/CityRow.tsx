@@ -49,10 +49,10 @@ const CityRow = ({
     setShift(overflow < -2 ? overflow : 0);
   }, []);
 
-  const icon =
-    weather?.weatherCode !== undefined
-      ? getDetailedIconName(weather.weatherCode, weather.isNight ?? false)
-      : null;
+  const ready = weather?.status === "ready" ? weather : null;
+  const icon = ready
+    ? getDetailedIconName(ready.weatherCode, ready.isNight)
+    : null;
 
   const roleText = city.role
     ? city.role.caption || t(`sidebar.role.category.${city.role.category}`)
@@ -150,9 +150,7 @@ const CityRow = ({
         </span>
 
         <span className="pointer-events-none relative z-10 pr-1 text-base leading-none font-semibold whitespace-nowrap">
-          {weather?.temperature !== undefined
-            ? `${Math.floor(weather.temperature)}°`
-            : ""}
+          {ready ? `${Math.floor(ready.temperature)}°` : ""}
         </span>
 
         {isActive && (

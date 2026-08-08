@@ -16,8 +16,12 @@ export type StoredCity = {
   isHome?: boolean;
 };
 
-export type CityWeather = {
-  weatherCode?: number;
-  isNight?: boolean;
-  temperature?: number;
-};
+export type CityWeather =
+  | { status: "loading" }
+  | { status: "error" }
+  | {
+      status: "ready";
+      weatherCode: number;
+      temperature: number;
+      isNight: boolean;
+    };
