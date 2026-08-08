@@ -28,15 +28,17 @@ const SKIN = {
   desktop: {
     panel:
       "border-[rgba(179,151,253,.3)] bg-[linear-gradient(180deg,#1b1548f0,#110d2df8)]",
+    tint: "",
     surface: "border-[rgba(179,151,253,.2)] bg-[rgba(10,8,29,.55)]",
     field: "border-[rgba(179,151,253,.22)] bg-[rgba(10,8,29,.5)]",
     plate: "border-[rgba(179,151,253,.2)] bg-[rgba(10,8,29,.45)]",
   },
   mobile: {
-    panel: "border-white/35 bg-[linear-gradient(180deg,#4b3aa0f5,#372a76fa)]",
-    surface: "border-white/25 bg-[#2f2568]/45",
-    field: "border-white/25 bg-[#2f2568]/45",
-    plate: "border-white/25 bg-[linear-gradient(180deg,#272E68,#444C8D)]",
+    panel: "bg-dark-indigo border-transparent",
+    tint: "pointer-events-none absolute inset-0 rounded-3xl border border-white bg-[#48319D]/20 mix-blend-overlay",
+    surface: "border-white/25 bg-white/5",
+    field: "border-white/25 bg-white/5",
+    plate: "border-white/25 bg-white/5",
   },
 } as const;
 
@@ -132,111 +134,117 @@ const RoleDialog = ({
           aria-modal="true"
           aria-label={title}
           className={cx(
-            "w-[min(420px,100%)] rounded-3xl border p-6 text-white [transition:opacity_var(--tr),scale_var(--tr),translate_var(--tr)]",
+            "relative w-[min(420px,100%)] rounded-3xl border p-6 text-white [transition:opacity_var(--tr),scale_var(--tr),translate_var(--tr)]",
             skin.panel,
             shown
-              ? "opacity-100 [scale:1] [translate:0_0]"
-              : "opacity-0 [scale:0.98] [translate:0_24px]",
+              ? "[translate:0_0] [scale:1] opacity-100"
+              : "[translate:0_24px] [scale:0.98] opacity-0",
           )}
         >
-          <div className="mb-1 flex items-start justify-between gap-3">
-            <p className="text-base font-bold">{title}</p>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label={t("header.settings.aria_close")}
-              className={cx(
-                "flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl border text-white/60 [transition:var(--tr)] hover:text-white",
-                skin.field,
-              )}
-            >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-              >
-                <path d="M18 6 6 18M6 6l12 12" />
-              </svg>
-            </button>
-          </div>
-          <p className="mb-5 text-xs text-white/45">
-            {t("sidebar.role.intro_hint")}
-          </p>
-
-          <RolePreview
-            cityLabel={view.cityLabel}
-            category={category}
-            categoryLabel={
-              category ? t(`sidebar.role.category.${category}`) : ""
-            }
-            caption={caption}
-            examples={examples}
-            plateClassName={skin.plate}
-          />
-
-          <div
-            role="group"
-            aria-label={t("sidebar.role.title")}
-            className={cx(
-              "mb-5 grid grid-cols-2 gap-0.5 rounded-xl border p-1 sm:grid-cols-4",
-              skin.surface,
-            )}
-          >
-            {ROLE_CATEGORIES.map((value) => (
+          {skin.tint && <span aria-hidden className={skin.tint} />}
+          <div className="relative z-10">
+            <div className="mb-1 flex items-start justify-between gap-3">
+              <p className="text-base font-bold">{title}</p>
               <button
-                key={value}
                 type="button"
-                onClick={() => setCategory(value)}
-                aria-pressed={category === value}
+                onClick={onClose}
+                aria-label={t("header.settings.aria_close")}
                 className={cx(
-                  "flex cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs [transition:var(--tr)]",
-                  category === value
-                    ? "bg-[linear-gradient(180deg,rgba(151,120,244,.34),rgba(108,84,178,.2))] font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,.12)]"
-                    : "text-white/60 hover:text-white",
+                  "flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl border text-white/60 [transition:var(--tr)] hover:text-white",
+                  skin.field,
                 )}
               >
-                <CategoryIcon category={value} className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate">
-                  {t(`sidebar.role.category.${value}`)}
-                </span>
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                >
+                  <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
               </button>
-            ))}
+            </div>
+            <p className="mb-5 text-xs text-white/45">
+              {t("sidebar.role.intro_hint")}
+            </p>
+
+            <RolePreview
+              cityLabel={view.cityLabel}
+              category={category}
+              categoryLabel={
+                category ? t(`sidebar.role.category.${category}`) : ""
+              }
+              caption={caption}
+              examples={examples}
+              plateClassName={skin.plate}
+            />
+
+            <div
+              role="group"
+              aria-label={t("sidebar.role.title")}
+              className={cx(
+                "mb-5 grid grid-cols-2 gap-0.5 rounded-xl border p-1 sm:grid-cols-4",
+                skin.surface,
+              )}
+            >
+              {ROLE_CATEGORIES.map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => setCategory(value)}
+                  aria-pressed={category === value}
+                  className={cx(
+                    "flex cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs [transition:var(--tr)]",
+                    category === value
+                      ? "bg-[linear-gradient(180deg,rgba(151,120,244,.34),rgba(108,84,178,.2))] font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,.12)]"
+                      : "text-white/60 hover:text-white",
+                  )}
+                >
+                  <CategoryIcon
+                    category={value}
+                    className="h-3.5 w-3.5 shrink-0"
+                  />
+                  <span className="truncate">
+                    {t(`sidebar.role.category.${value}`)}
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            <label className="mb-1 flex items-baseline justify-between text-xs text-white/45">
+              <span>{t("sidebar.role.caption_label")}</span>
+              <span>
+                {caption.length}/{CAPTION_MAX_LENGTH}
+              </span>
+            </label>
+            <input
+              value={caption}
+              maxLength={CAPTION_MAX_LENGTH}
+              placeholder={t("sidebar.role.caption_placeholder")}
+              onChange={(event) => setCaption(event.target.value)}
+              className={cx(
+                "mb-5 w-full rounded-xl border px-3 py-2.5 text-sm text-white outline-none [transition:var(--tr)] placeholder:text-white/40 focus:border-white/50",
+                skin.field,
+              )}
+            />
+
+            <button
+              type="button"
+              onClick={submit}
+              disabled={!category}
+              className={cx(
+                "w-full rounded-xl border px-3 py-2.5 text-sm font-bold [transition:var(--tr)]",
+                category
+                  ? "cursor-pointer border-[rgba(179,151,253,.5)] bg-[linear-gradient(180deg,rgba(151,120,244,.34),rgba(108,84,178,.2))] text-white hover:shadow-[0_0_16px_rgba(139,92,246,.25)]"
+                  : cx("cursor-default text-white/40", skin.field),
+              )}
+            >
+              {t("sidebar.role.save")}
+            </button>
           </div>
-
-          <label className="mb-1 flex items-baseline justify-between text-xs text-white/45">
-            <span>{t("sidebar.role.caption_label")}</span>
-            <span>
-              {caption.length}/{CAPTION_MAX_LENGTH}
-            </span>
-          </label>
-          <input
-            value={caption}
-            maxLength={CAPTION_MAX_LENGTH}
-            placeholder={t("sidebar.role.caption_placeholder")}
-            onChange={(event) => setCaption(event.target.value)}
-            className={cx(
-              "mb-5 w-full rounded-xl border px-3 py-2.5 text-sm text-white outline-none [transition:var(--tr)] placeholder:text-white/40 focus:border-white/50",
-              skin.field,
-            )}
-          />
-
-          <button
-            type="button"
-            onClick={submit}
-            disabled={!category}
-            className={cx(
-              "w-full rounded-xl border px-3 py-2.5 text-sm font-bold [transition:var(--tr)]",
-              category
-                ? "cursor-pointer border-[rgba(179,151,253,.5)] bg-[linear-gradient(180deg,rgba(151,120,244,.34),rgba(108,84,178,.2))] text-white hover:shadow-[0_0_16px_rgba(139,92,246,.25)]"
-                : cx("cursor-default text-white/40", skin.field),
-            )}
-          >
-            {t("sidebar.role.save")}
-          </button>
         </div>
       </div>
     </BodyPortal>

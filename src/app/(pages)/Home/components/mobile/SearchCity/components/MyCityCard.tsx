@@ -147,7 +147,7 @@ const MyCityCard = ({
         onCompareWith={onCompareWith}
         onDelete={onDelete}
         variant="mobile"
-        triggerClassName="absolute top-5 right-5 z-60 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/35 bg-[#4b3aa0]/55 text-white/80 backdrop-blur-xs [transition:var(--tr)] hover:text-white"
+        triggerClassName="absolute top-5 right-5 z-60 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/35 bg-[#48319D]/45 text-white/80 backdrop-blur-xs [transition:var(--tr)] hover:text-white"
       />
     </li>
   );

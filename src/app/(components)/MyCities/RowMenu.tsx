@@ -18,7 +18,7 @@ type RowMenuProps = {
 const MENU_SKIN = {
   desktop:
     "border-[rgba(179,151,253,.3)] bg-[linear-gradient(180deg,#1b1548f5,#110d2dfa)]",
-  mobile: "border-white/35 bg-[linear-gradient(180deg,#4b3aa0f7,#372a76fc)]",
+  mobile: "bg-dark-indigo border-white/40",
 } as const;
 
 const DEFAULT_TRIGGER =
