@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import cx from "clsx";
 import { useTranslation } from "react-i18next";
 import BodyPortal from "@/app/(components)/BodyPortal";
@@ -21,6 +21,8 @@ type RoleDialogProps = {
   onClose: () => void;
 };
 
+const CLOSE_MS = 300;
+
 const RoleDialog = ({
   open,
   mode,
@@ -32,12 +34,43 @@ const RoleDialog = ({
   const { t } = useTranslation();
   const [category, setCategory] = useState<RoleCategory | null>(null);
   const [caption, setCaption] = useState("");
+  const [mounted, setMounted] = useState(false);
+  const [shown, setShown] = useState(false);
+  const closing = useRef({ mode, cityLabel });
 
   useEffect(() => {
     if (!open) return;
     setCategory(initialRole?.category ?? null);
     setCaption(initialRole?.caption ?? "");
-  }, [open, initialRole]);
+    closing.current = { mode, cityLabel };
+  }, [open, initialRole, mode, cityLabel]);
+
+  useEffect(() => {
+    if (open) {
+      setMounted(true);
+      let inner = 0;
+      const outer = requestAnimationFrame(() => {
+        inner = requestAnimationFrame(() => setShown(true));
+      });
+      return () => {
+        cancelAnimationFrame(outer);
+        cancelAnimationFrame(inner);
+      };
+    }
+
+    setShown(false);
+    const timer = setTimeout(() => setMounted(false), CLOSE_MS);
+    return () => clearTimeout(timer);
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -48,10 +81,11 @@ const RoleDialog = ({
     return () => document.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!mounted) return null;
 
+  const view = open ? { mode, cityLabel } : closing.current;
   const title = t(
-    mode === "intro" ? "sidebar.role.intro_title" : "sidebar.role.title",
+    view.mode === "intro" ? "sidebar.role.intro_title" : "sidebar.role.title",
   );
   const examples = [1, 2, 3, 4, 5].map((number) =>
     t(`sidebar.role.example_${number}`),
@@ -66,7 +100,10 @@ const RoleDialog = ({
   return (
     <BodyPortal>
       <div
-        className="fixed inset-0 z-[130] flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs"
+        className={cx(
+          "fixed inset-0 z-[130] flex items-center justify-center bg-black/15 p-4 backdrop-blur-xs [transition:var(--tr)]",
+          shown ? "opacity-100" : "opacity-0",
+        )}
         onClick={(event) => {
           if (event.target === event.currentTarget) onClose();
         }}
@@ -75,7 +112,12 @@ const RoleDialog = ({
           role="dialog"
           aria-modal="true"
           aria-label={title}
-          className="w-[min(420px,100%)] rounded-3xl border border-[rgba(179,151,253,.3)] bg-[linear-gradient(180deg,#1b1548f0,#110d2df8)] p-6 text-white"
+          className={cx(
+            "w-[min(420px,100%)] rounded-3xl border border-[rgba(179,151,253,.3)] bg-[linear-gradient(180deg,#1b1548f0,#110d2df8)] p-6 text-white [transition:opacity_var(--tr),scale_var(--tr),translate_var(--tr)]",
+            shown
+              ? "opacity-100 [scale:1] [translate:0_0]"
+              : "opacity-0 [scale:0.98] [translate:0_24px]",
+          )}
         >
           <div className="mb-1 flex items-start justify-between gap-3">
             <p className="text-base font-bold">{title}</p>
@@ -103,7 +145,7 @@ const RoleDialog = ({
           </p>
 
           <RolePreview
-            cityLabel={cityLabel}
+            cityLabel={view.cityLabel}
             category={category}
             categoryLabel={
               category ? t(`sidebar.role.category.${category}`) : ""
