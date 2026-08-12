@@ -54,19 +54,14 @@ const save = (blob: Blob) => {
 };
 
 export const useCompareImage = (
-  url: string | null,
   exportUrl: string | null,
   prefersShare: boolean,
 ) => {
   const [state, setState] = useState<ShareState>("idle");
-  const [failed, setFailed] = useState(false);
-  const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    setFailed(false);
-    setReady(false);
     setState("idle");
-  }, [url]);
+  }, [exportUrl]);
 
   const takeAway = useCallback(() => {
     if (!exportUrl) return;
@@ -117,16 +112,5 @@ export const useCompareImage = (
       });
   }, [exportUrl, prefersShare]);
 
-  return {
-    state,
-    failed,
-    ready,
-    onLoad: () => setReady(true),
-    onError: () => setFailed(true),
-    retry: () => {
-      setFailed(false);
-      setReady(false);
-    },
-    takeAway,
-  };
+  return { state, takeAway };
 };

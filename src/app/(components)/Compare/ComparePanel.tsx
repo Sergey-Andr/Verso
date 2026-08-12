@@ -1,0 +1,169 @@
+"use client";
+import React, { useRef } from "react";
+import Image from "next/image";
+import cx from "clsx";
+import { useTranslation } from "react-i18next";
+import CategoryIcon from "@/app/(components)/MyCities/CategoryIcon";
+import { StoredCity } from "@/app/(components)/MyCities/types";
+import { skyGradient } from "@/app/(components)/Compare/sky";
+import {
+  getDetailedIconName,
+  weatherIconCorrection,
+} from "@/utils/getWeatherIcon";
+import { getPrecipitation } from "@/app/(pages)/Home/components/mobile/MainWeatherDisplay/features/getPrecipitation";
+import WeatherPrecipitation from "@/app/(pages)/Home/components/mobile/MainWeatherDisplay/components/WeatherPrecipitation";
+
+export type PanelWeather = {
+  temperature: number;
+  weatherCode: number;
+  isNight: boolean;
+};
+
+type ComparePanelProps = {
+  city: StoredCity;
+  caption: string;
+  weather: PanelWeather | null;
+  failed: boolean;
+  mirrored: boolean;
+  compact: boolean;
+};
+
+const ComparePanel = ({
+  city,
+  caption,
+  weather,
+  failed,
+  mirrored,
+  compact,
+}: ComparePanelProps) => {
+  const { t } = useTranslation();
+  const iconRef = useRef<HTMLImageElement | null>(null);
+
+  const icon = weather
+    ? getDetailedIconName(weather.weatherCode, weather.isNight)
+    : null;
+  const precip = weather
+    ? getPrecipitation(weatherIconCorrection(weather.weatherCode).code)
+    : {};
+
+  return (
+    <div
+      className={cx(
+        "relative isolate overflow-hidden rounded-2xl border border-white/12",
+        compact ? "h-60" : "h-80",
+      )}
+      style={{
+        backgroundImage: weather
+          ? skyGradient(weather.weatherCode, weather.isNight)
+          : "linear-gradient(180deg, #171334 0%, #221a4d 100%)",
+      }}
+    >
+      <div
+        aria-hidden
+        className="absolute inset-0 z-10 bg-linear-to-b from-black/45 via-black/10 to-transparent"
+      />
+
+      <div
+        className={cx(
+          "relative z-30 flex h-full w-[46%] flex-col justify-center p-4 sm:p-5",
+          mirrored ? "ml-auto items-end text-right" : "items-start",
+        )}
+      >
+        <div
+          className={cx(
+            "flex max-w-full items-center gap-1.5",
+            mirrored && "flex-row-reverse",
+          )}
+        >
+          <span className="truncate rounded-full border border-white/20 bg-black/25 px-2.5 py-1 text-[13px] font-semibold">
+            {city.cityLabel}
+          </span>
+          {caption && (
+            <span className="flex shrink-0 items-center gap-1 rounded-full border border-white/15 bg-white/10 px-2 py-1 text-[12px] text-white/80">
+              {city.role && (
+                <CategoryIcon
+                  category={city.role.category}
+                  className="h-3 w-3 shrink-0"
+                />
+              )}
+              <span className="max-w-20 truncate">{caption}</span>
+            </span>
+          )}
+        </div>
+
+        {weather ? (
+          <>
+            <div
+              className={cx(
+                "mt-3 flex items-center gap-2",
+                mirrored && "flex-row-reverse",
+              )}
+            >
+              <p
+                className={cx(
+                  "leading-none font-bold",
+                  compact ? "text-5xl" : "text-6xl",
+                )}
+              >
+                {Math.floor(weather.temperature)}°
+              </p>
+              {icon && (
+                <Image
+                  ref={iconRef}
+                  src={`/weather/${icon.code}.png`}
+                  alt=""
+                  aria-hidden
+                  width={180}
+                  height={180}
+                  className={cx(
+                    "v-floaty h-auto shrink-0",
+                    compact ? "w-12" : "w-16",
+                    icon.code === "0" && "icon-sun",
+                  )}
+                  style={{ filter: "drop-shadow(0 10px 20px rgba(5,3,20,.5))" }}
+                />
+              )}
+            </div>
+            <p className="mt-2 text-sm font-medium text-white/75">
+              {t(`weather.${weather.weatherCode}.description`)}
+            </p>
+          </>
+        ) : (
+          <p className="mt-4 text-sm text-white/55">
+            {failed ? t("compare.failed") : t("a11y.loading")}
+          </p>
+        )}
+      </div>
+
+      {icon && (
+        <WeatherPrecipitation
+          precip={precip}
+          emitterRef={iconRef}
+          cone_spread={0.2}
+          cone_lean={0.25}
+          cone_exp={1}
+          fullscreenFlash={false}
+          fogHeightFactor={2}
+          className="z-20"
+        />
+      )}
+
+      <Image
+        src="/shared/house.mobile.webp"
+        alt=""
+        aria-hidden
+        width={780}
+        height={780}
+        priority={false}
+        className={cx(
+          "pointer-events-none absolute -bottom-6 z-20 h-auto",
+          compact ? "w-56" : "w-72",
+          mirrored ? "left-0 -scale-x-100" : "right-0",
+        )}
+        style={{ filter: "drop-shadow(0 24px 38px rgba(5,3,20,.55))" }}
+      />
+    </div>
+  );
+};
+
+export default ComparePanel;

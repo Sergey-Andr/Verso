@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  compareMetrics,
-  MetricFacts,
   pickActivity,
   pickHero,
   precipitationKind,
@@ -178,76 +176,5 @@ describe("pickActivity", () => {
     expect(
       pickActivity(side({ temperature: 18 }), side({ temperature: 22 })),
     ).toEqual({ kind: "walk", side: "right" });
-  });
-});
-
-describe("compareMetrics", () => {
-  const facts = (over: Partial<MetricFacts> = {}): MetricFacts => ({
-    precipitation: 10,
-    windSpeed: 10,
-    tempMax: 20,
-    tempMin: 10,
-    ...over,
-  });
-
-  const notableOf = (rows: ReturnType<typeof compareMetrics>, key: string) =>
-    rows.find((row) => row.key === key)?.notable;
-
-  it("строки идут в одном порядке независимо от данных", () => {
-    expect(compareMetrics(facts(), facts()).map((row) => row.key)).toEqual([
-      "rain",
-      "wind",
-      "day",
-    ]);
-  });
-
-  it("отмечает строку, где места заметно расходятся, и не называет лучшую сторону", () => {
-    const rows = compareMetrics(
-      facts({ precipitation: 5, windSpeed: 30 }),
-      facts({ precipitation: 60, windSpeed: 4 }),
-    );
-    expect(notableOf(rows, "rain")).toBe(true);
-    expect(notableOf(rows, "wind")).toBe(true);
-    expect(Object.keys(rows[0])).toEqual(["key", "notable"]);
-  });
-
-  it("расхождение дневной температуры считается в обе стороны одинаково", () => {
-    expect(
-      notableOf(
-        compareMetrics(facts({ tempMax: 18 }), facts({ tempMax: 27 })),
-        "day",
-      ),
-    ).toBe(true);
-    expect(
-      notableOf(
-        compareMetrics(facts({ tempMax: 27 }), facts({ tempMax: 18 })),
-        "day",
-      ),
-    ).toBe(true);
-  });
-
-  it("разница меньше порога заметности не отмечается", () => {
-    const rows = compareMetrics(
-      facts({ precipitation: 10, windSpeed: 11, tempMax: 20 }),
-      facts({ precipitation: 20, windSpeed: 14, tempMax: 21 }),
-    );
-    expect(rows.every((row) => row.notable === false)).toBe(true);
-  });
-
-  it("считает по тем же округлённым числам, что нарисованы в строке", () => {
-    expect(
-      notableOf(
-        compareMetrics(facts({ windSpeed: 9.6 }), facts({ windSpeed: 15.4 })),
-        "wind",
-      ),
-    ).toBe(true);
-  });
-
-  it("пропущенное значение отметки не даёт", () => {
-    const rows = compareMetrics(
-      facts({ precipitation: Number.NaN }),
-      facts({ precipitation: 80 }),
-    );
-    expect(notableOf(rows, "rain")).toBe(false);
   });
 });

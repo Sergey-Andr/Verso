@@ -1,5 +1,5 @@
 "use client";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import cx from "clsx";
 import { useTranslation } from "react-i18next";
 import { toLanguage } from "@/constants/i18n";
@@ -7,15 +7,20 @@ import BodyPortal from "@/app/(components)/BodyPortal";
 import CategoryIcon from "@/app/(components)/MyCities/CategoryIcon";
 import { StoredCity } from "@/app/(components)/MyCities/types";
 import { cityKey } from "@/app/(components)/MyCities/utils/sameCity";
+import ComparePanel, {
+  PanelWeather,
+} from "@/app/(components)/Compare/ComparePanel";
 import {
   compareImageUrl,
   useCompareImage,
 } from "@/app/(components)/Compare/useCompareImage";
 import {
-  COMPARE_VIEW_SCALE,
-  CompareFrame,
-  compareFrame,
-} from "@/app/(components)/Compare/frame";
+  pickActivity,
+  pickHero,
+  SideFacts,
+} from "@/app/(components)/Compare/utils/compareModel";
+import { fetchDetailedSummary } from "@/services/forecast";
+import { resolveIsNight } from "@/utils/dayNight";
 
 type CompareDialogProps = {
   open: boolean;
@@ -27,19 +32,13 @@ type CompareDialogProps = {
   variant?: "desktop" | "mobile";
 };
 
+type SideState = {
+  weather: (PanelWeather & { windSpeed: number }) | null;
+  failed: boolean;
+};
+
 const CLOSE_MS = 300;
-
-const PANEL_COMFORTABLE_REM = 100;
-const PANEL_VIEWPORT_LIMIT = "92vw";
-const PANEL_CHROME_REM = 17;
-const PANEL_PADDING_REM = 3;
-
-const panelWidth = ({ width, height }: CompareFrame): string =>
-  [
-    `${PANEL_COMFORTABLE_REM}rem`,
-    PANEL_VIEWPORT_LIMIT,
-    `(100svh - ${PANEL_CHROME_REM}rem) * ${(width / height).toFixed(3)} + ${PANEL_PADDING_REM}rem`,
-  ].join(", ");
+const EMPTY_SIDE: SideState = { weather: null, failed: false };
 
 const SKIN = {
   desktop: {
@@ -55,6 +54,16 @@ const SKIN = {
   },
 } as const;
 
+const facts = (side: SideState): SideFacts | null =>
+  side.weather
+    ? {
+        weatherCode: side.weather.weatherCode,
+        temperature: side.weather.temperature,
+        windSpeed: side.weather.windSpeed,
+        isNight: side.weather.isNight,
+      }
+    : null;
+
 const CompareDialog = ({
   open,
   here,
@@ -66,8 +75,13 @@ const CompareDialog = ({
 }: CompareDialogProps) => {
   const { t, i18n } = useTranslation();
   const skin = SKIN[variant];
+  const compact = variant === "mobile";
   const [mounted, setMounted] = useState(false);
   const [shown, setShown] = useState(false);
+  const [sides, setSides] = useState<{ left: SideState; right: SideState }>({
+    left: EMPTY_SIDE,
+    right: EMPTY_SIDE,
+  });
 
   useEffect(() => {
     if (open) {
@@ -103,13 +117,60 @@ const CompareDialog = ({
     return () => document.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
+  useEffect(() => {
+    if (!open || !here || !selected) return;
+
+    let cancelled = false;
+    setSides({ left: EMPTY_SIDE, right: EMPTY_SIDE });
+
+    const load = async (city: StoredCity, key: "left" | "right") => {
+      try {
+        const summary = await fetchDetailedSummary({
+          lat: city.lat,
+          lon: city.lon,
+          city: city.cityLabel,
+        });
+        if (cancelled) return;
+        setSides((prev) => ({
+          ...prev,
+          [key]: {
+            failed: false,
+            weather: {
+              temperature: summary.temperature,
+              weatherCode: summary.weatherCode,
+              windSpeed: Number(summary.windSpeed) || 0,
+              isNight: resolveIsNight({
+                lat: city.lat,
+                lon: city.lon,
+                timezone: summary.timezone,
+                utcOffsetSeconds: summary.utcOffsetSeconds,
+              }),
+            },
+          },
+        }));
+      } catch {
+        if (cancelled) return;
+        setSides((prev) => ({
+          ...prev,
+          [key]: { weather: null, failed: true },
+        }));
+      }
+    };
+
+    load(here, "left");
+    load(selected, "right");
+
+    return () => {
+      cancelled = true;
+    };
+  }, [open, here, selected]);
+
   const captionOf = (city: StoredCity): string =>
     city.role
       ? city.role.caption || t(`sidebar.role.category.${city.role.category}`)
       : (city.country ?? "");
 
-  const vertical = variant === "mobile";
-  const frame = compareFrame(vertical);
+  const vertical = compact;
   const points =
     here && selected
       ? {
@@ -120,12 +181,55 @@ const CompareDialog = ({
         }
       : null;
 
-  const url = points
-    ? compareImageUrl({ ...points, scale: vertical ? 1 : COMPARE_VIEW_SCALE })
-    : null;
   const exportUrl = points ? compareImageUrl(points) : null;
+  const image = useCompareImage(exportUrl, vertical);
 
-  const image = useCompareImage(url, exportUrl, vertical);
+  const verdict = useMemo(() => {
+    const left = facts(sides.left);
+    const right = facts(sides.right);
+    if (!left || !right || !here || !selected) return "";
+
+    const name = (side: "left" | "right") =>
+      side === "left" ? here.cityLabel : selected.cityLabel;
+    const hero = pickHero(left, right);
+
+    if (hero.kind === "storm") {
+      return t("compare.hero_storm", { name: name(hero.side) });
+    }
+
+    const winner =
+      hero.kind === "precipitation"
+        ? hero.dry
+        : hero.kind === "temperature"
+          ? hero.warm
+          : hero.kind === "daynight"
+            ? hero.day
+            : null;
+
+    const line =
+      hero.kind === "precipitation"
+        ? t("compare.hero_dry", { name: name(hero.dry) })
+        : hero.kind === "temperature"
+          ? t("compare.hero_warmer", {
+              degrees: hero.degrees,
+              name: name(hero.warm),
+            })
+          : hero.kind === "daynight"
+            ? t("compare.hero_night", {
+                night: name(hero.night),
+                day: name(hero.day),
+              })
+            : t("compare.hero_same");
+
+    const activity = pickActivity(left, right);
+    const suggestion = activity
+      ? activity.side === winner
+        ? t(`compare.hero_${activity.kind}_same`)
+        : t(`compare.hero_${activity.kind}`, { name: name(activity.side) })
+      : "";
+
+    return [line, suggestion].filter(Boolean).join(" ");
+  }, [sides, here, selected, t]);
 
   if (!mounted) return null;
 
@@ -145,9 +249,8 @@ const CompareDialog = ({
           role="dialog"
           aria-modal="true"
           aria-label={t("compare.title")}
-          style={{ width: `min(${panelWidth(frame)})` }}
           className={cx(
-            "relative my-auto overflow-hidden rounded-3xl border p-5 text-white [transition:opacity_var(--tr),scale_var(--tr),translate_var(--tr)] sm:p-6",
+            "relative my-auto w-full max-w-4xl overflow-hidden rounded-3xl border p-5 text-white [transition:opacity_var(--tr),scale_var(--tr),translate_var(--tr)] sm:p-6",
             skin.panel,
             shown
               ? "[translate:0_0] [scale:1] opacity-100"
@@ -169,49 +272,51 @@ const CompareDialog = ({
             </button>
           </div>
 
-          {!url ? (
+          {!points || !here || !selected ? (
             <p className="py-8 text-center text-sm text-white/55">
               {t("compare.empty")}
             </p>
           ) : (
             <>
               <div
+                aria-label={t("compare.aria_scene")}
                 className={cx(
-                  "relative w-full overflow-hidden rounded-2xl border",
+                  "grid gap-3",
+                  compact ? "grid-cols-1" : "grid-cols-2",
+                )}
+              >
+                <ComparePanel
+                  city={here}
+                  caption={t("compare.me")}
+                  weather={sides.left.weather}
+                  failed={sides.left.failed}
+                  mirrored={false}
+                  compact={compact}
+                />
+                <ComparePanel
+                  city={selected}
+                  caption={captionOf(selected)}
+                  weather={sides.right.weather}
+                  failed={sides.right.failed}
+                  mirrored={!compact}
+                  compact={compact}
+                />
+              </div>
+
+              <div
+                className={cx(
+                  "mt-3 flex min-h-14 items-center justify-center rounded-2xl border px-4 py-3 text-center",
                   skin.surface,
                 )}
-                style={{ aspectRatio: `${frame.width} / ${frame.height}` }}
               >
-                {!image.ready && !image.failed && (
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="loader" aria-label={t("a11y.loading")} />
-                  </div>
-                )}
-
-                {image.failed ? (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-4 text-center">
-                    <p className="text-sm text-white/60">
-                      {t("compare.failed")}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={image.retry}
-                      className="text-soft-purple cursor-pointer text-sm font-semibold hover:text-white"
-                    >
-                      {t("compare.retry")}
-                    </button>
-                  </div>
+                {verdict ? (
+                  <p className="text-sm font-medium text-white/85 sm:text-base">
+                    {verdict}
+                  </p>
                 ) : (
-                  <img
-                    key={url}
-                    src={url}
-                    alt={t("compare.aria_scene")}
-                    onLoad={image.onLoad}
-                    onError={image.onError}
-                    className={cx(
-                      "h-full w-full object-cover [transition:var(--tr)]",
-                      image.ready ? "opacity-100" : "opacity-0",
-                    )}
+                  <span
+                    aria-hidden
+                    className="h-3 w-2/3 max-w-80 animate-pulse rounded-full bg-white/12"
                   />
                 )}
               </div>
@@ -219,11 +324,11 @@ const CompareDialog = ({
               <button
                 type="button"
                 onClick={image.takeAway}
-                disabled={!image.ready || image.state === "busy"}
+                disabled={image.state === "busy"}
                 className={cx(
                   "mt-4 w-full cursor-pointer rounded-2xl border px-4 py-3 text-sm font-semibold [transition:var(--tr)]",
                   skin.chip,
-                  !image.ready || image.state === "busy"
+                  image.state === "busy"
                     ? "cursor-default opacity-50"
                     : "hover:border-white/50 hover:text-white",
                 )}

@@ -6,14 +6,12 @@ import { fetchDetailedSummary } from "@/services/forecast";
 import { resolveIsNight } from "@/utils/dayNight";
 import { getDetailedIconName } from "@/utils/getWeatherIcon";
 import {
-  compareMetrics,
   pickActivity,
   pickHero,
   temperatureDelta,
-  MetricFacts,
   SideFacts,
 } from "@/app/(components)/Compare/utils/compareModel";
-import CompareScene, { SceneRow, SceneSide } from "@/app/api/compare/scene";
+import CompareScene, { SceneSide } from "@/app/api/compare/scene";
 import { compareFrame } from "@/app/(components)/Compare/frame";
 import uk from "@/locales/uk/translation.json";
 import ru from "@/locales/ru/translation.json";
@@ -124,37 +122,6 @@ const buildHero = (
   return [verdict, suggestion].filter(Boolean).join(" ");
 };
 
-const metricRows = (
-  dictionary: any,
-  left: MetricFacts,
-  right: MetricFacts,
-): SceneRow[] => {
-  const kmh = translate(dictionary, "measures.km");
-
-  const text = (facts: MetricFacts, key: string): string => {
-    if (key === "rain") {
-      return Number.isFinite(facts.precipitation)
-        ? `${Math.round(facts.precipitation)}%`
-        : "—";
-    }
-    if (key === "wind") {
-      return Number.isFinite(facts.windSpeed)
-        ? `${Math.round(facts.windSpeed)} ${kmh}`
-        : "—";
-    }
-    return Number.isFinite(facts.tempMax) && Number.isFinite(facts.tempMin)
-      ? `${Math.round(facts.tempMax)}° / ${Math.round(facts.tempMin)}°`
-      : "—";
-  };
-
-  return compareMetrics(left, right).map((metric) => ({
-    label: translate(dictionary, `compare.metric_${metric.key}`),
-    left: text(left, metric.key),
-    right: text(right, metric.key),
-    notable: metric.notable,
-  }));
-};
-
 export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
 
@@ -255,13 +222,6 @@ export async function GET(request: Request) {
     isNight: side.isNight,
   }));
 
-  const metrics: MetricFacts[] = summaries.map((summary) => ({
-    precipitation: Number(summary.precipitation),
-    windSpeed: Number(summary.windSpeed),
-    tempMax: Number(summary.tempMax),
-    tempMin: Number(summary.tempMin),
-  }));
-
   const hero = buildHero(dictionary, facts[0], facts[1], {
     left: sides[0].city,
     right: sides[1].city,
@@ -272,7 +232,6 @@ export async function GET(request: Request) {
       <CompareScene
         left={sides[0]}
         right={sides[1]}
-        rows={metricRows(dictionary, metrics[0], metrics[1])}
         hero={hero}
         date={dayjs().locale(language).format("D MMMM YYYY")}
         logo={logoAsset}
