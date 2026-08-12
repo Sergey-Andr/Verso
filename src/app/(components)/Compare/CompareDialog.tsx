@@ -11,7 +11,11 @@ import {
   compareImageUrl,
   useCompareImage,
 } from "@/app/(components)/Compare/useCompareImage";
-import { CompareFrame, compareFrame } from "@/app/(components)/Compare/frame";
+import {
+  COMPARE_VIEW_SCALE,
+  CompareFrame,
+  compareFrame,
+} from "@/app/(components)/Compare/frame";
 
 type CompareDialogProps = {
   open: boolean;
@@ -25,14 +29,14 @@ type CompareDialogProps = {
 
 const CLOSE_MS = 300;
 
-const ROOT_FONT_SIZE = 16;
+const PANEL_COMFORTABLE_REM = 100;
 const PANEL_VIEWPORT_LIMIT = "92vw";
-const PANEL_CHROME_REM = 20;
+const PANEL_CHROME_REM = 17;
 const PANEL_PADDING_REM = 3;
 
 const panelWidth = ({ width, height }: CompareFrame): string =>
   [
-    `${(width + PANEL_PADDING_REM * ROOT_FONT_SIZE) / ROOT_FONT_SIZE}rem`,
+    `${PANEL_COMFORTABLE_REM}rem`,
     PANEL_VIEWPORT_LIMIT,
     `(100svh - ${PANEL_CHROME_REM}rem) * ${(width / height).toFixed(3)} + ${PANEL_PADDING_REM}rem`,
   ].join(", ");
@@ -106,17 +110,22 @@ const CompareDialog = ({
 
   const vertical = variant === "mobile";
   const frame = compareFrame(vertical);
-  const url =
+  const points =
     here && selected
-      ? compareImageUrl({
+      ? {
           left: { city: here, caption: "" },
           right: { city: selected, caption: captionOf(selected) },
           language: toLanguage(i18n.language),
           vertical,
-        })
+        }
       : null;
 
-  const image = useCompareImage(url);
+  const url = points
+    ? compareImageUrl({ ...points, scale: vertical ? 1 : COMPARE_VIEW_SCALE })
+    : null;
+  const exportUrl = points ? compareImageUrl(points) : null;
+
+  const image = useCompareImage(url, exportUrl);
 
   if (!mounted) return null;
 

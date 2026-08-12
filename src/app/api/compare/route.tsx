@@ -143,7 +143,8 @@ export async function GET(request: Request) {
     : "uk";
   const dictionary = DICTIONARIES[language];
   const vertical = params.get("v") === "1";
-  const size = compareFrame(vertical);
+  const scale = params.get("s") === "2" ? 2 : 1;
+  const size = compareFrame(vertical, scale);
 
   let summaries;
   try {
@@ -235,6 +236,7 @@ export async function GET(request: Request) {
         date={dayjs().locale(language).format("D MMMM YYYY")}
         logo={logoAsset}
         vertical={vertical}
+        scale={scale}
         delta={temperatureDelta(facts[0], facts[1])}
       />
     ),

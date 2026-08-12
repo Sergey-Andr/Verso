@@ -23,20 +23,26 @@ export const compareImageUrl = ({
   right,
   language,
   vertical,
+  scale = 1,
 }: {
   left: ComparePoint;
   right: ComparePoint;
   language: string;
   vertical: boolean;
+  scale?: number;
 }): string =>
   `/api/compare?${[
     `lang=${language}`,
     `v=${vertical ? 1 : 0}`,
+    `s=${scale}`,
     ...point(1, left),
     ...point(2, right),
   ].join("&")}`;
 
-export const useCompareImage = (url: string | null) => {
+export const useCompareImage = (
+  url: string | null,
+  exportUrl: string | null,
+) => {
   const [state, setState] = useState<ShareState>("idle");
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
@@ -48,11 +54,11 @@ export const useCompareImage = (url: string | null) => {
   }, [url]);
 
   const takeAway = useCallback(async () => {
-    if (!url) return;
+    if (!exportUrl) return;
     setState("busy");
 
     try {
-      const response = await fetch(url);
+      const response = await fetch(exportUrl);
       if (!response.ok) throw new Error(String(response.status));
       const blob = await response.blob();
       const file = new File([blob], FILE_NAME, { type: "image/png" });
@@ -84,7 +90,7 @@ export const useCompareImage = (url: string | null) => {
       }
       setState("failed");
     }
-  }, [url]);
+  }, [exportUrl]);
 
   return {
     state,
