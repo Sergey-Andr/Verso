@@ -39,9 +39,24 @@ export const compareImageUrl = ({
     ...point(2, right),
   ].join("&")}`;
 
+const loadImage = async (source: string): Promise<Blob> => {
+  const response = await fetch(source);
+  if (!response.ok) throw new Error(String(response.status));
+  return response.blob();
+};
+
+const save = (blob: Blob) => {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = FILE_NAME;
+  link.click();
+  URL.revokeObjectURL(link.href);
+};
+
 export const useCompareImage = (
   url: string | null,
   exportUrl: string | null,
+  prefersShare: boolean,
 ) => {
   const [state, setState] = useState<ShareState>("idle");
   const [failed, setFailed] = useState(false);
@@ -53,44 +68,54 @@ export const useCompareImage = (
     setState("idle");
   }, [url]);
 
-  const takeAway = useCallback(async () => {
+  const takeAway = useCallback(() => {
     if (!exportUrl) return;
     setState("busy");
 
-    try {
-      const response = await fetch(exportUrl);
-      if (!response.ok) throw new Error(String(response.status));
-      const blob = await response.blob();
-      const file = new File([blob], FILE_NAME, { type: "image/png" });
-
-      if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file] });
-        setState("shared");
+    const rescue = (blob?: Blob) => {
+      if (!blob) {
+        setState("failed");
         return;
       }
-
-      if (navigator.clipboard && typeof ClipboardItem !== "undefined") {
-        await navigator.clipboard.write([
-          new ClipboardItem({ "image/png": blob }),
-        ]);
-        setState("copied");
-        return;
-      }
-
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = FILE_NAME;
-      link.click();
-      URL.revokeObjectURL(link.href);
+      save(blob);
       setState("shared");
-    } catch (error) {
-      if ((error as Error)?.name === "AbortError") {
-        setState("idle");
-        return;
-      }
-      setState("failed");
+    };
+
+    if (prefersShare) {
+      loadImage(exportUrl)
+        .then(async (blob) => {
+          const file = new File([blob], FILE_NAME, { type: "image/png" });
+          if (!navigator.canShare?.({ files: [file] })) {
+            rescue(blob);
+            return;
+          }
+          try {
+            await navigator.share({ files: [file] });
+            setState("shared");
+          } catch (error) {
+            if ((error as Error)?.name === "AbortError") setState("idle");
+            else rescue(blob);
+          }
+        })
+        .catch(() => setState("failed"));
+      return;
     }
-  }, [exportUrl]);
+
+    if (typeof ClipboardItem === "undefined" || !navigator.clipboard?.write) {
+      loadImage(exportUrl)
+        .then(rescue)
+        .catch(() => setState("failed"));
+      return;
+    }
+
+    const pending = loadImage(exportUrl);
+    navigator.clipboard
+      .write([new ClipboardItem({ "image/png": pending })])
+      .then(() => setState("copied"))
+      .catch(() => {
+        pending.then(rescue).catch(() => setState("failed"));
+      });
+  }, [exportUrl, prefersShare]);
 
   return {
     state,

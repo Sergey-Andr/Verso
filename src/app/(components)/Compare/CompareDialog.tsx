@@ -125,7 +125,7 @@ const CompareDialog = ({
     : null;
   const exportUrl = points ? compareImageUrl(points) : null;
 
-  const image = useCompareImage(url, exportUrl);
+  const image = useCompareImage(url, exportUrl, vertical);
 
   if (!mounted) return null;
 
@@ -232,7 +232,9 @@ const CompareDialog = ({
                   ? t("compare.copied")
                   : image.state === "failed"
                     ? t("compare.failed")
-                    : t("compare.copy")}
+                    : vertical
+                      ? t("compare.share")
+                      : t("compare.copy")}
               </button>
             </>
           )}
