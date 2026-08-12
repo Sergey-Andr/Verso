@@ -12,14 +12,13 @@ import {
   SideFacts,
 } from "@/app/(components)/Compare/utils/compareModel";
 import CompareScene, { SceneSide } from "@/app/api/compare/scene";
+import { compareFrame } from "@/app/(components)/Compare/frame";
 import uk from "@/locales/uk/translation.json";
 import ru from "@/locales/ru/translation.json";
 import en from "@/locales/en/translation.json";
 
 export const runtime = "nodejs";
 
-const HORIZONTAL = { width: 1200, height: 630 };
-const VERTICAL = { width: 1080, height: 1350 };
 const CAPTION_MAX_LENGTH = 14;
 const CITY_MAX_LENGTH = 40;
 const CACHE_SECONDS = 900;
@@ -144,7 +143,7 @@ export async function GET(request: Request) {
     : "uk";
   const dictionary = DICTIONARIES[language];
   const vertical = params.get("v") === "1";
-  const size = vertical ? VERTICAL : HORIZONTAL;
+  const size = compareFrame(vertical);
 
   let summaries;
   try {

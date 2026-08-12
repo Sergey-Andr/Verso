@@ -11,6 +11,7 @@ import {
   compareImageUrl,
   useCompareImage,
 } from "@/app/(components)/Compare/useCompareImage";
+import { CompareFrame, compareFrame } from "@/app/(components)/Compare/frame";
 
 type CompareDialogProps = {
   open: boolean;
@@ -23,6 +24,18 @@ type CompareDialogProps = {
 };
 
 const CLOSE_MS = 300;
+
+const ROOT_FONT_SIZE = 16;
+const PANEL_VIEWPORT_LIMIT = "92vw";
+const PANEL_CHROME_REM = 20;
+const PANEL_PADDING_REM = 3;
+
+const panelWidth = ({ width, height }: CompareFrame): string =>
+  [
+    `${(width + PANEL_PADDING_REM * ROOT_FONT_SIZE) / ROOT_FONT_SIZE}rem`,
+    PANEL_VIEWPORT_LIMIT,
+    `(100svh - ${PANEL_CHROME_REM}rem) * ${(width / height).toFixed(3)} + ${PANEL_PADDING_REM}rem`,
+  ].join(", ");
 
 const SKIN = {
   desktop: {
@@ -92,6 +105,7 @@ const CompareDialog = ({
       : (city.country ?? "");
 
   const vertical = variant === "mobile";
+  const frame = compareFrame(vertical);
   const url =
     here && selected
       ? compareImageUrl({
@@ -122,8 +136,9 @@ const CompareDialog = ({
           role="dialog"
           aria-modal="true"
           aria-label={t("compare.title")}
+          style={{ width: `min(${panelWidth(frame)})` }}
           className={cx(
-            "relative my-auto w-[min(760px,100%)] overflow-hidden rounded-3xl border p-5 text-white [transition:opacity_var(--tr),scale_var(--tr),translate_var(--tr)] sm:p-6",
+            "relative my-auto overflow-hidden rounded-3xl border p-5 text-white [transition:opacity_var(--tr),scale_var(--tr),translate_var(--tr)] sm:p-6",
             skin.panel,
             shown
               ? "[translate:0_0] [scale:1] opacity-100"
@@ -156,7 +171,7 @@ const CompareDialog = ({
                   "relative w-full overflow-hidden rounded-2xl border",
                   skin.surface,
                 )}
-                style={{ aspectRatio: vertical ? "1080 / 1350" : "1200 / 630" }}
+                style={{ aspectRatio: `${frame.width} / ${frame.height}` }}
               >
                 {!image.ready && !image.failed && (
                   <div className="absolute inset-0 flex items-center justify-center">

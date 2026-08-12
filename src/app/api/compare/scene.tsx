@@ -1,5 +1,6 @@
 import React from "react";
 import { Side } from "@/app/(components)/Compare/utils/compareModel";
+import { compareFrame } from "@/app/(components)/Compare/frame";
 
 export type SceneSide = {
   city: string;
@@ -31,77 +32,106 @@ const SNOW = new Set([71, 73, 75, 77, 85, 86]);
 const CLEAR = new Set([0, 1]);
 const STORM = new Set([95, 96, 99]);
 
+const HOUSE_RATIO = 600 / 327;
+
 export const isAlarming = (left: SceneSide, right: SceneSide): boolean =>
   STORM.has(left.weatherCode) || STORM.has(right.weatherCode);
 
 const sky = ({ isNight, weatherCode }: SceneSide): string => {
-  if (isNight) return "linear-gradient(180deg, #1d1550 0%, #362a75 100%)";
+  if (isNight)
+    return "linear-gradient(180deg, #0d0928 0%, #241a56 48%, #3a2a7a 72%)";
   if (RAIN.has(weatherCode))
-    return "linear-gradient(180deg, #3b4160 0%, #5b5f7d 100%)";
+    return "linear-gradient(180deg, #161b3a 0%, #333c63 48%, #4a5583 72%)";
   if (SNOW.has(weatherCode))
-    return "linear-gradient(180deg, #4a5570 0%, #7d87a3 100%)";
+    return "linear-gradient(180deg, #1e2650 0%, #4a5686 48%, #6d7aa1 72%)";
   if (CLEAR.has(weatherCode))
-    return "linear-gradient(180deg, #3c62b8 0%, #7ba7e8 100%)";
-  return "linear-gradient(180deg, #46538c 0%, #7f8bbd 100%)";
+    return "linear-gradient(180deg, #16265e 0%, #4a6fc0 48%, #6f93dd 72%)";
+  return "linear-gradient(180deg, #1a2148 0%, #3d477a 48%, #545f94 72%)";
 };
 
-// Кегли заданы долей высоты кадра: картинку смотрят примерно в треть размера
-// и в диалоге, и в чужой переписке, поэтому мельче 4% высоты текст нечитаем.
 const TOKENS = {
   horizontal: {
-    pad: 24,
-    gap: 24,
-    halfPad: 32,
-    city: 44,
-    caption: 30,
-    temperature: 120,
-    sun: 76,
-    state: 34,
-    time: 30,
-    hero: 40,
-    heroGap: 24,
-    delta: 48,
-    deltaBox: 118,
-    footer: 26,
-    footerGap: 20,
-    logo: 40,
-    house: 0.62,
-    icon: 118,
+    bar: 165,
+    barPadX: 40,
+    barPadY: 18,
+    halfPadX: 32,
+    halfPadTop: 26,
+    seam: 2,
+    city: 38,
+    caption: 26,
+    temperature: 92,
+    icon: 84,
+    sun: 56,
+    state: 28,
+    stateLines: 2,
+    time: 26,
+    lineGap: 6,
+    rowGap: 20,
+    stackGap: 6,
+    houseGap: 10,
+    houseMax: 0.94,
+    hero: 34,
+    heroSmall: 28,
+    heroLong: 108,
+    metaGap: 12,
+    meta: 22,
+    logo: 32,
+    delta: 46,
+    deltaBox: 112,
+    deltaInset: 40,
   },
   vertical: {
-    pad: 28,
-    gap: 24,
-    halfPad: 32,
-    city: 48,
-    caption: 32,
-    temperature: 132,
-    sun: 82,
-    state: 38,
-    time: 32,
-    hero: 44,
-    heroGap: 24,
+    bar: 194,
+    barPadX: 48,
+    barPadY: 22,
+    halfPadX: 40,
+    halfPadTop: 30,
+    seam: 2,
+    city: 44,
+    caption: 30,
+    temperature: 110,
+    icon: 96,
+    sun: 64,
+    state: 34,
+    stateLines: 1,
+    time: 30,
+    lineGap: 8,
+    rowGap: 24,
+    stackGap: 8,
+    houseGap: 12,
+    houseMax: 0.72,
+    hero: 40,
+    heroSmall: 32,
+    heroLong: 108,
+    metaGap: 14,
+    meta: 26,
+    logo: 36,
     delta: 52,
     deltaBox: 132,
-    footer: 28,
-    footerGap: 20,
-    logo: 44,
-    house: 0.72,
-    icon: 128,
+    deltaInset: 48,
   },
 };
 
 type Tokens = (typeof TOKENS)["horizontal"];
 
+type HouseBox = { width: number; height: number; left: number };
+
 const Half = ({
   side,
   t,
   alarm,
-  houseWidth,
+  house,
+  mirrored,
+  seam,
+  vertical,
 }: {
   side: SceneSide;
   t: Tokens;
   alarm: boolean;
-  houseWidth: number;
+  house: HouseBox;
+  mirrored: boolean;
+  seam: boolean;
+  vertical: boolean;
 }) => (
   <div
     style={{
@@ -109,23 +139,27 @@ const Half = ({
       flexDirection: "column",
       flex: 1,
       minWidth: 0,
-      borderRadius: 32,
-      backgroundImage: sky(side),
-      border: "1px solid rgba(255,255,255,0.14)",
-      padding: t.halfPad,
       position: "relative",
       overflow: "hidden",
+      backgroundImage: sky(side),
+      padding: `${t.halfPadTop}px ${t.halfPadX}px 0`,
+      alignItems: mirrored ? "flex-end" : "flex-start",
+      ...(seam
+        ? vertical
+          ? { borderBottom: `${t.seam}px solid rgba(255,255,255,0.12)` }
+          : { borderRight: `${t.seam}px solid rgba(255,255,255,0.12)` }
+        : {}),
     }}
   >
     <img
       alt=""
       src={side.house}
-      width={houseWidth}
-      height={Math.round((houseWidth * 327) / 600)}
+      width={house.width}
+      height={house.height}
       style={{
         position: "absolute",
-        right: -18,
         bottom: 0,
+        left: house.left,
         opacity: alarm ? 0.4 : 1,
       }}
     />
@@ -136,17 +170,7 @@ const Half = ({
         position: "absolute",
         inset: 0,
         backgroundImage:
-          "linear-gradient(180deg, rgba(9,6,30,0.72) 0%, rgba(9,6,30,0.38) 46%, rgba(9,6,30,0.04) 78%)",
-      }}
-    />
-
-    <div
-      style={{
-        display: "flex",
-        position: "absolute",
-        inset: 0,
-        backgroundImage:
-          "linear-gradient(90deg, rgba(9,6,30,0.62) 0%, rgba(9,6,30,0.28) 42%, rgba(9,6,30,0) 72%)",
+          "linear-gradient(180deg, rgba(8,5,26,0.5) 0%, rgba(8,5,26,0.14) 40%, rgba(8,5,26,0) 66%)",
       }}
     />
 
@@ -154,87 +178,114 @@ const Half = ({
       style={{
         display: "flex",
         position: "relative",
-        alignItems: "baseline",
-        gap: 12,
+        width: "100%",
+        flexDirection: "column",
+        gap: t.lineGap,
+        alignItems: mirrored ? "flex-end" : "flex-start",
       }}
     >
-      <div
-        style={{
-          fontSize: t.city,
-          fontWeight: 700,
-          color: "#ffffff",
-          overflow: "hidden",
-          textOverflow: "ellipsis",
-          whiteSpace: "nowrap",
-        }}
-      >
-        {side.city}
-      </div>
-      {side.caption && (
-        <div style={{ fontSize: t.caption, color: "rgba(255,255,255,0.78)" }}>
-          {`· ${side.caption}`}
-        </div>
-      )}
-    </div>
-
-    <div
-      style={{
-        display: "flex",
-        position: "relative",
-        alignItems: "center",
-        gap: 16,
-        marginTop: 8,
-      }}
-    >
-      <div
-        style={{
-          fontSize: t.temperature,
-          fontWeight: 700,
-          color: "#ffffff",
-          lineHeight: 1,
-        }}
-      >
-        {`${Math.floor(side.temperature)}°`}
-      </div>
       <div
         style={{
           display: "flex",
-          position: "relative",
-          width: t.icon,
-          height: t.icon,
+          maxWidth: "100%",
+          alignItems: "baseline",
+          gap: 10,
         }}
       >
-        {side.iconSun && (
+        <div
+          style={{
+            fontSize: t.city,
+            fontWeight: 700,
+            color: "#ffffff",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
+          }}
+        >
+          {side.city}
+        </div>
+        {side.caption && (
+          <div
+            style={{
+              fontSize: t.caption,
+              color: "rgba(255,255,255,0.78)",
+              whiteSpace: "nowrap",
+            }}
+          >
+            {`· ${side.caption}`}
+          </div>
+        )}
+      </div>
+
+      <div
+        style={{
+          display: "flex",
+          width: "100%",
+          flexDirection: mirrored ? "row-reverse" : "row",
+          alignItems: "center",
+          gap: t.rowGap,
+        }}
+      >
+        <div
+          style={{
+            fontSize: t.temperature,
+            fontWeight: 700,
+            color: "#ffffff",
+            lineHeight: 1,
+          }}
+        >
+          {`${Math.floor(side.temperature)}°`}
+        </div>
+
+        <div
+          style={{
+            display: "flex",
+            position: "relative",
+            width: t.icon,
+            height: t.icon,
+          }}
+        >
+          {side.iconSun && (
+            <img
+              alt=""
+              src={side.iconSun}
+              width={t.sun}
+              height={t.sun}
+              style={{ position: "absolute", top: -8, right: -14 }}
+            />
+          )}
           <img
             alt=""
-            src={side.iconSun}
-            width={t.sun}
-            height={t.sun}
-            style={{ position: "absolute", top: -8, right: -14 }}
+            src={side.icon}
+            width={t.icon}
+            height={t.icon}
+            style={{ position: "absolute", top: 0, left: 0 }}
           />
-        )}
-        <img
-          alt=""
-          src={side.icon}
-          width={t.icon}
-          height={t.icon}
-          style={{ position: "absolute", top: 0, left: 0 }}
-        />
-      </div>
-    </div>
+        </div>
 
-    <div
-      style={{
-        display: "flex",
-        position: "relative",
-        alignItems: "baseline",
-        gap: 16,
-        marginTop: 8,
-      }}
-    >
-      <div style={{ fontSize: t.state, color: "#ffffff" }}>{side.state}</div>
-      <div style={{ fontSize: t.time, color: "rgba(255,255,255,0.66)" }}>
-        {side.time}
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            flex: 1,
+            minWidth: 0,
+            gap: t.stackGap,
+            alignItems: mirrored ? "flex-end" : "flex-start",
+          }}
+        >
+          <div
+            style={{
+              fontSize: t.state,
+              color: "#ffffff",
+              textAlign: mirrored ? "right" : "left",
+            }}
+          >
+            {side.state}
+          </div>
+          <div style={{ fontSize: t.time, color: "rgba(255,255,255,0.66)" }}>
+            {side.time}
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -250,12 +301,35 @@ const CompareScene = ({
   delta,
 }: SceneProps) => {
   const t = vertical ? TOKENS.vertical : TOKENS.horizontal;
+  const frame = compareFrame(vertical);
   const alarm = isAlarming(left, right);
-  const frameWidth = vertical ? 1080 : 1200;
-  const halfWidth = vertical
-    ? frameWidth - t.pad * 2
-    : (frameWidth - t.pad * 2 - t.gap) / 2;
-  const houseWidth = Math.round(halfWidth * t.house);
+
+  const halfWidth = vertical ? frame.width : frame.width / 2;
+  const halfHeight = vertical
+    ? (frame.height - t.bar) / 2
+    : frame.height - t.bar;
+
+  const stack =
+    Math.round(t.state * 1.25) * t.stateLines +
+    t.stackGap +
+    Math.round(t.time * 1.25);
+  const textHeight =
+    Math.round(t.city * 1.2) +
+    t.lineGap +
+    Math.max(t.temperature, t.icon, stack);
+
+  const houseWidth = Math.min(
+    Math.round(
+      (halfHeight - t.halfPadTop - textHeight - t.houseGap) * HOUSE_RATIO,
+    ),
+    Math.round(halfWidth * t.houseMax),
+  );
+
+  const house: HouseBox = {
+    width: houseWidth,
+    height: Math.round(houseWidth / HOUSE_RATIO),
+    left: Math.round((halfWidth - houseWidth) / 2),
+  };
 
   return (
     <div
@@ -264,9 +338,7 @@ const CompareScene = ({
         height: "100%",
         display: "flex",
         flexDirection: "column",
-        padding: t.pad,
-        backgroundImage:
-          "linear-gradient(145deg, #191338 0%, #241a4d 55%, #120e2a 100%)",
+        backgroundColor: "#100c26",
         fontFamily: "Inter",
       }}
     >
@@ -275,12 +347,28 @@ const CompareScene = ({
           display: "flex",
           flexDirection: vertical ? "column" : "row",
           flex: 1,
-          gap: t.gap,
           position: "relative",
+          overflow: "hidden",
         }}
       >
-        <Half side={left} t={t} alarm={alarm} houseWidth={houseWidth} />
-        <Half side={right} t={t} alarm={alarm} houseWidth={houseWidth} />
+        <Half
+          side={left}
+          t={t}
+          alarm={alarm}
+          house={house}
+          mirrored={false}
+          seam
+          vertical={vertical}
+        />
+        <Half
+          side={right}
+          t={t}
+          alarm={alarm}
+          house={house}
+          mirrored={!vertical}
+          seam={false}
+          vertical={vertical}
+        />
 
         {delta.warm && (
           <div
@@ -289,15 +377,15 @@ const CompareScene = ({
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              left: "50%",
+              top: "50%",
               ...(vertical
-                ? { top: "50%", transform: "translate(-50%, -50%)" }
-                : { bottom: -20, transform: "translateX(-50%)" }),
+                ? { right: t.deltaInset, transform: "translateY(-100%)" }
+                : { left: "50%", transform: "translate(-50%, -50%)" }),
               width: t.deltaBox,
               height: t.deltaBox,
               borderRadius: t.deltaBox / 2,
-              backgroundColor: "#120e2b",
-              border: "4px solid rgba(255,255,255,0.18)",
+              backgroundColor: "#150f38",
+              border: "4px solid rgba(255,255,255,0.2)",
               fontSize: t.delta,
               fontWeight: 700,
               color: delta.warm === "right" ? "#f7b56b" : "#7cc5f5",
@@ -311,51 +399,60 @@ const CompareScene = ({
       <div
         style={{
           display: "flex",
-          justifyContent: "center",
-          marginTop: t.heroGap,
-          fontSize: t.hero,
-          color: alarm ? "#f7b56b" : "#ffffff",
-          fontWeight: alarm ? 700 : 500,
-          textAlign: "center",
-          lineHeight: 1.25,
-        }}
-      >
-        {hero}
-      </div>
-
-      <div
-        style={{
-          display: "flex",
+          flexDirection: "column",
           alignItems: "center",
-          justifyContent: "space-between",
-          marginTop: t.footerGap,
+          padding: `${t.barPadY}px ${t.barPadX}px`,
+          backgroundImage: "linear-gradient(180deg, #191341 0%, #100c26 100%)",
         }}
       >
         <div
           style={{
             display: "flex",
-            fontSize: t.footer,
-            color: "rgba(255,255,255,0.5)",
+            fontSize: hero.length > t.heroLong ? t.heroSmall : t.hero,
+            color: alarm ? "#f7b56b" : "#ffffff",
+            fontWeight: alarm ? 700 : 500,
+            textAlign: "center",
+            lineHeight: 1.25,
           }}
         >
-          {date}
+          {hero}
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <img
-            alt=""
-            src={logo}
-            width={t.logo}
-            height={t.logo}
-            style={{ borderRadius: t.logo / 2 }}
-          />
+
+        <div
+          style={{
+            display: "flex",
+            width: "100%",
+            alignItems: "center",
+            justifyContent: "space-between",
+            marginTop: t.metaGap,
+          }}
+        >
           <div
             style={{
-              fontSize: t.footer + 4,
-              fontWeight: 700,
-              color: "rgba(255,255,255,0.85)",
+              display: "flex",
+              fontSize: t.meta,
+              color: "rgba(255,255,255,0.5)",
             }}
           >
-            Verso
+            {date}
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <img
+              alt=""
+              src={logo}
+              width={t.logo}
+              height={t.logo}
+              style={{ borderRadius: t.logo / 2 }}
+            />
+            <div
+              style={{
+                fontSize: t.meta + 4,
+                fontWeight: 700,
+                color: "rgba(255,255,255,0.85)",
+              }}
+            >
+              Verso
+            </div>
           </div>
         </div>
       </div>
