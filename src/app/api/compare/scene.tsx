@@ -15,9 +15,17 @@ export type SceneSide = {
   weatherCode: number;
 };
 
+export type SceneRow = {
+  label: string;
+  left: string;
+  right: string;
+  notable: boolean;
+};
+
 export type SceneProps = {
   left: SceneSide;
   right: SceneSide;
+  rows: SceneRow[];
   hero: string;
   date: string;
   logo: string;
@@ -36,6 +44,8 @@ const STORM = new Set([95, 96, 99]);
 const HOUSE_RATIO = 780 / 726;
 const BRAND_STRIP =
   "linear-gradient(90deg, #4b6bd6 0%, #a35ce8 45%, #e05fb8 100%)";
+const WARM = "#f7b56b";
+const COOL = "#7cc5f5";
 
 export const isAlarming = (left: SceneSide, right: SceneSide): boolean =>
   STORM.has(left.weatherCode) || STORM.has(right.weatherCode);
@@ -71,63 +81,76 @@ const speck = (seed: number, count: number): Array<[number, number]> => {
 const RAIN_MARKS = speck(7, 26);
 const SNOW_MARKS = speck(23, 24);
 const STAR_MARKS = speck(91, 30);
+const FOREGROUND_MARKS = speck(53, 14);
 
 const TOKENS = {
   horizontal: {
-    band: 190,
-    pad: 48,
-    name: 34,
+    skyGap: 26,
+    padTop: 34,
+    padSide: 44,
+    axis: 208,
+    axisPad: 26,
+    name: 33,
     track: 3,
-    caption: 26,
-    temperature: 128,
-    state: 28,
-    stackMax: 224,
-    time: 26,
-    nameGap: 18,
-    rowGap: 22,
-    stackGap: 6,
-    houseGap: 8,
-    houseOverlap: 34,
-    pillWidth: 122,
+    caption: 22,
+    captionGap: 10,
+    temperature: 114,
+    headGap: 10,
+    stateGap: 14,
+    state: 30,
+    icon: 40,
+    sun: 26,
+    time: 24,
+    rowsGap: 26,
+    rowHeight: 48,
+    rowLabel: 20,
+    rowValue: 31,
+    pillWidth: 132,
     pillHeight: 58,
-    delta: 38,
-    phrase: 36,
-    phraseGap: 46,
-    phraseLong: 96,
+    delta: 36,
+    houseOverlap: 10,
+    houseGutter: 64,
+    phrase: 37,
+    phraseLong: 78,
     phraseSmall: 30,
-    meta: 24,
-    logo: 32,
+    meta: 23,
+    logo: 30,
     accent: 6,
-    icon: 44,
-    sun: 30,
+    seam: 150,
   },
   vertical: {
-    band: 220,
-    pad: 56,
-    name: 40,
+    skyGap: 34,
+    padTop: 150,
+    padSide: 48,
+    axis: 232,
+    axisPad: 28,
+    name: 44,
     track: 4,
-    caption: 30,
-    temperature: 150,
-    state: 36,
-    stackMax: 360,
-    time: 30,
-    nameGap: 20,
-    rowGap: 24,
-    stackGap: 8,
-    houseGap: 12,
-    houseOverlap: 28,
-    pillWidth: 148,
-    pillHeight: 70,
-    delta: 46,
-    phrase: 42,
-    phraseGap: 44,
-    phraseLong: 88,
-    phraseSmall: 34,
-    meta: 28,
-    logo: 36,
-    accent: 7,
-    icon: 50,
+    caption: 28,
+    captionGap: 12,
+    temperature: 164,
+    headGap: 12,
+    stateGap: 18,
+    state: 26,
+    icon: 48,
     sun: 34,
+    time: 30,
+    rowsGap: 34,
+    rowHeight: 58,
+    rowLabel: 23,
+    rowValue: 36,
+    pillWidth: 152,
+    pillHeight: 68,
+    delta: 42,
+    houseOverlap: 14,
+    houseGutter: 72,
+    phrase: 44,
+    phraseLong: 74,
+    phraseSmall: 36,
+    meta: 27,
+    logo: 34,
+    accent: 7,
+    seam: 170,
   },
 };
 
@@ -144,18 +167,22 @@ const scaled = (tokens: Tokens, scale: number): Tokens =>
 const Layer = ({
   width,
   height,
+  left = 0,
+  top = 0,
   children,
 }: {
   width: number;
   height: number;
+  left?: number;
+  top?: number;
   children: React.ReactNode;
 }) => (
   <div
     style={{
       display: "flex",
       position: "absolute",
-      left: 0,
-      top: 0,
+      left,
+      top,
       width,
       height,
     }}
@@ -171,18 +198,18 @@ const Weather = ({
 }: {
   side: SceneSide;
   t: Tokens;
-  box: { width: number; height: number };
+  box: { left: number; width: number; height: number };
 }) => {
   if (side.isNight && CLEAR.has(side.weatherCode)) {
     return (
-      <Layer width={box.width} height={box.height}>
+      <Layer width={box.width} height={box.height} left={box.left}>
         {STAR_MARKS.map(([x, y], index) => (
           <div
             key={index}
             style={{
               position: "absolute",
               left: Math.round((x / 100) * box.width),
-              top: Math.round(((8 + y * 0.5) / 100) * box.height),
+              top: Math.round(((6 + y * 0.62) / 100) * box.height),
               width: index % 5 === 0 ? t.accent : Math.round(t.accent / 2),
               height: index % 5 === 0 ? t.accent : Math.round(t.accent / 2),
               borderRadius: t.accent,
@@ -196,14 +223,14 @@ const Weather = ({
 
   if (SNOW.has(side.weatherCode)) {
     return (
-      <Layer width={box.width} height={box.height}>
+      <Layer width={box.width} height={box.height} left={box.left}>
         {SNOW_MARKS.map(([x, y], index) => (
           <div
             key={index}
             style={{
               position: "absolute",
               left: Math.round((x / 100) * box.width),
-              top: Math.round(((24 + y * 0.66) / 100) * box.height),
+              top: Math.round((y / 100) * box.height),
               width:
                 index % 3 === 0 ? t.accent * 2 : Math.round(t.accent * 1.3),
               height:
@@ -219,14 +246,14 @@ const Weather = ({
 
   if (RAIN.has(side.weatherCode)) {
     return (
-      <Layer width={box.width} height={box.height}>
+      <Layer width={box.width} height={box.height} left={box.left}>
         {RAIN_MARKS.map(([x, y], index) => (
           <div
             key={index}
             style={{
               position: "absolute",
               left: Math.round((x / 100) * box.width),
-              top: Math.round(((24 + y * 0.66) / 100) * box.height),
+              top: Math.round((y / 100) * box.height),
               width: Math.max(3, Math.round(t.accent / 2)),
               height: t.accent * (index % 4 === 0 ? 9 : 6),
               borderRadius: t.accent,
@@ -241,8 +268,6 @@ const Weather = ({
 
   return null;
 };
-
-const FOREGROUND_MARKS = speck(53, 14);
 
 const Foreground = ({
   side,
@@ -285,165 +310,231 @@ const Foreground = ({
   );
 };
 
-const Half = ({
+const Grid = ({
+  t,
+  column,
+  height,
+  left,
+  center,
+  right,
+}: {
+  t: Tokens;
+  column: number;
+  height?: number;
+  left: React.ReactNode;
+  center: React.ReactNode;
+  right: React.ReactNode;
+}) => (
+  <div
+    style={{
+      display: "flex",
+      alignItems: "center",
+      ...(height ? { height } : {}),
+    }}
+  >
+    <div
+      style={{
+        display: "flex",
+        width: column,
+        justifyContent: "flex-end",
+        alignItems: "center",
+        paddingLeft: t.padSide,
+        paddingRight: t.axisPad,
+      }}
+    >
+      {left}
+    </div>
+    <div
+      style={{
+        display: "flex",
+        width: t.axis,
+        justifyContent: "center",
+        alignItems: "center",
+      }}
+    >
+      {center}
+    </div>
+    <div
+      style={{
+        display: "flex",
+        width: column,
+        justifyContent: "flex-start",
+        alignItems: "center",
+        paddingLeft: t.axisPad,
+        paddingRight: t.padSide,
+      }}
+    >
+      {right}
+    </div>
+  </div>
+);
+
+const Name = ({
   side,
   t,
   mirrored,
-  textMax,
-  box,
+  size,
+  width,
 }: {
   side: SceneSide;
   t: Tokens;
   mirrored: boolean;
-  textMax: number | string;
-  box: { width: number; height: number };
+  size: number;
+  width: number;
 }) => (
   <div
     style={{
       display: "flex",
       flexDirection: "column",
-      flex: 1,
-      minWidth: 0,
-      position: "relative",
-      overflow: "hidden",
-      backgroundImage: sky(side),
-      padding: t.pad,
-      alignItems: mirrored ? "flex-end" : "flex-start",
+      alignItems: mirrored ? "flex-start" : "flex-end",
+      maxWidth: "100%",
     }}
   >
-    <Weather side={side} t={t} box={box} />
-
     <div
       style={{
-        display: "flex",
-        position: "absolute",
-        inset: 0,
-        backgroundImage:
-          "linear-gradient(180deg, rgba(6,4,20,0.46) 0%, rgba(6,4,20,0.1) 34%, rgba(6,4,20,0) 58%)",
-      }}
-    />
-
-    <div
-      style={{
-        display: "flex",
-        position: "relative",
-        maxWidth: textMax,
-        alignItems: "baseline",
-        gap: t.stackGap * 2,
+        maxWidth: width,
+        fontSize: size,
+        fontWeight: 700,
+        letterSpacing: t.track,
+        color: "#ffffff",
+        overflow: "hidden",
+        textOverflow: "ellipsis",
+        whiteSpace: "nowrap",
       }}
     >
-      <div
-        style={{
-          fontSize: t.name,
-          fontWeight: 700,
-          letterSpacing: t.track,
-          color: "#ffffff",
-          overflow: "hidden",
-          textOverflow: "ellipsis",
-          whiteSpace: "nowrap",
-        }}
-      >
-        {side.city.toUpperCase()}
-      </div>
-      {side.caption && (
-        <div
-          style={{
-            fontSize: t.caption,
-            color: "rgba(255,255,255,0.66)",
-            whiteSpace: "nowrap",
-          }}
-        >
-          {side.caption}
-        </div>
-      )}
+      {side.city.toUpperCase()}
     </div>
-
-    <div
-      style={{
-        display: "flex",
-        position: "relative",
-        marginTop: t.nameGap,
-        maxWidth: textMax,
-        flexWrap: "wrap",
-        flexDirection: mirrored ? "row-reverse" : "row",
-        alignItems: "center",
-        gap: t.rowGap,
-      }}
-    >
-      <div
-        style={{
-          fontSize: t.temperature,
-          fontWeight: 700,
-          color: "#ffffff",
-          lineHeight: 1,
-          flexShrink: 0,
-        }}
-      >
-        {`${Math.floor(side.temperature)}°`}
-      </div>
-
+    {side.caption && (
       <div
         style={{
           display: "flex",
-          flexDirection: "column",
-          maxWidth: t.stackMax,
-          gap: t.stackGap,
-          alignItems: mirrored ? "flex-end" : "flex-start",
+          alignItems: "center",
+          marginTop: t.captionGap,
+          padding: `${Math.round(t.caption / 4)}px ${Math.round(t.caption * 0.7)}px`,
+          borderRadius: t.caption,
+          backgroundColor: "rgba(255,255,255,0.14)",
+          fontSize: t.caption,
+          color: "rgba(255,255,255,0.86)",
+          whiteSpace: "nowrap",
         }}
       >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            flexDirection: mirrored ? "row-reverse" : "row",
-            gap: t.stackGap * 2,
-          }}
-        >
-          <div
+        {side.caption}
+      </div>
+    )}
+  </div>
+);
+
+const State = ({
+  side,
+  t,
+  mirrored,
+  showTime,
+  width,
+}: {
+  side: SceneSide;
+  t: Tokens;
+  mirrored: boolean;
+  showTime: boolean;
+  width: number;
+}) => (
+  <div
+    style={{
+      display: "flex",
+      flexDirection: "column",
+      alignItems: mirrored ? "flex-start" : "flex-end",
+      maxWidth: "100%",
+    }}
+  >
+    <div
+      style={{
+        display: "flex",
+        flexDirection: mirrored ? "row-reverse" : "row",
+        alignItems: "center",
+        gap: Math.round(t.stateGap / 2),
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          position: "relative",
+          flexShrink: 0,
+          width: t.icon,
+          height: t.icon,
+        }}
+      >
+        {side.iconSun && (
+          <img
+            alt=""
+            src={side.iconSun}
+            width={t.sun}
+            height={t.sun}
             style={{
-              display: "flex",
-              position: "relative",
-              flexShrink: 0,
-              width: t.icon,
-              height: t.icon,
+              position: "absolute",
+              top: -Math.round(t.sun / 5),
+              right: -Math.round(t.sun / 4),
             }}
-          >
-            {side.iconSun && (
-              <img
-                alt=""
-                src={side.iconSun}
-                width={t.sun}
-                height={t.sun}
-                style={{
-                  position: "absolute",
-                  top: -t.stackGap,
-                  right: -t.stackGap * 2,
-                }}
-              />
-            )}
-            <img
-              alt=""
-              src={side.icon}
-              width={t.icon}
-              height={t.icon}
-              style={{ position: "absolute", top: 0, left: 0 }}
-            />
-          </div>
-          <div style={{ fontSize: t.state, color: "#ffffff" }}>
-            {side.state}
-          </div>
-        </div>
-        <div style={{ fontSize: t.time, color: "rgba(255,255,255,0.6)" }}>
-          {side.time}
-        </div>
+          />
+        )}
+        <img
+          alt=""
+          src={side.icon}
+          width={t.icon}
+          height={t.icon}
+          style={{ position: "absolute", top: 0, left: 0 }}
+        />
+      </div>
+      <div
+        style={{
+          maxWidth: width,
+          fontSize: t.state,
+          lineHeight: 1.2,
+          color: "#ffffff",
+          textAlign: mirrored ? "left" : "right",
+        }}
+      >
+        {side.state}
       </div>
     </div>
+    {showTime && (
+      <div
+        style={{
+          marginTop: Math.round(t.captionGap / 2),
+          fontSize: t.time,
+          color: "rgba(255,255,255,0.5)",
+          whiteSpace: "nowrap",
+        }}
+      >
+        {side.time}
+      </div>
+    )}
+  </div>
+);
+
+const Value = ({
+  text,
+  t,
+  notable,
+}: {
+  text: string;
+  t: Tokens;
+  notable: boolean;
+}) => (
+  <div
+    style={{
+      fontSize: t.rowValue,
+      fontWeight: notable ? 700 : 400,
+      color: notable ? "#ffffff" : "rgba(255,255,255,0.46)",
+      whiteSpace: "nowrap",
+    }}
+  >
+    {text}
   </div>
 );
 
 const CompareScene = ({
   left,
   right,
+  rows,
   hero,
   date,
   logo,
@@ -455,35 +546,80 @@ const CompareScene = ({
   const frame = compareFrame(vertical, scale);
   const alarm = isAlarming(left, right);
 
-  const skyHeight = frame.height - t.band;
-  const halfWidth = vertical ? frame.width : frame.width / 2;
-  const halfHeight = vertical ? skyHeight / 2 : skyHeight;
+  const showTime = Boolean(left.time && right.time && left.time !== right.time);
 
-  const textHeight =
-    t.pad + Math.round(t.name * 1.2) + t.nameGap + t.temperature + t.houseGap;
+  const heroSize = hero.length > t.phraseLong ? t.phraseSmall : t.phrase;
+  const heroLines = Math.min(
+    3,
+    Math.max(
+      1,
+      Math.ceil(
+        (hero.length * heroSize * 0.58) / (frame.width - t.padSide * 2),
+      ),
+    ),
+  );
+  const bandPad = Math.round(t.padSide / 2);
+  const metaHeight = Math.max(t.logo, Math.round(t.meta * 1.3));
+  const band =
+    t.rowsGap +
+    heroLines * Math.round(heroSize * 1.3) +
+    rows.length * t.rowHeight +
+    metaHeight +
+    bandPad;
+  const skyHeight = frame.height - band;
+  const halfWidth = Math.round(frame.width / 2);
+  const column = Math.round((frame.width - t.axis) / 2);
 
-  const houseWidth = vertical
-    ? Math.round(frame.width * 0.46)
-    : Math.round((skyHeight - textHeight + t.houseOverlap) * HOUSE_RATIO);
-  const houseHeight = Math.round(houseWidth / HOUSE_RATIO);
-  const textMax = vertical ? frame.width - houseWidth - t.pad * 2 : "100%";
+  const headHeight =
+    t.name +
+    (left.caption || right.caption
+      ? t.captionGap + Math.round(t.caption * 1.5)
+      : 0);
+  const sideWidth = column - t.axisPad - t.padSide;
+  const nameSize = (text: string): number => {
+    const letters = Math.max(text.length, 1);
+    const natural = letters * (t.name * 0.72 + t.track);
+    if (natural <= sideWidth) return t.name;
+    return Math.max(
+      Math.round(t.name * 0.6),
+      Math.floor((sideWidth - letters * t.track) / (letters * 0.72)),
+    );
+  };
+  const stateWidth = column - t.axisPad - t.padSide - t.icon - t.stateGap;
+  const stateCharWidth = t.state * 0.62;
+  const stateNatural = (text: string) =>
+    Math.ceil(text.length * stateCharWidth);
+  const stateBox = (text: string) => {
+    const natural = stateNatural(text);
+    return natural <= stateWidth
+      ? natural
+      : Math.min(
+          stateWidth,
+          Math.ceil(natural / 2) + Math.round(stateCharWidth * 4),
+        );
+  };
+  const stateLines =
+    Math.max(stateNatural(left.state), stateNatural(right.state)) > stateWidth
+      ? 2
+      : 1;
+  const stateHeight =
+    Math.max(t.icon, stateLines * Math.round(t.state * 1.2)) +
+    (showTime ? Math.round(t.captionGap / 2) + t.time : 0);
+  const contentHeight =
+    t.padTop +
+    headHeight +
+    t.headGap +
+    t.temperature +
+    t.stateGap +
+    stateHeight;
 
-  const housePlace = (index: number) => ({
-    top:
-      (vertical ? halfHeight * (index + 1) : skyHeight) +
-      t.houseOverlap -
-      houseHeight,
-    left: vertical
-      ? frame.width - t.pad - houseWidth
-      : halfWidth * index + Math.round((halfWidth - houseWidth) / 2),
-  });
-
-  const pillPlace = vertical
-    ? { top: halfHeight - t.pillHeight / 2, left: t.pad }
-    : {
-        top: Math.round(skyHeight * 0.46 - t.pillHeight / 2),
-        left: Math.round(frame.width / 2 - t.pillWidth / 2),
-      };
+  const houseByWidth = Math.round(
+    (halfWidth - Math.round(t.houseGutter / 2) - t.houseGutter) / HOUSE_RATIO,
+  );
+  const houseBySpace = skyHeight - contentHeight - t.skyGap + t.houseOverlap;
+  const houseHeight = Math.max(0, Math.min(houseByWidth, houseBySpace));
+  const houseWidth = Math.round(houseHeight * HOUSE_RATIO);
+  const houseTop = skyHeight + t.houseOverlap - houseHeight;
 
   return (
     <div
@@ -500,35 +636,62 @@ const CompareScene = ({
       <div
         style={{
           display: "flex",
-          flexDirection: vertical ? "column" : "row",
+          position: "absolute",
+          left: 0,
+          top: 0,
+          width: frame.width,
           height: skyHeight,
-          position: "relative",
           overflow: "hidden",
         }}
       >
-        <Half
+        <div
+          style={{
+            display: "flex",
+            width: halfWidth,
+            height: skyHeight,
+            backgroundImage: sky(left),
+          }}
+        />
+        <div
+          style={{
+            display: "flex",
+            width: frame.width - halfWidth,
+            height: skyHeight,
+            backgroundImage: sky(right),
+          }}
+        />
+
+        <Weather
           side={left}
           t={t}
-          mirrored={false}
-          textMax={textMax}
-          box={{ width: halfWidth, height: halfHeight }}
+          box={{ left: 0, width: halfWidth, height: skyHeight }}
         />
-        <Half
+        <Weather
           side={right}
           t={t}
-          mirrored={!vertical}
-          textMax={textMax}
-          box={{ width: halfWidth, height: halfHeight }}
+          box={{ left: halfWidth, width: halfWidth, height: skyHeight }}
         />
 
         <div
           style={{
             display: "flex",
             position: "absolute",
-            backgroundColor: "rgba(255,255,255,0.16)",
-            ...(vertical
-              ? { left: 0, right: 0, top: halfHeight, height: 2 }
-              : { top: 0, bottom: 0, left: halfWidth - 1, width: 2 }),
+            top: 0,
+            bottom: 0,
+            left: halfWidth - Math.round(t.seam / 2),
+            width: t.seam,
+            backgroundImage:
+              "linear-gradient(90deg, rgba(6,4,20,0) 0%, rgba(6,4,20,0.2) 50%, rgba(6,4,20,0) 100%)",
+          }}
+        />
+
+        <div
+          style={{
+            display: "flex",
+            position: "absolute",
+            inset: 0,
+            backgroundImage:
+              "linear-gradient(180deg, rgba(6,4,20,0.42) 0%, rgba(6,4,20,0.12) 40%, rgba(6,4,20,0) 62%)",
           }}
         />
 
@@ -539,30 +702,190 @@ const CompareScene = ({
             left: 0,
             right: 0,
             bottom: 0,
-            height: Math.round(t.band / 2),
+            height: Math.round(band / 2),
             backgroundImage:
-              "linear-gradient(180deg, rgba(13,10,34,0) 0%, rgba(13,10,34,0.8) 100%)",
+              "linear-gradient(180deg, rgba(13,10,34,0) 0%, rgba(13,10,34,0.82) 100%)",
           }}
         />
+      </div>
+
+      {[left, right].map((side, index) => (
+        <img
+          key={index}
+          alt=""
+          src={side.house}
+          width={houseWidth}
+          height={houseHeight}
+          style={{
+            position: "absolute",
+            top: houseTop,
+            left:
+              index === 0
+                ? halfWidth - Math.round(t.houseGutter / 2) - houseWidth
+                : halfWidth + Math.round(t.houseGutter / 2),
+            opacity: alarm ? 0.45 : 1,
+            ...(index === 1 ? { transform: "scaleX(-1)" } : {}),
+          }}
+        />
+      ))}
+
+      {[left, right].map((side, index) => (
+        <Foreground
+          key={index}
+          side={side}
+          t={t}
+          box={{
+            left: halfWidth * index,
+            top: Math.round(skyHeight * 0.34),
+            width: halfWidth,
+            height: Math.round(skyHeight * 0.6),
+            frame,
+          }}
+        />
+      ))}
+
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          position: "absolute",
+          left: 0,
+          top: 0,
+          width: frame.width,
+          paddingTop: t.padTop,
+        }}
+      >
+        <Grid
+          t={t}
+          column={column}
+          left={
+            <Name
+              side={left}
+              t={t}
+              mirrored={false}
+              size={nameSize(left.city)}
+              width={sideWidth}
+            />
+          }
+          center={null}
+          right={
+            <Name
+              side={right}
+              t={t}
+              mirrored
+              size={nameSize(right.city)}
+              width={sideWidth}
+            />
+          }
+        />
+
+        <div style={{ display: "flex", marginTop: t.headGap }}>
+          <Grid
+            t={t}
+            column={column}
+            height={t.temperature}
+            left={
+              <div
+                style={{
+                  fontSize: t.temperature,
+                  fontWeight: 700,
+                  color: "#ffffff",
+                  lineHeight: 1,
+                }}
+              >
+                {`${Math.floor(left.temperature)}°`}
+              </div>
+            }
+            center={
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  width: t.pillWidth,
+                  height: t.pillHeight,
+                  borderRadius: Math.round(t.pillHeight / 2),
+                  backgroundColor: "rgba(13,10,34,0.82)",
+                  border: `${Math.max(2, Math.round(t.accent / 2))}px solid rgba(255,255,255,0.22)`,
+                  fontSize: t.delta,
+                  fontWeight: 700,
+                  color:
+                    delta.warm === "right"
+                      ? WARM
+                      : delta.warm === "left"
+                        ? COOL
+                        : "rgba(255,255,255,0.7)",
+                }}
+              >
+                {delta.warm
+                  ? `${delta.warm === "left" ? "←" : ""}${delta.degrees}°${delta.warm === "right" ? "→" : ""}`
+                  : "="}
+              </div>
+            }
+            right={
+              <div
+                style={{
+                  fontSize: t.temperature,
+                  fontWeight: 700,
+                  color: "#ffffff",
+                  lineHeight: 1,
+                }}
+              >
+                {`${Math.floor(right.temperature)}°`}
+              </div>
+            }
+          />
+        </div>
+
+        <div style={{ display: "flex", marginTop: t.stateGap }}>
+          <Grid
+            t={t}
+            column={column}
+            left={
+              <State
+                side={left}
+                t={t}
+                mirrored={false}
+                showTime={showTime}
+                width={stateBox(left.state)}
+              />
+            }
+            center={null}
+            right={
+              <State
+                side={right}
+                t={t}
+                mirrored
+                showTime={showTime}
+                width={stateBox(right.state)}
+              />
+            }
+          />
+        </div>
       </div>
 
       <div
         style={{
           display: "flex",
           flexDirection: "column",
-          height: t.band,
-          padding: `${t.phraseGap}px ${t.pad}px ${Math.round(t.pad / 2)}px`,
-          backgroundColor: "#0d0a22",
+          position: "absolute",
+          left: 0,
+          bottom: 0,
+          width: frame.width,
+          height: band,
+          paddingBottom: bandPad,
         }}
       >
         <div
           style={{
             display: "flex",
-            flex: 1,
             alignItems: "center",
             justifyContent: "center",
-            fontSize: hero.length > t.phraseLong ? t.phraseSmall : t.phrase,
-            color: alarm ? "#f7b56b" : "#ffffff",
+            paddingTop: t.rowsGap,
+            paddingLeft: t.padSide,
+            paddingRight: t.padSide,
+            fontSize: heroSize,
+            color: alarm ? WARM : "#ffffff",
             fontWeight: alarm ? 700 : 500,
             textAlign: "center",
             lineHeight: 1.3,
@@ -574,10 +897,47 @@ const CompareScene = ({
         <div
           style={{
             display: "flex",
+            flexDirection: "column",
+            flex: 1,
+            justifyContent: "center",
+          }}
+        >
+          {rows.map((row) => (
+            <Grid
+              key={row.label}
+              t={t}
+              column={column}
+              height={t.rowHeight}
+              left={<Value text={row.left} t={t} notable={row.notable} />}
+              center={
+                <div
+                  style={{
+                    fontSize: t.rowLabel,
+                    letterSpacing: Math.round(t.track / 2),
+                    color: row.notable
+                      ? "rgba(255,255,255,0.6)"
+                      : "rgba(255,255,255,0.34)",
+                    textTransform: "uppercase",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {row.label}
+                </div>
+              }
+              right={<Value text={row.right} t={t} notable={row.notable} />}
+            />
+          ))}
+        </div>
+
+        <div
+          style={{
+            display: "flex",
             width: "100%",
             alignItems: "center",
             justifyContent: "space-between",
-            marginTop: t.stackGap * 2,
+            paddingTop: Math.round(t.captionGap / 2),
+            paddingLeft: t.padSide,
+            paddingRight: t.padSide,
           }}
         >
           <div
@@ -593,7 +953,7 @@ const CompareScene = ({
             style={{
               display: "flex",
               alignItems: "center",
-              gap: t.stackGap * 2,
+              gap: t.captionGap,
             }}
           >
             <img
@@ -615,70 +975,6 @@ const CompareScene = ({
             </div>
           </div>
         </div>
-      </div>
-
-      {[left, right].map((side, index) => {
-        const place = housePlace(index);
-        return (
-          <img
-            key={index}
-            alt=""
-            src={side.house}
-            width={houseWidth}
-            height={houseHeight}
-            style={{
-              position: "absolute",
-              top: place.top,
-              left: place.left,
-              opacity: alarm ? 0.45 : 1,
-            }}
-          />
-        );
-      })}
-
-      {[left, right].map((side, index) => (
-        <Foreground
-          key={index}
-          side={side}
-          t={t}
-          box={{
-            left: vertical ? 0 : halfWidth * index,
-            top: vertical
-              ? halfHeight * index + halfHeight * 0.3
-              : skyHeight * 0.3,
-            width: halfWidth,
-            height: (vertical ? halfHeight : skyHeight) * 0.62,
-            frame,
-          }}
-        />
-      ))}
-
-      <div
-        style={{
-          display: "flex",
-          position: "absolute",
-          alignItems: "center",
-          justifyContent: "center",
-          top: pillPlace.top,
-          left: pillPlace.left,
-          width: t.pillWidth,
-          height: t.pillHeight,
-          borderRadius: Math.round(t.pillHeight / 2),
-          backgroundColor: "#0d0a22",
-          border: `${Math.max(2, Math.round(t.accent / 2))}px solid rgba(255,255,255,0.22)`,
-          fontSize: t.delta,
-          fontWeight: 700,
-          color:
-            delta.warm === "right"
-              ? "#f7b56b"
-              : delta.warm === "left"
-                ? "#7cc5f5"
-                : "rgba(255,255,255,0.7)",
-        }}
-      >
-        {delta.warm
-          ? `${delta.warm === "right" ? "+" : "−"}${delta.degrees}°`
-          : "="}
       </div>
 
       <div

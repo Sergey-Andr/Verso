@@ -155,14 +155,18 @@
     "retry": "Спробувати ще раз",
     "empty": "Збережіть друге місце — тоді буде з чим порівнювати",
     "aria_scene": "Порівняння погоди у двох містах",
-    "hero_states": "{{left}} — {{leftState}}, {{right}} — {{rightState}}.",
     "hero_storm": "{{name}} — гроза, будьте обережні.",
     "hero_dry": "Сухо — {{name}}.",
     "hero_warmer": "Тепліше на {{degrees}}° — {{name}}.",
     "hero_night": "Ніч — {{night}}, день — {{day}}.",
     "hero_same": "Погода майже однакова.",
     "hero_beach": "На пляж — {{name}}.",
-    "hero_walk": "Прогулятися краще — {{name}}."
+    "hero_walk": "Прогулятися краще — {{name}}.",
+    "metric_rain": "Опади",
+    "metric_wind": "Вітер",
+    "metric_day": "За добу",
+    "hero_beach_same": "І на пляж туди ж.",
+    "hero_walk_same": "І погуляти там же."
   },
   "header": {
     "search_city": {

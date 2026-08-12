@@ -6,12 +6,14 @@ import { fetchDetailedSummary } from "@/services/forecast";
 import { resolveIsNight } from "@/utils/dayNight";
 import { getDetailedIconName } from "@/utils/getWeatherIcon";
 import {
+  compareMetrics,
   pickActivity,
   pickHero,
   temperatureDelta,
+  MetricFacts,
   SideFacts,
 } from "@/app/(components)/Compare/utils/compareModel";
-import CompareScene, { SceneSide } from "@/app/api/compare/scene";
+import CompareScene, { SceneRow, SceneSide } from "@/app/api/compare/scene";
 import { compareFrame } from "@/app/(components)/Compare/frame";
 import uk from "@/locales/uk/translation.json";
 import ru from "@/locales/ru/translation.json";
@@ -70,7 +72,6 @@ const buildHero = (
   left: SideFacts,
   right: SideFacts,
   names: { left: string; right: string },
-  states: { left: string; right: string },
 ): string => {
   const name = (side: "left" | "right") => names[side];
   const hero = pickHero(left, right);
@@ -81,12 +82,14 @@ const buildHero = (
     });
   }
 
-  const opening = translate(dictionary, "compare.hero_states", {
-    left: names.left,
-    leftState: states.left.toLowerCase(),
-    right: names.right,
-    rightState: states.right.toLowerCase(),
-  });
+  const winner: "left" | "right" | null =
+    hero.kind === "precipitation"
+      ? hero.dry
+      : hero.kind === "temperature"
+        ? hero.warm
+        : hero.kind === "daynight"
+          ? hero.day
+          : null;
 
   const verdict = (() => {
     switch (hero.kind) {
@@ -111,12 +114,45 @@ const buildHero = (
 
   const activity = pickActivity(left, right);
   const suggestion = activity
-    ? translate(dictionary, `compare.hero_${activity.kind}`, {
-        name: name(activity.side),
-      })
+    ? activity.side === winner
+      ? translate(dictionary, `compare.hero_${activity.kind}_same`)
+      : translate(dictionary, `compare.hero_${activity.kind}`, {
+          name: name(activity.side),
+        })
     : "";
 
-  return [opening, verdict, suggestion].filter(Boolean).join(" ");
+  return [verdict, suggestion].filter(Boolean).join(" ");
+};
+
+const metricRows = (
+  dictionary: any,
+  left: MetricFacts,
+  right: MetricFacts,
+): SceneRow[] => {
+  const kmh = translate(dictionary, "measures.km");
+
+  const text = (facts: MetricFacts, key: string): string => {
+    if (key === "rain") {
+      return Number.isFinite(facts.precipitation)
+        ? `${Math.round(facts.precipitation)}%`
+        : "—";
+    }
+    if (key === "wind") {
+      return Number.isFinite(facts.windSpeed)
+        ? `${Math.round(facts.windSpeed)} ${kmh}`
+        : "—";
+    }
+    return Number.isFinite(facts.tempMax) && Number.isFinite(facts.tempMin)
+      ? `${Math.round(facts.tempMax)}° / ${Math.round(facts.tempMin)}°`
+      : "—";
+  };
+
+  return compareMetrics(left, right).map((metric) => ({
+    label: translate(dictionary, `compare.metric_${metric.key}`),
+    left: text(left, metric.key),
+    right: text(right, metric.key),
+    notable: metric.notable,
+  }));
 };
 
 export async function GET(request: Request) {
@@ -219,19 +255,24 @@ export async function GET(request: Request) {
     isNight: side.isNight,
   }));
 
-  const hero = buildHero(
-    dictionary,
-    facts[0],
-    facts[1],
-    { left: sides[0].city, right: sides[1].city },
-    { left: sides[0].state, right: sides[1].state },
-  );
+  const metrics: MetricFacts[] = summaries.map((summary) => ({
+    precipitation: Number(summary.precipitation),
+    windSpeed: Number(summary.windSpeed),
+    tempMax: Number(summary.tempMax),
+    tempMin: Number(summary.tempMin),
+  }));
+
+  const hero = buildHero(dictionary, facts[0], facts[1], {
+    left: sides[0].city,
+    right: sides[1].city,
+  });
 
   return new ImageResponse(
     (
       <CompareScene
         left={sides[0]}
         right={sides[1]}
+        rows={metricRows(dictionary, metrics[0], metrics[1])}
         hero={hero}
         date={dayjs().locale(language).format("D MMMM YYYY")}
         logo={logoAsset}

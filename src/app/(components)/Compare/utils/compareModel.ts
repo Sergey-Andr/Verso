@@ -9,6 +9,17 @@ export type SideFacts = {
   isNight: boolean;
 };
 
+export type MetricKey = "rain" | "wind" | "day";
+
+export type MetricFacts = {
+  precipitation: number;
+  windSpeed: number;
+  tempMax: number;
+  tempMin: number;
+};
+
+export type Metric = { key: MetricKey; notable: boolean };
+
 export type Hero =
   | { kind: "storm"; side: Side }
   | {
@@ -33,6 +44,9 @@ const CLEAR_CODES = new Set([0, 1]);
 
 const NOTABLE_DEGREES = 5;
 const NOTICEABLE_DEGREES = 2;
+const RAIN_POINTS = 15;
+const WIND_GAP = 5;
+const DAY_DEGREES = 2;
 const BEACH_DEGREES = 25;
 const WALK_DEGREES = 15;
 const CALM_WIND = 20;
@@ -109,6 +123,23 @@ const suits = (side: SideFacts): Activity["kind"] | null => {
 
   return null;
 };
+
+const differ = (left: number, right: number, gap: number): boolean => {
+  if (!Number.isFinite(left) || !Number.isFinite(right)) return false;
+  return Math.abs(Math.round(right) - Math.round(left)) >= gap;
+};
+
+export const compareMetrics = (
+  left: MetricFacts,
+  right: MetricFacts,
+): Metric[] => [
+  {
+    key: "rain",
+    notable: differ(left.precipitation, right.precipitation, RAIN_POINTS),
+  },
+  { key: "wind", notable: differ(left.windSpeed, right.windSpeed, WIND_GAP) },
+  { key: "day", notable: differ(left.tempMax, right.tempMax, DAY_DEGREES) },
+];
 
 export const pickActivity = (left: SideFacts, right: SideFacts): Activity => {
   const leftKind = suits(left);
