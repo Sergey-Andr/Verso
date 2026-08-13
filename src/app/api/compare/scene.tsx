@@ -14,16 +14,12 @@ import {
   PanelSpan,
   resolveBackdrop,
   SCENE_CLOUD_SCALE,
+  sceneCloudLeft,
   sceneCloudTop,
   sceneFogTop,
   sharesOneSky,
 } from "@/app/(components)/Compare/backdrop";
-import {
-  CLOUD_HEIGHT,
-  CLOUD_WIDTH,
-  CLOUDS,
-  cloudStartX,
-} from "@/utils/clouds";
+import { CLOUD_HEIGHT, CLOUD_WIDTH, CLOUDS } from "@/utils/clouds";
 
 export type SceneSide = {
   city: string;
@@ -258,14 +254,18 @@ const Backdrop = ({
 
   return (
     <>
-      {CLOUDS.slice(0, backdrop.count).map((item) => {
+      {CLOUDS.slice(0, backdrop.count).map((item, index) => {
         const layer = span ? box.width * 2 + gutter : box.width;
         const scaled = item.widthPct * SCENE_CLOUD_SCALE;
         const widthPct = span ? scaled / 2 : scaled;
         const offset = span === "right" ? -(box.width + gutter) : 0;
         const width = Math.round((widthPct / 100) * layer);
         const left =
-          offset + Math.round((cloudStartX(item, widthPct) / 100) * layer);
+          offset +
+          Math.round(
+            (sceneCloudLeft(item, index, backdrop.count, widthPct) / 100) *
+              layer,
+          );
         const top = Math.round(
           ((backdrop.kind === "fog"
             ? sceneFogTop(item.topPct)

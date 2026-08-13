@@ -1,4 +1,4 @@
-import { CLOUD_TOP_MAX, CLOUD_TOP_MIN } from "@/utils/clouds";
+import { Cloud, CLOUD_TOP_MAX, CLOUD_TOP_MIN } from "@/utils/clouds";
 import {
   CLEAR_CODES,
   RAIN_CODES,
@@ -132,6 +132,19 @@ const cloudRatio = (topPct: number): number =>
 
 export const sceneCloudTop = (topPct: number): number =>
   cloudRatio(topPct) * SCENE_CLOUD_BAND;
+
+export const sceneCloudLeft = (
+  cloud: Cloud,
+  index: number,
+  count: number,
+  widthPct: number,
+): number => {
+  const slot = 100 / count;
+  const room = Math.max(0, slot - widthPct);
+  const inside = Math.abs(cloud.driftDelay) / cloud.driftDuration;
+
+  return index * slot + inside * room;
+};
 
 export const SCENE_FOG_TOP = 46;
 export const SCENE_FOG_BAND = 28;
