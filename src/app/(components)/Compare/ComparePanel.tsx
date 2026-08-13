@@ -98,24 +98,40 @@ const ComparePanel = ({
         }}
       />
 
-      {icon && (
-        <Image
-          ref={iconRef}
-          src={`/weather/${icon.code}.png`}
-          alt=""
+      {icon && weather && (
+        <span
           aria-hidden
-          width={180}
-          height={180}
           className={cx(
-            "v-floaty absolute z-30 h-auto -translate-x-1/2",
+            "absolute z-30 -translate-x-1/2",
             compact ? "top-[4%] w-16" : "top-[5%] w-24",
-            icon.code === "0" && "icon-sun",
           )}
-          style={{
-            left: mirrored ? "56%" : "44%",
-            filter: "drop-shadow(0 10px 20px rgba(5,3,20,.5))",
-          }}
-        />
+          style={{ left: mirrored ? "56%" : "44%" }}
+        >
+          {icon.sun && (
+            <Image
+              src={`/weather/${weather.isNight ? "0.night" : "0"}.png`}
+              alt=""
+              aria-hidden
+              width={64}
+              height={64}
+              loading="lazy"
+              className="absolute -top-[18%] -right-[18%] z-0 h-auto w-1/2 -rotate-15"
+            />
+          )}
+          <Image
+            ref={iconRef}
+            src={`/weather/${icon.code}.png`}
+            alt=""
+            aria-hidden
+            width={180}
+            height={180}
+            className={cx(
+              "v-floaty relative z-10 h-auto w-full",
+              icon.code === "0" && "icon-sun",
+            )}
+            style={{ filter: "drop-shadow(0 10px 20px rgba(5,3,20,.5))" }}
+          />
+        </span>
       )}
 
       {icon && (

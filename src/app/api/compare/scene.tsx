@@ -13,6 +13,7 @@ import {
   markOpacity,
   PanelSpan,
   resolveBackdrop,
+  SCENE_CLOUD_SCALE,
   sceneCloudTop,
   sceneFogTop,
   sharesOneSky,
@@ -259,7 +260,8 @@ const Backdrop = ({
     <>
       {CLOUDS.slice(0, backdrop.count).map((item) => {
         const layer = span ? box.width * 2 + gutter : box.width;
-        const widthPct = span ? item.widthPct / 2 : item.widthPct;
+        const scaled = item.widthPct * SCENE_CLOUD_SCALE;
+        const widthPct = span ? scaled / 2 : scaled;
         const offset = span === "right" ? -(box.width + gutter) : 0;
         const width = Math.round((widthPct / 100) * layer);
         const left =

@@ -9,6 +9,7 @@ import {
   glowLayer,
   markOpacity,
   PanelSpan,
+  SCENE_CLOUD_SCALE,
   sceneCloudTop,
   sceneFogTop,
 } from "@/app/(components)/Compare/backdrop";
@@ -86,7 +87,7 @@ const PanelBackdrop = ({ backdrop, mirrored, span }: PanelBackdropProps) => {
                 ? sceneFogTop(cloud.topPct)
                 : sceneCloudTop(cloud.topPct)
             }%`,
-            width: `${cloud.widthPct / stretch}%`,
+            width: `${(cloud.widthPct * SCENE_CLOUD_SCALE) / stretch}%`,
             opacity: cloud.opacity * backdrop.opacity,
             zIndex: cloud.z,
             animationDuration: `${cloud.driftDuration * stretch}s`,

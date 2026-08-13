@@ -115,6 +115,8 @@ export const FOG_ASPECT = "6 / 1";
 
 export const COMPARE_GAP_PX = 12;
 
+export const SCENE_CLOUD_SCALE = 0.5;
+
 export type PanelSpan = "left" | "right";
 
 export const sharesOneSky = (left: Backdrop, right: Backdrop): boolean =>
