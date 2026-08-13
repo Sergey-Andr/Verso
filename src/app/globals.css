@@ -523,6 +523,36 @@ body {
     }
 }
 
+.scene-cloud {
+    animation-name: settingsCloudDrift;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    will-change: transform;
+}
+
+.scene-star {
+    animation-name: sceneStarTwinkle;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    animation-direction: alternate;
+}
+
+@keyframes sceneStarTwinkle {
+    from {
+        opacity: 0.35;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .scene-cloud,
+    .scene-star {
+        animation: none !important;
+    }
+}
+
 /*noinspection CssUnresolvedCustomProperty*/
 @keyframes settingsCloudBob {
     from {

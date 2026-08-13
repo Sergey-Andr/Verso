@@ -6,6 +6,8 @@ import { useTranslation } from "react-i18next";
 import CategoryIcon from "@/app/(components)/MyCities/CategoryIcon";
 import { StoredCity } from "@/app/(components)/MyCities/types";
 import { skyGradient } from "@/app/(components)/Compare/sky";
+import { resolveBackdrop } from "@/app/(components)/Compare/backdrop";
+import PanelBackdrop from "@/app/(components)/Compare/PanelBackdrop";
 import {
   getDetailedIconName,
   weatherIconCorrection,
@@ -16,6 +18,7 @@ import WeatherPrecipitation from "@/app/(pages)/Home/components/mobile/MainWeath
 export type PanelWeather = {
   temperature: number;
   weatherCode: number;
+  windSpeed: number;
   isNight: boolean;
 };
 
@@ -45,6 +48,9 @@ const ComparePanel = ({
   const precip = weather
     ? getPrecipitation(weatherIconCorrection(weather.weatherCode).code)
     : {};
+  const backdrop = weather
+    ? resolveBackdrop(weather.weatherCode, weather.isNight)
+    : null;
 
   return (
     <div
@@ -58,14 +64,75 @@ const ComparePanel = ({
           : "linear-gradient(180deg, #171334 0%, #221a4d 100%)",
       }}
     >
-      <div
+      {backdrop && (
+        <PanelBackdrop
+          backdrop={backdrop}
+          windSpeed={weather?.windSpeed ?? 0}
+          mirrored={mirrored}
+        />
+      )}
+
+      <Image
+        src="/shared/house.mobile.webp"
+        alt=""
         aria-hidden
-        className="absolute inset-0 z-10 bg-linear-to-b from-black/45 via-black/10 to-transparent"
+        width={780}
+        height={780}
+        priority={false}
+        className={cx(
+          "pointer-events-none absolute -bottom-6 z-10 h-auto",
+          compact ? "w-56" : "w-72",
+          mirrored ? "left-0 -scale-x-100" : "right-0",
+        )}
+        style={{ filter: "drop-shadow(0 24px 38px rgba(5,3,20,.55))" }}
       />
 
       <div
+        aria-hidden
+        className="absolute inset-y-0 z-20 w-[72%]"
+        style={{
+          left: mirrored ? undefined : 0,
+          right: mirrored ? 0 : undefined,
+          backgroundImage: `linear-gradient(${mirrored ? 270 : 90}deg, rgba(6,4,20,0.68) 0%, rgba(6,4,20,0.42) 58%, rgba(6,4,20,0) 100%)`,
+        }}
+      />
+
+      {icon && (
+        <Image
+          ref={iconRef}
+          src={`/weather/${icon.code}.png`}
+          alt=""
+          aria-hidden
+          width={180}
+          height={180}
+          className={cx(
+            "v-floaty absolute z-30 h-auto -translate-x-1/2",
+            compact ? "top-[4%] w-16" : "top-[5%] w-24",
+            icon.code === "0" && "icon-sun",
+          )}
+          style={{
+            left: mirrored ? "56%" : "44%",
+            filter: "drop-shadow(0 10px 20px rgba(5,3,20,.5))",
+          }}
+        />
+      )}
+
+      {icon && (
+        <WeatherPrecipitation
+          precip={precip}
+          emitterRef={iconRef}
+          cone_spread={0.2}
+          cone_lean={0.25}
+          cone_exp={1}
+          fullscreenFlash={false}
+          fogHeightFactor={2}
+          className="z-20"
+        />
+      )}
+
+      <div
         className={cx(
-          "relative z-30 flex h-full w-[46%] flex-col justify-center p-4 sm:p-5",
+          "relative z-30 flex h-full w-[46%] flex-col justify-end p-4 sm:p-5",
           mirrored ? "ml-auto items-end text-right" : "items-start",
         )}
       >
@@ -93,37 +160,14 @@ const ComparePanel = ({
 
         {weather ? (
           <>
-            <div
+            <p
               className={cx(
-                "mt-3 flex items-center gap-2",
-                mirrored && "flex-row-reverse",
+                "mt-3 leading-none font-bold",
+                compact ? "text-5xl" : "text-6xl",
               )}
             >
-              <p
-                className={cx(
-                  "leading-none font-bold",
-                  compact ? "text-5xl" : "text-6xl",
-                )}
-              >
-                {Math.floor(weather.temperature)}°
-              </p>
-              {icon && (
-                <Image
-                  ref={iconRef}
-                  src={`/weather/${icon.code}.png`}
-                  alt=""
-                  aria-hidden
-                  width={180}
-                  height={180}
-                  className={cx(
-                    "v-floaty h-auto shrink-0",
-                    compact ? "w-12" : "w-16",
-                    icon.code === "0" && "icon-sun",
-                  )}
-                  style={{ filter: "drop-shadow(0 10px 20px rgba(5,3,20,.5))" }}
-                />
-              )}
-            </div>
+              {Math.floor(weather.temperature)}°
+            </p>
             <p className="mt-2 text-sm font-medium text-white/75">
               {t(`weather.${weather.weatherCode}.description`)}
             </p>
@@ -134,34 +178,6 @@ const ComparePanel = ({
           </p>
         )}
       </div>
-
-      {icon && (
-        <WeatherPrecipitation
-          precip={precip}
-          emitterRef={iconRef}
-          cone_spread={0.2}
-          cone_lean={0.25}
-          cone_exp={1}
-          fullscreenFlash={false}
-          fogHeightFactor={2}
-          className="z-20"
-        />
-      )}
-
-      <Image
-        src="/shared/house.mobile.webp"
-        alt=""
-        aria-hidden
-        width={780}
-        height={780}
-        priority={false}
-        className={cx(
-          "pointer-events-none absolute -bottom-6 z-20 h-auto",
-          compact ? "w-56" : "w-72",
-          mirrored ? "left-0 -scale-x-100" : "right-0",
-        )}
-        style={{ filter: "drop-shadow(0 24px 38px rgba(5,3,20,.55))" }}
-      />
     </div>
   );
 };

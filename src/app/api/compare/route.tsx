@@ -174,8 +174,9 @@ export async function GET(request: Request) {
     return new Response("forecast unavailable", { status: 503 });
   }
 
-  const [logoAsset, regular, bold] = await Promise.all([
+  const [logoAsset, cloudAsset, regular, bold] = await Promise.all([
     asset("logo.png", "image/png"),
+    asset("weather/2.png", "image/png"),
     readFile(path.join(process.cwd(), "public", "fonts", "Inter-Regular.ttf")),
     readFile(path.join(process.cwd(), "public", "fonts", "Inter-Bold.ttf")),
   ]);
@@ -235,6 +236,7 @@ export async function GET(request: Request) {
         hero={hero}
         date={dayjs().locale(language).format("D MMMM YYYY")}
         logo={logoAsset}
+        cloud={cloudAsset}
         vertical={vertical}
         scale={scale}
         delta={temperatureDelta(facts[0], facts[1])}

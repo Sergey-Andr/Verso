@@ -17,6 +17,7 @@ import {
 import {
   pickActivity,
   pickHero,
+  temperatureDelta,
   SideFacts,
 } from "@/app/(components)/Compare/utils/compareModel";
 import { fetchDetailedSummary } from "@/services/forecast";
@@ -33,7 +34,7 @@ type CompareDialogProps = {
 };
 
 type SideState = {
-  weather: (PanelWeather & { windSpeed: number }) | null;
+  weather: PanelWeather | null;
   failed: boolean;
 };
 
@@ -184,6 +185,12 @@ const CompareDialog = ({
   const exportUrl = points ? compareImageUrl(points) : null;
   const image = useCompareImage(exportUrl, vertical);
 
+  const delta = useMemo(() => {
+    const left = facts(sides.left);
+    const right = facts(sides.right);
+    return left && right ? temperatureDelta(left, right) : null;
+  }, [sides]);
+
   const verdict = useMemo(() => {
     const left = facts(sides.left);
     const right = facts(sides.right);
@@ -281,7 +288,7 @@ const CompareDialog = ({
               <div
                 aria-label={t("compare.aria_scene")}
                 className={cx(
-                  "grid gap-3",
+                  "relative grid gap-3",
                   compact ? "grid-cols-1" : "grid-cols-2",
                 )}
               >
@@ -301,6 +308,24 @@ const CompareDialog = ({
                   mirrored={!compact}
                   compact={compact}
                 />
+
+                {delta && (
+                  <span
+                    aria-hidden
+                    className={cx(
+                      "absolute top-1/2 left-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center rounded-full border-2 border-white/25 bg-[#0d0a22] px-3 py-1 text-sm font-bold",
+                      delta.warm === "right"
+                        ? "text-[#f7b56b]"
+                        : delta.warm === "left"
+                          ? "text-[#7cc5f5]"
+                          : "text-white/70",
+                    )}
+                  >
+                    {delta.warm
+                      ? `${delta.warm === "left" ? "←" : ""}${delta.degrees}°${delta.warm === "right" ? "→" : ""}`
+                      : "="}
+                  </span>
+                )}
               </div>
 
               <div

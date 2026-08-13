@@ -2,12 +2,18 @@ import React from "react";
 import { Side } from "@/app/(components)/Compare/utils/compareModel";
 import { compareFrame } from "@/app/(components)/Compare/frame";
 import {
-  CLEAR_CODES,
   RAIN_CODES,
   SNOW_CODES,
   STORM_CODES,
   skyGradient,
 } from "@/app/(components)/Compare/sky";
+import {
+  backdropMarks,
+  cloudHeight,
+  glowLayer,
+  markOpacity,
+  resolveBackdrop,
+} from "@/app/(components)/Compare/backdrop";
 
 export type SceneSide = {
   city: string;
@@ -28,6 +34,7 @@ export type SceneProps = {
   hero: string;
   date: string;
   logo: string;
+  cloud: string;
   vertical: boolean;
   scale?: number;
   delta: { warm: Side | null; degrees: number };
@@ -58,7 +65,6 @@ const speck = (seed: number, count: number): Array<[number, number]> => {
 
 const RAIN_MARKS = speck(7, 22);
 const SNOW_MARKS = speck(23, 20);
-const STAR_MARKS = speck(91, 26);
 
 const TOKENS = {
   horizontal: {
@@ -70,8 +76,8 @@ const TOKENS = {
     chipPad: 14,
     chipGap: 10,
     temperature: 104,
-    icon: 78,
-    sun: 40,
+    icon: 112,
+    sun: 56,
     state: 26,
     stateGap: 14,
     band: 168,
@@ -81,8 +87,8 @@ const TOKENS = {
     meta: 22,
     logo: 30,
     accent: 6,
-    pill: 56,
-    delta: 30,
+    pill: 40,
+    delta: 24,
     speck: 6,
   },
   vertical: {
@@ -94,8 +100,8 @@ const TOKENS = {
     chipPad: 16,
     chipGap: 12,
     temperature: 124,
-    icon: 92,
-    sun: 46,
+    icon: 132,
+    sun: 66,
     state: 30,
     stateGap: 16,
     band: 206,
@@ -105,8 +111,8 @@ const TOKENS = {
     meta: 26,
     logo: 34,
     accent: 7,
-    pill: 66,
-    delta: 36,
+    pill: 46,
+    delta: 28,
     speck: 7,
   },
 };
@@ -132,30 +138,6 @@ const Weather = ({
   t: Tokens;
   box: { width: number; height: number };
 }) => {
-  if (side.isNight && CLEAR_CODES.has(side.weatherCode)) {
-    return (
-      <>
-        {STAR_MARKS.map(([x, y], index) => {
-          const size = index % 5 === 0 ? t.speck : Math.round(t.speck / 2);
-          return (
-            <div
-              key={index}
-              style={{
-                position: "absolute",
-                left: Math.round((x / 100) * box.width),
-                top: Math.round(((4 + y * 0.5) / 100) * box.height),
-                width: size,
-                height: size,
-                borderRadius: size,
-                backgroundColor: "rgba(255,255,255,0.62)",
-              }}
-            />
-          );
-        })}
-      </>
-    );
-  }
-
   if (SNOW_CODES.has(side.weatherCode)) {
     return (
       <>
@@ -206,17 +188,114 @@ const Weather = ({
   return null;
 };
 
+const Backdrop = ({
+  side,
+  mirrored,
+  cloud,
+  box,
+}: {
+  side: SceneSide;
+  mirrored: boolean;
+  cloud: string;
+  box: { width: number; height: number };
+}) => {
+  const backdrop = resolveBackdrop(side.weatherCode, side.isNight);
+
+  if (backdrop.kind === "glow") {
+    return (
+      <div
+        style={{
+          display: "flex",
+          position: "absolute",
+          left: 0,
+          top: 0,
+          width: box.width,
+          height: box.height,
+          backgroundImage: glowLayer(backdrop, mirrored),
+        }}
+      />
+    );
+  }
+
+  return (
+    <>
+      {backdropMarks(backdrop).map((mark, index) => {
+        const opacity = markOpacity(backdrop, mark);
+        const top = Math.round(mark.y * box.height);
+
+        if (backdrop.kind === "stars") {
+          const size = Math.max(2, Math.round(mark.size * box.width));
+          return (
+            <div
+              key={index}
+              style={{
+                position: "absolute",
+                left: Math.round(mark.x * box.width),
+                top,
+                width: size,
+                height: size,
+                borderRadius: size,
+                backgroundColor: backdrop.color,
+                opacity,
+              }}
+            />
+          );
+        }
+
+        if (backdrop.kind === "fog") {
+          const width = Math.round(mark.size * box.width);
+          const height = Math.round((0.06 + mark.depth * 0.05) * box.height);
+          return (
+            <div
+              key={index}
+              style={{
+                position: "absolute",
+                left: Math.round((mark.x * 0.18 - 0.09) * box.width),
+                top,
+                width,
+                height,
+                borderRadius: height,
+                opacity,
+                backgroundImage: `linear-gradient(90deg, rgba(255,255,255,0) 0%, ${backdrop.color} 45%, rgba(255,255,255,0) 100%)`,
+              }}
+            />
+          );
+        }
+
+        const width = Math.round(mark.size * box.width);
+        return (
+          <img
+            key={index}
+            alt=""
+            src={cloud}
+            width={width}
+            height={cloudHeight(width)}
+            style={{
+              position: "absolute",
+              left: Math.round(mark.x * box.width) - Math.round(width / 2),
+              top,
+              opacity,
+            }}
+          />
+        );
+      })}
+    </>
+  );
+};
+
 const Panel = ({
   side,
   t,
   mirrored,
   alarm,
+  cloud,
   box,
 }: {
   side: SceneSide;
   t: Tokens;
   mirrored: boolean;
   alarm: boolean;
+  cloud: string;
   box: { width: number; height: number };
 }) => {
   const houseWidth = Math.round(
@@ -247,20 +326,9 @@ const Panel = ({
         backgroundImage: skyGradient(side.weatherCode, side.isNight),
       }}
     >
-      <Weather side={side} t={t} box={box} />
+      <Backdrop side={side} mirrored={mirrored} cloud={cloud} box={box} />
 
-      <div
-        style={{
-          display: "flex",
-          position: "absolute",
-          left: 0,
-          top: 0,
-          width: box.width,
-          height: Math.round(box.height * 0.5),
-          backgroundImage:
-            "linear-gradient(180deg, rgba(6,4,20,0.45) 0%, rgba(6,4,20,0) 100%)",
-        }}
-      />
+      <Weather side={side} t={t} box={box} />
 
       <img
         alt=""
@@ -293,6 +361,40 @@ const Panel = ({
       <div
         style={{
           display: "flex",
+          position: "absolute",
+          top: Math.round(box.height * 0.05),
+          left:
+            Math.round(box.width * (mirrored ? 0.56 : 0.44)) -
+            Math.round(t.icon / 2),
+          width: t.icon,
+          height: t.icon,
+        }}
+      >
+        {side.iconSun && (
+          <img
+            alt=""
+            src={side.iconSun}
+            width={t.sun}
+            height={t.sun}
+            style={{
+              position: "absolute",
+              top: -Math.round(t.sun / 4),
+              right: -Math.round(t.sun / 4),
+            }}
+          />
+        )}
+        <img
+          alt=""
+          src={side.icon}
+          width={t.icon}
+          height={t.icon}
+          style={{ position: "absolute", top: 0, left: 0 }}
+        />
+      </div>
+
+      <div
+        style={{
+          display: "flex",
           flexDirection: "column",
           position: "absolute",
           top: 0,
@@ -300,7 +402,7 @@ const Panel = ({
           width: textWidth + t.chipPad * 3,
           height: box.height,
           padding: t.chipPad * 1.5,
-          justifyContent: "center",
+          justifyContent: "flex-end",
           alignItems: mirrored ? "flex-end" : "flex-start",
         }}
       >
@@ -353,52 +455,14 @@ const Panel = ({
 
         <div
           style={{
-            display: "flex",
-            flexDirection: mirrored ? "row-reverse" : "row",
-            alignItems: "center",
-            gap: t.chipGap,
             marginTop: t.stateGap,
+            fontSize: t.temperature,
+            fontWeight: 700,
+            color: "#ffffff",
+            lineHeight: 1,
           }}
         >
-          <div
-            style={{
-              fontSize: t.temperature,
-              fontWeight: 700,
-              color: "#ffffff",
-              lineHeight: 1,
-            }}
-          >
-            {`${Math.floor(side.temperature)}°`}
-          </div>
-          <div
-            style={{
-              display: "flex",
-              position: "relative",
-              width: t.icon,
-              height: t.icon,
-            }}
-          >
-            {side.iconSun && (
-              <img
-                alt=""
-                src={side.iconSun}
-                width={t.sun}
-                height={t.sun}
-                style={{
-                  position: "absolute",
-                  top: -Math.round(t.sun / 4),
-                  right: -Math.round(t.sun / 4),
-                }}
-              />
-            )}
-            <img
-              alt=""
-              src={side.icon}
-              width={t.icon}
-              height={t.icon}
-              style={{ position: "absolute", top: 0, left: 0 }}
-            />
-          </div>
+          {`${Math.floor(side.temperature)}°`}
         </div>
 
         <div
@@ -424,6 +488,7 @@ const CompareScene = ({
   hero,
   date,
   logo,
+  cloud,
   vertical,
   scale = 1,
   delta,
@@ -453,7 +518,7 @@ const CompareScene = ({
         height: stageHeight,
       };
 
-  const pillWidth = Math.round(t.pill * 2.2);
+  const pillWidth = Math.round(t.pill * 2.1);
 
   return (
     <div
@@ -475,12 +540,20 @@ const CompareScene = ({
           padding: `${t.pad}px ${t.pad}px 0`,
         }}
       >
-        <Panel side={left} t={t} mirrored={false} alarm={alarm} box={panel} />
+        <Panel
+          side={left}
+          t={t}
+          mirrored={false}
+          alarm={alarm}
+          cloud={cloud}
+          box={panel}
+        />
         <Panel
           side={right}
           t={t}
           mirrored={!vertical}
           alarm={alarm}
+          cloud={cloud}
           box={panel}
         />
       </div>
@@ -564,7 +637,7 @@ const CompareScene = ({
           height: t.pill,
           borderRadius: t.pill,
           backgroundColor: "#0d0a22",
-          border: "3px solid rgba(255,255,255,0.22)",
+          border: "2px solid rgba(255,255,255,0.25)",
           fontSize: t.delta,
           fontWeight: 700,
           color:
