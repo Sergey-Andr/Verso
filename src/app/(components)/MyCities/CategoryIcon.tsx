@@ -4,6 +4,8 @@ import { RoleCategory } from "@/app/(components)/MyCities/types";
 type CategoryIconProps = {
   category: RoleCategory;
   className?: string;
+  size?: number;
+  color?: string;
 };
 
 const PATHS: Record<RoleCategory, React.ReactNode> = {
@@ -32,16 +34,23 @@ const PATHS: Record<RoleCategory, React.ReactNode> = {
   ),
 };
 
-const CategoryIcon = ({ category, className }: CategoryIconProps) => (
+const CategoryIcon = ({
+  category,
+  className,
+  size,
+  color,
+}: CategoryIconProps) => (
   <svg
     viewBox="0 0 24 24"
     fill="none"
-    stroke="currentColor"
+    stroke={color ?? "currentColor"}
     strokeWidth="1.9"
     strokeLinecap="round"
     strokeLinejoin="round"
     aria-hidden
     className={className}
+    width={size}
+    height={size}
   >
     {PATHS[category]}
   </svg>

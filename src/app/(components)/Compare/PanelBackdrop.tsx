@@ -22,12 +22,33 @@ import {
 } from "@/utils/clouds";
 
 type PanelBackdropProps = {
-  backdrop: Backdrop;
+  layers: Backdrop[];
   mirrored: boolean;
   span: PanelSpan | null;
 };
 
-const PanelBackdrop = ({ backdrop, mirrored, span }: PanelBackdropProps) => {
+const PanelBackdrop = ({ layers, mirrored, span }: PanelBackdropProps) => (
+  <>
+    {layers.map((backdrop, index) => (
+      <BackdropLayer
+        key={index}
+        backdrop={backdrop}
+        mirrored={mirrored}
+        span={span}
+      />
+    ))}
+  </>
+);
+
+const BackdropLayer = ({
+  backdrop,
+  mirrored,
+  span,
+}: {
+  backdrop: Backdrop;
+  mirrored: boolean;
+  span: PanelSpan | null;
+}) => {
   if (backdrop.kind === "glow") {
     return (
       <div

@@ -28,8 +28,7 @@ import {
   compareVerdict,
 } from "@/app/(components)/Compare/utils/compareText";
 import { STORM_CODES } from "@/app/(components)/Compare/sky";
-import { fetchDetailedSummary } from "@/services/forecast";
-import { resolveIsNight } from "@/utils/dayNight";
+import { PointWeather } from "@/app/(components)/Compare/useCompareImage";
 
 type CompareDialogProps = {
   open: boolean;
@@ -42,8 +41,18 @@ type CompareDialogProps = {
 };
 
 type SideState = {
-  weather: PanelWeather | null;
+  weather: (PanelWeather & PointWeather) | null;
   failed: boolean;
+};
+
+const loadSide = async (city: StoredCity): Promise<PointWeather> => {
+  const response = await fetch(
+    `/api/compare/summary?lat=${city.lat}&lon=${city.lon}&city=${encodeURIComponent(
+      city.cityLabel,
+    )}`,
+  );
+  if (!response.ok) throw new Error(String(response.status));
+  return (await response.json()) as PointWeather;
 };
 
 const CLOSE_MS = 300;
@@ -134,28 +143,11 @@ const CompareDialog = ({
 
     const load = async (city: StoredCity, key: "left" | "right") => {
       try {
-        const summary = await fetchDetailedSummary({
-          lat: city.lat,
-          lon: city.lon,
-          city: city.cityLabel,
-        });
+        const weather = await loadSide(city);
         if (cancelled) return;
         setSides((prev) => ({
           ...prev,
-          [key]: {
-            failed: false,
-            weather: {
-              temperature: summary.temperature,
-              weatherCode: summary.weatherCode,
-              windSpeed: Number(summary.windSpeed) || 0,
-              isNight: resolveIsNight({
-                lat: city.lat,
-                lon: city.lon,
-                timezone: summary.timezone,
-                utcOffsetSeconds: summary.utcOffsetSeconds,
-              }),
-            },
-          },
+          [key]: { failed: false, weather },
         }));
       } catch {
         if (cancelled) return;

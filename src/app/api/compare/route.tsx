@@ -15,6 +15,8 @@ import {
   compareVerdict,
 } from "@/app/(components)/Compare/utils/compareText";
 import CompareScene, { SceneSide } from "@/app/api/compare/scene";
+import { RoleCategory } from "@/app/(components)/MyCities/types";
+import { verifyWeather } from "@/app/api/compare/signature";
 import { compareFrame } from "@/app/(components)/Compare/frame";
 import uk from "@/locales/uk/translation.json";
 import ru from "@/locales/ru/translation.json";
@@ -32,6 +34,11 @@ const HOUSES: Record<string, string> = {
 
 const houseFile = (id: string | null): string =>
   HOUSES[id ?? "default"] ?? HOUSES.default;
+
+const CATEGORIES = new Set(["mine", "family", "friends", "places"]);
+
+const category = (value: string | null): RoleCategory | undefined =>
+  value && CATEGORIES.has(value) ? (value as RoleCategory) : undefined;
 
 const asset = async (relative: string, mime: string): Promise<string> => {
   const file = await readFile(path.join(process.cwd(), "public", relative));
@@ -82,22 +89,34 @@ const inRange = (
 const givenWeather = (
   params: URLSearchParams,
   suffix: "1" | "2",
+  lat: number | null,
+  lon: number | null,
 ): SideFacts | null => {
   const temperature = inRange(params.get(`t${suffix}`), -90, 60);
   const weatherCode = inRange(params.get(`c${suffix}`), 0, 99);
   const windSpeed = inRange(params.get(`w${suffix}`), 0, 200);
-  const night = params.get(`n${suffix}`);
+  const slot = Number(params.get(`sl${suffix}`));
 
-  if (temperature === null || weatherCode === null || windSpeed === null) {
+  if (
+    lat === null ||
+    lon === null ||
+    temperature === null ||
+    weatherCode === null ||
+    windSpeed === null
+  ) {
     return null;
   }
 
-  return {
+  const weather = {
     temperature,
     weatherCode: Math.round(weatherCode),
     windSpeed,
-    isNight: night === "1",
+    isNight: params.get(`n${suffix}`) === "1",
   };
+
+  return verifyWeather(lat, lon, weather, slot, params.get(`sg${suffix}`))
+    ? weather
+    : null;
 };
 
 const buildHero = (
@@ -114,14 +133,20 @@ const buildHero = (
 export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
 
-  const points = (["1", "2"] as const).map((suffix) => ({
-    lat: coordinate(params.get(`lat${suffix}`), 90),
-    lon: coordinate(params.get(`lon${suffix}`), 180),
-    city: clampCity(params.get(`city${suffix}`)),
-    caption: clampCaption(params.get(`cap${suffix}`)),
-    house: houseFile(params.get(`house${suffix}`)),
-    given: givenWeather(params, suffix),
-  }));
+  const points = (["1", "2"] as const).map((suffix) => {
+    const lat = coordinate(params.get(`lat${suffix}`), 90);
+    const lon = coordinate(params.get(`lon${suffix}`), 180);
+
+    return {
+      lat,
+      lon,
+      city: clampCity(params.get(`city${suffix}`)),
+      caption: clampCaption(params.get(`cap${suffix}`)),
+      captionIcon: category(params.get(`cat${suffix}`)),
+      house: houseFile(params.get(`house${suffix}`)),
+      given: givenWeather(params, suffix, lat, lon),
+    };
+  });
 
   if (
     points.some(
@@ -193,6 +218,7 @@ export async function GET(request: Request) {
         caption:
           point.caption ||
           (index === 0 ? translate(dictionary, "compare.me") : ""),
+        captionIcon: point.captionIcon,
         temperature: fact.temperature,
         state: translate(dictionary, `weather.${fact.weatherCode}.description`),
         icon: iconAsset.src,

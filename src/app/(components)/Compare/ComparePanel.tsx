@@ -73,7 +73,7 @@ const ComparePanel = ({
       }}
     >
       {backdrop && (
-        <PanelBackdrop backdrop={backdrop} mirrored={mirrored} span={span} />
+        <PanelBackdrop layers={backdrop} mirrored={mirrored} span={span} />
       )}
 
       <Image

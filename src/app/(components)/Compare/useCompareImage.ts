@@ -7,6 +7,8 @@ export type PointWeather = {
   weatherCode: number;
   windSpeed: number;
   isNight: boolean;
+  slot: number;
+  signature: string | null;
 };
 
 export type ComparePoint = {
@@ -25,9 +27,10 @@ const point = (index: 1 | 2, value: ComparePoint): string[] => {
     `lon${index}=${value.city.lon}`,
     `city${index}=${encodeURIComponent(value.city.cityLabel)}`,
     `cap${index}=${encodeURIComponent(value.caption)}`,
+    ...(value.city.role ? [`cat${index}=${value.city.role.category}`] : []),
   ];
 
-  if (!value.weather) return parts;
+  if (!value.weather?.signature) return parts;
 
   return [
     ...parts,
@@ -35,6 +38,8 @@ const point = (index: 1 | 2, value: ComparePoint): string[] => {
     `c${index}=${value.weather.weatherCode}`,
     `w${index}=${value.weather.windSpeed.toFixed(1)}`,
     `n${index}=${value.weather.isNight ? 1 : 0}`,
+    `sl${index}=${value.weather.slot}`,
+    `sg${index}=${value.weather.signature}`,
   ];
 };
 

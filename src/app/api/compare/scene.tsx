@@ -1,9 +1,12 @@
 import React from "react";
 import { Side } from "@/app/(components)/Compare/utils/compareModel";
+import CategoryIcon from "@/app/(components)/MyCities/CategoryIcon";
+import { RoleCategory } from "@/app/(components)/MyCities/types";
 import { compareFrame } from "@/app/(components)/Compare/frame";
 import { STORM_CODES, skyGradient } from "@/app/(components)/Compare/sky";
 import { weatherIconCorrection } from "@/utils/getWeatherIcon";
 import { getPrecipitation } from "@/app/(pages)/Home/components/mobile/MainWeatherDisplay/features/getPrecipitation";
+import type { Backdrop } from "@/app/(components)/Compare/backdrop";
 import {
   backdropMarks,
   glowLayer,
@@ -22,6 +25,7 @@ import { CLOUD_HEIGHT, CLOUD_POOL, CLOUD_WIDTH } from "@/utils/clouds";
 export type SceneSide = {
   city: string;
   caption: string;
+  captionIcon?: RoleCategory;
   temperature: number;
   state: string;
   icon: string;
@@ -229,9 +233,37 @@ const Backdrop = ({
   span: PanelSpan | null;
   gutter: number;
   box: { width: number; height: number };
-}) => {
-  const backdrop = resolveBackdrop(side.weatherCode, side.isNight);
+}) => (
+  <>
+    {resolveBackdrop(side.weatherCode, side.isNight).map((backdrop, index) => (
+      <BackdropLayer
+        key={index}
+        backdrop={backdrop}
+        mirrored={mirrored}
+        cloud={cloud}
+        span={span}
+        gutter={gutter}
+        box={box}
+      />
+    ))}
+  </>
+);
 
+const BackdropLayer = ({
+  backdrop,
+  mirrored,
+  cloud,
+  span,
+  gutter,
+  box,
+}: {
+  backdrop: Backdrop;
+  mirrored: boolean;
+  cloud: string;
+  span: PanelSpan | null;
+  gutter: number;
+  box: { width: number; height: number };
+}) => {
   if (backdrop.kind === "glow") {
     return (
       <div
@@ -506,8 +538,18 @@ const Panel = ({
                 fontSize: t.caption,
                 color: "rgba(255,255,255,0.8)",
                 whiteSpace: "nowrap",
+                alignItems: "center",
+                gap: Math.round(t.chipGap / 2),
+                flexDirection: mirrored ? "row-reverse" : "row",
               }}
             >
+              {side.captionIcon && (
+                <CategoryIcon
+                  category={side.captionIcon}
+                  size={t.caption}
+                  color="rgba(255,255,255,0.8)"
+                />
+              )}
               {side.caption}
             </div>
           )}

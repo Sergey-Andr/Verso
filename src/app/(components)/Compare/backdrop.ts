@@ -58,29 +58,44 @@ const FOG: Backdrop = {
   color: "rgba(214,222,238,1)",
 };
 
+const LIGHT: Backdrop = { kind: "clouds", count: 2, opacity: 0.4 };
 const SCATTERED: Backdrop = { kind: "clouds", count: 4, opacity: 0.55 };
 const OVERCAST: Backdrop = { kind: "clouds", count: 8, opacity: 0.8 };
 const RAIN: Backdrop = { kind: "clouds", count: 6, opacity: 0.75 };
 const SNOW: Backdrop = { kind: "clouds", count: 5, opacity: 0.8 };
 const STORM: Backdrop = { kind: "clouds", count: 8, opacity: 0.85 };
 
+const dim = (layer: Backdrop, isNight: boolean): Backdrop =>
+  !isNight || layer.kind === "stars"
+    ? layer
+    : { ...layer, opacity: layer.opacity * NIGHT_DIM };
+
 export const resolveBackdrop = (
   weatherCode: number,
   isNight: boolean,
-): Backdrop => {
-  const base = ((): Backdrop => {
-    if (CLEAR_CODES.has(weatherCode)) return isNight ? STARS : GLOW;
-    if (STORM_CODES.has(weatherCode)) return STORM;
-    if (SNOW_CODES.has(weatherCode)) return SNOW;
-    if (RAIN_CODES.has(weatherCode)) return RAIN;
-    if (FOG_CODES.has(weatherCode)) return FOG;
-    if (weatherCode === 2) return SCATTERED;
-    return OVERCAST;
+): Backdrop[] => {
+  const clear = isNight ? STARS : GLOW;
+
+  const layers = ((): Backdrop[] => {
+    if (weatherCode === 1) return [clear, LIGHT];
+    if (CLEAR_CODES.has(weatherCode)) return [clear];
+    if (STORM_CODES.has(weatherCode)) return [STORM];
+    if (SNOW_CODES.has(weatherCode)) return [SNOW];
+    if (RAIN_CODES.has(weatherCode)) return [RAIN];
+    if (FOG_CODES.has(weatherCode)) return [FOG];
+    if (weatherCode === 2) return [SCATTERED];
+    return [OVERCAST];
   })();
 
-  if (!isNight || base.kind === "stars") return base;
-  return { ...base, opacity: base.opacity * NIGHT_DIM };
+  return layers.map((layer) => dim(layer, isNight));
 };
+
+export const cloudLayer = (
+  layers: Backdrop[],
+): Extract<Backdrop, { kind: "clouds" }> | null =>
+  (layers.find((layer) => layer.kind === "clouds") as
+    | Extract<Backdrop, { kind: "clouds" }>
+    | undefined) ?? null;
 
 const lcg = (seed: number) => {
   let value = seed;
@@ -124,11 +139,18 @@ export const SCENE_CLOUD_SCALE = 0.5;
 
 export type PanelSpan = "left" | "right";
 
-export const sharesOneSky = (left: Backdrop, right: Backdrop): boolean =>
-  left.kind === "clouds" &&
-  right.kind === "clouds" &&
-  left.count === right.count &&
-  left.opacity === right.opacity;
+export const sharesOneSky = (left: Backdrop[], right: Backdrop[]): boolean => {
+  const a = cloudLayer(left);
+  const b = cloudLayer(right);
+
+  return (
+    a !== null &&
+    b !== null &&
+    a.count === b.count &&
+    a.opacity === b.opacity &&
+    left.length === right.length
+  );
+};
 
 export const SCENE_CLOUD_BAND = 25;
 
