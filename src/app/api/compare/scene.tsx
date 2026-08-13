@@ -384,9 +384,14 @@ const Panel = ({
     Math.min(box.width * 0.78, box.height * 0.92 * HOUSE_RATIO),
   );
   const houseHeight = Math.round(houseWidth / HOUSE_RATIO);
-  const iconWidth = Math.round(t.icon * (side.weatherCode === 0 ? 0.77 : 1));
-  const iconHeight = Math.round(iconWidth / (side.iconRatio || 1));
-  const secondCloud = Math.round(iconWidth * 0.62);
+  const ratio = side.iconRatio || 1;
+  const slot = t.icon;
+  const mainWidth = Math.round(slot * (side.weatherCode === 0 ? 40 / 52 : 1));
+  const mainHeight = Math.round(mainWidth / ratio);
+  const sunWidth = Math.round(slot * (28 / 52));
+  const sunTop = -Math.round(slot * (32 / 208));
+  const secondWidth = Math.round(slot * (32 / 52));
+  const secondHeight = Math.round(secondWidth / ratio);
   const textWidth = Math.round(box.width * TEXT_SHARE);
   const scrimWidth = Math.round(box.width * 0.72);
   const nameSize = Math.max(
@@ -456,24 +461,22 @@ const Panel = ({
           top: Math.round(box.height * 0.05),
           left:
             Math.round(box.width * (mirrored ? 0.56 : 0.44)) -
-            Math.round(iconWidth / 2),
-          width: iconWidth,
-          height: iconHeight,
+            Math.round(slot / 2),
+          width: slot,
+          height: mainHeight,
         }}
       >
         {side.weatherCode === 3 && (
           <img
             alt=""
             src={side.icon}
-            width={secondCloud}
-            height={Math.round(secondCloud / (side.iconRatio || 1))}
+            width={secondWidth}
+            height={secondHeight}
             style={{
               position: "absolute",
-              top: Math.round(secondCloud / (side.iconRatio || 1)),
-              left: mirrored
-                ? Math.round(secondCloud * 1.33)
-                : iconWidth - secondCloud - Math.round(secondCloud * 1.33),
-              opacity: 0.72,
+              top: secondHeight,
+              left: slot - secondWidth - Math.round(secondWidth * (16 / 12)),
+              opacity: 0.85,
             }}
           />
         )}
@@ -481,21 +484,17 @@ const Panel = ({
           <img
             alt=""
             src={side.iconSun}
-            width={t.sun}
-            height={t.sun}
-            style={{
-              position: "absolute",
-              top: -Math.round(t.sun / 4),
-              right: -Math.round(t.sun / 4),
-            }}
+            width={sunWidth}
+            height={sunWidth}
+            style={{ position: "absolute", top: sunTop, right: 0 }}
           />
         )}
         <img
           alt=""
           src={side.icon}
-          width={iconWidth}
-          height={iconHeight}
-          style={{ position: "absolute", top: 0, left: 0 }}
+          width={mainWidth}
+          height={mainHeight}
+          style={{ position: "absolute", top: 0, right: 0 }}
         />
       </div>
 

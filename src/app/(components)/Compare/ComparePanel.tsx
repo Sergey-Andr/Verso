@@ -55,7 +55,6 @@ const ComparePanel = ({
   const iconName = weather
     ? getWeatherIconName(weather.weatherCode, weather.isNight)
     : null;
-  const isSun = iconName === "0" || iconName === "0.night";
   const precip = weather
     ? getPrecipitation(weatherIconCorrection(weather.weatherCode).code)
     : {};
@@ -109,55 +108,57 @@ const ComparePanel = ({
           aria-hidden
           className={cx(
             "absolute z-30 -translate-x-1/2",
-            compact ? "top-[4%]" : "top-[5%]",
-            isSun
-              ? compact
-                ? "w-[3.1rem]"
-                : "w-[4.6rem]"
-              : compact
-                ? "w-16"
-                : "w-24",
+            compact ? "top-[4%] w-16" : "top-[5%] w-24",
           )}
           style={{ left: mirrored ? "56%" : "44%" }}
         >
-          {icon.sun && (
+          <span
+            className={cx(
+              "relative block h-52 w-52 origin-top-left",
+              compact ? "scale-[0.3077]" : "scale-[0.4615]",
+            )}
+          >
+            <Image
+              ref={iconRef}
+              src={`/weather/${iconName}.png`}
+              alt=""
+              aria-hidden
+              width={220}
+              height={220}
+              className={cx(
+                "v-floaty absolute top-0 right-0 z-30 h-auto",
+                weather.weatherCode === 0
+                  ? weather.isNight
+                    ? "w-40"
+                    : "icon-sun w-40"
+                  : "w-52",
+              )}
+              style={{ filter: "drop-shadow(0 18px 34px rgba(5,3,20,.5))" }}
+            />
             <Image
               src={`/weather/${weather.isNight ? "0.night" : "0"}.png`}
               alt=""
               aria-hidden
-              width={64}
-              height={64}
-              loading="lazy"
-              className="v-floaty-slow absolute -top-[18%] right-0 z-0 h-auto w-1/2 -rotate-15"
-            />
-          )}
-          {weather.weatherCode === 3 && (
-            <Image
-              src={`/weather/${iconName}.png`}
-              alt=""
-              aria-hidden
-              width={150}
-              height={130}
+              width={120}
+              height={120}
               loading="lazy"
               className={cx(
-                "v-floaty-slow absolute top-0 right-0 z-0 h-auto w-[62%] translate-y-full opacity-85 blur-[1.5px] brightness-90",
-                mirrored ? "translate-x-[133%]" : "-translate-x-[133%]",
+                "v-floaty-slow absolute -top-8 right-0 z-20 h-auto w-28 !-rotate-5",
+                !icon.sun && "hidden",
               )}
             />
-          )}
-          <Image
-            ref={iconRef}
-            src={`/weather/${iconName}.png`}
-            alt=""
-            aria-hidden
-            width={180}
-            height={180}
-            className={cx(
-              "v-floaty relative z-10 h-auto w-full",
-              iconName === "0" && "icon-sun",
+            {weather.weatherCode === 3 && (
+              <Image
+                src={`/weather/${iconName}.png`}
+                alt=""
+                aria-hidden
+                width={150}
+                height={130}
+                loading="lazy"
+                className="v-floaty-slow absolute top-0 right-0 z-10 h-auto w-32 -translate-x-16/12 translate-y-full opacity-85 blur-[1.5px] brightness-90"
+              />
             )}
-            style={{ filter: "drop-shadow(0 10px 20px rgba(5,3,20,.5))" }}
-          />
+          </span>
         </span>
       )}
 
