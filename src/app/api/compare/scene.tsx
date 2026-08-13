@@ -384,8 +384,9 @@ const Panel = ({
     Math.min(box.width * 0.78, box.height * 0.92 * HOUSE_RATIO),
   );
   const houseHeight = Math.round(houseWidth / HOUSE_RATIO);
-  const iconHeight = Math.round(t.icon / (side.iconRatio || 1));
-  const secondCloud = Math.round(t.icon * 0.62);
+  const iconWidth = Math.round(t.icon * (side.weatherCode === 0 ? 0.77 : 1));
+  const iconHeight = Math.round(iconWidth / (side.iconRatio || 1));
+  const secondCloud = Math.round(iconWidth * 0.62);
   const textWidth = Math.round(box.width * TEXT_SHARE);
   const scrimWidth = Math.round(box.width * 0.72);
   const nameSize = Math.max(
@@ -455,8 +456,8 @@ const Panel = ({
           top: Math.round(box.height * 0.05),
           left:
             Math.round(box.width * (mirrored ? 0.56 : 0.44)) -
-            Math.round(t.icon / 2),
-          width: t.icon,
+            Math.round(iconWidth / 2),
+          width: iconWidth,
           height: iconHeight,
         }}
       >
@@ -471,7 +472,7 @@ const Panel = ({
               top: Math.round(secondCloud / (side.iconRatio || 1)),
               left: mirrored
                 ? Math.round(secondCloud * 1.33)
-                : t.icon - secondCloud - Math.round(secondCloud * 1.33),
+                : iconWidth - secondCloud - Math.round(secondCloud * 1.33),
               opacity: 0.72,
             }}
           />
@@ -492,7 +493,7 @@ const Panel = ({
         <img
           alt=""
           src={side.icon}
-          width={t.icon}
+          width={iconWidth}
           height={iconHeight}
           style={{ position: "absolute", top: 0, left: 0 }}
         />

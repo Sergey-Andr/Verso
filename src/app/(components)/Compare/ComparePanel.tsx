@@ -14,6 +14,7 @@ import {
 import PanelBackdrop from "@/app/(components)/Compare/PanelBackdrop";
 import {
   getDetailedIconName,
+  getWeatherIconName,
   weatherIconCorrection,
 } from "@/utils/getWeatherIcon";
 import { getPrecipitation } from "@/app/(pages)/Home/components/mobile/MainWeatherDisplay/features/getPrecipitation";
@@ -51,6 +52,10 @@ const ComparePanel = ({
   const icon = weather
     ? getDetailedIconName(weather.weatherCode, weather.isNight)
     : null;
+  const iconName = weather
+    ? getWeatherIconName(weather.weatherCode, weather.isNight)
+    : null;
+  const isSun = iconName === "0" || iconName === "0.night";
   const precip = weather
     ? getPrecipitation(weatherIconCorrection(weather.weatherCode).code)
     : {};
@@ -99,12 +104,19 @@ const ComparePanel = ({
         }}
       />
 
-      {icon && weather && (
+      {iconName && icon && weather && (
         <span
           aria-hidden
           className={cx(
             "absolute z-30 -translate-x-1/2",
-            compact ? "top-[4%] w-16" : "top-[5%] w-24",
+            compact ? "top-[4%]" : "top-[5%]",
+            isSun
+              ? compact
+                ? "w-[3.1rem]"
+                : "w-[4.6rem]"
+              : compact
+                ? "w-16"
+                : "w-24",
           )}
           style={{ left: mirrored ? "56%" : "44%" }}
         >
@@ -121,7 +133,7 @@ const ComparePanel = ({
           )}
           {weather.weatherCode === 3 && (
             <Image
-              src={`/weather/${icon.code}.png`}
+              src={`/weather/${iconName}.png`}
               alt=""
               aria-hidden
               width={150}
@@ -135,14 +147,14 @@ const ComparePanel = ({
           )}
           <Image
             ref={iconRef}
-            src={`/weather/${icon.code}.png`}
+            src={`/weather/${iconName}.png`}
             alt=""
             aria-hidden
             width={180}
             height={180}
             className={cx(
               "v-floaty relative z-10 h-auto w-full",
-              icon.code === "0" && "icon-sun",
+              iconName === "0" && "icon-sun",
             )}
             style={{ filter: "drop-shadow(0 10px 20px rgba(5,3,20,.5))" }}
           />

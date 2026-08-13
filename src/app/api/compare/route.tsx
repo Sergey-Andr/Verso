@@ -4,7 +4,10 @@ import { ImageResponse } from "next/og";
 import dayjs from "@/utils/dayjs";
 import { fetchDetailedSummary } from "@/services/forecast";
 import { resolveIsNight } from "@/utils/dayNight";
-import { getDetailedIconName } from "@/utils/getWeatherIcon";
+import {
+  getDetailedIconName,
+  getWeatherIconName,
+} from "@/utils/getWeatherIcon";
 import {
   temperatureDelta,
   SideFacts,
@@ -211,7 +214,9 @@ export async function GET(request: Request) {
       const fact = facts[index];
       const isNight = fact.isNight;
       const icon = getDetailedIconName(fact.weatherCode, isNight);
-      const iconAsset = await pngAsset(`weather/${icon.code}.png`);
+      const iconAsset = await pngAsset(
+        `weather/${getWeatherIconName(fact.weatherCode, isNight)}.png`,
+      );
 
       const side: SceneSide = {
         city: point.city,
