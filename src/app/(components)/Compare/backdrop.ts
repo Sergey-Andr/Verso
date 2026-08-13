@@ -113,6 +113,16 @@ export const glowLayer = (backdrop: Backdrop, mirrored: boolean): string =>
 
 export const FOG_ASPECT = "6 / 1";
 
+export const COMPARE_GAP_PX = 12;
+
+export type PanelSpan = "left" | "right";
+
+export const sharesOneSky = (left: Backdrop, right: Backdrop): boolean =>
+  left.kind === "clouds" &&
+  right.kind === "clouds" &&
+  left.count === right.count &&
+  left.opacity === right.opacity;
+
 export const SCENE_CLOUD_BAND = 25;
 
 const cloudRatio = (topPct: number): number =>

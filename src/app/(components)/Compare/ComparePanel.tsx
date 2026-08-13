@@ -6,7 +6,10 @@ import { useTranslation } from "react-i18next";
 import CategoryIcon from "@/app/(components)/MyCities/CategoryIcon";
 import { StoredCity } from "@/app/(components)/MyCities/types";
 import { skyGradient } from "@/app/(components)/Compare/sky";
-import { resolveBackdrop } from "@/app/(components)/Compare/backdrop";
+import {
+  PanelSpan,
+  resolveBackdrop,
+} from "@/app/(components)/Compare/backdrop";
 import PanelBackdrop from "@/app/(components)/Compare/PanelBackdrop";
 import {
   getDetailedIconName,
@@ -29,6 +32,7 @@ type ComparePanelProps = {
   failed: boolean;
   mirrored: boolean;
   compact: boolean;
+  span: PanelSpan | null;
 };
 
 const ComparePanel = ({
@@ -38,6 +42,7 @@ const ComparePanel = ({
   failed,
   mirrored,
   compact,
+  span,
 }: ComparePanelProps) => {
   const { t } = useTranslation();
   const iconRef = useRef<HTMLImageElement | null>(null);
@@ -65,7 +70,7 @@ const ComparePanel = ({
       }}
     >
       {backdrop && (
-        <PanelBackdrop backdrop={backdrop} mirrored={mirrored} />
+        <PanelBackdrop backdrop={backdrop} mirrored={mirrored} span={span} />
       )}
 
       <Image

@@ -15,6 +15,11 @@ import {
   useCompareImage,
 } from "@/app/(components)/Compare/useCompareImage";
 import {
+  COMPARE_GAP_PX,
+  resolveBackdrop,
+  sharesOneSky,
+} from "@/app/(components)/Compare/backdrop";
+import {
   pickActivity,
   pickHero,
   temperatureDelta,
@@ -185,6 +190,16 @@ const CompareDialog = ({
   const exportUrl = points ? compareImageUrl(points) : null;
   const image = useCompareImage(exportUrl, vertical);
 
+  const oneSky = useMemo(() => {
+    const left = sides.left.weather;
+    const right = sides.right.weather;
+    if (compact || !left || !right) return false;
+    return sharesOneSky(
+      resolveBackdrop(left.weatherCode, left.isNight),
+      resolveBackdrop(right.weatherCode, right.isNight),
+    );
+  }, [sides, compact]);
+
   const delta = useMemo(() => {
     const left = facts(sides.left);
     const right = facts(sides.right);
@@ -288,9 +303,10 @@ const CompareDialog = ({
               <div
                 aria-label={t("compare.aria_scene")}
                 className={cx(
-                  "relative grid gap-3",
+                  "relative grid",
                   compact ? "grid-cols-1" : "grid-cols-2",
                 )}
+                style={{ gap: COMPARE_GAP_PX }}
               >
                 <ComparePanel
                   city={here}
@@ -299,6 +315,7 @@ const CompareDialog = ({
                   failed={sides.left.failed}
                   mirrored={false}
                   compact={compact}
+                  span={oneSky ? "left" : null}
                 />
                 <ComparePanel
                   city={selected}
@@ -307,6 +324,7 @@ const CompareDialog = ({
                   failed={sides.right.failed}
                   mirrored={!compact}
                   compact={compact}
+                  span={oneSky ? "right" : null}
                 />
 
                 {delta && (

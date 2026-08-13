@@ -11,9 +11,11 @@ import {
   backdropMarks,
   glowLayer,
   markOpacity,
+  PanelSpan,
   resolveBackdrop,
   sceneCloudTop,
   sceneFogTop,
+  sharesOneSky,
 } from "@/app/(components)/Compare/backdrop";
 import {
   CLOUD_HEIGHT,
@@ -199,11 +201,15 @@ const Backdrop = ({
   side,
   mirrored,
   cloud,
+  span,
+  gutter,
   box,
 }: {
   side: SceneSide;
   mirrored: boolean;
   cloud: string;
+  span: PanelSpan | null;
+  gutter: number;
   box: { width: number; height: number };
 }) => {
   const backdrop = resolveBackdrop(side.weatherCode, side.isNight);
@@ -252,8 +258,12 @@ const Backdrop = ({
   return (
     <>
       {CLOUDS.slice(0, backdrop.count).map((item) => {
-        const width = Math.round((item.widthPct / 100) * box.width);
-        const left = Math.round((cloudStartX(item) / 100) * box.width);
+        const layer = span ? box.width * 2 + gutter : box.width;
+        const widthPct = span ? item.widthPct / 2 : item.widthPct;
+        const offset = span === "right" ? -(box.width + gutter) : 0;
+        const width = Math.round((widthPct / 100) * layer);
+        const left =
+          offset + Math.round((cloudStartX(item, widthPct) / 100) * layer);
         const top = Math.round(
           ((backdrop.kind === "fog"
             ? sceneFogTop(item.topPct)
@@ -303,6 +313,8 @@ const Panel = ({
   mirrored,
   alarm,
   cloud,
+  span,
+  gutter,
   box,
 }: {
   side: SceneSide;
@@ -310,6 +322,8 @@ const Panel = ({
   mirrored: boolean;
   alarm: boolean;
   cloud: string;
+  span: PanelSpan | null;
+  gutter: number;
   box: { width: number; height: number };
 }) => {
   const houseWidth = Math.round(
@@ -340,7 +354,14 @@ const Panel = ({
         backgroundImage: skyGradient(side.weatherCode, side.isNight),
       }}
     >
-      <Backdrop side={side} mirrored={mirrored} cloud={cloud} box={box} />
+      <Backdrop
+        side={side}
+        mirrored={mirrored}
+        cloud={cloud}
+        span={span}
+        gutter={gutter}
+        box={box}
+      />
 
       <Weather side={side} t={t} box={box} />
 
@@ -533,6 +554,12 @@ const CompareScene = ({
       };
 
   const pillWidth = Math.round(t.pill * 2.1);
+  const oneSky =
+    !vertical &&
+    sharesOneSky(
+      resolveBackdrop(left.weatherCode, left.isNight),
+      resolveBackdrop(right.weatherCode, right.isNight),
+    );
 
   return (
     <div
@@ -560,6 +587,8 @@ const CompareScene = ({
           mirrored={false}
           alarm={alarm}
           cloud={cloud}
+          span={oneSky ? "left" : null}
+          gutter={t.gutter}
           box={panel}
         />
         <Panel
@@ -568,6 +597,8 @@ const CompareScene = ({
           mirrored={!vertical}
           alarm={alarm}
           cloud={cloud}
+          span={oneSky ? "right" : null}
+          gutter={t.gutter}
           box={panel}
         />
       </div>

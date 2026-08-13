@@ -4,9 +4,11 @@ import Image from "next/image";
 import {
   Backdrop,
   backdropMarks,
+  COMPARE_GAP_PX,
   FOG_ASPECT,
   glowLayer,
   markOpacity,
+  PanelSpan,
   sceneCloudTop,
   sceneFogTop,
 } from "@/app/(components)/Compare/backdrop";
@@ -20,9 +22,10 @@ import {
 type PanelBackdropProps = {
   backdrop: Backdrop;
   mirrored: boolean;
+  span: PanelSpan | null;
 };
 
-const PanelBackdrop = ({ backdrop, mirrored }: PanelBackdropProps) => {
+const PanelBackdrop = ({ backdrop, mirrored, span }: PanelBackdropProps) => {
   if (backdrop.kind === "glow") {
     return (
       <div
@@ -59,11 +62,15 @@ const PanelBackdrop = ({ backdrop, mirrored }: PanelBackdropProps) => {
     );
   }
 
+  const stretch = span ? 2 : 1;
+
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute inset-0 z-0 overflow-hidden select-none"
+      className="pointer-events-none absolute inset-y-0 z-0 overflow-hidden select-none"
       style={{
+        left: span === "right" ? `calc(-100% - ${COMPARE_GAP_PX}px)` : 0,
+        width: span ? `calc(200% + ${COMPARE_GAP_PX}px)` : "100%",
         contentVisibility: "auto",
         contain: "paint",
         containerType: "inline-size",
@@ -79,11 +86,11 @@ const PanelBackdrop = ({ backdrop, mirrored }: PanelBackdropProps) => {
                 ? sceneFogTop(cloud.topPct)
                 : sceneCloudTop(cloud.topPct)
             }%`,
-            width: `${cloud.widthPct}%`,
+            width: `${cloud.widthPct / stretch}%`,
             opacity: cloud.opacity * backdrop.opacity,
             zIndex: cloud.z,
-            animationDuration: `${cloud.driftDuration}s`,
-            animationDelay: `${cloud.driftDelay}s`,
+            animationDuration: `${cloud.driftDuration * stretch}s`,
+            animationDelay: `${cloud.driftDelay * stretch}s`,
           }}
         >
           <div

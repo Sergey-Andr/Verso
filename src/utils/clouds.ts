@@ -58,7 +58,7 @@ export const CLOUDS: Cloud[] = ((): Cloud[] => {
   });
 })();
 
-export const cloudStartX = (cloud: Cloud): number => {
+export const cloudStartX = (cloud: Cloud, widthPct = cloud.widthPct): number => {
   const passed = Math.abs(cloud.driftDelay) / cloud.driftDuration;
-  return 100 - passed * (100 + cloud.widthPct * 1.1);
+  return 100 - passed * (100 + widthPct * 1.1);
 };
