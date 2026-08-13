@@ -65,11 +65,7 @@ const ComparePanel = ({
       }}
     >
       {backdrop && (
-        <PanelBackdrop
-          backdrop={backdrop}
-          windSpeed={weather?.windSpeed ?? 0}
-          mirrored={mirrored}
-        />
+        <PanelBackdrop backdrop={backdrop} mirrored={mirrored} />
       )}
 
       <Image

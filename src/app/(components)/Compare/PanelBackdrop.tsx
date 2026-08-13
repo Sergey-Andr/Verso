@@ -4,24 +4,23 @@ import Image from "next/image";
 import {
   Backdrop,
   backdropMarks,
-  cloudBlur,
-  cloudHeight,
-  driftSeconds,
+  FOG_ASPECT,
   glowLayer,
   markOpacity,
 } from "@/app/(components)/Compare/backdrop";
+import {
+  CLOUD_HEIGHT,
+  CLOUD_SOURCE,
+  CLOUD_WIDTH,
+  CLOUDS,
+} from "@/utils/clouds";
 
 type PanelBackdropProps = {
   backdrop: Backdrop;
-  windSpeed: number;
   mirrored: boolean;
 };
 
-const PanelBackdrop = ({
-  backdrop,
-  windSpeed,
-  mirrored,
-}: PanelBackdropProps) => {
+const PanelBackdrop = ({ backdrop, mirrored }: PanelBackdropProps) => {
   if (backdrop.kind === "glow") {
     return (
       <div
@@ -32,15 +31,13 @@ const PanelBackdrop = ({
     );
   }
 
-  const marks = backdropMarks(backdrop);
-
   if (backdrop.kind === "stars") {
     return (
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 z-0 overflow-hidden select-none"
       >
-        {marks.map((mark, index) => (
+        {backdropMarks(backdrop).map((mark, index) => (
           <span
             key={index}
             className="scene-star absolute block rounded-full"
@@ -50,7 +47,7 @@ const PanelBackdrop = ({
               width: `${mark.size * 100}%`,
               aspectRatio: "1",
               backgroundColor: backdrop.color,
-              opacity: markOpacity(backdrop, mark),
+              opacity: markOpacity(backdrop.opacity, mark),
               animationDuration: `${(3 + mark.phase * 4).toFixed(1)}s`,
               animationDelay: `-${(mark.phase * 5).toFixed(1)}s`,
             }}
@@ -64,60 +61,59 @@ const PanelBackdrop = ({
     <div
       aria-hidden
       className="pointer-events-none absolute inset-0 z-0 overflow-hidden select-none"
-      style={{ containerType: "inline-size", contain: "paint" }}
+      style={{
+        contentVisibility: "auto",
+        contain: "paint",
+        containerType: "inline-size",
+      }}
     >
-      {marks.map((mark, index) => {
-        const drift = driftSeconds(backdrop, windSpeed, mark);
-        const blur = cloudBlur(mark);
-
-        return (
+      {CLOUDS.slice(0, backdrop.count).map((cloud) => (
+        <div
+          key={cloud.id}
+          className="settings-cloud absolute top-0 left-0 will-change-transform"
+          style={{
+            top: `${cloud.topPct}%`,
+            width: `${cloud.widthPct}%`,
+            opacity: cloud.opacity * backdrop.opacity,
+            zIndex: cloud.z,
+            animationDuration: `${cloud.driftDuration}s`,
+            animationDelay: `${cloud.driftDelay}s`,
+          }}
+        >
           <div
-            key={index}
-            className="scene-cloud absolute left-0 will-change-transform"
-            style={{
-              top: `${mark.y * 100}%`,
-              width: `${mark.size * 100}%`,
-              opacity: markOpacity(backdrop, mark),
-              zIndex: Math.round(mark.depth * 100),
-              animationDuration: `${drift}s`,
-              animationDelay: `-${(mark.phase * drift).toFixed(1)}s`,
-            }}
+            className="settings-cloud-bob"
+            style={
+              {
+                ["--cloud-bob"]: `${cloud.bobAmp}px`,
+                animationDuration: `${cloud.bobDuration}s`,
+                animationDelay: `${cloud.bobDelay}s`,
+                filter: cloud.blur ? `blur(${cloud.blur}px)` : undefined,
+              } as React.CSSProperties
+            }
           >
-            <div
-              className="scene-cloud-bob"
-              style={
-                {
-                  ["--cloud-bob"]: `${(3 + mark.depth * 6).toFixed(1)}px`,
-                  animationDuration: `${(4 + mark.phase * 5).toFixed(1)}s`,
-                  animationDelay: `-${(mark.phase * 9).toFixed(1)}s`,
-                  filter: blur ? `blur(${blur}px)` : undefined,
-                } as React.CSSProperties
-              }
-            >
-              {backdrop.kind === "fog" ? (
-                <div
-                  className="rounded-full"
-                  style={{
-                    aspectRatio: `${(14 - mark.depth * 5).toFixed(1)} / 1`,
-                    backgroundImage: `linear-gradient(90deg, rgba(255,255,255,0) 0%, ${backdrop.color} 45%, rgba(255,255,255,0) 100%)`,
-                  }}
-                />
-              ) : (
-                <Image
-                  src="/weather/2.png"
-                  alt=""
-                  aria-hidden
-                  width={117}
-                  height={cloudHeight(117)}
-                  sizes="30vw"
-                  loading="lazy"
-                  className="h-auto w-full"
-                />
-              )}
-            </div>
+            {backdrop.kind === "fog" ? (
+              <div
+                className="rounded-full"
+                style={{
+                  aspectRatio: FOG_ASPECT,
+                  backgroundImage: `linear-gradient(90deg, rgba(255,255,255,0) 0%, ${backdrop.color} 45%, rgba(255,255,255,0) 100%)`,
+                }}
+              />
+            ) : (
+              <Image
+                src={CLOUD_SOURCE}
+                alt=""
+                aria-hidden
+                width={CLOUD_WIDTH}
+                height={CLOUD_HEIGHT}
+                sizes="30vw"
+                loading="lazy"
+                className="h-auto w-full"
+              />
+            )}
           </div>
-        );
-      })}
+        </div>
+      ))}
     </div>
   );
 };

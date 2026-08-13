@@ -492,10 +492,14 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
     .animate-cloudsScrollTop,
-    .animate-cloudsScrollBottom,
-    .settings-cloud,
-    .settings-cloud-bob {
+    .animate-cloudsScrollBottom {
         animation: none !important;
+    }
+
+    .settings-cloud,
+    .settings-cloud-bob,
+    .scene-star {
+        animation-play-state: paused !important;
     }
 }
 
@@ -523,21 +527,6 @@ body {
     }
 }
 
-.scene-cloud {
-    animation-name: settingsCloudDrift;
-    animation-timing-function: linear;
-    animation-iteration-count: infinite;
-    animation-fill-mode: none;
-}
-
-.scene-cloud-bob {
-    will-change: transform;
-    animation-name: settingsCloudBob;
-    animation-timing-function: ease-in-out;
-    animation-iteration-count: infinite;
-    animation-direction: alternate;
-}
-
 .scene-star {
     animation-name: sceneStarTwinkle;
     animation-timing-function: ease-in-out;
@@ -551,14 +540,6 @@ body {
     }
     to {
         opacity: 1;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .scene-cloud,
-    .scene-cloud-bob,
-    .scene-star {
-        animation-play-state: paused !important;
     }
 }
 

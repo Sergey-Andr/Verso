@@ -6,21 +6,21 @@ import {
 } from "@/app/(components)/Compare/sky";
 
 export const FOG_CODES = new Set([45, 48]);
-export const CLOUD_CODES = new Set([2, 3]);
 
-export type BackdropKind = "stars" | "clouds" | "fog" | "glow";
-
-export type Backdrop = {
-  kind: BackdropKind;
-  count: number;
-  opacity: number;
-  minSize: number;
-  maxSize: number;
-  top: number;
-  height: number;
-  seconds: number;
-  color: string;
-};
+export type Backdrop =
+  | { kind: "glow"; opacity: number }
+  | { kind: "clouds"; count: number; opacity: number }
+  | { kind: "fog"; count: number; opacity: number; color: string }
+  | {
+      kind: "stars";
+      count: number;
+      opacity: number;
+      minSize: number;
+      maxSize: number;
+      top: number;
+      height: number;
+      color: string;
+    };
 
 export type BackdropMark = {
   x: number;
@@ -30,121 +30,46 @@ export type BackdropMark = {
   phase: number;
 };
 
-const CLOUD_ASPECT = 117 / 77;
-
 const NIGHT_DIM = 0.6;
 
-const SEEDS: Record<BackdropKind, number> = {
-  stars: 91,
-  clouds: 7,
-  fog: 23,
-  glow: 41,
+const STARS: Backdrop = {
+  kind: "stars",
+  count: 26,
+  opacity: 0.6,
+  minSize: 0.004,
+  maxSize: 0.013,
+  top: 0.04,
+  height: 0.46,
+  color: "rgba(255,255,255,1)",
 };
 
-const BACKDROPS = {
-  stars: {
-    kind: "stars",
-    count: 26,
-    opacity: 0.6,
-    minSize: 0.004,
-    maxSize: 0.013,
-    top: 0.04,
-    height: 0.46,
-    seconds: 0,
-    color: "rgba(255,255,255,1)",
-  },
-  glow: {
-    kind: "glow",
-    count: 1,
-    opacity: 0.34,
-    minSize: 0.62,
-    maxSize: 0.62,
-    top: 0,
-    height: 0,
-    seconds: 0,
-    color: "rgba(255,214,150,1)",
-  },
-  fog: {
-    kind: "fog",
-    count: 3,
-    opacity: 0.26,
-    minSize: 0.9,
-    maxSize: 1.25,
-    top: 0.42,
-    height: 0.34,
-    seconds: 130,
-    color: "rgba(214,222,238,1)",
-  },
-  scattered: {
-    kind: "clouds",
-    count: 3,
-    opacity: 0.24,
-    minSize: 0.16,
-    maxSize: 0.3,
-    top: 0.02,
-    height: 0.22,
-    seconds: 58,
-    color: "rgba(255,255,255,1)",
-  },
-  overcast: {
-    kind: "clouds",
-    count: 6,
-    opacity: 0.3,
-    minSize: 0.26,
-    maxSize: 0.48,
-    top: -0.02,
-    height: 0.28,
-    seconds: 78,
-    color: "rgba(255,255,255,1)",
-  },
-  rain: {
-    kind: "clouds",
-    count: 5,
-    opacity: 0.28,
-    minSize: 0.26,
-    maxSize: 0.46,
-    top: -0.03,
-    height: 0.26,
-    seconds: 72,
-    color: "rgba(255,255,255,1)",
-  },
-  snow: {
-    kind: "clouds",
-    count: 4,
-    opacity: 0.3,
-    minSize: 0.24,
-    maxSize: 0.44,
-    top: -0.03,
-    height: 0.24,
-    seconds: 84,
-    color: "rgba(255,255,255,1)",
-  },
-  storm: {
-    kind: "clouds",
-    count: 6,
-    opacity: 0.34,
-    minSize: 0.3,
-    maxSize: 0.52,
-    top: -0.04,
-    height: 0.28,
-    seconds: 95,
-    color: "rgba(255,255,255,1)",
-  },
-} as const satisfies Record<string, Backdrop>;
+const GLOW: Backdrop = { kind: "glow", opacity: 0.34 };
+
+const FOG: Backdrop = {
+  kind: "fog",
+  count: 3,
+  opacity: 0.5,
+  color: "rgba(214,222,238,1)",
+};
+
+const SCATTERED: Backdrop = { kind: "clouds", count: 3, opacity: 0.55 };
+const OVERCAST: Backdrop = { kind: "clouds", count: 6, opacity: 0.8 };
+const RAIN: Backdrop = { kind: "clouds", count: 5, opacity: 0.75 };
+const SNOW: Backdrop = { kind: "clouds", count: 4, opacity: 0.8 };
+const STORM: Backdrop = { kind: "clouds", count: 6, opacity: 0.85 };
 
 export const resolveBackdrop = (
   weatherCode: number,
   isNight: boolean,
 ): Backdrop => {
   const base = ((): Backdrop => {
-    if (CLEAR_CODES.has(weatherCode))
-      return isNight ? BACKDROPS.stars : BACKDROPS.glow;
-    if (STORM_CODES.has(weatherCode)) return BACKDROPS.storm;
-    if (SNOW_CODES.has(weatherCode)) return BACKDROPS.snow;
-    if (RAIN_CODES.has(weatherCode)) return BACKDROPS.rain;
-    if (FOG_CODES.has(weatherCode)) return BACKDROPS.fog;
-    if (weatherCode === 2) return BACKDROPS.scattered;
-    return BACKDROPS.overcast;
+    if (CLEAR_CODES.has(weatherCode)) return isNight ? STARS : GLOW;
+    if (STORM_CODES.has(weatherCode)) return STORM;
+    if (SNOW_CODES.has(weatherCode)) return SNOW;
+    if (RAIN_CODES.has(weatherCode)) return RAIN;
+    if (FOG_CODES.has(weatherCode)) return FOG;
+    if (weatherCode === 2) return SCATTERED;
+    return OVERCAST;
   })();
 
   if (!isNight || base.kind === "stars") return base;
@@ -161,8 +86,10 @@ const lcg = (seed: number) => {
   return next;
 };
 
-export const backdropMarks = (backdrop: Backdrop): BackdropMark[] => {
-  const random = lcg(SEEDS[backdrop.kind]);
+export const backdropMarks = (
+  backdrop: Extract<Backdrop, { kind: "stars" }>,
+): BackdropMark[] => {
+  const random = lcg(91);
   return Array.from({ length: backdrop.count }, () => {
     const depth = random();
     return {
@@ -175,35 +102,12 @@ export const backdropMarks = (backdrop: Backdrop): BackdropMark[] => {
   });
 };
 
-export const markOpacity = (backdrop: Backdrop, mark: BackdropMark): number =>
-  Number((backdrop.opacity * (0.55 + 0.45 * mark.depth)).toFixed(3));
-
-const lerp = (from: number, to: number, ratio: number): number =>
-  from + (to - from) * ratio;
-
-export const driftSeconds = (
-  backdrop: Backdrop,
-  windSpeed: number,
-  mark: BackdropMark,
-): number => {
-  if (!backdrop.seconds) return 0;
-  const wind = Math.min(Math.max(windSpeed, 0), 60);
-  const own =
-    lerp(backdrop.seconds, backdrop.seconds * 0.42, mark.depth) +
-    (mark.phase - 0.5) * backdrop.seconds * 0.18;
-  const windy = own / (1 + wind / 45);
-  return Math.round(Math.min(Math.max(windy, 16), backdrop.seconds * 1.3));
-};
-
-export const cloudBlur = (mark: BackdropMark): number =>
-  mark.depth < 0.28
-    ? Number(lerp(1.4, 0.4, mark.depth / 0.28).toFixed(2))
-    : 0;
-
-export const cloudHeight = (width: number): number =>
-  Math.round(width / CLOUD_ASPECT);
+export const markOpacity = (opacity: number, mark: BackdropMark): number =>
+  Number((opacity * (0.55 + 0.45 * mark.depth)).toFixed(3));
 
 export const GLOW_RGB = "255,214,150";
 
 export const glowLayer = (backdrop: Backdrop, mirrored: boolean): string =>
   `radial-gradient(circle at ${mirrored ? 78 : 22}% 16%, rgba(${GLOW_RGB},${backdrop.opacity}) 0%, rgba(${GLOW_RGB},0) 62%)`;
+
+export const FOG_ASPECT = "6 / 1";

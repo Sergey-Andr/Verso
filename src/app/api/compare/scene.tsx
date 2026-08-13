@@ -9,11 +9,16 @@ import {
 } from "@/app/(components)/Compare/sky";
 import {
   backdropMarks,
-  cloudHeight,
   glowLayer,
   markOpacity,
   resolveBackdrop,
 } from "@/app/(components)/Compare/backdrop";
+import {
+  CLOUD_HEIGHT,
+  CLOUD_WIDTH,
+  CLOUDS,
+  cloudStartX,
+} from "@/utils/clouds";
 
 export type SceneSide = {
   city: string;
@@ -217,13 +222,10 @@ const Backdrop = ({
     );
   }
 
-  return (
-    <>
-      {backdropMarks(backdrop).map((mark, index) => {
-        const opacity = markOpacity(backdrop, mark);
-        const top = Math.round(mark.y * box.height);
-
-        if (backdrop.kind === "stars") {
+  if (backdrop.kind === "stars") {
+    return (
+      <>
+        {backdropMarks(backdrop).map((mark, index) => {
           const size = Math.max(2, Math.round(mark.size * box.width));
           return (
             <div
@@ -231,26 +233,36 @@ const Backdrop = ({
               style={{
                 position: "absolute",
                 left: Math.round(mark.x * box.width),
-                top,
+                top: Math.round(mark.y * box.height),
                 width: size,
                 height: size,
                 borderRadius: size,
                 backgroundColor: backdrop.color,
-                opacity,
+                opacity: markOpacity(backdrop.opacity, mark),
               }}
             />
           );
-        }
+        })}
+      </>
+    );
+  }
+
+  return (
+    <>
+      {CLOUDS.slice(0, backdrop.count).map((item) => {
+        const width = Math.round((item.widthPct / 100) * box.width);
+        const left = Math.round((cloudStartX(item) / 100) * box.width);
+        const top = Math.round((item.topPct / 100) * box.height);
+        const opacity = Number((item.opacity * backdrop.opacity).toFixed(3));
 
         if (backdrop.kind === "fog") {
-          const width = Math.round(mark.size * box.width);
-          const height = Math.round(width / (14 - mark.depth * 5));
+          const height = Math.round(width / 6);
           return (
             <div
-              key={index}
+              key={item.id}
               style={{
                 position: "absolute",
-                left: Math.round(mark.x * box.width),
+                left,
                 top,
                 width,
                 height,
@@ -262,20 +274,14 @@ const Backdrop = ({
           );
         }
 
-        const width = Math.round(mark.size * box.width);
         return (
           <img
-            key={index}
+            key={item.id}
             alt=""
             src={cloud}
             width={width}
-            height={cloudHeight(width)}
-            style={{
-              position: "absolute",
-              left: Math.round(mark.x * box.width),
-              top,
-              opacity,
-            }}
+            height={Math.round((width * CLOUD_HEIGHT) / CLOUD_WIDTH)}
+            style={{ position: "absolute", left, top, opacity }}
           />
         );
       })}
