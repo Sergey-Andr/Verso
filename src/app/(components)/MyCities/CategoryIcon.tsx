@@ -8,30 +8,30 @@ type CategoryIconProps = {
   color?: string;
 };
 
-const PATHS: Record<RoleCategory, React.ReactNode> = {
-  mine: (
-    <>
-      <circle cx="12" cy="8" r="3.4" />
-      <path d="M5.5 19.5a6.5 6.5 0 0 1 13 0" />
-    </>
-  ),
-  family: (
-    <path d="M12 20.2S4.8 15.6 4.8 10.8A3.9 3.9 0 0 1 12 8.6a3.9 3.9 0 0 1 7.2 2.2c0 4.8-7.2 9.4-7.2 9.4Z" />
-  ),
-  friends: (
-    <>
-      <circle cx="9" cy="8.5" r="3.1" />
-      <path d="M3.4 19.4a5.6 5.6 0 0 1 11.2 0" />
-      <path d="M16.2 5.9a3.1 3.1 0 0 1 0 5.9" />
-      <path d="M17.4 14.2a5.6 5.6 0 0 1 3.2 5.2" />
-    </>
-  ),
-  places: (
-    <>
-      <path d="M12 21.2s6.6-5.9 6.6-10.6A6.6 6.6 0 0 0 5.4 10.6C5.4 15.3 12 21.2 12 21.2Z" />
-      <circle cx="12" cy="10.4" r="2.4" />
-    </>
-  ),
+const PATHS: Record<RoleCategory, React.ReactElement[]> = {
+  mine: [
+    <circle key="head" cx="12" cy="8" r="3.4" />,
+    <path key="body" d="M5.5 19.5a6.5 6.5 0 0 1 13 0" />,
+  ],
+  family: [
+    <path
+      key="heart"
+      d="M12 20.2S4.8 15.6 4.8 10.8A3.9 3.9 0 0 1 12 8.6a3.9 3.9 0 0 1 7.2 2.2c0 4.8-7.2 9.4-7.2 9.4Z"
+    />,
+  ],
+  friends: [
+    <circle key="head" cx="9" cy="8.5" r="3.1" />,
+    <path key="body" d="M3.4 19.4a5.6 5.6 0 0 1 11.2 0" />,
+    <path key="head2" d="M16.2 5.9a3.1 3.1 0 0 1 0 5.9" />,
+    <path key="body2" d="M17.4 14.2a5.6 5.6 0 0 1 3.2 5.2" />,
+  ],
+  places: [
+    <path
+      key="pin"
+      d="M12 21.2s6.6-5.9 6.6-10.6A6.6 6.6 0 0 0 5.4 10.6C5.4 15.3 12 21.2 12 21.2Z"
+    />,
+    <circle key="dot" cx="12" cy="10.4" r="2.4" />,
+  ],
 };
 
 const CategoryIcon = ({

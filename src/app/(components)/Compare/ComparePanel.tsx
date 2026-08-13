@@ -34,7 +34,6 @@ type ComparePanelProps = {
   mirrored: boolean;
   compact: boolean;
   span: PanelSpan | null;
-  alarm: boolean;
 };
 
 const ComparePanel = ({
@@ -45,7 +44,6 @@ const ComparePanel = ({
   mirrored,
   compact,
   span,
-  alarm,
 }: ComparePanelProps) => {
   const { t } = useTranslation();
   const iconRef = useRef<HTMLImageElement | null>(null);
@@ -88,10 +86,7 @@ const ComparePanel = ({
           compact ? "w-56" : "w-72",
           mirrored ? "left-0 -scale-x-100" : "right-0",
         )}
-        style={{
-          filter: "drop-shadow(0 24px 38px rgba(5,3,20,.55))",
-          opacity: alarm ? 0.5 : 1,
-        }}
+        style={{ filter: "drop-shadow(0 24px 38px rgba(5,3,20,.55))" }}
       />
 
       <div
@@ -124,6 +119,20 @@ const ComparePanel = ({
               className="v-floaty-slow absolute -top-[18%] right-0 z-0 h-auto w-1/2 -rotate-15"
             />
           )}
+          {weather.weatherCode === 3 && (
+            <Image
+              src={`/weather/${icon.code}.png`}
+              alt=""
+              aria-hidden
+              width={150}
+              height={130}
+              loading="lazy"
+              className={cx(
+                "v-floaty-slow absolute top-0 right-0 z-0 h-auto w-[62%] translate-y-full opacity-85 blur-[1.5px] brightness-90",
+                mirrored ? "translate-x-[133%]" : "-translate-x-[133%]",
+              )}
+            />
+          )}
           <Image
             ref={iconRef}
             src={`/weather/${icon.code}.png`}
@@ -149,7 +158,7 @@ const ComparePanel = ({
           cone_exp={1}
           fullscreenFlash={false}
           fogHeightFactor={2}
-          className="z-20"
+          className="z-20 !-inset-6 !h-[calc(100%+3rem)] !w-[calc(100%+3rem)]"
         />
       )}
 

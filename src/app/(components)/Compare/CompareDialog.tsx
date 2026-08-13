@@ -27,7 +27,6 @@ import {
   clampCaption,
   compareVerdict,
 } from "@/app/(components)/Compare/utils/compareText";
-import { STORM_CODES } from "@/app/(components)/Compare/sky";
 import { PointWeather } from "@/app/(components)/Compare/useCompareImage";
 
 type CompareDialogProps = {
@@ -201,14 +200,6 @@ const CompareDialog = ({
     );
   }, [sides, compact]);
 
-  const alarm = useMemo(
-    () =>
-      [sides.left.weather, sides.right.weather].some(
-        (weather) => weather && STORM_CODES.has(weather.weatherCode),
-      ),
-    [sides],
-  );
-
   const delta = useMemo(() => {
     const left = facts(sides.left);
     const right = facts(sides.right);
@@ -292,7 +283,6 @@ const CompareDialog = ({
                   mirrored={false}
                   compact={compact}
                   span={oneSky ? "left" : null}
-                  alarm={alarm}
                 />
                 <ComparePanel
                   city={selected}
@@ -302,7 +292,6 @@ const CompareDialog = ({
                   mirrored={!compact}
                   compact={compact}
                   span={oneSky ? "right" : null}
-                  alarm={alarm}
                 />
 
                 {delta && (

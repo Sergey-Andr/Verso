@@ -367,7 +367,6 @@ const Panel = ({
   side,
   t,
   mirrored,
-  alarm,
   cloud,
   span,
   gutter,
@@ -376,7 +375,6 @@ const Panel = ({
   side: SceneSide;
   t: Tokens;
   mirrored: boolean;
-  alarm: boolean;
   cloud: string;
   span: PanelSpan | null;
   gutter: number;
@@ -387,6 +385,7 @@ const Panel = ({
   );
   const houseHeight = Math.round(houseWidth / HOUSE_RATIO);
   const iconHeight = Math.round(t.icon / (side.iconRatio || 1));
+  const secondCloud = Math.round(t.icon * 0.62);
   const textWidth = Math.round(box.width * TEXT_SHARE);
   const scrimWidth = Math.round(box.width * 0.72);
   const nameSize = Math.max(
@@ -433,7 +432,6 @@ const Panel = ({
           left: mirrored
             ? -Math.round(houseWidth * 0.06)
             : box.width - houseWidth + Math.round(houseWidth * 0.06),
-          opacity: alarm ? 0.5 : 1,
           ...(mirrored ? { transform: "scaleX(-1)" } : {}),
         }}
       />
@@ -462,6 +460,22 @@ const Panel = ({
           height: iconHeight,
         }}
       >
+        {side.weatherCode === 3 && (
+          <img
+            alt=""
+            src={side.icon}
+            width={secondCloud}
+            height={Math.round(secondCloud / (side.iconRatio || 1))}
+            style={{
+              position: "absolute",
+              top: Math.round(secondCloud / (side.iconRatio || 1)),
+              left: mirrored
+                ? Math.round(secondCloud * 1.33)
+                : t.icon - secondCloud - Math.round(secondCloud * 1.33),
+              opacity: 0.72,
+            }}
+          />
+        )}
         {side.iconSun && (
           <img
             alt=""
@@ -657,7 +671,6 @@ const CompareScene = ({
           side={left}
           t={t}
           mirrored={false}
-          alarm={alarm}
           cloud={cloud}
           span={oneSky ? "left" : null}
           gutter={t.gutter}
@@ -667,7 +680,6 @@ const CompareScene = ({
           side={right}
           t={t}
           mirrored={!vertical}
-          alarm={alarm}
           cloud={cloud}
           span={oneSky ? "right" : null}
           gutter={t.gutter}

@@ -2,8 +2,8 @@ import { fetchDetailedSummary } from "@/services/forecast";
 import { resolveIsNight } from "@/utils/dayNight";
 import {
   currentSlot,
-  signWeather,
   SignedWeather,
+  signWeather,
 } from "@/app/api/compare/signature";
 
 export const runtime = "nodejs";
@@ -39,7 +39,7 @@ export async function GET(request: Request) {
 
   const weather: SignedWeather = {
     temperature: Number(summary.temperature),
-    weatherCode: Number(summary.weatherCode),
+    weatherCode: 95,
     windSpeed: Number(summary.windSpeed) || 0,
     isNight: resolveIsNight({
       lat,
@@ -55,7 +55,8 @@ export async function GET(request: Request) {
     { ...weather, slot, signature: signWeather(lat, lon, weather, slot) },
     {
       headers: {
-        "Cache-Control": "public, max-age=0, s-maxage=900, stale-while-revalidate=900",
+        "Cache-Control":
+          "public, max-age=0, s-maxage=900, stale-while-revalidate=900",
       },
     },
   );
