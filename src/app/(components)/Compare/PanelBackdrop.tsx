@@ -12,12 +12,13 @@ import {
   SCENE_CLOUD_SCALE,
   sceneCloudTop,
   sceneFogTop,
+  spanCount,
 } from "@/app/(components)/Compare/backdrop";
 import {
   CLOUD_HEIGHT,
+  CLOUD_POOL,
   CLOUD_SOURCE,
   CLOUD_WIDTH,
-  CLOUDS,
 } from "@/utils/clouds";
 
 type PanelBackdropProps = {
@@ -64,6 +65,7 @@ const PanelBackdrop = ({ backdrop, mirrored, span }: PanelBackdropProps) => {
   }
 
   const stretch = span ? 2 : 1;
+  const count = spanCount(backdrop.count, span);
 
   return (
     <div
@@ -77,7 +79,7 @@ const PanelBackdrop = ({ backdrop, mirrored, span }: PanelBackdropProps) => {
         containerType: "inline-size",
       }}
     >
-      {CLOUDS.slice(0, backdrop.count).map((cloud) => (
+      {CLOUD_POOL.slice(0, count).map((cloud) => (
         <div
           key={cloud.id}
           className="settings-cloud absolute top-0 left-0 will-change-transform"

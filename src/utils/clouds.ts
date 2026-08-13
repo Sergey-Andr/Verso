@@ -34,16 +34,16 @@ export type Cloud = {
   z: number;
 };
 
-export const CLOUDS: Cloud[] = ((): Cloud[] => {
-  const rand = mulberry32(20260703);
+const makeClouds = (seed: number, firstId: number): Cloud[] => {
+  const rand = mulberry32(seed);
   const jitter = (amount: number) => (rand() - 0.5) * amount;
 
-  return Array.from({ length: CLOUD_COUNT }, (_, id): Cloud => {
+  return Array.from({ length: CLOUD_COUNT }, (_, index): Cloud => {
     const depth = rand();
     const driftDuration = clamp(lerp(46, 20, depth) + jitter(8), 16, 60);
 
     return {
-      id,
+      id: firstId + index,
       topPct: lerp(CLOUD_TOP_MIN, CLOUD_TOP_MAX, rand()),
       widthPct: clamp(lerp(9, 26, depth) + jitter(4), 7, 30),
       opacity: clamp(lerp(0.28, 0.8, depth) + jitter(0.12), 0.2, 0.85),
@@ -56,4 +56,11 @@ export const CLOUDS: Cloud[] = ((): Cloud[] => {
       z: Math.round(depth * 100),
     };
   });
-})();
+};
+
+export const CLOUDS: Cloud[] = makeClouds(20260703, 0);
+
+export const CLOUD_POOL: Cloud[] = [
+  ...CLOUDS,
+  ...makeClouds(20260813, CLOUD_COUNT),
+];

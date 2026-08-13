@@ -37,6 +37,19 @@ const asset = async (relative: string, mime: string): Promise<string> => {
   return `data:${mime};base64,${file.toString("base64")}`;
 };
 
+const pngAsset = async (
+  relative: string,
+): Promise<{ src: string; ratio: number }> => {
+  const file = await readFile(path.join(process.cwd(), "public", relative));
+  const width = file.readUInt32BE(16);
+  const height = file.readUInt32BE(20);
+
+  return {
+    src: `data:image/png;base64,${file.toString("base64")}`,
+    ratio: height > 0 ? width / height : 1,
+  };
+};
+
 const translate = (
   dictionary: any,
   key: string,
@@ -191,6 +204,7 @@ export async function GET(request: Request) {
         utcOffsetSeconds: summary.utcOffsetSeconds,
       });
       const icon = getDetailedIconName(summary.weatherCode, isNight);
+      const iconAsset = await pngAsset(`weather/${icon.code}.png`);
 
       const side: SceneSide = {
         city: point.city,
@@ -203,7 +217,8 @@ export async function GET(request: Request) {
           `weather.${summary.weatherCode}.description`,
         ),
         time: localTime(summary.utcOffsetSeconds),
-        icon: await asset(`weather/${icon.code}.png`, "image/png"),
+        icon: iconAsset.src,
+        iconRatio: iconAsset.ratio,
         iconSun: icon.sun
           ? await asset(`weather/${isNight ? "0.night" : "0"}.png`, "image/png")
           : undefined,

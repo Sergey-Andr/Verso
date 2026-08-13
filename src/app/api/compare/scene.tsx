@@ -18,8 +18,9 @@ import {
   sceneCloudTop,
   sceneFogTop,
   sharesOneSky,
+  spanCount,
 } from "@/app/(components)/Compare/backdrop";
-import { CLOUD_HEIGHT, CLOUD_WIDTH, CLOUDS } from "@/utils/clouds";
+import { CLOUD_HEIGHT, CLOUD_POOL, CLOUD_WIDTH } from "@/utils/clouds";
 
 export type SceneSide = {
   city: string;
@@ -28,6 +29,7 @@ export type SceneSide = {
   state: string;
   time: string;
   icon: string;
+  iconRatio: number;
   iconSun?: string;
   house: string;
   isNight: boolean;
@@ -252,9 +254,11 @@ const Backdrop = ({
     );
   }
 
+  const count = spanCount(backdrop.count, span);
+
   return (
     <>
-      {CLOUDS.slice(0, backdrop.count).map((item, index) => {
+      {CLOUD_POOL.slice(0, count).map((item, index) => {
         const layer = span ? box.width * 2 + gutter : box.width;
         const scaled = item.widthPct * SCENE_CLOUD_SCALE;
         const widthPct = span ? scaled / 2 : scaled;
@@ -263,8 +267,7 @@ const Backdrop = ({
         const left =
           offset +
           Math.round(
-            (sceneCloudLeft(item, index, backdrop.count, widthPct) / 100) *
-              layer,
+            (sceneCloudLeft(item, index, count, widthPct) / 100) * layer,
           );
         const top = Math.round(
           ((backdrop.kind === "fog"
@@ -332,6 +335,7 @@ const Panel = ({
     Math.min(box.width * 0.78, box.height * 0.92 * HOUSE_RATIO),
   );
   const houseHeight = Math.round(houseWidth / HOUSE_RATIO);
+  const iconHeight = Math.round(t.icon / (side.iconRatio || 1));
   const textWidth = Math.round(box.width * TEXT_SHARE);
   const scrimWidth = Math.round(box.width * 0.72);
   const nameSize = Math.max(
@@ -404,7 +408,7 @@ const Panel = ({
             Math.round(box.width * (mirrored ? 0.56 : 0.44)) -
             Math.round(t.icon / 2),
           width: t.icon,
-          height: t.icon,
+          height: iconHeight,
         }}
       >
         {side.iconSun && (
@@ -424,7 +428,7 @@ const Panel = ({
           alt=""
           src={side.icon}
           width={t.icon}
-          height={t.icon}
+          height={iconHeight}
           style={{ position: "absolute", top: 0, left: 0 }}
         />
       </div>
@@ -478,10 +482,10 @@ const Panel = ({
                 padding: `${Math.round(t.chipPad / 2)}px ${t.chipPad}px`,
                 borderRadius: t.caption,
                 flexShrink: 0,
-                backgroundColor: "rgba(6,4,20,0.34)",
-                border: "2px solid rgba(255,255,255,0.16)",
+                backgroundColor: "rgba(255,255,255,0.1)",
+                border: "2px solid rgba(255,255,255,0.15)",
                 fontSize: t.caption,
-                color: "rgba(255,255,255,0.86)",
+                color: "rgba(255,255,255,0.8)",
                 whiteSpace: "nowrap",
               }}
             >
@@ -555,7 +559,13 @@ const CompareScene = ({
         height: stageHeight,
       };
 
-  const pillWidth = Math.round(t.pill * 2.1);
+  const pillLabel = delta.warm
+    ? `${delta.warm === "left" ? "←" : ""}${delta.degrees}°${delta.warm === "right" ? "→" : ""}`
+    : "=";
+  const pillWidth = Math.max(
+    t.pill,
+    Math.round(pillLabel.length * t.delta * 0.62) + t.chipPad * 2,
+  );
   const oneSky =
     !vertical &&
     sharesOneSky(
@@ -695,9 +705,7 @@ const CompareScene = ({
                 : "rgba(255,255,255,0.7)",
         }}
       >
-        {delta.warm
-          ? `${delta.warm === "left" ? "←" : ""}${delta.degrees}°${delta.warm === "right" ? "→" : ""}`
-          : "="}
+        {pillLabel}
       </div>
 
       <div

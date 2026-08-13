@@ -1,4 +1,9 @@
-import { Cloud, CLOUD_TOP_MAX, CLOUD_TOP_MIN } from "@/utils/clouds";
+import {
+  Cloud,
+  CLOUD_POOL,
+  CLOUD_TOP_MAX,
+  CLOUD_TOP_MIN,
+} from "@/utils/clouds";
 import {
   CLEAR_CODES,
   RAIN_CODES,
@@ -53,11 +58,11 @@ const FOG: Backdrop = {
   color: "rgba(214,222,238,1)",
 };
 
-const SCATTERED: Backdrop = { kind: "clouds", count: 3, opacity: 0.55 };
-const OVERCAST: Backdrop = { kind: "clouds", count: 6, opacity: 0.8 };
-const RAIN: Backdrop = { kind: "clouds", count: 5, opacity: 0.75 };
-const SNOW: Backdrop = { kind: "clouds", count: 4, opacity: 0.8 };
-const STORM: Backdrop = { kind: "clouds", count: 6, opacity: 0.85 };
+const SCATTERED: Backdrop = { kind: "clouds", count: 4, opacity: 0.55 };
+const OVERCAST: Backdrop = { kind: "clouds", count: 8, opacity: 0.8 };
+const RAIN: Backdrop = { kind: "clouds", count: 6, opacity: 0.75 };
+const SNOW: Backdrop = { kind: "clouds", count: 5, opacity: 0.8 };
+const STORM: Backdrop = { kind: "clouds", count: 8, opacity: 0.85 };
 
 export const resolveBackdrop = (
   weatherCode: number,
@@ -133,6 +138,9 @@ const cloudRatio = (topPct: number): number =>
 export const sceneCloudTop = (topPct: number): number =>
   cloudRatio(topPct) * SCENE_CLOUD_BAND;
 
+export const spanCount = (count: number, span: PanelSpan | null): number =>
+  Math.min(CLOUD_POOL.length, span ? count * 2 : count);
+
 export const sceneCloudLeft = (
   cloud: Cloud,
   index: number,
@@ -143,7 +151,7 @@ export const sceneCloudLeft = (
   const room = Math.max(0, slot - widthPct);
   const inside = Math.abs(cloud.driftDelay) / cloud.driftDuration;
 
-  return index * slot + inside * room;
+  return Math.min(index * slot + inside * room, Math.max(0, 100 - widthPct));
 };
 
 export const SCENE_FOG_TOP = 46;
