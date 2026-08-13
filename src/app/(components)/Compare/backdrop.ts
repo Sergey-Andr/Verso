@@ -178,11 +178,27 @@ export const backdropMarks = (backdrop: Backdrop): BackdropMark[] => {
 export const markOpacity = (backdrop: Backdrop, mark: BackdropMark): number =>
   Number((backdrop.opacity * (0.55 + 0.45 * mark.depth)).toFixed(3));
 
-export const driftSeconds = (backdrop: Backdrop, windSpeed: number): number => {
+const lerp = (from: number, to: number, ratio: number): number =>
+  from + (to - from) * ratio;
+
+export const driftSeconds = (
+  backdrop: Backdrop,
+  windSpeed: number,
+  mark: BackdropMark,
+): number => {
   if (!backdrop.seconds) return 0;
   const wind = Math.min(Math.max(windSpeed, 0), 60);
-  return Math.max(16, Math.round(backdrop.seconds / (1 + wind / 45)));
+  const own =
+    lerp(backdrop.seconds, backdrop.seconds * 0.42, mark.depth) +
+    (mark.phase - 0.5) * backdrop.seconds * 0.18;
+  const windy = own / (1 + wind / 45);
+  return Math.round(Math.min(Math.max(windy, 16), backdrop.seconds * 1.3));
 };
+
+export const cloudBlur = (mark: BackdropMark): number =>
+  mark.depth < 0.28
+    ? Number(lerp(1.4, 0.4, mark.depth / 0.28).toFixed(2))
+    : 0;
 
 export const cloudHeight = (width: number): number =>
   Math.round(width / CLOUD_ASPECT);

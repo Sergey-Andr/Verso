@@ -523,20 +523,11 @@ body {
     }
 }
 
-.scene-cloud-track {
-    animation-name: sceneCloudTrack;
+.scene-cloud {
+    animation-name: settingsCloudDrift;
     animation-timing-function: linear;
     animation-iteration-count: infinite;
-    will-change: transform;
-}
-
-@keyframes sceneCloudTrack {
-    from {
-        transform: translateX(0);
-    }
-    to {
-        transform: translateX(-50%);
-    }
+    animation-fill-mode: none;
 }
 
 .scene-cloud-bob {
@@ -564,10 +555,10 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .scene-cloud-track,
+    .scene-cloud,
     .scene-cloud-bob,
     .scene-star {
-        animation: none !important;
+        animation-play-state: paused !important;
     }
 }
 
