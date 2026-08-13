@@ -79,14 +79,27 @@ const CityRow = ({
 
         <span className="pointer-events-none relative z-10 h-7 w-7 shrink-0">
           {icon && (
-            <Image
-              src={`/weather/${icon.code}.png`}
-              alt=""
-              aria-hidden
-              width={28}
-              height={28}
-              className="h-7 w-7 object-contain"
-            />
+            <>
+              <Image
+                src={`/weather/${icon.code}.png`}
+                alt=""
+                aria-hidden
+                width={28}
+                height={28}
+                className="relative z-10 h-7 w-7 object-contain"
+              />
+              {icon.sun && (
+                <Image
+                  src={`/weather/${ready?.isNight ? "0.night" : "0"}.png`}
+                  alt=""
+                  aria-hidden
+                  width={16}
+                  height={16}
+                  loading="lazy"
+                  className="absolute -top-1 -right-1 z-0 h-auto w-3.5 -rotate-15"
+                />
+              )}
+            </>
           )}
         </span>
 
