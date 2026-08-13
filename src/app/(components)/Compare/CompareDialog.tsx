@@ -20,11 +20,14 @@ import {
   sharesOneSky,
 } from "@/app/(components)/Compare/backdrop";
 import {
-  pickActivity,
-  pickHero,
   temperatureDelta,
   SideFacts,
 } from "@/app/(components)/Compare/utils/compareModel";
+import {
+  clampCaption,
+  compareVerdict,
+} from "@/app/(components)/Compare/utils/compareText";
+import { STORM_CODES } from "@/app/(components)/Compare/sky";
 import { fetchDetailedSummary } from "@/services/forecast";
 import { resolveIsNight } from "@/utils/dayNight";
 
@@ -172,16 +175,22 @@ const CompareDialog = ({
   }, [open, here, selected]);
 
   const captionOf = (city: StoredCity): string =>
-    city.role
-      ? city.role.caption || t(`sidebar.role.category.${city.role.category}`)
-      : (city.country ?? "");
+    clampCaption(
+      city.role
+        ? city.role.caption || t(`sidebar.role.category.${city.role.category}`)
+        : (city.country ?? ""),
+    );
 
   const vertical = compact;
   const points =
     here && selected
       ? {
-          left: { city: here, caption: "" },
-          right: { city: selected, caption: captionOf(selected) },
+          left: { city: here, caption: "", weather: sides.left.weather },
+          right: {
+            city: selected,
+            caption: captionOf(selected),
+            weather: sides.right.weather,
+          },
           language: toLanguage(i18n.language),
           vertical,
         }
@@ -200,6 +209,14 @@ const CompareDialog = ({
     );
   }, [sides, compact]);
 
+  const alarm = useMemo(
+    () =>
+      [sides.left.weather, sides.right.weather].some(
+        (weather) => weather && STORM_CODES.has(weather.weatherCode),
+      ),
+    [sides],
+  );
+
   const delta = useMemo(() => {
     const left = facts(sides.left);
     const right = facts(sides.right);
@@ -211,46 +228,13 @@ const CompareDialog = ({
     const right = facts(sides.right);
     if (!left || !right || !here || !selected) return "";
 
-    const name = (side: "left" | "right") =>
-      side === "left" ? here.cityLabel : selected.cityLabel;
-    const hero = pickHero(left, right);
-
-    if (hero.kind === "storm") {
-      return t("compare.hero_storm", { name: name(hero.side) });
-    }
-
-    const winner =
-      hero.kind === "precipitation"
-        ? hero.dry
-        : hero.kind === "temperature"
-          ? hero.warm
-          : hero.kind === "daynight"
-            ? hero.day
-            : null;
-
-    const line =
-      hero.kind === "precipitation"
-        ? t("compare.hero_dry", { name: name(hero.dry) })
-        : hero.kind === "temperature"
-          ? t("compare.hero_warmer", {
-              degrees: hero.degrees,
-              name: name(hero.warm),
-            })
-          : hero.kind === "daynight"
-            ? t("compare.hero_night", {
-                night: name(hero.night),
-                day: name(hero.day),
-              })
-            : t("compare.hero_same");
-
-    const activity = pickActivity(left, right);
-    const suggestion = activity
-      ? activity.side === winner
-        ? t(`compare.hero_${activity.kind}_same`)
-        : t(`compare.hero_${activity.kind}`, { name: name(activity.side) })
-      : "";
-
-    return [line, suggestion].filter(Boolean).join(" ");
+    return compareVerdict(left, right, {
+      left: here.cityLabel,
+      right: selected.cityLabel,
+    })
+      .map((part) => t(part.key, part.vars))
+      .filter(Boolean)
+      .join(" ");
   }, [sides, here, selected, t]);
 
   if (!mounted) return null;
@@ -316,6 +300,7 @@ const CompareDialog = ({
                   mirrored={false}
                   compact={compact}
                   span={oneSky ? "left" : null}
+                  alarm={alarm}
                 />
                 <ComparePanel
                   city={selected}
@@ -325,6 +310,7 @@ const CompareDialog = ({
                   mirrored={!compact}
                   compact={compact}
                   span={oneSky ? "right" : null}
+                  alarm={alarm}
                 />
 
                 {delta && (

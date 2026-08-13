@@ -1,12 +1,9 @@
 import React from "react";
 import { Side } from "@/app/(components)/Compare/utils/compareModel";
 import { compareFrame } from "@/app/(components)/Compare/frame";
-import {
-  RAIN_CODES,
-  SNOW_CODES,
-  STORM_CODES,
-  skyGradient,
-} from "@/app/(components)/Compare/sky";
+import { STORM_CODES, skyGradient } from "@/app/(components)/Compare/sky";
+import { weatherIconCorrection } from "@/utils/getWeatherIcon";
+import { getPrecipitation } from "@/app/(pages)/Home/components/mobile/MainWeatherDisplay/features/getPrecipitation";
 import {
   backdropMarks,
   glowLayer,
@@ -27,7 +24,6 @@ export type SceneSide = {
   caption: string;
   temperature: number;
   state: string;
-  time: string;
   icon: string;
   iconRatio: number;
   iconSun?: string;
@@ -44,7 +40,6 @@ export type SceneProps = {
   logo: string;
   cloud: string;
   vertical: boolean;
-  scale?: number;
   delta: { warm: Side | null; degrees: number };
 };
 
@@ -73,6 +68,7 @@ const speck = (seed: number, count: number): Array<[number, number]> => {
 
 const RAIN_MARKS = speck(7, 22);
 const SNOW_MARKS = speck(23, 20);
+const HAIL_MARKS = speck(41, 12);
 
 const TOKENS = {
   horizontal: {
@@ -129,14 +125,6 @@ type Tokens = (typeof TOKENS)["horizontal"];
 
 const TEXT_SHARE = 0.46;
 
-const scaled = (tokens: Tokens, scale: number): Tokens =>
-  Object.fromEntries(
-    Object.entries(tokens).map(([key, value]) => [
-      key,
-      Math.round(value * scale),
-    ]),
-  ) as Tokens;
-
 const Weather = ({
   side,
   t,
@@ -146,54 +134,85 @@ const Weather = ({
   t: Tokens;
   box: { width: number; height: number };
 }) => {
-  if (SNOW_CODES.has(side.weatherCode)) {
-    return (
-      <>
-        {SNOW_MARKS.map(([x, y], index) => {
-          const size =
-            index % 3 === 0 ? t.speck * 2 : Math.round(t.speck * 1.3);
-          return (
-            <div
-              key={index}
-              style={{
-                position: "absolute",
-                left: Math.round((x / 100) * box.width),
-                top: Math.round((y / 100) * box.height),
-                width: size,
-                height: size,
-                borderRadius: size,
-                backgroundColor: "rgba(255,255,255,0.72)",
-              }}
-            />
-          );
-        })}
-      </>
-    );
-  }
+  const precip = getPrecipitation(
+    weatherIconCorrection(side.weatherCode).code,
+  );
+  const take = (
+    marks: Array<[number, number]>,
+    strength: number | undefined,
+  ) => (strength ? marks.slice(0, Math.ceil(marks.length * strength)) : []);
 
-  if (RAIN_CODES.has(side.weatherCode)) {
-    return (
-      <>
-        {RAIN_MARKS.map(([x, y], index) => (
+  return (
+    <>
+      {precip.fog && (
+        <div
+          style={{
+            display: "flex",
+            position: "absolute",
+            left: 0,
+            top: Math.round(box.height * 0.42),
+            width: box.width,
+            height: Math.round(box.height * 0.58),
+            backgroundImage: `linear-gradient(180deg, rgba(214,222,238,0) 0%, rgba(214,222,238,${(
+              precip.fog * 0.34
+            ).toFixed(2)}) 55%, rgba(214,222,238,0) 100%)`,
+          }}
+        />
+      )}
+
+      {take(RAIN_MARKS, precip.rain).map(([x, y], index) => (
+        <div
+          key={`rain-${index}`}
+          style={{
+            position: "absolute",
+            left: Math.round((x / 100) * box.width),
+            top: Math.round((y / 100) * box.height),
+            width: Math.max(3, Math.round(t.speck / 2)),
+            height: t.speck * (index % 4 === 0 ? 9 : 6),
+            borderRadius: t.speck,
+            backgroundColor: "rgba(255,255,255,0.5)",
+            transform: "rotate(14deg)",
+          }}
+        />
+      ))}
+
+      {take(SNOW_MARKS, precip.snow).map(([x, y], index) => {
+        const size = index % 3 === 0 ? t.speck * 2 : Math.round(t.speck * 1.3);
+        return (
           <div
-            key={index}
+            key={`snow-${index}`}
             style={{
               position: "absolute",
               left: Math.round((x / 100) * box.width),
               top: Math.round((y / 100) * box.height),
-              width: Math.max(3, Math.round(t.speck / 2)),
-              height: t.speck * (index % 4 === 0 ? 9 : 6),
-              borderRadius: t.speck,
-              backgroundColor: "rgba(255,255,255,0.5)",
-              transform: "rotate(14deg)",
+              width: size,
+              height: size,
+              borderRadius: size,
+              backgroundColor: "rgba(255,255,255,0.72)",
             }}
           />
-        ))}
-      </>
-    );
-  }
+        );
+      })}
 
-  return null;
+      {take(HAIL_MARKS, precip.hail).map(([x, y], index) => {
+        const size = Math.round(t.speck * 1.6);
+        return (
+          <div
+            key={`hail-${index}`}
+            style={{
+              position: "absolute",
+              left: Math.round((x / 100) * box.width),
+              top: Math.round((y / 100) * box.height),
+              width: size,
+              height: size,
+              borderRadius: size,
+              backgroundColor: "rgba(226,240,255,0.85)",
+            }}
+          />
+        );
+      })}
+    </>
+  );
 };
 
 const Backdrop = ({
@@ -531,11 +550,10 @@ const CompareScene = ({
   logo,
   cloud,
   vertical,
-  scale = 1,
   delta,
 }: SceneProps) => {
-  const t = scaled(vertical ? TOKENS.vertical : TOKENS.horizontal, scale);
-  const frame = compareFrame(vertical, scale);
+  const t = vertical ? TOKENS.vertical : TOKENS.horizontal;
+  const frame = compareFrame(vertical);
   const alarm = isAlarming(left, right);
 
   const heroSize = hero.length > t.phraseLong ? t.phraseSmall : t.phrase;

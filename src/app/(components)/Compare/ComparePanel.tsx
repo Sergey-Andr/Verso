@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import CategoryIcon from "@/app/(components)/MyCities/CategoryIcon";
 import { StoredCity } from "@/app/(components)/MyCities/types";
 import { skyGradient } from "@/app/(components)/Compare/sky";
+import { clampCity } from "@/app/(components)/Compare/utils/compareText";
 import {
   PanelSpan,
   resolveBackdrop,
@@ -33,6 +34,7 @@ type ComparePanelProps = {
   mirrored: boolean;
   compact: boolean;
   span: PanelSpan | null;
+  alarm: boolean;
 };
 
 const ComparePanel = ({
@@ -43,6 +45,7 @@ const ComparePanel = ({
   mirrored,
   compact,
   span,
+  alarm,
 }: ComparePanelProps) => {
   const { t } = useTranslation();
   const iconRef = useRef<HTMLImageElement | null>(null);
@@ -85,7 +88,10 @@ const ComparePanel = ({
           compact ? "w-56" : "w-72",
           mirrored ? "left-0 -scale-x-100" : "right-0",
         )}
-        style={{ filter: "drop-shadow(0 24px 38px rgba(5,3,20,.55))" }}
+        style={{
+          filter: "drop-shadow(0 24px 38px rgba(5,3,20,.55))",
+          opacity: alarm ? 0.5 : 1,
+        }}
       />
 
       <div
@@ -115,7 +121,7 @@ const ComparePanel = ({
               width={64}
               height={64}
               loading="lazy"
-              className="absolute -top-[18%] -right-[18%] z-0 h-auto w-1/2 -rotate-15"
+              className="v-floaty-slow absolute -top-[18%] right-0 z-0 h-auto w-1/2 -rotate-15"
             />
           )}
           <Image
@@ -160,7 +166,7 @@ const ComparePanel = ({
           )}
         >
           <span className="truncate rounded-full border border-white/20 bg-black/25 px-2.5 py-1 text-[13px] font-semibold">
-            {city.cityLabel}
+            {clampCity(city.cityLabel)}
           </span>
           {caption && (
             <span className="flex shrink-0 items-center gap-1 rounded-full border border-white/15 bg-white/10 px-2 py-1 text-[12px] text-white/80">

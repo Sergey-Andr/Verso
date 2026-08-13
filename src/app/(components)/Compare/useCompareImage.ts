@@ -2,39 +2,56 @@
 import { useCallback, useEffect, useState } from "react";
 import { StoredCity } from "@/app/(components)/MyCities/types";
 
+export type PointWeather = {
+  temperature: number;
+  weatherCode: number;
+  windSpeed: number;
+  isNight: boolean;
+};
+
 export type ComparePoint = {
   city: StoredCity;
   caption: string;
+  weather: PointWeather | null;
 };
 
 const FILE_NAME = "verso-compare.png";
 
 export type ShareState = "idle" | "busy" | "shared" | "copied" | "failed";
 
-const point = (index: 1 | 2, value: ComparePoint): string[] => [
-  `lat${index}=${value.city.lat}`,
-  `lon${index}=${value.city.lon}`,
-  `city${index}=${encodeURIComponent(value.city.cityLabel)}`,
-  `cap${index}=${encodeURIComponent(value.caption)}`,
-];
+const point = (index: 1 | 2, value: ComparePoint): string[] => {
+  const parts = [
+    `lat${index}=${value.city.lat}`,
+    `lon${index}=${value.city.lon}`,
+    `city${index}=${encodeURIComponent(value.city.cityLabel)}`,
+    `cap${index}=${encodeURIComponent(value.caption)}`,
+  ];
+
+  if (!value.weather) return parts;
+
+  return [
+    ...parts,
+    `t${index}=${value.weather.temperature.toFixed(1)}`,
+    `c${index}=${value.weather.weatherCode}`,
+    `w${index}=${value.weather.windSpeed.toFixed(1)}`,
+    `n${index}=${value.weather.isNight ? 1 : 0}`,
+  ];
+};
 
 export const compareImageUrl = ({
   left,
   right,
   language,
   vertical,
-  scale = 1,
 }: {
   left: ComparePoint;
   right: ComparePoint;
   language: string;
   vertical: boolean;
-  scale?: number;
 }): string =>
   `/api/compare?${[
     `lang=${language}`,
     `v=${vertical ? 1 : 0}`,
-    `s=${scale}`,
     ...point(1, left),
     ...point(2, right),
   ].join("&")}`;

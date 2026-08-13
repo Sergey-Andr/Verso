@@ -6,11 +6,14 @@ import { fetchDetailedSummary } from "@/services/forecast";
 import { resolveIsNight } from "@/utils/dayNight";
 import { getDetailedIconName } from "@/utils/getWeatherIcon";
 import {
-  pickActivity,
-  pickHero,
   temperatureDelta,
   SideFacts,
 } from "@/app/(components)/Compare/utils/compareModel";
+import {
+  clampCaption,
+  clampCity,
+  compareVerdict,
+} from "@/app/(components)/Compare/utils/compareText";
 import CompareScene, { SceneSide } from "@/app/api/compare/scene";
 import { compareFrame } from "@/app/(components)/Compare/frame";
 import uk from "@/locales/uk/translation.json";
@@ -19,8 +22,6 @@ import en from "@/locales/en/translation.json";
 
 export const runtime = "nodejs";
 
-const CAPTION_MAX_LENGTH = 14;
-const CITY_MAX_LENGTH = 40;
 const CACHE_SECONDS = 900;
 
 const DICTIONARIES: Record<string, any> = { uk, ru, en };
@@ -62,20 +63,41 @@ const translate = (
   return raw.replace(/{{(\w+)}}/g, (_, name) => String(vars[name] ?? ""));
 };
 
-const clean = (value: string | null, max: number): string =>
-  (value ?? "").replace(/\s+/g, " ").trim().slice(0, max);
-
 const coordinate = (value: string | null, limit: number): number | null => {
   const parsed = Number(value);
   return Number.isFinite(parsed) && Math.abs(parsed) <= limit ? parsed : null;
 };
 
-const localTime = (utcOffsetSeconds?: number): string => {
-  if (!Number.isFinite(utcOffsetSeconds)) return "";
-  const shifted = new Date(Date.now() + (utcOffsetSeconds as number) * 1000);
-  const hours = String(shifted.getUTCHours()).padStart(2, "0");
-  const minutes = String(shifted.getUTCMinutes()).padStart(2, "0");
-  return `${hours}:${minutes}`;
+const inRange = (
+  value: string | null,
+  min: number,
+  max: number,
+): number | null => {
+  const parsed = Number(value);
+  return value !== null && Number.isFinite(parsed) && parsed >= min && parsed <= max
+    ? parsed
+    : null;
+};
+
+const givenWeather = (
+  params: URLSearchParams,
+  suffix: "1" | "2",
+): SideFacts | null => {
+  const temperature = inRange(params.get(`t${suffix}`), -90, 60);
+  const weatherCode = inRange(params.get(`c${suffix}`), 0, 99);
+  const windSpeed = inRange(params.get(`w${suffix}`), 0, 200);
+  const night = params.get(`n${suffix}`);
+
+  if (temperature === null || weatherCode === null || windSpeed === null) {
+    return null;
+  }
+
+  return {
+    temperature,
+    weatherCode: Math.round(weatherCode),
+    windSpeed,
+    isNight: night === "1",
+  };
 };
 
 const buildHero = (
@@ -83,57 +105,11 @@ const buildHero = (
   left: SideFacts,
   right: SideFacts,
   names: { left: string; right: string },
-): string => {
-  const name = (side: "left" | "right") => names[side];
-  const hero = pickHero(left, right);
-
-  if (hero.kind === "storm") {
-    return translate(dictionary, "compare.hero_storm", {
-      name: name(hero.side),
-    });
-  }
-
-  const winner: "left" | "right" | null =
-    hero.kind === "precipitation"
-      ? hero.dry
-      : hero.kind === "temperature"
-        ? hero.warm
-        : hero.kind === "daynight"
-          ? hero.day
-          : null;
-
-  const verdict = (() => {
-    switch (hero.kind) {
-      case "precipitation":
-        return translate(dictionary, "compare.hero_dry", {
-          name: name(hero.dry),
-        });
-      case "temperature":
-        return translate(dictionary, "compare.hero_warmer", {
-          degrees: hero.degrees,
-          name: name(hero.warm),
-        });
-      case "daynight":
-        return translate(dictionary, "compare.hero_night", {
-          night: name(hero.night),
-          day: name(hero.day),
-        });
-      default:
-        return translate(dictionary, "compare.hero_same");
-    }
-  })();
-
-  const activity = pickActivity(left, right);
-  const suggestion = activity
-    ? activity.side === winner
-      ? translate(dictionary, `compare.hero_${activity.kind}_same`)
-      : translate(dictionary, `compare.hero_${activity.kind}`, {
-          name: name(activity.side),
-        })
-    : "";
-
-  return [verdict, suggestion].filter(Boolean).join(" ");
-};
+): string =>
+  compareVerdict(left, right, names)
+    .map((part) => translate(dictionary, part.key, part.vars))
+    .filter(Boolean)
+    .join(" ");
 
 export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
@@ -141,9 +117,10 @@ export async function GET(request: Request) {
   const points = (["1", "2"] as const).map((suffix) => ({
     lat: coordinate(params.get(`lat${suffix}`), 90),
     lon: coordinate(params.get(`lon${suffix}`), 180),
-    city: clean(params.get(`city${suffix}`), CITY_MAX_LENGTH),
-    caption: clean(params.get(`cap${suffix}`), CAPTION_MAX_LENGTH),
+    city: clampCity(params.get(`city${suffix}`)),
+    caption: clampCaption(params.get(`cap${suffix}`)),
     house: houseFile(params.get(`house${suffix}`)),
+    given: givenWeather(params, suffix),
   }));
 
   if (
@@ -159,31 +136,41 @@ export async function GET(request: Request) {
     : "uk";
   const dictionary = DICTIONARIES[language];
   const vertical = params.get("v") === "1";
-  const scale = params.get("s") === "2" ? 2 : 1;
-  const size = compareFrame(vertical, scale);
+  const size = compareFrame(vertical);
 
-  let summaries;
+  let facts: SideFacts[];
   try {
-    summaries = await Promise.all(
-      points.map((point) =>
-        fetchDetailedSummary({
+    facts = await Promise.all(
+      points.map(async (point): Promise<SideFacts> => {
+        if (point.given) return point.given;
+
+        const summary = await fetchDetailedSummary({
           lat: point.lat as number,
           lon: point.lon as number,
           city: point.city,
-        }),
-      ),
+        });
+
+        if (
+          !Number.isFinite(summary.weatherCode) ||
+          !Number.isFinite(summary.temperature)
+        ) {
+          throw new Error("incomplete summary");
+        }
+
+        return {
+          weatherCode: summary.weatherCode,
+          temperature: summary.temperature,
+          windSpeed: Number(summary.windSpeed) || 0,
+          isNight: resolveIsNight({
+            lat: point.lat as number,
+            lon: point.lon as number,
+            timezone: summary.timezone,
+            utcOffsetSeconds: summary.utcOffsetSeconds,
+          }),
+        };
+      }),
     );
   } catch {
-    return new Response("forecast unavailable", { status: 503 });
-  }
-
-  if (
-    summaries.some(
-      (summary) =>
-        !Number.isFinite(summary.weatherCode) ||
-        !Number.isFinite(summary.temperature),
-    )
-  ) {
     return new Response("forecast unavailable", { status: 503 });
   }
 
@@ -196,14 +183,9 @@ export async function GET(request: Request) {
 
   const sides = await Promise.all(
     points.map(async (point, index) => {
-      const summary = summaries[index];
-      const isNight = resolveIsNight({
-        lat: point.lat as number,
-        lon: point.lon as number,
-        timezone: summary.timezone,
-        utcOffsetSeconds: summary.utcOffsetSeconds,
-      });
-      const icon = getDetailedIconName(summary.weatherCode, isNight);
+      const fact = facts[index];
+      const isNight = fact.isNight;
+      const icon = getDetailedIconName(fact.weatherCode, isNight);
       const iconAsset = await pngAsset(`weather/${icon.code}.png`);
 
       const side: SceneSide = {
@@ -211,12 +193,8 @@ export async function GET(request: Request) {
         caption:
           point.caption ||
           (index === 0 ? translate(dictionary, "compare.me") : ""),
-        temperature: summary.temperature,
-        state: translate(
-          dictionary,
-          `weather.${summary.weatherCode}.description`,
-        ),
-        time: localTime(summary.utcOffsetSeconds),
+        temperature: fact.temperature,
+        state: translate(dictionary, `weather.${fact.weatherCode}.description`),
         icon: iconAsset.src,
         iconRatio: iconAsset.ratio,
         iconSun: icon.sun
@@ -224,19 +202,12 @@ export async function GET(request: Request) {
           : undefined,
         house: await asset(point.house, "image/png"),
         isNight,
-        weatherCode: summary.weatherCode,
+        weatherCode: fact.weatherCode,
       };
 
       return side;
     }),
   );
-
-  const facts: SideFacts[] = sides.map((side, index) => ({
-    weatherCode: side.weatherCode,
-    temperature: side.temperature,
-    windSpeed: Number(summaries[index].windSpeed) || 0,
-    isNight: side.isNight,
-  }));
 
   const hero = buildHero(dictionary, facts[0], facts[1], {
     left: sides[0].city,
@@ -253,7 +224,6 @@ export async function GET(request: Request) {
         logo={logoAsset}
         cloud={cloudAsset}
         vertical={vertical}
-        scale={scale}
         delta={temperatureDelta(facts[0], facts[1])}
       />
     ),
