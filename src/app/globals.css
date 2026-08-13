@@ -523,11 +523,28 @@ body {
     }
 }
 
-.scene-cloud {
-    animation-name: settingsCloudDrift;
+.scene-cloud-track {
+    animation-name: sceneCloudTrack;
     animation-timing-function: linear;
     animation-iteration-count: infinite;
     will-change: transform;
+}
+
+@keyframes sceneCloudTrack {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+.scene-cloud-bob {
+    will-change: transform;
+    animation-name: settingsCloudBob;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    animation-direction: alternate;
 }
 
 .scene-star {
@@ -547,7 +564,8 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .scene-cloud,
+    .scene-cloud-track,
+    .scene-cloud-bob,
     .scene-star {
         animation: none !important;
     }

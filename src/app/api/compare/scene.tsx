@@ -244,13 +244,13 @@ const Backdrop = ({
 
         if (backdrop.kind === "fog") {
           const width = Math.round(mark.size * box.width);
-          const height = Math.round((0.06 + mark.depth * 0.05) * box.height);
+          const height = Math.round(width / (14 - mark.depth * 5));
           return (
             <div
               key={index}
               style={{
                 position: "absolute",
-                left: Math.round((mark.x * 0.18 - 0.09) * box.width),
+                left: Math.round(mark.x * box.width),
                 top,
                 width,
                 height,
@@ -272,7 +272,7 @@ const Backdrop = ({
             height={cloudHeight(width)}
             style={{
               position: "absolute",
-              left: Math.round(mark.x * box.width) - Math.round(width / 2),
+              left: Math.round(mark.x * box.width),
               top,
               opacity,
             }}
