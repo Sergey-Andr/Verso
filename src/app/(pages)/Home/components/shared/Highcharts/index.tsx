@@ -19,11 +19,12 @@ import { useHighchartsModel } from "@/app/(pages)/Home/components/shared/Highcha
 import { getMetricUnitText } from "@/metrics/registry";
 import { publish, useSubscription } from "@/providers/WebSocketProvider";
 import { CHOSEN_METRIC } from "@/app/(pages)/Home/constants/shared";
-import WeatherTimeline, {
+import WeatherTimeline from "@/app/(pages)/Home/components/shared/Highcharts/components/WeatherTimeline";
+import {
   buildDaySegments,
   findRepresentativeSegment,
   getDayDisplayCode,
-} from "@/app/(pages)/Home/components/shared/Highcharts/components/WeatherTimeline";
+} from "@/utils/daySegments";
 import MetricChips from "@/app/(pages)/Home/components/shared/Highcharts/components/MetricChips";
 import ChartStats from "@/app/(pages)/Home/components/shared/Highcharts/components/ChartStats";
 import { useNowHour } from "@/app/(pages)/Home/components/shared/Highcharts/hooks/useNowHour";

@@ -6,12 +6,7 @@ import { WeatherForecastData } from "@/types/forecast";
 import { getDetailedIconName } from "@/utils/getWeatherIcon";
 import { getCityClockFromDay } from "@/utils/cityTime";
 import { isNightForDay } from "@/utils/dayNight";
-import {
-  codeToGlyph,
-  getDayDisplayCode,
-  getSegmentCodeAtHour,
-  PRECIP_GLYPHS,
-} from "@/app/(pages)/Home/components/shared/Highcharts/components/WeatherTimeline";
+import { PRECIP_GLYPHS, codeToGlyph, getDayDisplayCode, getSegmentCodeAtHour } from "@/utils/daySegments";
 import cx from "clsx";
 
 type Props = {

@@ -12,10 +12,7 @@ import { subscription } from "@/services/subscription";
 import { ACTIVE_DAY } from "@/app/(pages)/Home/constants/shared";
 import { getDetailedIconName } from "@/utils/getWeatherIcon";
 import { isNightForDay } from "@/utils/dayNight";
-import {
-  getDayDisplayCode,
-  getSegmentCodeAtHour,
-} from "@/app/(pages)/Home/components/shared/Highcharts/components/WeatherTimeline";
+import { getDayDisplayCode, getSegmentCodeAtHour } from "@/utils/daySegments";
 import { getCityClockFromDay } from "@/utils/cityTime";
 import cx from "clsx";
 import { useTranslation } from "react-i18next";

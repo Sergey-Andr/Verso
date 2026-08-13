@@ -9,11 +9,7 @@ import { ACTIVE_DAY } from "@/app/(pages)/Home/constants/shared";
 import { getDetailedIconName } from "@/utils/getWeatherIcon";
 import { getCityClockFromDay } from "@/utils/cityTime";
 import { isNightForDay } from "@/utils/dayNight";
-import {
-  codeToGlyph,
-  getDayDisplayCode,
-  getSegmentCodeAtHour,
-} from "@/app/(pages)/Home/components/shared/Highcharts/components/WeatherTimeline";
+import { codeToGlyph, getDayDisplayCode, getSegmentCodeAtHour } from "@/utils/daySegments";
 
 type ForecastDayRowProps = {
   day: DailyWeatherForecastData;

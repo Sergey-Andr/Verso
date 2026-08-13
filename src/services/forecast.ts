@@ -2,6 +2,7 @@ import dayjs from "@/utils/dayjs";
 import { MOMENT_FORMAT } from "@/constants";
 import { ForecastProps, WeatherForecastData } from "@/types/forecast";
 import { getCityClock } from "@/utils/cityTime";
+import { getSegmentCodeAtHour } from "@/utils/daySegments";
 import { blockProvider, isProviderBlocked } from "@/services/providerCooldown";
 
 export class ForecastUnavailableError extends Error {
@@ -404,6 +405,7 @@ export const fetchDetailedSummary = async ({ lat, lon, city }) => {
     longitude: String(lon),
     daily:
       "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_mean,wind_speed_10m_max",
+    hourly: "weather_code,temperature_2m",
     current: "weather_code,temperature_2m",
     timezone: "auto",
     forecast_days: "1",
@@ -425,22 +427,50 @@ export const fetchDetailedSummary = async ({ lat, lon, city }) => {
   }
   const forecastData = await response.json();
 
+  const timezone =
+    typeof forecastData.timezone === "string"
+      ? forecastData.timezone
+      : undefined;
+  const utcOffsetSeconds = Number.isFinite(
+    Number(forecastData.utc_offset_seconds),
+  )
+    ? Number(forecastData.utc_offset_seconds)
+    : undefined;
+
+  const hourlyCodes = forecastData.hourly?.weather_code;
+  const hourlyTemperature = forecastData.hourly?.temperature_2m;
+  const { hour: cityHour, todayKey } = getCityClock(utcOffsetSeconds);
+
+  const segmentCode = Array.isArray(hourlyCodes)
+    ? getSegmentCodeAtHour(
+        {
+          date: todayKey,
+          lat: forecastData.latitude,
+          lon: forecastData.longitude,
+          timezone,
+          utcOffsetSeconds,
+          hourlyWeatherCode: hourlyCodes,
+        },
+        cityHour,
+      )
+    : null;
+
+  const hourTemperature = hourlyTemperature?.[cityHour];
+
   return {
     city,
     lon: forecastData.longitude,
     lat: forecastData.latitude,
     weatherCode:
-      forecastData.current?.weather_code ?? forecastData.daily.weather_code[0],
-    timezone:
-      typeof forecastData.timezone === "string"
-        ? forecastData.timezone
-        : undefined,
-    utcOffsetSeconds: Number.isFinite(Number(forecastData.utc_offset_seconds))
-      ? Number(forecastData.utc_offset_seconds)
-      : undefined,
+      segmentCode ??
+      forecastData.current?.weather_code ??
+      forecastData.daily.weather_code[0],
+    timezone,
+    utcOffsetSeconds,
     tempMin: forecastData.daily.temperature_2m_min[0],
     tempMax: forecastData.daily.temperature_2m_max[0],
     temperature:
+      hourTemperature ??
       forecastData.current?.temperature_2m ??
       forecastData.daily.temperature_2m_max[0],
     windSpeed: forecastData.daily.wind_speed_10m_max[0],
