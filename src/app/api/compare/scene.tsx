@@ -12,6 +12,8 @@ import {
   glowLayer,
   markOpacity,
   resolveBackdrop,
+  sceneCloudTop,
+  sceneFogTop,
 } from "@/app/(components)/Compare/backdrop";
 import {
   CLOUD_HEIGHT,
@@ -252,7 +254,13 @@ const Backdrop = ({
       {CLOUDS.slice(0, backdrop.count).map((item) => {
         const width = Math.round((item.widthPct / 100) * box.width);
         const left = Math.round((cloudStartX(item) / 100) * box.width);
-        const top = Math.round((item.topPct / 100) * box.height);
+        const top = Math.round(
+          ((backdrop.kind === "fog"
+            ? sceneFogTop(item.topPct)
+            : sceneCloudTop(item.topPct)) /
+            100) *
+            box.height,
+        );
         const opacity = Number((item.opacity * backdrop.opacity).toFixed(3));
 
         if (backdrop.kind === "fog") {

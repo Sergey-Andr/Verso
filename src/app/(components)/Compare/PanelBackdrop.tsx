@@ -7,6 +7,8 @@ import {
   FOG_ASPECT,
   glowLayer,
   markOpacity,
+  sceneCloudTop,
+  sceneFogTop,
 } from "@/app/(components)/Compare/backdrop";
 import {
   CLOUD_HEIGHT,
@@ -72,7 +74,11 @@ const PanelBackdrop = ({ backdrop, mirrored }: PanelBackdropProps) => {
           key={cloud.id}
           className="settings-cloud absolute top-0 left-0 will-change-transform"
           style={{
-            top: `${cloud.topPct}%`,
+            top: `${
+              backdrop.kind === "fog"
+                ? sceneFogTop(cloud.topPct)
+                : sceneCloudTop(cloud.topPct)
+            }%`,
             width: `${cloud.widthPct}%`,
             opacity: cloud.opacity * backdrop.opacity,
             zIndex: cloud.z,

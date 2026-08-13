@@ -1,3 +1,4 @@
+import { CLOUD_TOP_MAX, CLOUD_TOP_MIN } from "@/utils/clouds";
 import {
   CLEAR_CODES,
   RAIN_CODES,
@@ -111,3 +112,17 @@ export const glowLayer = (backdrop: Backdrop, mirrored: boolean): string =>
   `radial-gradient(circle at ${mirrored ? 78 : 22}% 16%, rgba(${GLOW_RGB},${backdrop.opacity}) 0%, rgba(${GLOW_RGB},0) 62%)`;
 
 export const FOG_ASPECT = "6 / 1";
+
+export const SCENE_CLOUD_BAND = 25;
+
+const cloudRatio = (topPct: number): number =>
+  (topPct - CLOUD_TOP_MIN) / (CLOUD_TOP_MAX - CLOUD_TOP_MIN);
+
+export const sceneCloudTop = (topPct: number): number =>
+  cloudRatio(topPct) * SCENE_CLOUD_BAND;
+
+export const SCENE_FOG_TOP = 46;
+export const SCENE_FOG_BAND = 28;
+
+export const sceneFogTop = (topPct: number): number =>
+  SCENE_FOG_TOP + cloudRatio(topPct) * SCENE_FOG_BAND;

@@ -13,6 +13,9 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 export const CLOUD_COUNT = 8;
 
+export const CLOUD_TOP_MIN = 4;
+export const CLOUD_TOP_MAX = 74;
+
 export const CLOUD_SOURCE = "/weather/2.png";
 export const CLOUD_WIDTH = 117;
 export const CLOUD_HEIGHT = 77;
@@ -41,7 +44,7 @@ export const CLOUDS: Cloud[] = ((): Cloud[] => {
 
     return {
       id,
-      topPct: lerp(4, 74, rand()),
+      topPct: lerp(CLOUD_TOP_MIN, CLOUD_TOP_MAX, rand()),
       widthPct: clamp(lerp(9, 26, depth) + jitter(4), 7, 30),
       opacity: clamp(lerp(0.28, 0.8, depth) + jitter(0.12), 0.2, 0.85),
       driftDuration,
