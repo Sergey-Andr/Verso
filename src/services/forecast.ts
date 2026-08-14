@@ -402,7 +402,8 @@ const DAILY_BASE =
   "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_mean,wind_speed_10m_max";
 const CURRENT_BASE = "weather_code,temperature_2m";
 const HOURLY_BASE = "weather_code,temperature_2m";
-const HOURLY_EXTENDED = "apparent_temperature,wind_speed_10m,uv_index";
+const HOURLY_EXTENDED =
+  "apparent_temperature,wind_speed_10m,uv_index,snow_depth";
 
 const numberList = (value: unknown): (number | null)[] =>
   Array.isArray(value) ? value.map(numberOrNull) : [];
@@ -428,7 +429,7 @@ export const fetchDetailedSummary = async ({
     daily: extended ? `${DAILY_BASE},uv_index_max` : DAILY_BASE,
     hourly: extended ? `${HOURLY_BASE},${HOURLY_EXTENDED}` : HOURLY_BASE,
     current: extended
-      ? `${CURRENT_BASE},apparent_temperature,relative_humidity_2m,wind_speed_10m`
+      ? `${CURRENT_BASE},apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_gusts_10m`
       : CURRENT_BASE,
     timezone: "auto",
     forecast_days: extended ? "2" : "1",
@@ -504,10 +505,15 @@ export const fetchDetailedSummary = async ({
     ),
     humidity: numberOrNull(forecastData.current?.relative_humidity_2m),
     uvIndexMax: numberOrNull(forecastData.daily.uv_index_max?.[0]),
+    gusts: numberOrNull(forecastData.current?.wind_gusts_10m),
+    snowDepth: numberOrNull(
+      forecastData.hourly?.snow_depth?.[getCityClock(utcOffsetSeconds).hour],
+    ),
     cityHour,
     todayKey,
     hourly: {
       weatherCode: numberList(hourlyCodes),
+      temperature: numberList(hourlyTemperature),
       apparent: numberList(forecastData.hourly?.apparent_temperature),
       wind: numberList(forecastData.hourly?.wind_speed_10m),
       uv: numberList(forecastData.hourly?.uv_index),

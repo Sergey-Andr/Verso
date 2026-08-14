@@ -45,6 +45,13 @@ export type DayEventId =
   | "sun_break"
   | "fickle_day"
   | "heavy_rain"
+  | "gusts"
+  | "deep_snow"
+  | "heat_since"
+  | "rain_since"
+  | "morning_ice"
+  | "dark_soon"
+  | "laundry_weather"
   | "clears_up"
   | "indian_summer"
   | "unexpected_warmth"
@@ -57,6 +64,7 @@ export type DayEventId =
   | "tomorrow_clears";
 
 export type EventTopic =
+  | "home"
   | "feels"
   | "sun"
   | "wind"
@@ -74,6 +82,7 @@ export type DayEvent = { id: DayEventId; at?: number; until?: number };
 
 export type DayCurve = {
   weatherCode: (number | null)[];
+  temperature: (number | null)[];
   apparent: (number | null)[];
   wind: (number | null)[];
   uv: (number | null)[];
@@ -129,6 +138,13 @@ export const EVENT_TOPIC: Record<DayEventId, EventTopic> = {
   sun_break: "sky",
   fickle_day: "sky",
   heavy_rain: "rain",
+  gusts: "wind",
+  deep_snow: "precip",
+  heat_since: "temp",
+  rain_since: "rain",
+  morning_ice: "frost",
+  dark_soon: "daylight",
+  laundry_weather: "home",
   clears_up: "sky",
   indian_summer: "season",
   unexpected_warmth: "season",
@@ -143,12 +159,17 @@ export const EVENT_TOPIC: Record<DayEventId, EventTopic> = {
 
 const ORDER: DayEventId[] = [
   "blizzard",
+  "gusts",
   "black_ice",
+  "morning_ice",
+  "deep_snow",
   "deep_frost",
   "tropical_night",
   "shade_reading",
   "heat_peak",
   "heavy_rain",
+  "rain_since",
+  "heat_since",
   "rain_window",
   "fickle_day",
   "rain_starts",
@@ -176,6 +197,8 @@ const ORDER: DayEventId[] = [
   "sun_break",
   "morning_fog",
   "wide_range",
+  "dark_soon",
+  "laundry_weather",
   "early_dark",
   "short_day",
   "long_day",
@@ -205,6 +228,15 @@ const WINDOW_HOURS = 2;
 const WET_DAY_SHARE = 0.5;
 const FICKLE_SWINGS = 4;
 const HEAVY_RAIN_CODES = new Set([65, 67, 82, 75, 86]);
+const GUST_ALARM = 60;
+const GUST_RATIO = 2;
+const GUST_FLOOR = 40;
+const DEEP_SNOW = 0.15;
+const STREAK_HOURS = 3;
+const DARK_SOON = 3;
+const LAUNDRY_MIN = 12;
+const LAUNDRY_UV = 3;
+const MORNING_END = 10;
 
 const known = (value: number | null | undefined): number | null =>
   typeof value === "number" && Number.isFinite(value) ? value : null;
@@ -220,6 +252,31 @@ const rest = (
     if (value !== null) out.push({ at, value });
   }
   return out;
+};
+
+const before = (
+  values: (number | null)[] | undefined,
+  hour: number,
+): { at: number; value: number }[] => {
+  if (!values) return [];
+  const out: { at: number; value: number }[] = [];
+  for (let at = 0; at <= Math.min(hour, values.length - 1); at++) {
+    const value = known(values[at]);
+    if (value !== null) out.push({ at, value });
+  }
+  return out;
+};
+
+const streakStart = (
+  entries: { at: number; value: number }[],
+  match: (value: number) => boolean,
+): number | null => {
+  let from: number | null = null;
+  for (const entry of entries)
+    from = match(entry.value) ? (from ?? entry.at) : null;
+  if (from === null) return null;
+  const last = entries[entries.length - 1];
+  return last.at - from + 1 >= STREAK_HOURS ? from : null;
 };
 
 const firstWhere = (
@@ -345,9 +402,48 @@ const timedSun = (context: EventContext, found: DayEvent[]): void => {
   if (top && isHarshUv(top.value)) found.push({ id: "uv_peak", at: top.at });
 };
 
+const streaks = (context: EventContext, found: DayEvent[]): void => {
+  if (context.mode === "scorch") {
+    const from = streakStart(
+      before(context.curve?.apparent, context.hour),
+      (value) => value >= feelsLike(context.facts) - 4,
+    );
+    if (from !== null) found.push({ id: "heat_since", at: from });
+  }
+
+  if (precipitationKind(context.facts.weatherCode)) {
+    const from = streakStart(
+      before(context.curve?.weatherCode, context.hour),
+      (code) => precipitationKind(code) !== null,
+    );
+    if (from !== null) found.push({ id: "rain_since", at: from });
+  }
+
+  const tomorrowNight = (context.curve?.temperature ?? []).slice(
+    24,
+    24 + MORNING_END,
+  );
+  const wetToday = (context.curve?.weatherCode ?? [])
+    .slice(context.hour, 24)
+    .some((code) => code !== null && precipitationKind(code) !== null);
+
+  if (wetToday) {
+    const at = tomorrowNight.findIndex((value) => value !== null && value <= 0);
+    if (at >= 0) found.push({ id: "morning_ice", at });
+  }
+};
+
 const daylight = (context: EventContext, found: DayEvent[]): void => {
   const sunset = known(context.sunsetHour);
   const hours = known(context.daylightHours);
+
+  if (
+    sunset !== null &&
+    sunset - context.hour > 0 &&
+    sunset - context.hour <= DARK_SOON
+  ) {
+    found.push({ id: "dark_soon", at: Math.round(sunset) });
+  }
 
   if (sunset !== null && sunset < EARLY_SUNSET) {
     found.push({ id: "early_dark", at: Math.round(sunset) });
@@ -448,6 +544,29 @@ const steady = (context: EventContext, found: DayEvent[]): void => {
   if (FOG_CODES.has(facts.weatherCode)) found.push({ id: "morning_fog" });
   if ((chance ?? 0) >= LONG_RAIN_CHANCE) found.push({ id: "long_rain" });
 
+  const gust = known(facts.gusts);
+  const wind = known(facts.windNow) ?? facts.windSpeed;
+  if (
+    gust !== null &&
+    gust >= GUST_FLOOR &&
+    (gust >= GUST_ALARM || gust >= wind * GUST_RATIO)
+  ) {
+    found.push({ id: "gusts" });
+  }
+
+  if ((known(facts.snowDepth) ?? 0) >= DEEP_SNOW)
+    found.push({ id: "deep_snow" });
+
+  if (
+    !precipitation &&
+    (chance ?? 0) < LONG_RAIN_CHANCE &&
+    feels >= LAUNDRY_MIN &&
+    (known(facts.uvIndexMax) ?? 0) >= LAUNDRY_UV &&
+    (band === "light" || band === "noticeable")
+  ) {
+    found.push({ id: "laundry_weather" });
+  }
+
   if (season === "cooling" && mode === "warm") {
     found.push({ id: "indian_summer" });
   }
@@ -462,6 +581,7 @@ export const collectEvents = (context: EventContext): DayEvent[] => {
   const found: DayEvent[] = [];
 
   steady(context, found);
+  streaks(context, found);
   timedWind(context, found);
   timedSky(context, found);
   timedHeat(context, found);

@@ -59,6 +59,9 @@ export const sideFromSummary = (
     tempMax: numberOrNull(summary.tempMax),
     precipitation: numberOrNull(summary.precipitation),
     latitude: lat,
+    gusts: summary.gusts,
+    snowDepth: summary.snowDepth,
+    utcOffset: numberOrNull(summary.utcOffsetSeconds),
   };
 
   const season = seasonOf(lat);

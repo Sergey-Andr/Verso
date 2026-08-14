@@ -52,6 +52,9 @@ export async function GET(request: Request) {
     tempMin: facts.tempMin ?? null,
     tempMax: facts.tempMax ?? null,
     precipitation: facts.precipitation ?? null,
+    gusts: facts.gusts ?? null,
+    snowDepth: facts.snowDepth ?? null,
+    utcOffset: facts.utcOffset ?? null,
     events: serializeEvents(events),
   };
 

@@ -32,6 +32,7 @@ const side = (
       curve: curve
         ? {
             weatherCode: flat(facts.weatherCode),
+            temperature: flat(facts.temperature),
             apparent: flat(facts.apparentTemperature ?? facts.temperature),
             wind: flat(facts.windNow ?? facts.windSpeed),
             uv: flat(facts.uvIndexMax ?? 1),
@@ -57,6 +58,7 @@ const kherson = side(
     precipitation: 0,
     isNight: false,
     latitude: 46.6,
+    utcOffset: 10800,
   },
   {
     wind: flat(3).map((value, at) => (at >= 20 ? 25 : value)),
@@ -134,12 +136,29 @@ const rainyKyiv = side(
   9,
 );
 
+const almaty = side("Алмати", {
+  weatherCode: 0,
+  temperature: 31,
+  apparentTemperature: 35,
+  windSpeed: 12,
+  windNow: 5,
+  humidity: 40,
+  uvIndexMax: 9,
+  tempMin: 22,
+  tempMax: 34,
+  precipitation: 0,
+  isNight: false,
+  latitude: 43.2,
+  utcOffset: 21600,
+});
+
 const pairs: [ChainSide, ChainSide][] = [
   [kherson, klaipeda],
   [klaipeda, kherson],
   [kherson, lviv],
   [odesa, lviv],
   [rainyKyiv, odesa],
+  [kherson, almaty],
 ];
 
 for (const [left, right] of pairs) {

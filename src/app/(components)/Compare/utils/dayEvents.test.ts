@@ -27,6 +27,7 @@ const flat = (value: number | null, length = 24): (number | null)[] =>
 
 const curve = (patch: Partial<DayCurve>): DayCurve => ({
   weatherCode: flat(0),
+  temperature: flat(20),
   apparent: flat(20),
   wind: flat(5),
   uv: flat(1),

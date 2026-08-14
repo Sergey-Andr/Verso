@@ -20,6 +20,9 @@ const weather: SignedWeather = {
   tempMin: 14.2,
   tempMax: 23.6,
   precipitation: 10,
+  gusts: 8.4,
+  snowDepth: 0,
+  utcOffset: 10800,
   events: "windless,wind_rises:20",
 };
 

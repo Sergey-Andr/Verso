@@ -27,6 +27,8 @@ const KNOWN_SLOTS = new Set([
   "loa",
   "h",
   "h2",
+  "la",
+  "lb",
 ]);
 
 const side = (name: string, facts: SideFacts): ChainSide => {
@@ -117,6 +119,20 @@ describe("словарь звеньев", () => {
     }
   });
 
+  it("название города не ставится после предлога, требующего падежа", () => {
+    const trap =
+      /\b(у|в|к|с|о|об|на|от|до|про|за|под|над|из|при|для|без|по|з|від|під|із)\s\{[ab]\}/i;
+
+    for (const link of LINKS) {
+      expect(trap.test(link.text.ru), `${link.id} ru: ${link.text.ru}`).toBe(
+        false,
+      );
+      expect(trap.test(link.text.uk), `${link.id} uk: ${link.text.uk}`).toBe(
+        false,
+      );
+    }
+  });
+
   it("звено с часом требует событие, у которого час бывает", () => {
     for (const link of LINKS) {
       if (!link.text.ru.includes("{h}")) continue;
@@ -157,8 +173,11 @@ describe("сборка цепочки", () => {
     expect(text).toMatch(/Клайпеда[^.]*: /);
   });
 
-  it("не собирается, когда сторонам нечего противопоставить", () => {
-    expect(chain(kherson, kherson)).toBeNull();
+  it("на одинаковой погоде переходит на общий каркас", () => {
+    const text = chain(kherson, kherson) as string;
+
+    expect(text).not.toBeNull();
+    expect(text).toMatch(/почти не отличаются|одно и то же/);
   });
 
   it("молчит на грозе", () => {

@@ -88,6 +88,9 @@ const facts = (
         tempMin: side.weather.tempMin,
         tempMax: side.weather.tempMax,
         precipitation: side.weather.precipitation,
+        gusts: side.weather.gusts,
+        snowDepth: side.weather.snowDepth,
+        utcOffset: side.weather.utcOffset,
         latitude: city ? Number(city.lat) : null,
       }
     : null;

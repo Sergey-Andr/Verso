@@ -134,6 +134,9 @@ const givenWeather = (
     tempMax: inRange(params.get(`hi${suffix}`), -90, 60),
     precipitation: inRange(params.get(`pp${suffix}`), 0, 100),
     latitude: lat,
+    gusts: inRange(params.get(`gu${suffix}`), 0, 400),
+    snowDepth: inRange(params.get(`sd${suffix}`), 0, 20),
+    utcOffset: inRange(params.get(`tz${suffix}`), -50400, 50400),
     events: (params.get(`ev${suffix}`) ?? "").slice(0, EVENTS_MAX_LENGTH),
   };
 

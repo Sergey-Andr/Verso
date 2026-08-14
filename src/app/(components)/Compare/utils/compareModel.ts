@@ -15,6 +15,9 @@ export type SideFacts = {
   tempMax?: number | null;
   precipitation?: number | null;
   latitude?: number | null;
+  gusts?: number | null;
+  snowDepth?: number | null;
+  utcOffset?: number | null;
 };
 
 export type Hero =

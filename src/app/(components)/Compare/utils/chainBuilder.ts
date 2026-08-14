@@ -6,7 +6,15 @@ import {
   ROLE_JOIN,
   ROLE_ORDER,
   ROLE_PRIORITY,
+  SAME_ORDER,
+  SAME_PRIORITY,
+  SAME_REQUIRED,
 } from "@/app/(components)/Compare/utils/chainLinks";
+import {
+  localHour,
+  pairEvents,
+} from "@/app/(components)/Compare/utils/pairEvents";
+import type { PairEvent } from "@/app/(components)/Compare/utils/pairEvents";
 import type {
   Link,
   LinkRole,
@@ -82,6 +90,9 @@ type Ranked = {
   season: Season;
   gap: number;
   loserWarmer: boolean;
+  pair: PairEvent[];
+  alike: boolean;
+  at: Date;
 };
 
 const rank = (input: ChainInput): Ranked | null => {
@@ -97,9 +108,7 @@ const rank = (input: ChainInput): Ranked | null => {
 
   const leftRank = OUTDOOR_RANK[leftMode];
   const rightRank = OUTDOOR_RANK[rightMode];
-  if (leftRank === rightRank) return null;
-
-  const leftLoses = leftRank < rightRank;
+  const leftLoses = leftRank <= rightRank;
   const loser = leftLoses ? input.left : input.right;
   const winner = leftLoses ? input.right : input.left;
 
@@ -116,6 +125,9 @@ const rank = (input: ChainInput): Ranked | null => {
     loserWarmer:
       Math.round(loser.facts.temperature) >
       Math.round(winner.facts.temperature),
+    pair: pairEvents(input.left, input.right, at),
+    alike: leftRank === rightRank,
+    at,
   };
 };
 
@@ -136,6 +148,12 @@ const fits = (link: Link, ranked: Ranked): boolean => {
   }
   if (!has(ranked.loser.events, link.needsLoser)) return false;
   if (!has(ranked.winner.events, link.needsWinner)) return false;
+  if (
+    link.needsPair &&
+    !link.needsPair.every((id) => ranked.pair.some((event) => event.id === id))
+  ) {
+    return false;
+  }
   return true;
 };
 
@@ -146,6 +164,8 @@ const render = (
 ): string => {
   const timed = spanOf(ranked.loser.events, link.needsLoser);
   const low = ranked.loser.facts.tempMin;
+  const here = localHour(ranked.loser.facts, ranked.at);
+  const there = localHour(ranked.winner.facts, ranked.at);
 
   const slots: Record<string, string> = {
     a: ranked.loser.name,
@@ -162,6 +182,8 @@ const render = (
     ),
     d: String(ranked.gap),
     loa: low === null || low === undefined ? "" : degrees(low),
+    la: here === null ? "" : clock(Math.floor(here)),
+    lb: there === null ? "" : clock(Math.floor(there)),
     h: timed?.at === undefined ? "" : clock(timed.at),
     h2: timed?.until === undefined ? "" : clock(timed.until),
   };
@@ -179,10 +201,11 @@ const assemble = (
   chosen: Map<LinkRole, Link>,
   ranked: Ranked,
   language: ChainLanguage,
+  order: LinkRole[],
 ): string => {
   let out = "";
 
-  for (const role of ROLE_ORDER) {
+  for (const role of order) {
     const link = chosen.get(role);
     if (!link) continue;
 
@@ -203,6 +226,9 @@ export const buildChain = (input: ChainInput): string | null => {
   if (!ranked) return null;
 
   const budget = input.budget ?? CHAIN_BUDGET;
+  const order = ranked.alike ? SAME_ORDER : ROLE_ORDER;
+  const required = ranked.alike ? SAME_REQUIRED : REQUIRED_ROLES;
+  const priority = ranked.alike ? SAME_PRIORITY : ROLE_PRIORITY;
   const eligible = LINKS.filter((link) => fits(link, ranked));
   const chosen = new Map<LinkRole, Link>();
   const topics = new Set<string>();
@@ -227,19 +253,19 @@ export const buildChain = (input: ChainInput): string | null => {
     return true;
   };
 
-  for (const [index, role] of REQUIRED_ROLES.entries()) {
+  for (const [index, role] of required.entries()) {
     if (!take(role, index)) return null;
   }
 
-  for (const [index, role] of ROLE_PRIORITY.entries()) {
+  for (const [index, role] of priority.entries()) {
     if (!take(role, index)) continue;
 
-    if (assemble(chosen, ranked, input.language).length > budget) {
+    if (assemble(chosen, ranked, input.language, order).length > budget) {
       const link = chosen.get(role) as Link;
       chosen.delete(role);
       topics.delete(link.topic);
     }
   }
 
-  return assemble(chosen, ranked, input.language);
+  return assemble(chosen, ranked, input.language, order);
 };

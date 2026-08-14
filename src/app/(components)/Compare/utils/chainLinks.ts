@@ -1,4 +1,5 @@
 import type { DayEventId } from "@/app/(components)/Compare/utils/dayEvents";
+import type { PairEventId } from "@/app/(components)/Compare/utils/pairEvents";
 import type {
   Season,
   SideMode,
@@ -14,7 +15,10 @@ export type LinkRole =
   | "extraLoser"
   | "turn"
   | "adviceWinner"
-  | "caveat";
+  | "caveat"
+  | "same"
+  | "sameTime"
+  | "sameAdvice";
 
 export type LinkTopic =
   | "gap"
@@ -29,7 +33,8 @@ export type LinkTopic =
   | "home"
   | "body"
   | "turn"
-  | "time";
+  | "time"
+  | "same";
 
 export type LinkText = { uk: string; ru: string; en: string };
 
@@ -42,6 +47,7 @@ export type Link = {
   winnerModes?: SideMode[];
   needsLoser?: DayEventId[];
   needsWinner?: DayEventId[];
+  needsPair?: PairEventId[];
   minGap?: number;
   loserWarmer?: boolean;
   silences?: LinkRole[];
@@ -72,9 +78,16 @@ export const ROLE_JOIN: Record<LinkRole, string> = {
   turn: ". ",
   adviceWinner: ": ",
   caveat: ", ",
+  same: "",
+  sameTime: " — ",
+  sameAdvice: ". ",
 };
 
 export const REQUIRED_ROLES: LinkRole[] = ["gap", "turn"];
+
+export const SAME_ORDER: LinkRole[] = ["same", "sameTime", "sameAdvice"];
+export const SAME_REQUIRED: LinkRole[] = ["same"];
+export const SAME_PRIORITY: LinkRole[] = ["sameTime", "sameAdvice"];
 
 export const ROLE_PRIORITY: LinkRole[] = [
   "numbers",
@@ -625,6 +638,81 @@ export const LINKS: Link[] = [
       ru: "и день целиком у воды",
       uk: "і день цілком біля води",
       en: "and the whole day belongs to the water",
+    },
+  },
+  {
+    id: "same_alike",
+    role: "same",
+    topic: "same",
+    text: {
+      ru: "{a} и {b} сегодня почти не отличаются",
+      uk: "{a} і {b} сьогодні майже не відрізняються",
+      en: "{a} and {b} are nearly the same today",
+    },
+  },
+  {
+    id: "same_numbers",
+    role: "same",
+    topic: "same",
+    text: {
+      ru: "И там и там одно и то же: {ta} и {tb}",
+      uk: "І там і там одне й те саме: {ta} і {tb}",
+      en: "The same on both sides: {ta} and {tb}",
+    },
+  },
+  {
+    id: "same_time_clock",
+    role: "sameTime",
+    topic: "time",
+    needsPair: ["time_gap"],
+    text: {
+      ru: "разве что {a} — {la}, а {b} — уже {lb}",
+      uk: "хіба що {a} — {la}, а {b} — уже {lb}",
+      en: "except {a} is at {la} and {b} is already at {lb}",
+    },
+  },
+  {
+    id: "same_time_evening",
+    role: "sameTime",
+    topic: "time",
+    needsPair: ["time_gap"],
+    text: {
+      ru: "только время разное: {la} против {lb}",
+      uk: "тільки час різний: {la} проти {lb}",
+      en: "only the clock differs: {la} against {lb}",
+    },
+  },
+  {
+    id: "same_converging",
+    role: "sameTime",
+    topic: "same",
+    needsPair: ["diverging"],
+    text: {
+      ru: "но завтра разойдутся",
+      uk: "але завтра розійдуться",
+      en: "but tomorrow they part ways",
+    },
+  },
+  {
+    id: "same_advice_out",
+    role: "sameAdvice",
+    topic: "adviceWinner",
+    winnerModes: ["warm", "brisk", "beach"],
+    text: {
+      ru: "обоим на улицу",
+      uk: "обом надвір",
+      en: "both of you should be outside",
+    },
+  },
+  {
+    id: "same_advice_in",
+    role: "sameAdvice",
+    topic: "adviceLoser",
+    winnerModes: ["wet", "slush", "scorch", "frost"],
+    text: {
+      ru: "обоим сегодня дома",
+      uk: "обом сьогодні вдома",
+      en: "both of you are staying in",
     },
   },
 ];
