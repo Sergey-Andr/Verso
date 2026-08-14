@@ -52,6 +52,8 @@ export type DayEventId =
   | "morning_ice"
   | "dark_soon"
   | "laundry_weather"
+  | "airing_window"
+  | "calm_evening"
   | "clears_up"
   | "indian_summer"
   | "unexpected_warmth"
@@ -145,6 +147,8 @@ export const EVENT_TOPIC: Record<DayEventId, EventTopic> = {
   morning_ice: "frost",
   dark_soon: "daylight",
   laundry_weather: "home",
+  airing_window: "home",
+  calm_evening: "wind",
   clears_up: "sky",
   indian_summer: "season",
   unexpected_warmth: "season",
@@ -197,6 +201,8 @@ const ORDER: DayEventId[] = [
   "sun_break",
   "morning_fog",
   "wide_range",
+  "airing_window",
+  "calm_evening",
   "dark_soon",
   "laundry_weather",
   "early_dark",
@@ -237,6 +243,8 @@ const DARK_SOON = 3;
 const LAUNDRY_MIN = 12;
 const LAUNDRY_UV = 3;
 const MORNING_END = 10;
+const AIRING_DROP = 4;
+const EVENING_FROM = 17;
 
 const known = (value: number | null | undefined): number | null =>
   typeof value === "number" && Number.isFinite(value) ? value : null;
@@ -395,6 +403,42 @@ const timedHeat = (context: EventContext, found: DayEvent[]): void => {
 
   const relief = firstWhere(entries, (value) => now - value >= RELIEF_DROP);
   if (relief !== null) found.push({ id: "evening_relief", at: relief });
+};
+
+const airing = (context: EventContext, found: DayEvent[]): void => {
+  if (context.mode !== "scorch" && context.mode !== "warm") return;
+
+  const temps = rest(context.curve?.apparent, context.hour);
+  const winds = context.curve?.wind;
+  if (!temps.length || !winds) return;
+
+  const now = feelsLike(context.facts);
+  const open = temps.filter(
+    (entry) =>
+      now - entry.value >= AIRING_DROP &&
+      windBandOfSpeed(known(winds[entry.at]) ?? 0) !== "calm",
+  );
+
+  if (open.length >= WINDOW_HOURS) {
+    found.push({
+      id: "airing_window",
+      at: open[0].at,
+      until: open[open.length - 1].at,
+    });
+  }
+};
+
+const calmEvening = (context: EventContext, found: DayEvent[]): void => {
+  const band = windBand(context.facts);
+  if (band !== "noticeable" && band !== "strong") return;
+
+  const at = firstWhere(
+    rest(context.curve?.wind, context.hour).filter(
+      (entry) => entry.at >= EVENING_FROM,
+    ),
+    (value) => windBandOfSpeed(value) === "calm",
+  );
+  if (at !== null) found.push({ id: "calm_evening", at });
 };
 
 const timedSun = (context: EventContext, found: DayEvent[]): void => {
@@ -586,6 +630,8 @@ export const collectEvents = (context: EventContext): DayEvent[] => {
   timedSky(context, found);
   timedHeat(context, found);
   timedSun(context, found);
+  airing(context, found);
+  calmEvening(context, found);
   daylight(context, found);
   nextDay(context, found);
 

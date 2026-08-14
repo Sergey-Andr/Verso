@@ -272,9 +272,9 @@ export const LINKS: Link[] = [
     topic: "adviceLoser",
     loserModes: ["scorch"],
     text: {
-      ru: "До вечера лучше в тени",
-      uk: "До вечора краще в тіні",
-      en: "Stay in the shade until evening",
+      ru: "До вечера лучше в тени, иначе к ночи разболится голова",
+      uk: "До вечора краще в тіні, інакше до ночі розболиться голова",
+      en: "Shade until evening, or the night comes with a headache",
     },
   },
   {
@@ -283,9 +283,9 @@ export const LINKS: Link[] = [
     topic: "adviceLoser",
     loserModes: ["scorch"],
     text: {
-      ru: "На улицу лучше не выходить",
-      uk: "На вулицю краще не виходити",
-      en: "Better not to go outside",
+      ru: "На улицу лучше не выходить, если не хочется солнечного удара",
+      uk: "На вулицю краще не виходити, якщо не хочеться сонячного удару",
+      en: "Better not to go outside unless a heatstroke sounds fun",
     },
   },
   {
@@ -294,9 +294,9 @@ export const LINKS: Link[] = [
     topic: "adviceLoser",
     loserModes: ["scorch"],
     text: {
-      ru: "Выходить только по делу",
-      uk: "Виходити лише у справі",
-      en: "Go out only if you must",
+      ru: "Выходить только по делу и ненадолго",
+      uk: "Виходити лише у справі й ненадовго",
+      en: "Out only for what cannot wait, and not for long",
     },
   },
   {
@@ -366,12 +366,12 @@ export const LINKS: Link[] = [
   {
     id: "caveat_wind_rises",
     role: "caveat",
-    topic: "time",
+    topic: "home",
     needsLoser: ["wind_rises"],
     text: {
-      ru: "и окна лучше держать закрытыми до {h}",
-      uk: "і вікна краще тримати зачиненими до {h}",
-      en: "and the windows are better kept shut until {h}",
+      ru: "и до {h} окна открывать бесполезно, воздух стоит",
+      uk: "і до {h} вікна відчиняти марно, повітря стоїть",
+      en: "and before {h} opening the windows is pointless, the air just sits",
     },
   },
   {
@@ -380,9 +380,9 @@ export const LINKS: Link[] = [
     topic: "time",
     needsLoser: ["evening_relief"],
     text: {
-      ru: "к {h} наконец отпустит",
-      uk: "до {h} нарешті відпустить",
-      en: "it finally eases off by {h}",
+      ru: "к {h} наконец отпустит — вот тогда и выходить",
+      uk: "до {h} нарешті відпустить — ось тоді й виходити",
+      en: "it eases off by {h}, and that is when to head out",
     },
   },
   {
@@ -391,20 +391,20 @@ export const LINKS: Link[] = [
     topic: "sun",
     needsLoser: ["uv_peak"],
     text: {
-      ru: "а солнце будет злым до {h}",
-      uk: "а сонце буде злим до {h}",
-      en: "and the sun stays harsh until {h}",
+      ru: "а солнце злее всего к {h}, кепка не помешает",
+      uk: "а сонце найзліше близько {h}, кашкет не завадить",
+      en: "and the sun is at its worst around {h}, a hat helps",
     },
   },
   {
     id: "advice_windows_after",
     role: "caveat",
-    topic: "time",
-    needsLoser: ["wind_rises"],
+    topic: "home",
+    needsLoser: ["airing_window"],
     text: {
-      ru: "а после {h} потянет ветром и можно открыть окна",
-      uk: "а після {h} потягне вітром і можна відчинити вікна",
-      en: "and after {h} a breeze picks up and the windows can go open",
+      ru: "окна открывать после {h} — раньше ветра всё равно не будет",
+      uk: "вікна відчиняти після {h} — раніше вітру все одно не буде",
+      en: "windows go open after {h}, there is simply no breeze before that",
     },
   },
   {
@@ -413,9 +413,9 @@ export const LINKS: Link[] = [
     topic: "time",
     needsLoser: ["rain_window"],
     text: {
-      ru: "но с {h} до {h2} просвет — успеть по делам",
-      uk: "але з {h} до {h2} просвіток — устигнути у справах",
-      en: "but from {h} to {h2} there is a gap to run errands",
+      ru: "но с {h} до {h2} будет просвет — вот тогда и по делам",
+      uk: "але з {h} до {h2} буде просвіток — ось тоді й у справах",
+      en: "but from {h} to {h2} there is a gap, and that is the moment for errands",
     },
   },
   {
@@ -424,9 +424,9 @@ export const LINKS: Link[] = [
     topic: "time",
     needsLoser: ["rain_starts"],
     text: {
-      ru: "и всё уличное лучше успеть до {h}",
-      uk: "і все вуличне краще встигнути до {h}",
-      en: "and anything outdoors is better done before {h}",
+      ru: "и всё уличное лучше успеть до {h}, потом зарядит надолго",
+      uk: "і все вуличне краще встигнути до {h}, потім зарядить надовго",
+      en: "and anything outdoors should happen before {h}, after that it settles in",
     },
   },
   {
@@ -446,9 +446,9 @@ export const LINKS: Link[] = [
     topic: "time",
     needsLoser: ["heat_peak"],
     text: {
-      ru: "а дела лучше перенести на утро или после {h}",
-      uk: "а справи краще перенести на ранок або після {h}",
-      en: "and errands are better moved to the morning or after {h}",
+      ru: "а дела лучше на утро или после {h}, в самый пик толку от них мало",
+      uk: "а справи краще на ранок або після {h}, у самий пік користі з них мало",
+      en: "and errands belong to the morning or after {h}, the peak is wasted time",
     },
   },
   {
@@ -480,9 +480,9 @@ export const LINKS: Link[] = [
     topic: "adviceLoser",
     loserModes: ["wet"],
     text: {
-      ru: "Без зонта не выходить",
-      uk: "Без парасольки не виходити",
-      en: "Do not step out without an umbrella",
+      ru: "Без зонта не выходить — промокнет всё",
+      uk: "Без парасольки не виходити — промокне все",
+      en: "No stepping out without an umbrella, everything gets soaked",
     },
   },
   {
@@ -568,9 +568,9 @@ export const LINKS: Link[] = [
     topic: "adviceLoser",
     needsLoser: ["blizzard"],
     text: {
-      ru: "За руль сегодня лучше не садиться",
-      uk: "За кермо сьогодні краще не сідати",
-      en: "Better not to drive today",
+      ru: "За руль сегодня лучше не садиться, дорогу переметёт",
+      uk: "За кермо сьогодні краще не сідати, дорогу перемете",
+      en: "Better not to drive, the road will drift over",
     },
   },
   {
@@ -713,6 +713,28 @@ export const LINKS: Link[] = [
       ru: "обоим сегодня дома",
       uk: "обом сьогодні вдома",
       en: "both of you are staying in",
+    },
+  },
+  {
+    id: "advice_calm_evening",
+    role: "caveat",
+    topic: "wind",
+    needsLoser: ["calm_evening"],
+    text: {
+      ru: "зато к {h} стихнет и станет наконец тихо",
+      uk: "зате до {h} вщухне і стане нарешті тихо",
+      en: "though by {h} it settles and finally goes quiet",
+    },
+  },
+  {
+    id: "loser_airing",
+    role: "extraLoser",
+    topic: "home",
+    needsLoser: ["airing_window"],
+    text: {
+      ru: "проветрить получится с {h} до {h2}, не раньше",
+      uk: "провітрити вийде з {h} до {h2}, не раніше",
+      en: "airing the place out works from {h} to {h2}, not before",
     },
   },
 ];
