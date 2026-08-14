@@ -7,6 +7,13 @@ export type PointWeather = {
   weatherCode: number;
   windSpeed: number;
   isNight: boolean;
+  windNow: number | null;
+  apparentTemperature: number | null;
+  humidity: number | null;
+  uvIndexMax: number | null;
+  tempMin: number | null;
+  tempMax: number | null;
+  precipitation: number | null;
   slot: number;
   signature: string | null;
 };
@@ -32,12 +39,26 @@ const point = (index: 1 | 2, value: ComparePoint): string[] => {
 
   if (!value.weather?.signature) return parts;
 
+  const optional = (
+    key: string,
+    raw: number | null,
+    digits: number,
+  ): string[] =>
+    raw === null ? [] : [`${key}${index}=${raw.toFixed(digits)}`];
+
   return [
     ...parts,
     `t${index}=${value.weather.temperature.toFixed(1)}`,
     `c${index}=${value.weather.weatherCode}`,
     `w${index}=${value.weather.windSpeed.toFixed(1)}`,
     `n${index}=${value.weather.isNight ? 1 : 0}`,
+    ...optional("wn", value.weather.windNow, 1),
+    ...optional("ap", value.weather.apparentTemperature, 1),
+    ...optional("hu", value.weather.humidity, 0),
+    ...optional("uv", value.weather.uvIndexMax, 1),
+    ...optional("lo", value.weather.tempMin, 1),
+    ...optional("hi", value.weather.tempMax, 1),
+    ...optional("pp", value.weather.precipitation, 0),
     `sl${index}=${value.weather.slot}`,
     `sg${index}=${value.weather.signature}`,
   ];

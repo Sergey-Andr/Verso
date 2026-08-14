@@ -4,6 +4,7 @@ import { ForecastProps, WeatherForecastData } from "@/types/forecast";
 import { getCityClock } from "@/utils/cityTime";
 import { getSegmentCodeAtHour } from "@/utils/daySegments";
 import { blockProvider, isProviderBlocked } from "@/services/providerCooldown";
+import { numberOrNull } from "@/utils/numberOrNull";
 
 export class ForecastUnavailableError extends Error {
   readonly status?: number;
@@ -141,7 +142,9 @@ const loadForecast = async (
       forecastData,
       forecastAirData,
     });
-    throw new ForecastUnavailableError("Invalid data structure from weather API");
+    throw new ForecastUnavailableError(
+      "Invalid data structure from weather API",
+    );
   }
 
   const weatherForecast: WeatherForecastData = {};
@@ -395,7 +398,21 @@ export const fetchForecast = async (
   return cached;
 };
 
-export const fetchDetailedSummary = async ({ lat, lon, city }) => {
+const DAILY_BASE =
+  "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_mean,wind_speed_10m_max";
+const CURRENT_BASE = "weather_code,temperature_2m";
+
+export const fetchDetailedSummary = async ({
+  lat,
+  lon,
+  city,
+  extended = false,
+}: {
+  lat: number;
+  lon: number;
+  city: string;
+  extended?: boolean;
+}) => {
   if (await isProviderBlocked()) {
     throw new ForecastUnavailableError("provider cooldown after 429", 429);
   }
@@ -403,10 +420,11 @@ export const fetchDetailedSummary = async ({ lat, lon, city }) => {
   const params = new URLSearchParams({
     latitude: String(lat),
     longitude: String(lon),
-    daily:
-      "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_mean,wind_speed_10m_max",
+    daily: extended ? `${DAILY_BASE},uv_index_max` : DAILY_BASE,
     hourly: "weather_code,temperature_2m",
-    current: "weather_code,temperature_2m",
+    current: extended
+      ? `${CURRENT_BASE},apparent_temperature,relative_humidity_2m,wind_speed_10m`
+      : CURRENT_BASE,
     timezone: "auto",
     forecast_days: "1",
   });
@@ -475,5 +493,11 @@ export const fetchDetailedSummary = async ({ lat, lon, city }) => {
       forecastData.daily.temperature_2m_max[0],
     windSpeed: forecastData.daily.wind_speed_10m_max[0],
     precipitation: forecastData.daily.precipitation_probability_mean[0],
+    windNow: numberOrNull(forecastData.current?.wind_speed_10m),
+    apparentTemperature: numberOrNull(
+      forecastData.current?.apparent_temperature,
+    ),
+    humidity: numberOrNull(forecastData.current?.relative_humidity_2m),
+    uvIndexMax: numberOrNull(forecastData.daily.uv_index_max?.[0]),
   };
 };

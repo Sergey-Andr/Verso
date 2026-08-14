@@ -20,6 +20,7 @@ import {
 import CompareScene, { SceneSide } from "@/app/api/compare/scene";
 import { RoleCategory } from "@/app/(components)/MyCities/types";
 import { verifyWeather } from "@/app/api/compare/signature";
+import { numberOrNull } from "@/utils/numberOrNull";
 import { compareFrame } from "@/app/(components)/Compare/frame";
 import uk from "@/locales/uk/translation.json";
 import ru from "@/locales/ru/translation.json";
@@ -84,7 +85,10 @@ const inRange = (
   max: number,
 ): number | null => {
   const parsed = Number(value);
-  return value !== null && Number.isFinite(parsed) && parsed >= min && parsed <= max
+  return value !== null &&
+    Number.isFinite(parsed) &&
+    parsed >= min &&
+    parsed <= max
     ? parsed
     : null;
 };
@@ -115,6 +119,13 @@ const givenWeather = (
     weatherCode: Math.round(weatherCode),
     windSpeed,
     isNight: params.get(`n${suffix}`) === "1",
+    windNow: inRange(params.get(`wn${suffix}`), 0, 200),
+    apparentTemperature: inRange(params.get(`ap${suffix}`), -90, 70),
+    humidity: inRange(params.get(`hu${suffix}`), 0, 100),
+    uvIndexMax: inRange(params.get(`uv${suffix}`), 0, 20),
+    tempMin: inRange(params.get(`lo${suffix}`), -90, 60),
+    tempMax: inRange(params.get(`hi${suffix}`), -90, 60),
+    precipitation: inRange(params.get(`pp${suffix}`), 0, 100),
   };
 
   return verifyWeather(lat, lon, weather, slot, params.get(`sg${suffix}`))
@@ -176,6 +187,7 @@ export async function GET(request: Request) {
           lat: point.lat as number,
           lon: point.lon as number,
           city: point.city,
+          extended: true,
         });
 
         if (
@@ -195,6 +207,13 @@ export async function GET(request: Request) {
             timezone: summary.timezone,
             utcOffsetSeconds: summary.utcOffsetSeconds,
           }),
+          windNow: summary.windNow,
+          apparentTemperature: summary.apparentTemperature,
+          humidity: summary.humidity,
+          uvIndexMax: summary.uvIndexMax,
+          tempMin: numberOrNull(summary.tempMin),
+          tempMax: numberOrNull(summary.tempMax),
+          precipitation: numberOrNull(summary.precipitation),
         };
       }),
     );

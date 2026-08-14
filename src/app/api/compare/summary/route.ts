@@ -1,4 +1,5 @@
 import { fetchDetailedSummary } from "@/services/forecast";
+import { numberOrNull } from "@/utils/numberOrNull";
 import { resolveIsNight } from "@/utils/dayNight";
 import {
   currentSlot,
@@ -25,7 +26,7 @@ export async function GET(request: Request) {
 
   let summary;
   try {
-    summary = await fetchDetailedSummary({ lat, lon, city });
+    summary = await fetchDetailedSummary({ lat, lon, city, extended: true });
   } catch {
     return new Response("forecast unavailable", { status: 503 });
   }
@@ -39,7 +40,7 @@ export async function GET(request: Request) {
 
   const weather: SignedWeather = {
     temperature: Number(summary.temperature),
-    weatherCode: 95,
+    weatherCode: Number(summary.weatherCode),
     windSpeed: Number(summary.windSpeed) || 0,
     isNight: resolveIsNight({
       lat,
@@ -47,6 +48,13 @@ export async function GET(request: Request) {
       timezone: summary.timezone,
       utcOffsetSeconds: summary.utcOffsetSeconds,
     }),
+    windNow: summary.windNow,
+    apparentTemperature: summary.apparentTemperature,
+    humidity: summary.humidity,
+    uvIndexMax: summary.uvIndexMax,
+    tempMin: numberOrNull(summary.tempMin),
+    tempMax: numberOrNull(summary.tempMax),
+    precipitation: numberOrNull(summary.precipitation),
   };
 
   const slot = currentSlot();

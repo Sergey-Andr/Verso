@@ -13,6 +13,13 @@ const weather: SignedWeather = {
   weatherCode: 2,
   windSpeed: 3.2,
   isNight: false,
+  windNow: 2.1,
+  apparentTemperature: 19.8,
+  humidity: 64,
+  uvIndexMax: 4.5,
+  tempMin: 14.2,
+  tempMax: 23.6,
+  precipitation: 10,
 };
 
 const sign = () =>

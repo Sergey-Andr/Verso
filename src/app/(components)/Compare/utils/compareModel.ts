@@ -7,6 +7,13 @@ export type SideFacts = {
   temperature: number;
   windSpeed: number;
   isNight: boolean;
+  windNow?: number | null;
+  apparentTemperature?: number | null;
+  humidity?: number | null;
+  uvIndexMax?: number | null;
+  tempMin?: number | null;
+  tempMax?: number | null;
+  precipitation?: number | null;
 };
 
 export type Hero =
