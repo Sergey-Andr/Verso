@@ -14,6 +14,7 @@ export type PointWeather = {
   tempMin: number | null;
   tempMax: number | null;
   precipitation: number | null;
+  events: string;
   slot: number;
   signature: string | null;
 };
@@ -59,6 +60,9 @@ const point = (index: 1 | 2, value: ComparePoint): string[] => {
     ...optional("lo", value.weather.tempMin, 1),
     ...optional("hi", value.weather.tempMax, 1),
     ...optional("pp", value.weather.precipitation, 0),
+    ...(value.weather.events
+      ? [`ev${index}=${encodeURIComponent(value.weather.events)}`]
+      : []),
     `sl${index}=${value.weather.slot}`,
     `sg${index}=${value.weather.signature}`,
   ];

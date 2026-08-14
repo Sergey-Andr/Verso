@@ -3,7 +3,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 export const SLOT_SECONDS = 900;
 export const SLOT_TOLERANCE = 2;
 
-export const PAYLOAD_VERSION = 2;
+export const PAYLOAD_VERSION = 3;
 
 export type SignedWeather = {
   temperature: number;
@@ -17,6 +17,7 @@ export type SignedWeather = {
   tempMin: number | null;
   tempMax: number | null;
   precipitation: number | null;
+  events: string;
 };
 
 export const currentSlot = (): number =>
@@ -48,6 +49,7 @@ const payload = (
     optional(weather.tempMin, 1),
     optional(weather.tempMax, 1),
     optional(weather.precipitation, 0),
+    weather.events,
     slot,
   ].join("|");
 

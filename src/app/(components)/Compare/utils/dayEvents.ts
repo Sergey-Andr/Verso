@@ -1,0 +1,436 @@
+import {
+  precipitationKind,
+  SideFacts,
+} from "@/app/(components)/Compare/utils/compareModel";
+import {
+  feelsLike,
+  isClearCode,
+  isHarshUv,
+  modifiersOf,
+  Season,
+  SideMode,
+  windBand,
+  windBandOfSpeed,
+} from "@/app/(components)/Compare/utils/sideMode";
+
+export type DayEventId =
+  | "feels_hotter"
+  | "feels_colder"
+  | "muggy"
+  | "dry_heat"
+  | "deceptive_sun"
+  | "shade_reading"
+  | "harsh_sun"
+  | "uv_peak"
+  | "windless"
+  | "windy"
+  | "wind_rises"
+  | "wind_calms"
+  | "wide_range"
+  | "heat_peak"
+  | "evening_relief"
+  | "tropical_night"
+  | "deep_frost"
+  | "first_frost_risk"
+  | "night_frost"
+  | "thaw"
+  | "black_ice"
+  | "snowfall"
+  | "blizzard"
+  | "morning_fog"
+  | "long_rain"
+  | "rain_starts"
+  | "rain_ends"
+  | "clears_up"
+  | "indian_summer"
+  | "unexpected_warmth"
+  | "early_dark"
+  | "short_day"
+  | "long_day"
+  | "tomorrow_warmer"
+  | "tomorrow_colder"
+  | "tomorrow_rain"
+  | "tomorrow_clears";
+
+export type EventTopic =
+  | "feels"
+  | "sun"
+  | "wind"
+  | "range"
+  | "temp"
+  | "frost"
+  | "precip"
+  | "sky"
+  | "rain"
+  | "daylight"
+  | "season"
+  | "tomorrow";
+
+export type DayEvent = { id: DayEventId; at?: number };
+
+export type DayCurve = {
+  weatherCode: (number | null)[];
+  apparent: (number | null)[];
+  wind: (number | null)[];
+  uv: (number | null)[];
+};
+
+export type Tomorrow = {
+  weatherCode: number | null;
+  tempMin: number | null;
+  tempMax: number | null;
+  rainChance: number | null;
+};
+
+export type EventContext = {
+  facts: SideFacts;
+  season: Season;
+  mode: SideMode;
+  hour: number;
+  curve?: DayCurve | null;
+  tomorrow?: Tomorrow | null;
+  sunsetHour?: number | null;
+  daylightHours?: number | null;
+};
+
+export const EVENT_TOPIC: Record<DayEventId, EventTopic> = {
+  feels_hotter: "feels",
+  feels_colder: "feels",
+  muggy: "feels",
+  dry_heat: "feels",
+  deceptive_sun: "feels",
+  shade_reading: "sun",
+  harsh_sun: "sun",
+  uv_peak: "sun",
+  windless: "wind",
+  windy: "wind",
+  wind_rises: "wind",
+  wind_calms: "wind",
+  wide_range: "range",
+  heat_peak: "temp",
+  evening_relief: "temp",
+  tropical_night: "temp",
+  deep_frost: "temp",
+  first_frost_risk: "frost",
+  night_frost: "frost",
+  thaw: "season",
+  black_ice: "precip",
+  snowfall: "precip",
+  blizzard: "precip",
+  morning_fog: "sky",
+  long_rain: "rain",
+  rain_starts: "rain",
+  rain_ends: "rain",
+  clears_up: "sky",
+  indian_summer: "season",
+  unexpected_warmth: "season",
+  early_dark: "daylight",
+  short_day: "daylight",
+  long_day: "daylight",
+  tomorrow_warmer: "tomorrow",
+  tomorrow_colder: "tomorrow",
+  tomorrow_rain: "tomorrow",
+  tomorrow_clears: "tomorrow",
+};
+
+const ORDER: DayEventId[] = [
+  "blizzard",
+  "black_ice",
+  "deep_frost",
+  "tropical_night",
+  "shade_reading",
+  "heat_peak",
+  "rain_starts",
+  "rain_ends",
+  "wind_rises",
+  "clears_up",
+  "first_frost_risk",
+  "night_frost",
+  "thaw",
+  "indian_summer",
+  "unexpected_warmth",
+  "snowfall",
+  "long_rain",
+  "muggy",
+  "feels_hotter",
+  "feels_colder",
+  "deceptive_sun",
+  "dry_heat",
+  "uv_peak",
+  "harsh_sun",
+  "evening_relief",
+  "wind_calms",
+  "windless",
+  "windy",
+  "morning_fog",
+  "wide_range",
+  "early_dark",
+  "short_day",
+  "long_day",
+  "tomorrow_rain",
+  "tomorrow_colder",
+  "tomorrow_warmer",
+  "tomorrow_clears",
+];
+
+const MUGGY_HUMIDITY = 70;
+const DRY_HUMIDITY = 40;
+const FEELS_GAP = 3;
+const DECEPTIVE_GAP = 4;
+const TROPICAL_NIGHT = 20;
+const DEEP_FROST = -15;
+const LONG_RAIN_CHANCE = 70;
+const ICE_RAIN_CHANCE = 40;
+const TOMORROW_STEP = 5;
+const TOMORROW_RAIN_CHANCE = 60;
+const RELIEF_DROP = 5;
+const PEAK_RISE = 2;
+const EARLY_SUNSET = 18;
+const SHORT_DAY = 8;
+const LONG_DAY = 16;
+const FOG_CODES = new Set([45, 48]);
+
+const known = (value: number | null | undefined): number | null =>
+  typeof value === "number" && Number.isFinite(value) ? value : null;
+
+const rest = (
+  values: (number | null)[] | undefined,
+  hour: number,
+): { at: number; value: number }[] => {
+  if (!values) return [];
+  const out: { at: number; value: number }[] = [];
+  for (let at = hour + 1; at < Math.min(values.length, 24); at++) {
+    const value = known(values[at]);
+    if (value !== null) out.push({ at, value });
+  }
+  return out;
+};
+
+const firstWhere = (
+  entries: { at: number; value: number }[],
+  match: (value: number) => boolean,
+): number | null => entries.find((entry) => match(entry.value))?.at ?? null;
+
+const peak = (
+  entries: { at: number; value: number }[],
+): { at: number; value: number } | null =>
+  entries.reduce<{ at: number; value: number } | null>(
+    (best, entry) => (best === null || entry.value > best.value ? entry : best),
+    null,
+  );
+
+const timedWind = (context: EventContext, found: DayEvent[]): void => {
+  const entries = rest(context.curve?.wind, context.hour);
+  if (!entries.length) return;
+
+  const band = windBand(context.facts);
+  if (band === "calm" || band === "light") {
+    const at = firstWhere(
+      entries,
+      (value) =>
+        windBandOfSpeed(value) === "noticeable" ||
+        windBandOfSpeed(value) === "strong",
+    );
+    if (at !== null) found.push({ id: "wind_rises", at });
+    return;
+  }
+
+  const at = firstWhere(entries, (value) => windBandOfSpeed(value) === "calm");
+  if (at !== null) found.push({ id: "wind_calms", at });
+};
+
+const timedSky = (context: EventContext, found: DayEvent[]): void => {
+  const entries = rest(context.curve?.weatherCode, context.hour);
+  if (!entries.length) return;
+
+  const wetNow = precipitationKind(context.facts.weatherCode) !== null;
+
+  if (wetNow) {
+    const at = firstWhere(entries, (code) => precipitationKind(code) === null);
+    if (at !== null) found.push({ id: "rain_ends", at });
+  } else {
+    const at = firstWhere(entries, (code) => precipitationKind(code) !== null);
+    if (at !== null) found.push({ id: "rain_starts", at });
+  }
+
+  if (!isClearCode(context.facts.weatherCode)) {
+    const at = firstWhere(entries, (code) => isClearCode(code));
+    if (at !== null) found.push({ id: "clears_up", at });
+  }
+};
+
+const timedHeat = (context: EventContext, found: DayEvent[]): void => {
+  const entries = rest(context.curve?.apparent, context.hour);
+  if (!entries.length) return;
+
+  const now = feelsLike(context.facts);
+  const top = peak(entries);
+
+  if (top && top.value - now >= PEAK_RISE) {
+    found.push({ id: "heat_peak", at: top.at });
+  }
+
+  const relief = firstWhere(entries, (value) => now - value >= RELIEF_DROP);
+  if (relief !== null) found.push({ id: "evening_relief", at: relief });
+};
+
+const timedSun = (context: EventContext, found: DayEvent[]): void => {
+  const top = peak(rest(context.curve?.uv, context.hour));
+  if (top && isHarshUv(top.value)) found.push({ id: "uv_peak", at: top.at });
+};
+
+const daylight = (context: EventContext, found: DayEvent[]): void => {
+  const sunset = known(context.sunsetHour);
+  const hours = known(context.daylightHours);
+
+  if (sunset !== null && sunset < EARLY_SUNSET) {
+    found.push({ id: "early_dark", at: Math.round(sunset) });
+  }
+  if (hours !== null && hours < SHORT_DAY) found.push({ id: "short_day" });
+  if (hours !== null && hours > LONG_DAY) found.push({ id: "long_day" });
+};
+
+const nextDay = (context: EventContext, found: DayEvent[]): void => {
+  const tomorrow = context.tomorrow;
+  if (!tomorrow) return;
+
+  const today = known(context.facts.tempMax);
+  const high = known(tomorrow.tempMax);
+
+  if (today !== null && high !== null) {
+    if (high - today >= TOMORROW_STEP) found.push({ id: "tomorrow_warmer" });
+    if (today - high >= TOMORROW_STEP) found.push({ id: "tomorrow_colder" });
+  }
+
+  const wetNow = precipitationKind(context.facts.weatherCode) !== null;
+  const wetThen =
+    tomorrow.weatherCode !== null &&
+    precipitationKind(tomorrow.weatherCode) !== null;
+  const chance = known(tomorrow.rainChance) ?? 0;
+
+  if (!wetNow && (wetThen || chance >= TOMORROW_RAIN_CHANCE)) {
+    found.push({ id: "tomorrow_rain" });
+  }
+  if (wetNow && !wetThen && chance < TOMORROW_RAIN_CHANCE) {
+    found.push({ id: "tomorrow_clears" });
+  }
+};
+
+const steady = (context: EventContext, found: DayEvent[]): void => {
+  const { facts, season, mode } = context;
+  const modifiers = modifiersOf(facts);
+  const gap = modifiers.feelsGap;
+  const humidity = known(facts.humidity);
+  const low = known(facts.tempMin);
+  const high = known(facts.tempMax);
+  const chance = known(facts.precipitation);
+  const feels = feelsLike(facts);
+  const clear = isClearCode(facts.weatherCode);
+  const precipitation = precipitationKind(facts.weatherCode);
+
+  if (gap !== null && gap >= FEELS_GAP) found.push({ id: "feels_hotter" });
+  if (gap !== null && gap <= -FEELS_GAP) found.push({ id: "feels_colder" });
+  if (modifiers.muggy && (humidity ?? 0) >= MUGGY_HUMIDITY) {
+    found.push({ id: "muggy" });
+  }
+  if (
+    humidity !== null &&
+    humidity <= DRY_HUMIDITY &&
+    (mode === "scorch" || mode === "beach" || mode === "warm")
+  ) {
+    found.push({ id: "dry_heat" });
+  }
+  if (season === "warming" && clear && gap !== null && gap <= -DECEPTIVE_GAP) {
+    found.push({ id: "deceptive_sun" });
+  }
+
+  if (modifiers.harshSun) {
+    found.push({ id: clear ? "shade_reading" : "harsh_sun" });
+  }
+
+  const band = windBand(facts);
+  if (band === "calm") found.push({ id: "windless" });
+  if (band === "noticeable" || band === "strong") found.push({ id: "windy" });
+
+  if (modifiers.wideRange) found.push({ id: "wide_range" });
+  if (season === "summer" && (low ?? -99) >= TROPICAL_NIGHT) {
+    found.push({ id: "tropical_night" });
+  }
+  if (feels <= DEEP_FROST) found.push({ id: "deep_frost" });
+
+  if (season === "cooling" && low !== null && low <= 0 && (high ?? 0) > 8) {
+    found.push({ id: "first_frost_risk" });
+  }
+  if (season === "warming" && low !== null && low <= 0 && (high ?? 0) >= 10) {
+    found.push({ id: "night_frost" });
+  }
+  if (season === "winter" && facts.temperature > 2) found.push({ id: "thaw" });
+  if (
+    low !== null &&
+    high !== null &&
+    low < 0 &&
+    high > 0 &&
+    (chance ?? 0) >= ICE_RAIN_CHANCE
+  ) {
+    found.push({ id: "black_ice" });
+  }
+
+  if (precipitation === "snow") {
+    found.push({ id: band === "strong" ? "blizzard" : "snowfall" });
+  }
+  if (FOG_CODES.has(facts.weatherCode)) found.push({ id: "morning_fog" });
+  if ((chance ?? 0) >= LONG_RAIN_CHANCE) found.push({ id: "long_rain" });
+
+  if (season === "cooling" && mode === "warm") {
+    found.push({ id: "indian_summer" });
+  }
+  if (season === "warming" && (mode === "warm" || mode === "scorch")) {
+    found.push({ id: "unexpected_warmth" });
+  }
+};
+
+export const collectEvents = (context: EventContext): DayEvent[] => {
+  if (context.mode === "storm") return [];
+
+  const found: DayEvent[] = [];
+
+  steady(context, found);
+  timedWind(context, found);
+  timedSky(context, found);
+  timedHeat(context, found);
+  timedSun(context, found);
+  daylight(context, found);
+  nextDay(context, found);
+
+  return ORDER.filter((id) => found.some((event) => event.id === id)).map(
+    (id) => found.find((event) => event.id === id) as DayEvent,
+  );
+};
+
+export const EVENT_ORDER: readonly DayEventId[] = ORDER;
+
+export const serializeEvents = (events: DayEvent[]): string =>
+  events
+    .map((event) =>
+      event.at === undefined ? event.id : `${event.id}:${event.at}`,
+    )
+    .join(",");
+
+export const parseEvents = (raw: string | null): DayEvent[] => {
+  if (!raw) return [];
+
+  return raw
+    .split(",")
+    .map((chunk) => {
+      const [id, at] = chunk.split(":");
+      if (!(id in EVENT_TOPIC)) return null;
+      const hour = Number(at);
+      return {
+        id: id as DayEventId,
+        ...(Number.isInteger(hour) && hour >= 0 && hour < 24
+          ? { at: hour }
+          : {}),
+      };
+    })
+    .filter((event): event is DayEvent => event !== null);
+};

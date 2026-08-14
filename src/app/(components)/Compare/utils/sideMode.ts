@@ -87,13 +87,20 @@ export const feelsLike = (facts: SideFacts): number =>
 export const windNow = (facts: SideFacts): number =>
   known(facts.windNow) ?? facts.windSpeed;
 
-export const windBand = (facts: SideFacts): WindBand => {
-  const speed = windNow(facts);
+export const windBandOfSpeed = (speed: number): WindBand => {
   if (speed < WIND_LIGHT) return "calm";
   if (speed < WIND_NOTICEABLE) return "light";
   if (speed < WIND_STRONG) return "noticeable";
   return "strong";
 };
+
+export const windBand = (facts: SideFacts): WindBand =>
+  windBandOfSpeed(windNow(facts));
+
+export const isClearCode = (code: number): boolean => CLEAR_CODES.has(code);
+
+export const isHarshUv = (uv: number | null): boolean =>
+  uv !== null && uv >= HARSH_UV;
 
 const harshSun = (facts: SideFacts): boolean =>
   (known(facts.uvIndexMax) ?? 0) >= HARSH_UV;

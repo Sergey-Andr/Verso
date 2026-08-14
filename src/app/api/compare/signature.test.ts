@@ -20,6 +20,7 @@ const weather: SignedWeather = {
   tempMin: 14.2,
   tempMax: 23.6,
   precipitation: 10,
+  events: "windless,wind_rises:20",
 };
 
 const sign = () =>

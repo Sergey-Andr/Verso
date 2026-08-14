@@ -401,6 +401,11 @@ export const fetchForecast = async (
 const DAILY_BASE =
   "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_mean,wind_speed_10m_max";
 const CURRENT_BASE = "weather_code,temperature_2m";
+const HOURLY_BASE = "weather_code,temperature_2m";
+const HOURLY_EXTENDED = "apparent_temperature,wind_speed_10m,uv_index";
+
+const numberList = (value: unknown): (number | null)[] =>
+  Array.isArray(value) ? value.map(numberOrNull) : [];
 
 export const fetchDetailedSummary = async ({
   lat,
@@ -421,12 +426,12 @@ export const fetchDetailedSummary = async ({
     latitude: String(lat),
     longitude: String(lon),
     daily: extended ? `${DAILY_BASE},uv_index_max` : DAILY_BASE,
-    hourly: "weather_code,temperature_2m",
+    hourly: extended ? `${HOURLY_BASE},${HOURLY_EXTENDED}` : HOURLY_BASE,
     current: extended
       ? `${CURRENT_BASE},apparent_temperature,relative_humidity_2m,wind_speed_10m`
       : CURRENT_BASE,
     timezone: "auto",
-    forecast_days: "1",
+    forecast_days: extended ? "2" : "1",
   });
   const response = await fetch(
     `https://api.open-meteo.com/v1/forecast?${params.toString()}`,
@@ -499,5 +504,21 @@ export const fetchDetailedSummary = async ({
     ),
     humidity: numberOrNull(forecastData.current?.relative_humidity_2m),
     uvIndexMax: numberOrNull(forecastData.daily.uv_index_max?.[0]),
+    cityHour,
+    todayKey,
+    hourly: {
+      weatherCode: numberList(hourlyCodes),
+      apparent: numberList(forecastData.hourly?.apparent_temperature),
+      wind: numberList(forecastData.hourly?.wind_speed_10m),
+      uv: numberList(forecastData.hourly?.uv_index),
+    },
+    tomorrow: {
+      weatherCode: numberOrNull(forecastData.daily.weather_code?.[1]),
+      tempMin: numberOrNull(forecastData.daily.temperature_2m_min?.[1]),
+      tempMax: numberOrNull(forecastData.daily.temperature_2m_max?.[1]),
+      rainChance: numberOrNull(
+        forecastData.daily.precipitation_probability_mean?.[1],
+      ),
+    },
   };
 };

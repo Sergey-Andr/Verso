@@ -3,7 +3,6 @@ import path from "node:path";
 import { ImageResponse } from "next/og";
 import dayjs from "@/utils/dayjs";
 import { fetchDetailedSummary } from "@/services/forecast";
-import { resolveIsNight } from "@/utils/dayNight";
 import {
   getDetailedIconName,
   getWeatherIconName,
@@ -20,7 +19,11 @@ import {
 import CompareScene, { SceneSide } from "@/app/api/compare/scene";
 import { RoleCategory } from "@/app/(components)/MyCities/types";
 import { verifyWeather } from "@/app/api/compare/signature";
-import { numberOrNull } from "@/utils/numberOrNull";
+import {
+  DayEvent,
+  parseEvents,
+} from "@/app/(components)/Compare/utils/dayEvents";
+import { sideFromSummary } from "@/app/api/compare/sideFromSummary";
 import { compareFrame } from "@/app/(components)/Compare/frame";
 import uk from "@/locales/uk/translation.json";
 import ru from "@/locales/ru/translation.json";
@@ -40,6 +43,10 @@ const houseFile = (id: string | null): string =>
   HOUSES[id ?? "default"] ?? HOUSES.default;
 
 const CATEGORIES = new Set(["mine", "family", "friends", "places"]);
+
+const EVENTS_MAX_LENGTH = 400;
+
+type Reading = { facts: SideFacts; events: DayEvent[] };
 
 const category = (value: string | null): RoleCategory | undefined =>
   value && CATEGORIES.has(value) ? (value as RoleCategory) : undefined;
@@ -98,7 +105,7 @@ const givenWeather = (
   suffix: "1" | "2",
   lat: number | null,
   lon: number | null,
-): SideFacts | null => {
+): Reading | null => {
   const temperature = inRange(params.get(`t${suffix}`), -90, 60);
   const weatherCode = inRange(params.get(`c${suffix}`), 0, 99);
   const windSpeed = inRange(params.get(`w${suffix}`), 0, 200);
@@ -127,10 +134,11 @@ const givenWeather = (
     tempMax: inRange(params.get(`hi${suffix}`), -90, 60),
     precipitation: inRange(params.get(`pp${suffix}`), 0, 100),
     latitude: lat,
+    events: (params.get(`ev${suffix}`) ?? "").slice(0, EVENTS_MAX_LENGTH),
   };
 
   return verifyWeather(lat, lon, weather, slot, params.get(`sg${suffix}`))
-    ? weather
+    ? { facts: weather, events: parseEvents(weather.events) }
     : null;
 };
 
@@ -178,10 +186,10 @@ export async function GET(request: Request) {
   const vertical = params.get("v") === "1";
   const size = compareFrame(vertical);
 
-  let facts: SideFacts[];
+  let readings: Reading[];
   try {
-    facts = await Promise.all(
-      points.map(async (point): Promise<SideFacts> => {
+    readings = await Promise.all(
+      points.map(async (point): Promise<Reading> => {
         if (point.given) return point.given;
 
         const summary = await fetchDetailedSummary({
@@ -198,30 +206,18 @@ export async function GET(request: Request) {
           throw new Error("incomplete summary");
         }
 
-        return {
-          weatherCode: summary.weatherCode,
-          temperature: summary.temperature,
-          windSpeed: Number(summary.windSpeed) || 0,
-          isNight: resolveIsNight({
-            lat: point.lat as number,
-            lon: point.lon as number,
-            timezone: summary.timezone,
-            utcOffsetSeconds: summary.utcOffsetSeconds,
-          }),
-          windNow: summary.windNow,
-          apparentTemperature: summary.apparentTemperature,
-          humidity: summary.humidity,
-          uvIndexMax: summary.uvIndexMax,
-          tempMin: numberOrNull(summary.tempMin),
-          tempMax: numberOrNull(summary.tempMax),
-          precipitation: numberOrNull(summary.precipitation),
-          latitude: point.lat as number,
-        };
+        return sideFromSummary(
+          summary,
+          point.lat as number,
+          point.lon as number,
+        );
       }),
     );
   } catch {
     return new Response("forecast unavailable", { status: 503 });
   }
+
+  const facts = readings.map((reading) => reading.facts);
 
   const [logoAsset, cloudAsset, regular, bold] = await Promise.all([
     asset("logo.png", "image/png"),

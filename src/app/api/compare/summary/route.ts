@@ -1,6 +1,6 @@
 import { fetchDetailedSummary } from "@/services/forecast";
-import { numberOrNull } from "@/utils/numberOrNull";
-import { resolveIsNight } from "@/utils/dayNight";
+import { serializeEvents } from "@/app/(components)/Compare/utils/dayEvents";
+import { sideFromSummary } from "@/app/api/compare/sideFromSummary";
 import {
   currentSlot,
   SignedWeather,
@@ -38,23 +38,21 @@ export async function GET(request: Request) {
     return new Response("forecast unavailable", { status: 503 });
   }
 
+  const { facts, events } = sideFromSummary(summary, lat, lon);
+
   const weather: SignedWeather = {
-    temperature: Number(summary.temperature),
-    weatherCode: Number(summary.weatherCode),
-    windSpeed: Number(summary.windSpeed) || 0,
-    isNight: resolveIsNight({
-      lat,
-      lon,
-      timezone: summary.timezone,
-      utcOffsetSeconds: summary.utcOffsetSeconds,
-    }),
-    windNow: summary.windNow,
-    apparentTemperature: summary.apparentTemperature,
-    humidity: summary.humidity,
-    uvIndexMax: summary.uvIndexMax,
-    tempMin: numberOrNull(summary.tempMin),
-    tempMax: numberOrNull(summary.tempMax),
-    precipitation: numberOrNull(summary.precipitation),
+    temperature: facts.temperature,
+    weatherCode: facts.weatherCode,
+    windSpeed: facts.windSpeed,
+    isNight: facts.isNight,
+    windNow: facts.windNow ?? null,
+    apparentTemperature: facts.apparentTemperature ?? null,
+    humidity: facts.humidity ?? null,
+    uvIndexMax: facts.uvIndexMax ?? null,
+    tempMin: facts.tempMin ?? null,
+    tempMax: facts.tempMax ?? null,
+    precipitation: facts.precipitation ?? null,
+    events: serializeEvents(events),
   };
 
   const slot = currentSlot();
