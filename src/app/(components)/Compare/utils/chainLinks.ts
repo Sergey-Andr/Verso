@@ -67,20 +67,84 @@ export const ROLE_ORDER: LinkRole[] = [
   "adviceWinner",
 ];
 
-export const ROLE_JOIN: Record<LinkRole, string> = {
-  gap: "",
-  sign: " — ",
-  numbers: ": ",
-  culprit: ". ",
-  burden: ", ",
-  adviceLoser: ". ",
-  extraLoser: ", ",
-  turn: ". ",
-  adviceWinner: ": ",
-  caveat: ", ",
-  same: "",
-  sameTime: " — ",
-  sameAdvice: ". ",
+export type RoleJoin = { linked: string[]; plain: string[] };
+
+export const CONNECTIVE_START: Record<string, RegExp> = {
+  ru: /^(и|а|но|зато|только|разве|правда|при этом)(?=[\s,]|$)/i,
+  uk: /^(і|й|а|але|зате|тільки|хіба|правда|при цьому)(?=[\s,]|$)/i,
+  en: /^(and|but|though|only|except|still)(?=[\s,]|$)/i,
+};
+
+export const ROLE_JOIN: Record<string, Record<LinkRole, RoleJoin>> = {
+  ru: {
+    gap: { linked: [""], plain: [""] },
+    sign: { linked: [" — ", ", и "], plain: [" — ", ", "] },
+    numbers: { linked: [": ", " — "], plain: [": ", " — "] },
+    culprit: { linked: [", а ", ". ", ", и "], plain: [", "] },
+    burden: { linked: [", ", ", к тому же ", " и "], plain: [", "] },
+    adviceLoser: {
+      linked: [", поэтому ", ", так что ", ". Поэтому "],
+      plain: [", "],
+    },
+    extraLoser: {
+      linked: [", и ещё ", ", заодно ", ", при этом "],
+      plain: [", "],
+    },
+    caveat: {
+      linked: [", но ", ", правда, ", ", зато "],
+      plain: [", "],
+    },
+    turn: { linked: [". А вот ", ". Зато ", ". А "], plain: [". "] },
+    adviceWinner: { linked: [", так что ", " — ", ": "], plain: [", "] },
+    same: { linked: [""], plain: [""] },
+    sameTime: { linked: [" — ", ", "], plain: [" — ", ", "] },
+    sameAdvice: { linked: [", так что ", ". "], plain: [", "] },
+  },
+  uk: {
+    gap: { linked: [""], plain: [""] },
+    sign: { linked: [" — ", ", і "], plain: [" — ", ", "] },
+    numbers: { linked: [": ", " — "], plain: [": ", " — "] },
+    culprit: { linked: [", а ", ". ", ", і "], plain: [", "] },
+    burden: { linked: [", ", ", до того ж ", " і "], plain: [", "] },
+    adviceLoser: {
+      linked: [", тому ", ", тож ", ". Тому "],
+      plain: [", "],
+    },
+    extraLoser: {
+      linked: [", і ще ", ", заразом ", ", при цьому "],
+      plain: [", "],
+    },
+    caveat: {
+      linked: [", але ", ", правда, ", ", зате "],
+      plain: [", "],
+    },
+    turn: { linked: [". А от ", ". Зате ", ". А "], plain: [". "] },
+    adviceWinner: { linked: [", тож ", " — ", ": "], plain: [", "] },
+    same: { linked: [""], plain: [""] },
+    sameTime: { linked: [" — ", ", "], plain: [" — ", ", "] },
+    sameAdvice: { linked: [", тож ", ". "], plain: [", "] },
+  },
+  en: {
+    gap: { linked: [""], plain: [""] },
+    sign: { linked: [" — ", ", and "], plain: [" — ", ", "] },
+    numbers: { linked: [": ", " — "], plain: [": ", " — "] },
+    culprit: { linked: [", and ", ". ", " — "], plain: [", "] },
+    burden: { linked: [", ", ", and ", " — "], plain: [", "] },
+    adviceLoser: { linked: [", so ", ". So "], plain: [", "] },
+    extraLoser: {
+      linked: [", and also ", ", meanwhile "],
+      plain: [", "],
+    },
+    caveat: {
+      linked: [", but ", ", though ", " — still, "],
+      plain: [", "],
+    },
+    turn: { linked: [". Meanwhile ", ". Then again "], plain: [". "] },
+    adviceWinner: { linked: [", so ", " — ", ": "], plain: [", "] },
+    same: { linked: [""], plain: [""] },
+    sameTime: { linked: [" — ", ", "], plain: [" — ", ", "] },
+    sameAdvice: { linked: [", so ", ". "], plain: [", "] },
+  },
 };
 
 export const REQUIRED_ROLES: LinkRole[] = ["gap", "turn"];
@@ -314,9 +378,9 @@ export const LINKS: Link[] = [
     role: "turn",
     topic: "turn",
     text: {
-      ru: "А вот {b} — другое дело",
-      uk: "А от {b} — інша річ",
-      en: "{b}, on the other hand",
+      ru: "{b} — совсем другое дело",
+      uk: "{b} — зовсім інша річ",
+      en: "{b} is a different story",
     },
   },
   {

@@ -3,6 +3,7 @@ import type { DayEvent } from "@/app/(components)/Compare/utils/dayEvents";
 import {
   LINKS,
   REQUIRED_ROLES,
+  CONNECTIVE_START,
   ROLE_JOIN,
   ROLE_ORDER,
   ROLE_PRIORITY,
@@ -93,6 +94,7 @@ type Ranked = {
   pair: PairEvent[];
   alike: boolean;
   at: Date;
+  seed: number;
 };
 
 const rank = (input: ChainInput): Ranked | null => {
@@ -128,6 +130,7 @@ const rank = (input: ChainInput): Ranked | null => {
     pair: pairEvents(input.left, input.right, at),
     alike: leftRank === rightRank,
     at,
+    seed: input.seed,
   };
 };
 
@@ -197,6 +200,23 @@ const render = (
 const capitalize = (value: string): string =>
   value.charAt(0).toUpperCase() + value.slice(1);
 
+const lowerFirst = (value: string): string =>
+  value.charAt(0).toLowerCase() + value.slice(1);
+
+const pickJoin = (
+  role: LinkRole,
+  language: ChainLanguage,
+  body: string,
+  seed: number,
+  salt: number,
+): string => {
+  const join = ROLE_JOIN[language][role];
+  const options = CONNECTIVE_START[language].test(body)
+    ? join.plain
+    : join.linked;
+  return options[(seed + salt) % options.length];
+};
+
 const assemble = (
   chosen: Map<LinkRole, Link>,
   ranked: Ranked,
@@ -205,14 +225,19 @@ const assemble = (
 ): string => {
   let out = "";
 
-  for (const role of order) {
+  for (const [index, role] of order.entries()) {
     const link = chosen.get(role);
     if (!link) continue;
 
-    const join = out === "" ? "" : ROLE_JOIN[role];
     const body = render(link, ranked, language);
+    const join =
+      out === "" ? "" : pickJoin(role, language, body, ranked.seed, index);
+    const opensSentence = out === "" || /[.!?]\s*$/.test(join);
+    const named = link.text[language].trimStart().startsWith("{");
+
     out +=
-      join + (join.startsWith(".") || out === "" ? capitalize(body) : body);
+      join +
+      (opensSentence ? capitalize(body) : named ? body : lowerFirst(body));
   }
 
   return out.endsWith(".") ? out : `${out}.`;

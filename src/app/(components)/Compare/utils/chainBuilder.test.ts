@@ -170,7 +170,9 @@ describe("сборка цепочки", () => {
     const text = chain(kherson, klaipeda, 0) as string;
 
     expect(text).toMatch(/не выходить|в тени|по делу/);
-    expect(text).toMatch(/Клайпеда[^.]*: /);
+    expect(text).toMatch(
+      /бельё|парк|ветровк|весь день|настежь|дела сегодня|у воды/,
+    );
   });
 
   it("на одинаковой погоде переходит на общий каркас", () => {
