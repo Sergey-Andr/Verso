@@ -1,0 +1,241 @@
+import type { SideFacts } from "@/app/(components)/Compare/utils/compareModel";
+import type { DayEvent } from "@/app/(components)/Compare/utils/dayEvents";
+import {
+  LINKS,
+  REQUIRED_ROLES,
+  ROLE_JOIN,
+  ROLE_ORDER,
+  ROLE_PRIORITY,
+} from "@/app/(components)/Compare/utils/chainLinks";
+import type {
+  Link,
+  LinkRole,
+} from "@/app/(components)/Compare/utils/chainLinks";
+import {
+  classifySide,
+  feelsLike,
+  seasonOf,
+} from "@/app/(components)/Compare/utils/sideMode";
+import type {
+  Season,
+  SideMode,
+} from "@/app/(components)/Compare/utils/sideMode";
+
+export type ChainLanguage = "uk" | "ru" | "en";
+
+export type ChainSide = {
+  name: string;
+  facts: SideFacts;
+  events: DayEvent[];
+};
+
+export type ChainInput = {
+  left: ChainSide;
+  right: ChainSide;
+  language: ChainLanguage;
+  seed: number;
+  at?: Date;
+  budget?: number;
+};
+
+export const CHAIN_BUDGET = 230;
+
+const OUTDOOR_RANK: Record<SideMode, number> = {
+  beach: 5,
+  warm: 4,
+  brisk: 3,
+  chilly: 2,
+  snow: 2,
+  wet: 1,
+  scorch: 1,
+  slush: 0,
+  frost: 0,
+  night: -1,
+  storm: -2,
+};
+
+const degrees = (value: number): string =>
+  `${value > 0 ? "+" : ""}${Math.round(value)}°`;
+
+const clock = (hour: number): string => `${hour}:00`;
+
+const hourOf = (
+  events: DayEvent[],
+  ids: string[] | undefined,
+): number | null => {
+  if (!ids) return null;
+  for (const id of ids) {
+    const found = events.find((event) => event.id === id);
+    if (found?.at !== undefined) return found.at;
+  }
+  return null;
+};
+
+const has = (events: DayEvent[], ids: string[] | undefined): boolean =>
+  !ids || ids.every((id) => events.some((event) => event.id === id));
+
+type Ranked = {
+  loser: ChainSide;
+  winner: ChainSide;
+  loserMode: SideMode;
+  winnerMode: SideMode;
+  season: Season;
+  gap: number;
+  loserWarmer: boolean;
+};
+
+const rank = (input: ChainInput): Ranked | null => {
+  const at = input.at ?? new Date();
+  const season = seasonOf(input.left.facts.latitude ?? 0, at);
+  const leftMode = classifySide(input.left.facts, season);
+  const rightMode = classifySide(
+    input.right.facts,
+    seasonOf(input.right.facts.latitude ?? 0, at),
+  );
+
+  if (leftMode === "storm" || rightMode === "storm") return null;
+
+  const leftRank = OUTDOOR_RANK[leftMode];
+  const rightRank = OUTDOOR_RANK[rightMode];
+  if (leftRank === rightRank) return null;
+
+  const leftLoses = leftRank < rightRank;
+  const loser = leftLoses ? input.left : input.right;
+  const winner = leftLoses ? input.right : input.left;
+
+  return {
+    loser,
+    winner,
+    loserMode: leftLoses ? leftMode : rightMode,
+    winnerMode: leftLoses ? rightMode : leftMode,
+    season,
+    gap: Math.abs(
+      Math.round(input.left.facts.temperature) -
+        Math.round(input.right.facts.temperature),
+    ),
+    loserWarmer:
+      Math.round(loser.facts.temperature) >
+      Math.round(winner.facts.temperature),
+  };
+};
+
+const fits = (link: Link, ranked: Ranked): boolean => {
+  if (link.seasons && !link.seasons.includes(ranked.season)) return false;
+  if (link.loserModes && !link.loserModes.includes(ranked.loserMode)) {
+    return false;
+  }
+  if (link.winnerModes && !link.winnerModes.includes(ranked.winnerMode)) {
+    return false;
+  }
+  if (link.minGap !== undefined && ranked.gap < link.minGap) return false;
+  if (
+    link.loserWarmer !== undefined &&
+    link.loserWarmer !== ranked.loserWarmer
+  ) {
+    return false;
+  }
+  if (!has(ranked.loser.events, link.needsLoser)) return false;
+  if (!has(ranked.winner.events, link.needsWinner)) return false;
+  return true;
+};
+
+const render = (
+  link: Link,
+  ranked: Ranked,
+  language: ChainLanguage,
+): string => {
+  const hour = hourOf(ranked.loser.events, link.needsLoser);
+  const low = ranked.loser.facts.tempMin;
+
+  const slots: Record<string, string> = {
+    a: ranked.loser.name,
+    b: ranked.winner.name,
+    ta: degrees(ranked.loser.facts.temperature),
+    tb: degrees(ranked.winner.facts.temperature),
+    fa: degrees(feelsLike(ranked.loser.facts)),
+    fb: degrees(feelsLike(ranked.winner.facts)),
+    tw: degrees(
+      Math.max(ranked.loser.facts.temperature, ranked.winner.facts.temperature),
+    ),
+    tc: degrees(
+      Math.min(ranked.loser.facts.temperature, ranked.winner.facts.temperature),
+    ),
+    d: String(ranked.gap),
+    loa: low === null || low === undefined ? "" : degrees(low),
+    h: hour === null ? "" : clock(hour),
+  };
+
+  return link.text[language].replace(
+    /\{(\w+)\}/g,
+    (_, key: string) => slots[key] ?? "",
+  );
+};
+
+const capitalize = (value: string): string =>
+  value.charAt(0).toUpperCase() + value.slice(1);
+
+const assemble = (
+  chosen: Map<LinkRole, Link>,
+  ranked: Ranked,
+  language: ChainLanguage,
+): string => {
+  let out = "";
+
+  for (const role of ROLE_ORDER) {
+    const link = chosen.get(role);
+    if (!link) continue;
+
+    const join = out === "" ? "" : ROLE_JOIN[role];
+    const body = render(link, ranked, language);
+    out +=
+      join + (join.startsWith(".") || out === "" ? capitalize(body) : body);
+  }
+
+  return out.endsWith(".") ? out : `${out}.`;
+};
+
+const pick = (options: Link[], seed: number, salt: number): Link =>
+  options[(seed + salt) % options.length];
+
+export const buildChain = (input: ChainInput): string | null => {
+  const ranked = rank(input);
+  if (!ranked) return null;
+
+  const budget = input.budget ?? CHAIN_BUDGET;
+  const eligible = LINKS.filter((link) => fits(link, ranked));
+  const chosen = new Map<LinkRole, Link>();
+  const topics = new Set<string>();
+
+  const silenced = new Set<LinkRole>();
+
+  const take = (role: LinkRole, salt: number): boolean => {
+    if (silenced.has(role)) return false;
+
+    const options = eligible.filter(
+      (link) => link.role === role && !topics.has(link.topic),
+    );
+    if (!options.length) return false;
+
+    const link = pick(options, input.seed, salt);
+    chosen.set(role, link);
+    topics.add(link.topic);
+    link.silences?.forEach((muted) => silenced.add(muted));
+    return true;
+  };
+
+  for (const [index, role] of REQUIRED_ROLES.entries()) {
+    if (!take(role, index)) return null;
+  }
+
+  for (const [index, role] of ROLE_PRIORITY.entries()) {
+    if (!take(role, index)) continue;
+
+    if (assemble(chosen, ranked, input.language).length > budget) {
+      const link = chosen.get(role) as Link;
+      chosen.delete(role);
+      topics.delete(link.topic);
+    }
+  }
+
+  return assemble(chosen, ranked, input.language);
+};

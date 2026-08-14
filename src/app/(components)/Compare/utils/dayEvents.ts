@@ -1,16 +1,16 @@
-import {
-  precipitationKind,
-  SideFacts,
-} from "@/app/(components)/Compare/utils/compareModel";
+import { precipitationKind } from "@/app/(components)/Compare/utils/compareModel";
+import type { SideFacts } from "@/app/(components)/Compare/utils/compareModel";
 import {
   feelsLike,
   isClearCode,
   isHarshUv,
   modifiersOf,
-  Season,
-  SideMode,
   windBand,
   windBandOfSpeed,
+} from "@/app/(components)/Compare/utils/sideMode";
+import type {
+  Season,
+  SideMode,
 } from "@/app/(components)/Compare/utils/sideMode";
 
 export type DayEventId =

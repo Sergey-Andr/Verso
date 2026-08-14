@@ -1,0 +1,171 @@
+import { describe, expect, it } from "vitest";
+import type { SideFacts } from "@/app/(components)/Compare/utils/compareModel";
+import { collectEvents } from "@/app/(components)/Compare/utils/dayEvents";
+import {
+  classifySide,
+  seasonOf,
+} from "@/app/(components)/Compare/utils/sideMode";
+import {
+  buildChain,
+  CHAIN_BUDGET,
+} from "@/app/(components)/Compare/utils/chainBuilder";
+import type { ChainSide } from "@/app/(components)/Compare/utils/chainBuilder";
+import { LINKS } from "@/app/(components)/Compare/utils/chainLinks";
+
+const JULY = new Date(Date.UTC(2026, 6, 15));
+
+const KNOWN_SLOTS = new Set([
+  "a",
+  "b",
+  "ta",
+  "tb",
+  "tw",
+  "tc",
+  "fa",
+  "fb",
+  "d",
+  "loa",
+  "h",
+]);
+
+const side = (name: string, facts: SideFacts): ChainSide => {
+  const season = seasonOf(facts.latitude ?? 0, JULY);
+
+  return {
+    name,
+    facts,
+    events: collectEvents({
+      facts,
+      season,
+      mode: classifySide(facts, season),
+      hour: 12,
+    }),
+  };
+};
+
+const kherson = side("Херсон", {
+  weatherCode: 0,
+  temperature: 30,
+  apparentTemperature: 36,
+  windSpeed: 14,
+  windNow: 3,
+  humidity: 75,
+  uvIndexMax: 9,
+  tempMin: 24,
+  tempMax: 33,
+  isNight: false,
+  latitude: 46.6,
+});
+
+const klaipeda = side("Клайпеда", {
+  weatherCode: 1,
+  temperature: 20,
+  apparentTemperature: 19,
+  windSpeed: 24,
+  windNow: 20,
+  humidity: 68,
+  uvIndexMax: 4,
+  tempMin: 14,
+  tempMax: 21,
+  isNight: false,
+  latitude: 55.7,
+});
+
+const lviv = side("Львів", {
+  weatherCode: 3,
+  temperature: 17,
+  apparentTemperature: 15,
+  windSpeed: 18,
+  windNow: 12,
+  humidity: 72,
+  uvIndexMax: 3,
+  tempMin: 11,
+  tempMax: 19,
+  isNight: false,
+  latitude: 49.8,
+});
+
+const odesa = side("Одеса", {
+  weatherCode: 0,
+  temperature: 27,
+  apparentTemperature: 28,
+  windSpeed: 12,
+  windNow: 8,
+  humidity: 55,
+  uvIndexMax: 7,
+  tempMin: 19,
+  tempMax: 28,
+  isNight: false,
+  latitude: 46.4,
+});
+
+const chain = (left: ChainSide, right: ChainSide, seed = 0): string | null =>
+  buildChain({ left, right, language: "ru", seed, at: JULY });
+
+describe("словарь звеньев", () => {
+  it("у каждого звена одни и те же подстановки на всех языках", () => {
+    for (const link of LINKS) {
+      const slots = (text: string) =>
+        [...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort();
+
+      expect(slots(link.text.uk), link.id).toEqual(slots(link.text.ru));
+      expect(slots(link.text.en), link.id).toEqual(slots(link.text.ru));
+      for (const slot of slots(link.text.ru)) {
+        expect(KNOWN_SLOTS.has(slot), `${link.id}: {${slot}}`).toBe(true);
+      }
+    }
+  });
+
+  it("звено с часом требует событие, у которого час бывает", () => {
+    for (const link of LINKS) {
+      if (!link.text.ru.includes("{h}")) continue;
+      expect(link.needsLoser?.length, link.id).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe("сборка цепочки", () => {
+  it("укладывается в бюджет и не оставляет незакрытых подстановок", () => {
+    for (const seed of [0, 1, 2, 3, 4, 5]) {
+      for (const pair of [
+        [kherson, klaipeda],
+        [klaipeda, kherson],
+        [kherson, lviv],
+        [odesa, lviv],
+      ] as [ChainSide, ChainSide][]) {
+        const text = chain(pair[0], pair[1], seed);
+        expect(text).not.toBeNull();
+        expect((text as string).length).toBeLessThanOrEqual(CHAIN_BUDGET);
+        expect(text).not.toContain("{");
+        expect(text).not.toContain("  ");
+      }
+    }
+  });
+
+  it("называет прохладнее того, кто действительно прохладнее", () => {
+    const text = chain(odesa, lviv, 0) as string;
+
+    expect(text).toContain("Львів сегодня прохладнее");
+    expect(text).not.toContain("Львів сегодня теплее");
+  });
+
+  it("совет проигравшему и совет выигравшему уживаются в одном тексте", () => {
+    const text = chain(kherson, klaipeda, 0) as string;
+
+    expect(text).toMatch(/не выходить|в тени|по делу/);
+    expect(text).toMatch(/парк|ветровк|весь день/);
+  });
+
+  it("не собирается, когда сторонам нечего противопоставить", () => {
+    expect(chain(kherson, kherson)).toBeNull();
+  });
+
+  it("молчит на грозе", () => {
+    const stormy = side("Херсон", {
+      ...kherson.facts,
+      weatherCode: 95,
+    });
+
+    expect(chain(stormy, klaipeda)).toBeNull();
+  });
+});

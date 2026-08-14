@@ -13,7 +13,8 @@
     "check:daynight": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/checkDayNight.ts",
     "geonames:build": "node scripts/geonames/build.mjs",
     "db:generate": "dotenv -e .env.development.local -- drizzle-kit generate",
-    "db:migrate": "dotenv -e .env.development.local -- drizzle-kit migrate"
+    "db:migrate": "dotenv -e .env.development.local -- drizzle-kit migrate",
+    "preview:compare": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/compareChainPreview.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.1.0",

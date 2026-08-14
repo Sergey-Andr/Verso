@@ -1,7 +1,5 @@
-import {
-  precipitationKind,
-  SideFacts,
-} from "@/app/(components)/Compare/utils/compareModel";
+import { precipitationKind } from "@/app/(components)/Compare/utils/compareModel";
+import type { SideFacts } from "@/app/(components)/Compare/utils/compareModel";
 
 export type Season = "winter" | "warming" | "summer" | "cooling";
 
