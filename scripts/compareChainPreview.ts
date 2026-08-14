@@ -110,11 +110,36 @@ const lviv = side("Львів", {
   latitude: 49.8,
 });
 
+const rainyKyiv = side(
+  "Київ",
+  {
+    weatherCode: 61,
+    temperature: 16,
+    apparentTemperature: 14,
+    windSpeed: 20,
+    windNow: 14,
+    humidity: 88,
+    uvIndexMax: 2,
+    tempMin: 12,
+    tempMax: 18,
+    precipitation: 80,
+    isNight: false,
+    latitude: 50.45,
+  },
+  {
+    weatherCode: flat(61).map((value, at) =>
+      at >= 12 && at <= 14 ? 3 : value,
+    ),
+  },
+  9,
+);
+
 const pairs: [ChainSide, ChainSide][] = [
   [kherson, klaipeda],
   [klaipeda, kherson],
   [kherson, lviv],
   [odesa, lviv],
+  [rainyKyiv, odesa],
 ];
 
 for (const [left, right] of pairs) {

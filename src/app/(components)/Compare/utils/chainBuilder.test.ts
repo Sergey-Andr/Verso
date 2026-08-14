@@ -26,6 +26,7 @@ const KNOWN_SLOTS = new Set([
   "d",
   "loa",
   "h",
+  "h2",
 ]);
 
 const side = (name: string, facts: SideFacts): ChainSide => {
@@ -153,7 +154,7 @@ describe("сборка цепочки", () => {
     const text = chain(kherson, klaipeda, 0) as string;
 
     expect(text).toMatch(/не выходить|в тени|по делу/);
-    expect(text).toMatch(/парк|ветровк|весь день/);
+    expect(text).toMatch(/Клайпеда[^.]*: /);
   });
 
   it("не собирается, когда сторонам нечего противопоставить", () => {

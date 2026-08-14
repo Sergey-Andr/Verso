@@ -59,14 +59,14 @@ const degrees = (value: number): string =>
 
 const clock = (hour: number): string => `${hour}:00`;
 
-const hourOf = (
+const spanOf = (
   events: DayEvent[],
   ids: string[] | undefined,
-): number | null => {
+): DayEvent | null => {
   if (!ids) return null;
   for (const id of ids) {
     const found = events.find((event) => event.id === id);
-    if (found?.at !== undefined) return found.at;
+    if (found?.at !== undefined) return found;
   }
   return null;
 };
@@ -144,7 +144,7 @@ const render = (
   ranked: Ranked,
   language: ChainLanguage,
 ): string => {
-  const hour = hourOf(ranked.loser.events, link.needsLoser);
+  const timed = spanOf(ranked.loser.events, link.needsLoser);
   const low = ranked.loser.facts.tempMin;
 
   const slots: Record<string, string> = {
@@ -162,7 +162,8 @@ const render = (
     ),
     d: String(ranked.gap),
     loa: low === null || low === undefined ? "" : degrees(low),
-    h: hour === null ? "" : clock(hour),
+    h: timed?.at === undefined ? "" : clock(timed.at),
+    h2: timed?.until === undefined ? "" : clock(timed.until),
   };
 
   return link.text[language].replace(
@@ -216,7 +217,10 @@ export const buildChain = (input: ChainInput): string | null => {
     );
     if (!options.length) return false;
 
-    const link = pick(options, input.seed, salt);
+    const specific = options.filter(
+      (link) => link.needsLoser?.length || link.needsWinner?.length,
+    );
+    const link = pick(specific.length ? specific : options, input.seed, salt);
     chosen.set(role, link);
     topics.add(link.topic);
     link.silences?.forEach((muted) => silenced.add(muted));

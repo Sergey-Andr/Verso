@@ -11,6 +11,7 @@ export type LinkRole =
   | "culprit"
   | "burden"
   | "adviceLoser"
+  | "extraLoser"
   | "turn"
   | "adviceWinner"
   | "caveat";
@@ -25,6 +26,8 @@ export type LinkTopic =
   | "night"
   | "adviceLoser"
   | "adviceWinner"
+  | "home"
+  | "body"
   | "turn"
   | "time";
 
@@ -52,6 +55,7 @@ export const ROLE_ORDER: LinkRole[] = [
   "culprit",
   "burden",
   "adviceLoser",
+  "extraLoser",
   "caveat",
   "turn",
   "adviceWinner",
@@ -64,6 +68,7 @@ export const ROLE_JOIN: Record<LinkRole, string> = {
   culprit: ". ",
   burden: ", ",
   adviceLoser: ". ",
+  extraLoser: ", ",
   turn: ". ",
   adviceWinner: ": ",
   caveat: ", ",
@@ -75,10 +80,11 @@ export const ROLE_PRIORITY: LinkRole[] = [
   "numbers",
   "adviceLoser",
   "adviceWinner",
+  "caveat",
+  "extraLoser",
   "sign",
   "burden",
   "culprit",
-  "caveat",
 ];
 
 export const LINKS: Link[] = [
@@ -375,6 +381,250 @@ export const LINKS: Link[] = [
       ru: "а солнце будет злым до {h}",
       uk: "а сонце буде злим до {h}",
       en: "and the sun stays harsh until {h}",
+    },
+  },
+  {
+    id: "advice_windows_after",
+    role: "caveat",
+    topic: "time",
+    needsLoser: ["wind_rises"],
+    text: {
+      ru: "а после {h} потянет ветром и можно открыть окна",
+      uk: "а після {h} потягне вітром і можна відчинити вікна",
+      en: "and after {h} a breeze picks up and the windows can go open",
+    },
+  },
+  {
+    id: "advice_rain_window",
+    role: "caveat",
+    topic: "time",
+    needsLoser: ["rain_window"],
+    text: {
+      ru: "но с {h} до {h2} просвет — успеть по делам",
+      uk: "але з {h} до {h2} просвіток — устигнути у справах",
+      en: "but from {h} to {h2} there is a gap to run errands",
+    },
+  },
+  {
+    id: "advice_before_rain",
+    role: "caveat",
+    topic: "time",
+    needsLoser: ["rain_starts"],
+    text: {
+      ru: "и всё уличное лучше успеть до {h}",
+      uk: "і все вуличне краще встигнути до {h}",
+      en: "and anything outdoors is better done before {h}",
+    },
+  },
+  {
+    id: "advice_after_rain",
+    role: "caveat",
+    topic: "time",
+    needsLoser: ["rain_ends"],
+    text: {
+      ru: "после {h} перестанет, тогда и выходить",
+      uk: "після {h} перестане, тоді й виходити",
+      en: "it stops after {h}, and that is the time to head out",
+    },
+  },
+  {
+    id: "advice_errands_after_peak",
+    role: "caveat",
+    topic: "time",
+    needsLoser: ["heat_peak"],
+    text: {
+      ru: "а дела лучше перенести на утро или после {h}",
+      uk: "а справи краще перенести на ранок або після {h}",
+      en: "and errands are better moved to the morning or after {h}",
+    },
+  },
+  {
+    id: "loser_stay_dry",
+    role: "adviceLoser",
+    topic: "adviceLoser",
+    loserModes: ["wet"],
+    needsLoser: ["heavy_rain"],
+    text: {
+      ru: "Льёт всерьёз, планы на улицу отменяются",
+      uk: "Ллє всерйоз, плани надвір скасовуються",
+      en: "It is pouring, outdoor plans are off",
+    },
+  },
+  {
+    id: "loser_indoor_day",
+    role: "adviceLoser",
+    topic: "adviceLoser",
+    loserModes: ["wet", "slush"],
+    text: {
+      ru: "День домашний: отложенные дела как раз кстати",
+      uk: "День домашній: відкладені справи саме до речі",
+      en: "A day for indoor things you have been putting off",
+    },
+  },
+  {
+    id: "loser_umbrella",
+    role: "adviceLoser",
+    topic: "adviceLoser",
+    loserModes: ["wet"],
+    text: {
+      ru: "Без зонта не выходить",
+      uk: "Без парасольки не виходити",
+      en: "Do not step out without an umbrella",
+    },
+  },
+  {
+    id: "loser_laundry_in",
+    role: "extraLoser",
+    topic: "home",
+    needsLoser: ["rain_starts"],
+    text: {
+      ru: "бельё с балкона лучше снять",
+      uk: "білизну з балкона краще зняти",
+      en: "the laundry is better taken off the balcony",
+    },
+  },
+  {
+    id: "loser_fan_at_night",
+    role: "extraLoser",
+    topic: "home",
+    needsLoser: ["tropical_night"],
+    text: {
+      ru: "и на ночь без вентилятора не обойтись",
+      uk: "і на ніч без вентилятора не обійтися",
+      en: "and the night needs a fan",
+    },
+  },
+  {
+    id: "loser_cream",
+    role: "extraLoser",
+    topic: "body",
+    needsLoser: ["uv_peak"],
+    text: {
+      ru: "крем и головной убор обязательны",
+      uk: "крем і головний убір обовʼязкові",
+      en: "sunscreen and a hat are not optional",
+    },
+  },
+  {
+    id: "loser_water",
+    role: "extraLoser",
+    topic: "body",
+    needsLoser: ["dry_heat"],
+    text: {
+      ru: "воду с собой брать обязательно",
+      uk: "воду з собою брати обовʼязково",
+      en: "carry water with you",
+    },
+  },
+  {
+    id: "loser_layers",
+    role: "extraLoser",
+    topic: "body",
+    needsLoser: ["wide_range"],
+    text: {
+      ru: "одеваться слоями: к вечеру заметно упадёт",
+      uk: "вдягатися шарами: надвечір помітно впаде",
+      en: "dress in layers, the evening drops sharply",
+    },
+  },
+  {
+    id: "loser_flowers_in",
+    role: "extraLoser",
+    topic: "home",
+    needsLoser: ["first_frost_risk"],
+    text: {
+      ru: "цветы с балкона пора заносить",
+      uk: "квіти з балкона час заносити",
+      en: "the balcony plants should come inside",
+    },
+  },
+  {
+    id: "loser_ice_shoes",
+    role: "extraLoser",
+    topic: "body",
+    needsLoser: ["black_ice"],
+    text: {
+      ru: "под ногами будет каток, обувь по погоде",
+      uk: "під ногами буде ковзанка, взуття за погодою",
+      en: "the pavement will be ice, pick your shoes",
+    },
+  },
+  {
+    id: "loser_stay_home_blizzard",
+    role: "adviceLoser",
+    topic: "adviceLoser",
+    needsLoser: ["blizzard"],
+    text: {
+      ru: "За руль сегодня лучше не садиться",
+      uk: "За кермо сьогодні краще не сідати",
+      en: "Better not to drive today",
+    },
+  },
+  {
+    id: "loser_fog_lights",
+    role: "adviceLoser",
+    topic: "adviceLoser",
+    needsLoser: ["morning_fog"],
+    text: {
+      ru: "За рулём — фары и запас времени",
+      uk: "За кермом — фари й запас часу",
+      en: "Fog lights on and leave extra time",
+    },
+  },
+  {
+    id: "loser_fickle",
+    role: "adviceLoser",
+    topic: "adviceLoser",
+    needsLoser: ["fickle_day"],
+    text: {
+      ru: "Погода будет скакать весь день, зонт пусть лежит в сумке",
+      uk: "Погода стрибатиме цілий день, парасолька хай лежить у сумці",
+      en: "The weather will swing all day, keep the umbrella in the bag",
+    },
+  },
+  {
+    id: "winner_laundry",
+    role: "adviceWinner",
+    topic: "adviceWinner",
+    winnerModes: ["warm", "beach", "brisk"],
+    needsWinner: ["windy"],
+    text: {
+      ru: "бельё высохнет за час",
+      uk: "білизна висохне за годину",
+      en: "laundry dries in an hour",
+    },
+  },
+  {
+    id: "winner_windows_open",
+    role: "adviceWinner",
+    topic: "adviceWinner",
+    winnerModes: ["warm", "brisk"],
+    text: {
+      ru: "окна настежь и проветрить",
+      uk: "вікна навстіж і провітрити",
+      en: "windows wide open",
+    },
+  },
+  {
+    id: "winner_errands",
+    role: "adviceWinner",
+    topic: "adviceWinner",
+    winnerModes: ["brisk", "chilly"],
+    text: {
+      ru: "все дела сегодня даются легко",
+      uk: "усі справи сьогодні даються легко",
+      en: "errands go easy today",
+    },
+  },
+  {
+    id: "winner_water",
+    role: "adviceWinner",
+    topic: "adviceWinner",
+    winnerModes: ["beach"],
+    text: {
+      ru: "и день целиком у воды",
+      uk: "і день цілком біля води",
+      en: "and the whole day belongs to the water",
     },
   },
 ];

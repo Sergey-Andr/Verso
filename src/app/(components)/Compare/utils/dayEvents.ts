@@ -41,6 +41,10 @@ export type DayEventId =
   | "long_rain"
   | "rain_starts"
   | "rain_ends"
+  | "rain_window"
+  | "sun_break"
+  | "fickle_day"
+  | "heavy_rain"
   | "clears_up"
   | "indian_summer"
   | "unexpected_warmth"
@@ -66,7 +70,7 @@ export type EventTopic =
   | "season"
   | "tomorrow";
 
-export type DayEvent = { id: DayEventId; at?: number };
+export type DayEvent = { id: DayEventId; at?: number; until?: number };
 
 export type DayCurve = {
   weatherCode: (number | null)[];
@@ -121,6 +125,10 @@ export const EVENT_TOPIC: Record<DayEventId, EventTopic> = {
   long_rain: "rain",
   rain_starts: "rain",
   rain_ends: "rain",
+  rain_window: "rain",
+  sun_break: "sky",
+  fickle_day: "sky",
+  heavy_rain: "rain",
   clears_up: "sky",
   indian_summer: "season",
   unexpected_warmth: "season",
@@ -140,6 +148,9 @@ const ORDER: DayEventId[] = [
   "tropical_night",
   "shade_reading",
   "heat_peak",
+  "heavy_rain",
+  "rain_window",
+  "fickle_day",
   "rain_starts",
   "rain_ends",
   "wind_rises",
@@ -162,6 +173,7 @@ const ORDER: DayEventId[] = [
   "wind_calms",
   "windless",
   "windy",
+  "sun_break",
   "morning_fog",
   "wide_range",
   "early_dark",
@@ -189,6 +201,10 @@ const EARLY_SUNSET = 18;
 const SHORT_DAY = 8;
 const LONG_DAY = 16;
 const FOG_CODES = new Set([45, 48]);
+const WINDOW_HOURS = 2;
+const WET_DAY_SHARE = 0.5;
+const FICKLE_SWINGS = 4;
+const HEAVY_RAIN_CODES = new Set([65, 67, 82, 75, 86]);
 
 const known = (value: number | null | undefined): number | null =>
   typeof value === "number" && Number.isFinite(value) ? value : null;
@@ -239,6 +255,30 @@ const timedWind = (context: EventContext, found: DayEvent[]): void => {
   if (at !== null) found.push({ id: "wind_calms", at });
 };
 
+const spell = (
+  entries: { at: number; value: number }[],
+  match: (value: number) => boolean,
+  length: number,
+): { at: number; until: number } | null => {
+  let from: number | null = null;
+
+  for (const entry of entries) {
+    if (!match(entry.value)) {
+      from = null;
+      continue;
+    }
+    if (from === null) from = entry.at;
+    if (entry.at - from + 1 >= length) {
+      const last = entries.filter(
+        (item) => item.at >= (from as number) && match(item.value),
+      );
+      return { at: from, until: last[last.length - 1].at };
+    }
+  }
+
+  return null;
+};
+
 const timedSky = (context: EventContext, found: DayEvent[]): void => {
   const entries = rest(context.curve?.weatherCode, context.hour);
   if (!entries.length) return;
@@ -247,15 +287,41 @@ const timedSky = (context: EventContext, found: DayEvent[]): void => {
 
   if (wetNow) {
     const at = firstWhere(entries, (code) => precipitationKind(code) === null);
-    if (at !== null) found.push({ id: "rain_ends", at });
+    const returns = entries.some(
+      (entry) => at !== null && entry.at > at && precipitationKind(entry.value),
+    );
+    if (at !== null && !returns) found.push({ id: "rain_ends", at });
   } else {
     const at = firstWhere(entries, (code) => precipitationKind(code) !== null);
     if (at !== null) found.push({ id: "rain_starts", at });
   }
 
+  const wetHours = entries.filter(
+    (entry) => precipitationKind(entry.value) !== null,
+  ).length;
+
+  const swings = entries.filter(
+    (entry, index) => index > 0 && entry.value !== entries[index - 1].value,
+  ).length;
+  if (swings >= FICKLE_SWINGS) found.push({ id: "fickle_day" });
+
+  if (wetHours / entries.length >= WET_DAY_SHARE) {
+    const gap = spell(
+      entries,
+      (code) => precipitationKind(code) === null,
+      WINDOW_HOURS,
+    );
+    if (gap) found.push({ id: "rain_window", at: gap.at, until: gap.until });
+  }
+
   if (!isClearCode(context.facts.weatherCode)) {
     const at = firstWhere(entries, (code) => isClearCode(code));
     if (at !== null) found.push({ id: "clears_up", at });
+
+    if (!wetHours) {
+      const sun = spell(entries, (code) => isClearCode(code), WINDOW_HOURS);
+      if (sun) found.push({ id: "sun_break", at: sun.at, until: sun.until });
+    }
   }
 };
 
@@ -378,6 +444,7 @@ const steady = (context: EventContext, found: DayEvent[]): void => {
   if (precipitation === "snow") {
     found.push({ id: band === "strong" ? "blizzard" : "snowfall" });
   }
+  if (HEAVY_RAIN_CODES.has(facts.weatherCode)) found.push({ id: "heavy_rain" });
   if (FOG_CODES.has(facts.weatherCode)) found.push({ id: "morning_fog" });
   if ((chance ?? 0) >= LONG_RAIN_CHANCE) found.push({ id: "long_rain" });
 
@@ -409,12 +476,14 @@ export const collectEvents = (context: EventContext): DayEvent[] => {
 
 export const EVENT_ORDER: readonly DayEventId[] = ORDER;
 
+const span = (event: DayEvent): string => {
+  if (event.at === undefined) return event.id;
+  if (event.until === undefined) return `${event.id}:${event.at}`;
+  return `${event.id}:${event.at}-${event.until}`;
+};
+
 export const serializeEvents = (events: DayEvent[]): string =>
-  events
-    .map((event) =>
-      event.at === undefined ? event.id : `${event.id}:${event.at}`,
-    )
-    .join(",");
+  events.map(span).join(",");
 
 export const parseEvents = (raw: string | null): DayEvent[] => {
   if (!raw) return [];
@@ -422,14 +491,19 @@ export const parseEvents = (raw: string | null): DayEvent[] => {
   return raw
     .split(",")
     .map((chunk) => {
-      const [id, at] = chunk.split(":");
+      const [id, range] = chunk.split(":");
       if (!(id in EVENT_TOPIC)) return null;
-      const hour = Number(at);
+
+      const [from, to] = (range ?? "")
+        .split("-")
+        .map((part) => (part === "" ? NaN : Number(part)));
+      const valid = (value: number) =>
+        Number.isInteger(value) && value >= 0 && value < 24;
+
       return {
         id: id as DayEventId,
-        ...(Number.isInteger(hour) && hour >= 0 && hour < 24
-          ? { at: hour }
-          : {}),
+        ...(valid(from) ? { at: from } : {}),
+        ...(valid(from) && valid(to) ? { until: to } : {}),
       };
     })
     .filter((event): event is DayEvent => event !== null);
