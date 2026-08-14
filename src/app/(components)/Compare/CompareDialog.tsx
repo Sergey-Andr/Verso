@@ -71,13 +71,24 @@ const SKIN = {
   },
 } as const;
 
-const facts = (side: SideState): SideFacts | null =>
+const facts = (
+  side: SideState,
+  city: { lat: number | string } | null,
+): SideFacts | null =>
   side.weather
     ? {
         weatherCode: side.weather.weatherCode,
         temperature: side.weather.temperature,
         windSpeed: side.weather.windSpeed,
         isNight: side.weather.isNight,
+        windNow: side.weather.windNow,
+        apparentTemperature: side.weather.apparentTemperature,
+        humidity: side.weather.humidity,
+        uvIndexMax: side.weather.uvIndexMax,
+        tempMin: side.weather.tempMin,
+        tempMax: side.weather.tempMax,
+        precipitation: side.weather.precipitation,
+        latitude: city ? Number(city.lat) : null,
       }
     : null;
 
@@ -201,14 +212,14 @@ const CompareDialog = ({
   }, [sides, compact]);
 
   const delta = useMemo(() => {
-    const left = facts(sides.left);
-    const right = facts(sides.right);
+    const left = facts(sides.left, here);
+    const right = facts(sides.right, selected);
     return left && right ? temperatureDelta(left, right) : null;
-  }, [sides]);
+  }, [sides, here, selected]);
 
   const verdict = useMemo(() => {
-    const left = facts(sides.left);
-    const right = facts(sides.right);
+    const left = facts(sides.left, here);
+    const right = facts(sides.right, selected);
     if (!left || !right || !here || !selected) return "";
 
     return compareVerdict(left, right, {

@@ -126,6 +126,7 @@ const givenWeather = (
     tempMin: inRange(params.get(`lo${suffix}`), -90, 60),
     tempMax: inRange(params.get(`hi${suffix}`), -90, 60),
     precipitation: inRange(params.get(`pp${suffix}`), 0, 100),
+    latitude: lat,
   };
 
   return verifyWeather(lat, lon, weather, slot, params.get(`sg${suffix}`))
@@ -214,6 +215,7 @@ export async function GET(request: Request) {
           tempMin: numberOrNull(summary.tempMin),
           tempMax: numberOrNull(summary.tempMax),
           precipitation: numberOrNull(summary.precipitation),
+          latitude: point.lat as number,
         };
       }),
     );
