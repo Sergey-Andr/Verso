@@ -78,72 +78,149 @@ export const CONNECTIVE_START: Record<string, RegExp> = {
 export const ROLE_JOIN: Record<string, Record<LinkRole, RoleJoin>> = {
   ru: {
     gap: { linked: [""], plain: [""] },
-    sign: { linked: [" — ", ", и "], plain: [" — ", ", "] },
-    numbers: { linked: [": ", " — "], plain: [": ", " — "] },
-    culprit: { linked: [", а ", ". ", ", и "], plain: [", "] },
-    burden: { linked: [", ", ", к тому же ", " и "], plain: [", "] },
+    sign: {
+      linked: [" — ", ", и ", ", а ", ", причём ", ", и это "],
+      plain: [" — ", ", "],
+    },
+    numbers: {
+      linked: [": ", " — ", ", а именно ", ", это ", " — это "],
+      plain: [": ", " — "],
+    },
+    culprit: {
+      linked: [", а ", ". ", ", и ", ", но ", ". И ", ", при этом "],
+      plain: [", "],
+    },
+    burden: {
+      linked: [", ", ", к тому же ", " и ", ", причём ", ", да и ", ", а ещё "],
+      plain: [", "],
+    },
     adviceLoser: {
-      linked: [", поэтому ", ", так что ", ". Поэтому "],
+      linked: [
+        ", поэтому ",
+        ", так что ",
+        ". Поэтому ",
+        ", а значит, ",
+        ". Так что ",
+        ". И поэтому ",
+      ],
       plain: [", "],
     },
     extraLoser: {
-      linked: [", и ещё ", ", заодно ", ", при этом "],
+      linked: [", и ещё ", ", заодно ", ", при этом ", ", а ещё ", ", и заодно "],
       plain: [", "],
     },
     caveat: {
-      linked: [", но ", ", правда, ", ", зато "],
+      linked: [", но ", ", правда, ", ", зато ", ", хотя ", ", впрочем, "],
       plain: [", "],
     },
-    turn: { linked: [". А вот ", ". Зато ", ". А "], plain: [". "] },
-    adviceWinner: { linked: [", так что ", " — ", ": "], plain: [", "] },
+    turn: {
+      linked: [". А вот ", ". Зато ", ". А ", ". А между тем ", ". Тем временем "],
+      plain: [". "],
+    },
+    adviceWinner: {
+      linked: [", так что ", " — ", ": ", ", и поэтому ", ", а значит, ", ", и "],
+      plain: [", "],
+    },
     same: { linked: [""], plain: [""] },
     sameTime: { linked: [" — ", ", "], plain: [" — ", ", "] },
-    sameAdvice: { linked: [", так что ", ". "], plain: [", "] },
+    sameAdvice: {
+      linked: [", так что ", ". ", ", поэтому ", ", и ", ", а значит, "],
+      plain: [", "],
+    },
   },
   uk: {
     gap: { linked: [""], plain: [""] },
-    sign: { linked: [" — ", ", і "], plain: [" — ", ", "] },
-    numbers: { linked: [": ", " — "], plain: [": ", " — "] },
-    culprit: { linked: [", а ", ". ", ", і "], plain: [", "] },
-    burden: { linked: [", ", ", до того ж ", " і "], plain: [", "] },
+    sign: {
+      linked: [" — ", ", і ", ", а ", ", причому ", ", і це "],
+      plain: [" — ", ", "],
+    },
+    numbers: {
+      linked: [": ", " — ", ", а саме ", ", це ", " — це "],
+      plain: [": ", " — "],
+    },
+    culprit: {
+      linked: [", а ", ". ", ", і ", ", але ", ". І ", ", при цьому "],
+      plain: [", "],
+    },
+    burden: {
+      linked: [", ", ", до того ж ", " і ", ", причому ", ", та й ", ", а ще "],
+      plain: [", "],
+    },
     adviceLoser: {
-      linked: [", тому ", ", тож ", ". Тому "],
+      linked: [
+        ", тому ",
+        ", тож ",
+        ". Тому ",
+        ", а отже, ",
+        ". Тож ",
+        ". І тому ",
+      ],
       plain: [", "],
     },
     extraLoser: {
-      linked: [", і ще ", ", заразом ", ", при цьому "],
+      linked: [", і ще ", ", заразом ", ", при цьому ", ", а ще ", ", і заразом "],
       plain: [", "],
     },
     caveat: {
-      linked: [", але ", ", правда, ", ", зате "],
+      linked: [", але ", ", правда, ", ", зате ", ", хоча ", ", утім, "],
       plain: [", "],
     },
-    turn: { linked: [". А от ", ". Зате ", ". А "], plain: [". "] },
-    adviceWinner: { linked: [", тож ", " — ", ": "], plain: [", "] },
+    turn: {
+      linked: [". А от ", ". Зате ", ". А ", ". А тим часом ", ". Тим часом "],
+      plain: [". "],
+    },
+    adviceWinner: {
+      linked: [", тож ", " — ", ": ", ", і тому ", ", а отже, ", ", і "],
+      plain: [", "],
+    },
     same: { linked: [""], plain: [""] },
     sameTime: { linked: [" — ", ", "], plain: [" — ", ", "] },
-    sameAdvice: { linked: [", тож ", ". "], plain: [", "] },
+    sameAdvice: {
+      linked: [", тож ", ". ", ", тому ", ", і ", ", а отже, "],
+      plain: [", "],
+    },
   },
   en: {
     gap: { linked: [""], plain: [""] },
-    sign: { linked: [" — ", ", and "], plain: [" — ", ", "] },
-    numbers: { linked: [": ", " — "], plain: [": ", " — "] },
-    culprit: { linked: [", and ", ". ", " — "], plain: [", "] },
-    burden: { linked: [", ", ", and ", " — "], plain: [", "] },
-    adviceLoser: { linked: [", so ", ". So "], plain: [", "] },
+    sign: {
+      linked: [" — ", ", and ", ", and that is "],
+      plain: [" — ", ", "],
+    },
+    numbers: {
+      linked: [": ", " — ", ", namely ", ", that is "],
+      plain: [": ", " — "],
+    },
+    culprit: {
+      linked: [", and ", ". ", " — ", ", but ", ". And "],
+      plain: [", "],
+    },
+    burden: { linked: [", ", ", and ", " — ", ", plus "], plain: [", "] },
+    adviceLoser: {
+      linked: [", so ", ". So ", ", and so ", ". Therefore "],
+      plain: [", "],
+    },
     extraLoser: {
-      linked: [", and also ", ", meanwhile "],
+      linked: [", and also ", ", meanwhile ", ", and ", ", plus "],
       plain: [", "],
     },
     caveat: {
-      linked: [", but ", ", though ", " — still, "],
+      linked: [", but ", ", though ", " — still, ", ", although ", ", yet "],
       plain: [", "],
     },
-    turn: { linked: [". Meanwhile ", ". Then again "], plain: [". "] },
-    adviceWinner: { linked: [", so ", " — ", ": "], plain: [", "] },
+    turn: {
+      linked: [". Meanwhile ", ". Then again ", ". By contrast "],
+      plain: [". "],
+    },
+    adviceWinner: {
+      linked: [", so ", " — ", ": ", ", and so ", ", which means "],
+      plain: [", "],
+    },
     same: { linked: [""], plain: [""] },
     sameTime: { linked: [" — ", ", "], plain: [" — ", ", "] },
-    sameAdvice: { linked: [", so ", ". "], plain: [", "] },
+    sameAdvice: {
+      linked: [", so ", ". ", ", and so ", ", and "],
+      plain: [", "],
+    },
   },
 };
 
@@ -675,6 +752,7 @@ export const LINKS: Link[] = [
     id: "winner_windows_open",
     role: "adviceWinner",
     topic: "adviceWinner",
+    seasons: ["warming", "summer", "cooling"],
     winnerModes: ["warm", "brisk"],
     text: {
       ru: "окна настежь и проветрить",
@@ -799,6 +877,446 @@ export const LINKS: Link[] = [
       ru: "проветрить получится с {h} до {h2}, не раньше",
       uk: "провітрити вийде з {h} до {h2}, не раніше",
       en: "airing the place out works from {h} to {h2}, not before",
+    },
+  },
+
+  // Мороз у проигравшей стороны
+  {
+    id: "loser_frost_layers",
+    role: "adviceLoser",
+    topic: "adviceLoser",
+    seasons: ["winter"],
+    loserModes: ["frost"],
+    text: {
+      ru: "Одеваться в три слоя и гулять недолго, иначе холод доберётся до костей",
+      uk: "Вдягатися в три шари і гуляти недовго, інакше холод дістанеться до кісток",
+      en: "Three layers and a short walk, or the cold gets into your bones",
+    },
+  },
+  {
+    id: "loser_frost_short_trips",
+    role: "adviceLoser",
+    topic: "adviceLoser",
+    seasons: ["winter"],
+    loserModes: ["frost"],
+    text: {
+      ru: "Час на таком морозе выматывает сильнее трёх часов летом, так что выходить короткими вылазками",
+      uk: "Година на такому морозі виснажує дужче за три години влітку, тож виходити короткими вилазками",
+      en: "An hour in this cold drains you more than three in summer, so keep the trips short",
+    },
+  },
+  {
+    id: "loser_frost_home",
+    role: "adviceLoser",
+    topic: "adviceLoser",
+    seasons: ["winter"],
+    loserModes: ["frost"],
+    text: {
+      ru: "День домашний: на таком морозе улица не радует даже собачников",
+      uk: "День домашній: на такому морозі вулиця не тішить навіть собачників",
+      en: "A day for indoors, this cold pleases no one, not even dog owners",
+    },
+  },
+  {
+    id: "loser_frost_offseason",
+    role: "adviceLoser",
+    topic: "adviceLoser",
+    seasons: ["warming", "cooling"],
+    loserModes: ["frost"],
+    text: {
+      ru: "Мороз не по сезону, и лёгкая куртка сегодня подведёт",
+      uk: "Мороз не за сезоном, і легка куртка сьогодні підведе",
+      en: "Frost out of season, and a light jacket will let you down today",
+    },
+  },
+
+  {
+    id: "loser_frost_wrong_season",
+    role: "adviceLoser",
+    topic: "adviceLoser",
+    seasons: ["summer"],
+    loserModes: ["frost"],
+    text: {
+      ru: "Минус в разгар сезона — редкость, и запасённая на лето одежда сегодня не спасёт",
+      uk: "Мінус у розпал сезону — рідкість, і припасений на літо одяг сьогодні не врятує",
+      en: "Below zero in high season is rare, and the summer wardrobe will not save you today",
+    },
+  },
+
+  // Снегопад у проигравшей стороны
+  {
+    id: "loser_snow_wrong_season",
+    role: "adviceLoser",
+    topic: "adviceLoser",
+    seasons: ["summer"],
+    loserModes: ["snow"],
+    text: {
+      ru: "Снег в такую пору ложится ненадолго, но дороги успеет развезти",
+      uk: "Сніг у таку пору лягає ненадовго, але дороги встигне розвезти",
+      en: "Snow at this time of year does not last, but it will still ruin the roads",
+    },
+  },
+  {
+    id: "loser_snow_boots",
+    role: "adviceLoser",
+    topic: "adviceLoser",
+    seasons: ["winter", "cooling"],
+    loserModes: ["snow"],
+    text: {
+      ru: "Гулять под снегом можно, только обувь должна быть непромокаемой",
+      uk: "Гуляти під снігом можна, тільки взуття має бути непромокальним",
+      en: "A walk in the snow works, only the shoes have to be waterproof",
+    },
+  },
+  {
+    id: "loser_snow_road",
+    role: "adviceLoser",
+    topic: "adviceLoser",
+    seasons: ["winter"],
+    loserModes: ["snow"],
+    text: {
+      ru: "Выезжать заранее: снег на дороге съест весь запас времени",
+      uk: "Виїжджати завчасно: сніг на дорозі зʼїсть увесь запас часу",
+      en: "Leave early, snow on the road eats every spare minute",
+    },
+  },
+  {
+    id: "loser_snow_offseason",
+    role: "adviceLoser",
+    topic: "adviceLoser",
+    seasons: ["warming"],
+    loserModes: ["snow"],
+    text: {
+      ru: "Снег в это время долго не лежит, но пока идёт — под ногами мокро",
+      uk: "Сніг у цю пору довго не лежить, але поки йде — під ногами мокро",
+      en: "Snow this late does not settle, but while it falls the ground is wet",
+    },
+  },
+
+  // Прохлада у проигравшей стороны
+  {
+    id: "loser_chilly_move",
+    role: "adviceLoser",
+    topic: "adviceLoser",
+    seasons: ["winter"],
+    loserModes: ["chilly"],
+    text: {
+      ru: "Холодно, но терпимо: в движении согреешься, стоять на месте не выйдет",
+      uk: "Холодно, але терпимо: у русі зігрієшся, стояти на місці не вийде",
+      en: "Cold but bearable: keep moving and you warm up, standing still you will not",
+    },
+  },
+  {
+    id: "loser_chilly_spring",
+    role: "adviceLoser",
+    topic: "adviceLoser",
+    seasons: ["warming"],
+    loserModes: ["chilly"],
+    text: {
+      ru: "Весна ещё не разошлась, и куртка сегодня нужна плотнее, чем хочется",
+      uk: "Весна ще не розійшлася, і куртка сьогодні потрібна щільніша, ніж хочеться",
+      en: "Spring has not settled in yet, and the jacket needs to be heavier than you would like",
+    },
+  },
+  {
+    id: "loser_chilly_autumn",
+    role: "adviceLoser",
+    topic: "adviceLoser",
+    seasons: ["cooling"],
+    loserModes: ["chilly"],
+    text: {
+      ru: "Осень уже забирает тепло, и без шарфа к вечеру продует",
+      uk: "Осінь уже забирає тепло, і без шарфа надвечір продує",
+      en: "Autumn is taking the warmth back, and without a scarf the evening gets through",
+    },
+  },
+  {
+    id: "loser_chilly_summer",
+    role: "adviceLoser",
+    topic: "adviceLoser",
+    seasons: ["summer"],
+    loserModes: ["chilly"],
+    text: {
+      ru: "Для лета зябко, и в одной футболке гулять не получится",
+      uk: "Як на літо, зимно, і в самій футболці гуляти не вийде",
+      en: "Chilly for summer, and a t-shirt alone will not carry the day",
+    },
+  },
+
+  // Слякоть у проигравшей стороны
+  {
+    id: "loser_slush_mud",
+    role: "adviceLoser",
+    topic: "adviceLoser",
+    loserModes: ["slush"],
+    text: {
+      ru: "Под ногами каша, и любая прогулка кончится мокрыми ногами",
+      uk: "Під ногами каша, і будь-яка прогулянка скінчиться мокрими ногами",
+      en: "It is slush underfoot, and any walk ends with wet feet",
+    },
+  },
+  {
+    id: "loser_slush_wait",
+    role: "adviceLoser",
+    topic: "adviceLoser",
+    loserModes: ["slush"],
+    text: {
+      ru: "Такое лучше пересидеть: ни снег, ни дождь, а мокро от всего сразу",
+      uk: "Таке краще пересидіти: ні сніг, ні дощ, а мокро від усього одразу",
+      en: "Better to sit this one out: neither snow nor rain, and wet from both",
+    },
+  },
+
+  // Дождь у проигравшей стороны, по сезонам
+  {
+    id: "loser_wet_autumn",
+    role: "adviceLoser",
+    topic: "adviceLoser",
+    seasons: ["cooling"],
+    loserModes: ["wet"],
+    text: {
+      ru: "Осенний дождь зарядил надолго, и просвета сегодня можно не ждать",
+      uk: "Осінній дощ зарядив надовго, і просвітку сьогодні можна не чекати",
+      en: "This autumn rain has settled in, and there will be no break today",
+    },
+  },
+  {
+    id: "loser_wet_summer",
+    role: "adviceLoser",
+    topic: "adviceLoser",
+    seasons: ["summer"],
+    loserModes: ["wet"],
+    text: {
+      ru: "Летний дождь пройдёт быстро, так что переждать под крышей проще, чем мокнуть",
+      uk: "Літній дощ пройде швидко, тож перечекати під дахом простіше, ніж мокнути",
+      en: "Summer rain passes quickly, so waiting under a roof beats getting soaked",
+    },
+  },
+  {
+    id: "loser_wet_spring",
+    role: "adviceLoser",
+    topic: "adviceLoser",
+    seasons: ["warming"],
+    loserModes: ["wet"],
+    text: {
+      ru: "Дождь тёплый, и с зонтом гулять даже приятно",
+      uk: "Дощ теплий, і з парасолькою гуляти навіть приємно",
+      en: "The rain is warm, and with an umbrella the walk is even pleasant",
+    },
+  },
+
+  // Проигрыш мягкий: день неплох и здесь
+  {
+    id: "loser_soft_fine",
+    role: "adviceLoser",
+    topic: "adviceLoser",
+    loserModes: ["warm", "brisk"],
+    text: {
+      ru: "Жаловаться особо не на что — день и здесь хорош для улицы",
+      uk: "Скаржитися особливо нема на що — день і тут добрий для вулиці",
+      en: "Not much to complain about, the day works for being outside here too",
+    },
+  },
+  {
+    id: "loser_soft_one_layer",
+    role: "adviceLoser",
+    topic: "adviceLoser",
+    loserModes: ["brisk", "chilly"],
+    text: {
+      ru: "Гулять всё равно стоит, просто одеться на слой теплее",
+      uk: "Гуляти все одно варто, просто вдягтися на шар тепліше",
+      en: "Still worth a walk, just one layer warmer",
+    },
+  },
+
+  // Выигравшая сторона в плохих режимах
+  {
+    id: "winner_frost_dry",
+    role: "adviceWinner",
+    topic: "adviceWinner",
+    winnerModes: ["frost"],
+    text: {
+      ru: "мороз сухой и под ногами твёрдо, гулять по такому даже приятно",
+      uk: "мороз сухий і під ногами твердо, гуляти по такому навіть приємно",
+      en: "the frost is dry and the ground is firm, which makes for a good walk",
+    },
+  },
+  {
+    id: "winner_frost_clear",
+    role: "adviceWinner",
+    topic: "adviceWinner",
+    winnerModes: ["frost"],
+    text: {
+      ru: "зато воздух прозрачный и видно далеко",
+      uk: "зате повітря прозоре й видно далеко",
+      en: "the air is clear and you can see for miles",
+    },
+  },
+  {
+    id: "winner_snow_sled",
+    role: "adviceWinner",
+    topic: "adviceWinner",
+    seasons: ["winter"],
+    winnerModes: ["snow"],
+    text: {
+      ru: "снег лежит чистый, и это лучший повод достать санки",
+      uk: "сніг лежить чистий, і це найкращий привід дістати санчата",
+      en: "the snow lies clean, the best excuse to dig out a sled",
+    },
+  },
+  {
+    id: "winner_snow_real_winter",
+    role: "adviceWinner",
+    topic: "adviceWinner",
+    winnerModes: ["snow"],
+    text: {
+      ru: "зато за окном настоящая зима, а не серая слякоть",
+      uk: "зате за вікном справжня зима, а не сіра сльота",
+      en: "at least it is a real winter out there, not grey slush",
+    },
+  },
+  {
+    id: "winner_wet_umbrella",
+    role: "adviceWinner",
+    topic: "adviceWinner",
+    winnerModes: ["wet"],
+    text: {
+      ru: "дождь тёплый и недолгий, зонта хватит на весь день",
+      uk: "дощ теплий і недовгий, парасольки вистачить на весь день",
+      en: "the rain is warm and brief, an umbrella covers the day",
+    },
+  },
+  {
+    id: "winner_slush_boots",
+    role: "adviceWinner",
+    topic: "adviceWinner",
+    winnerModes: ["slush"],
+    text: {
+      ru: "хотя бы не мороз, и в сапогах день пройдёт нормально",
+      uk: "принаймні не мороз, і в чоботях день мине нормально",
+      en: "at least it is not freezing, and boots get you through the day",
+    },
+  },
+  {
+    id: "winner_scorch_evening",
+    role: "adviceWinner",
+    topic: "adviceWinner",
+    winnerModes: ["scorch"],
+    text: {
+      ru: "жарко, но сухо, и к вечеру станет хорошо",
+      uk: "спекотно, але сухо, і надвечір стане добре",
+      en: "hot but dry, and the evening turns pleasant",
+    },
+  },
+  {
+    id: "winner_chilly_clear",
+    role: "adviceWinner",
+    topic: "adviceWinner",
+    winnerModes: ["chilly"],
+    text: {
+      ru: "прохладно, зато сухо и ясно — для дел погода лучше не бывает",
+      uk: "прохолодно, зате сухо і ясно — для справ погода краща не буває",
+      en: "cool but dry and clear, and errands do not get easier than that",
+    },
+  },
+
+  // Выигравшая сторона: свежо, по сезонам
+  {
+    id: "winner_brisk_winter",
+    role: "adviceWinner",
+    topic: "adviceWinner",
+    seasons: ["winter"],
+    winnerModes: ["brisk"],
+    text: {
+      ru: "для января это подарок, и грех не выйти",
+      uk: "як на січень це подарунок, і гріх не вийти",
+      en: "for January this is a gift, and staying in would be a waste",
+    },
+  },
+  {
+    id: "winner_brisk_spring",
+    role: "adviceWinner",
+    topic: "adviceWinner",
+    seasons: ["warming"],
+    winnerModes: ["brisk"],
+    text: {
+      ru: "весна наконец разошлась, и в парке уже сухо",
+      uk: "весна нарешті розійшлася, і в парку вже сухо",
+      en: "spring has finally arrived and the park is dry",
+    },
+  },
+  {
+    id: "winner_brisk_autumn",
+    role: "adviceWinner",
+    topic: "adviceWinner",
+    seasons: ["cooling"],
+    winnerModes: ["brisk"],
+    text: {
+      ru: "осень мягкая, и гулять по листьям — самое то",
+      uk: "осінь мʼяка, і гуляти по листю — саме те",
+      en: "a mild autumn, and walking through the leaves is exactly right",
+    },
+  },
+  {
+    id: "winner_brisk_summer",
+    role: "adviceWinner",
+    topic: "adviceWinner",
+    seasons: ["summer"],
+    winnerModes: ["brisk"],
+    text: {
+      ru: "для лета свежо, и как раз поэтому гуляется легко",
+      uk: "як на літо свіжо, і саме тому гуляється легко",
+      en: "fresh for summer, which is exactly why walking comes easy",
+    },
+  },
+
+  // Выигравшая сторона: тепло, по сезонам
+  {
+    id: "winner_warm_winter",
+    role: "adviceWinner",
+    topic: "adviceWinner",
+    seasons: ["winter"],
+    winnerModes: ["warm"],
+    text: {
+      ru: "такое тепло зимой на дороге не валяется, и сидеть дома жалко",
+      uk: "таке тепло взимку на дорозі не валяється, і сидіти вдома шкода",
+      en: "warmth like this in winter is rare, and staying in would be a shame",
+    },
+  },
+  {
+    id: "winner_warm_spring",
+    role: "adviceWinner",
+    topic: "adviceWinner",
+    seasons: ["warming"],
+    winnerModes: ["warm"],
+    text: {
+      ru: "тепло пришло рано, и день просится за город",
+      uk: "тепло прийшло рано, і день проситься за місто",
+      en: "the warmth came early, and the day calls for getting out of town",
+    },
+  },
+  {
+    id: "winner_warm_autumn",
+    role: "adviceWinner",
+    topic: "adviceWinner",
+    seasons: ["cooling"],
+    winnerModes: ["warm"],
+    text: {
+      ru: "бабье лето долго не держится, и выбраться стоит сегодня",
+      uk: "бабине літо довго не тримається, і вибратися варто сьогодні",
+      en: "an Indian summer does not last, so today is the day to get out",
+    },
+  },
+  {
+    id: "winner_warm_summer",
+    role: "adviceWinner",
+    topic: "adviceWinner",
+    seasons: ["summer"],
+    winnerModes: ["warm"],
+    text: {
+      ru: "тепло без пекла — редкий летний день, и он весь для улицы",
+      uk: "тепло без спеки — рідкісний літній день, і він увесь для вулиці",
+      en: "warm without the burn, a rare summer day and all of it belongs outside",
     },
   },
 ];
