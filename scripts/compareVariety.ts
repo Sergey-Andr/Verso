@@ -196,7 +196,12 @@ for (const [label, at, left, right] of states) {
       .map(([role, count]) => `${role} ${count}`)
       .join(", ")}`,
   );
+  const narrow = [...filled].sort((a, b) => a[1] - b[1]).slice(0, 3);
+
   console.log(`сочетаний звеньев: ${ceiling}`);
+  console.log(
+    `самые узкие роли: ${narrow.map(([role, count]) => `${role} ${count}`).join(", ")}`,
+  );
   console.log(
     `разных строк на ${SEEDS} зёрен: ${texts.size} (сверх сочетаний их множат связки)`,
   );
