@@ -13,6 +13,7 @@ import {
 import type { ChainSide } from "@/app/(components)/Compare/utils/chainBuilder";
 import type { SideMode } from "@/app/(components)/Compare/utils/sideMode";
 import { LINKS } from "@/app/(components)/Compare/utils/chainLinks";
+import type { LinkRole } from "@/app/(components)/Compare/utils/chainLinks";
 
 const JULY = new Date(Date.UTC(2026, 6, 15));
 
@@ -222,12 +223,18 @@ describe("сборка цепочки", () => {
   });
 
   it("совет проигравшему и совет выигравшему уживаются в одном тексте", () => {
-    const text = chain(kherson, klaipeda, 0) as string;
+    const text = (chain(kherson, klaipeda, 0) as string).toLowerCase();
 
-    expect(text).toMatch(/не выходить|в тени|по делу/);
-    expect(text).toMatch(
-      /бельё|парк|ветровк|весь день|настежь|дела сегодня|у воды/,
-    );
+    const carries = (role: LinkRole): boolean =>
+      LINKS.some(
+        (link) =>
+          link.role === role &&
+          !link.text.ru.includes("{") &&
+          text.includes(link.text.ru.toLowerCase()),
+      );
+
+    expect(carries("adviceLoser"), text).toBe(true);
+    expect(carries("adviceWinner"), text).toBe(true);
   });
 
   it("на одинаковой погоде переходит на общий каркас", () => {

@@ -36,14 +36,22 @@ describe("сезон стороны", () => {
 
 describe("режим стороны зависит от сезона", () => {
   it("одна и та же температура читается по-разному в апреле и в июле", () => {
-    const facts = side({ temperature: 16, apparentTemperature: 16 });
+    const facts = side({
+      weatherCode: 2,
+      temperature: 16,
+      apparentTemperature: 16,
+    });
 
     expect(classifySide(facts, "warming")).toBe("warm");
     expect(classifySide(facts, "summer")).toBe("brisk");
   });
 
   it("зимой плюс восемь — уже тепло", () => {
-    const facts = side({ temperature: 8, apparentTemperature: 8 });
+    const facts = side({
+      weatherCode: 2,
+      temperature: 8,
+      apparentTemperature: 8,
+    });
 
     expect(classifySide(facts, "winter")).toBe("warm");
     expect(classifySide(facts, "summer")).toBe("chilly");
@@ -71,12 +79,65 @@ describe("режим стороны", () => {
 
   it("клайпедская прохлада: двадцать при ветре — свежо, но гулять", () => {
     const facts = side({
+      weatherCode: 2,
       temperature: 20,
       apparentTemperature: 19,
       windNow: 18,
     });
 
     expect(classifySide(facts, "summer")).toBe("brisk");
+  });
+
+  it("небо делит сухой день на ясный, серый и туманный", () => {
+    const cool = {
+      temperature: 12,
+      apparentTemperature: 12,
+      windNow: 5,
+    };
+
+    expect(classifySide(side({ ...cool, weatherCode: 0 }), "cooling")).toBe(
+      "crisp",
+    );
+    expect(classifySide(side({ ...cool, weatherCode: 3 }), "cooling")).toBe(
+      "overcast",
+    );
+    expect(classifySide(side({ ...cool, weatherCode: 45 }), "cooling")).toBe(
+      "fog",
+    );
+    expect(classifySide(side({ ...cool, weatherCode: 2 }), "cooling")).toBe(
+      "brisk",
+    );
+  });
+
+  it("дождь делится на морось, дождь и ливень", () => {
+    const wet = { temperature: 10, apparentTemperature: 10 };
+
+    expect(classifySide(side({ ...wet, weatherCode: 53 }), "cooling")).toBe(
+      "drizzle",
+    );
+    expect(classifySide(side({ ...wet, weatherCode: 63 }), "cooling")).toBe(
+      "wet",
+    );
+    expect(classifySide(side({ ...wet, weatherCode: 81 }), "cooling")).toBe(
+      "downpour",
+    );
+  });
+
+  it("ледяной дождь идёт впереди слякоти, а сильный ветер — впереди полосы тепла", () => {
+    expect(
+      classifySide(side({ weatherCode: 66, temperature: 0 }), "cooling"),
+    ).toBe("ice");
+    expect(
+      classifySide(
+        side({
+          weatherCode: 1,
+          temperature: 14,
+          apparentTemperature: 14,
+          windNow: 40,
+        }),
+        "cooling",
+      ),
+    ).toBe("windy");
   });
 
   it("пляж требует ясного неба и слабого ветра", () => {

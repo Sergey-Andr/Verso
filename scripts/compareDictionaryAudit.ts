@@ -3,20 +3,9 @@ import type { LinkRole } from "@/app/(components)/Compare/utils/chainLinks";
 import { EVENT_TOPIC } from "@/app/(components)/Compare/utils/dayEvents";
 import type { DayEventId } from "@/app/(components)/Compare/utils/dayEvents";
 import type { SideMode } from "@/app/(components)/Compare/utils/sideMode";
+import { OUTDOOR_RANK } from "@/app/(components)/Compare/utils/chainBuilder";
 
-const MODES: SideMode[] = [
-  "storm",
-  "night",
-  "frost",
-  "snow",
-  "slush",
-  "wet",
-  "scorch",
-  "beach",
-  "warm",
-  "brisk",
-  "chilly",
-];
+const MODES = Object.keys(OUTDOOR_RANK) as SideMode[];
 
 const RARE = new Set<DayEventId>([
   "blizzard",

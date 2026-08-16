@@ -64,6 +64,62 @@ const common = {
 
 const states: [string, Date, ChainSide, ChainSide][] = [
   [
+    "осень: морось против ясной прохлады",
+    OCTOBER,
+    side("Львів", OCTOBER, {
+      ...common,
+      weatherCode: 53,
+      temperature: 8,
+      apparentTemperature: 5,
+      tempMin: 5,
+      tempMax: 10,
+      latitude: 49.8,
+      utcOffset: 10800,
+    }, {
+      tomorrow: { weatherCode: 3, tempMin: 4, tempMax: 9, rainChance: 40 },
+    }),
+    side("Херсон", OCTOBER, {
+      ...common,
+      weatherCode: 0,
+      temperature: 13,
+      apparentTemperature: 12,
+      tempMin: 7,
+      tempMax: 14,
+      latitude: 46.6,
+      utcOffset: 10800,
+    }, {
+      tomorrow: { weatherCode: 0, tempMin: 6, tempMax: 15, rainChance: 0 },
+    }),
+  ],
+  [
+    "осень: туман против серого дня",
+    OCTOBER,
+    side("Київ", OCTOBER, {
+      ...common,
+      weatherCode: 45,
+      temperature: 7,
+      apparentTemperature: 5,
+      tempMin: 4,
+      tempMax: 9,
+      latitude: 50.4,
+      utcOffset: 10800,
+    }, {
+      tomorrow: { weatherCode: 61, tempMin: 5, tempMax: 10, rainChance: 60 },
+    }),
+    side("Одеса", OCTOBER, {
+      ...common,
+      weatherCode: 3,
+      temperature: 12,
+      apparentTemperature: 11,
+      tempMin: 8,
+      tempMax: 13,
+      latitude: 46.4,
+      utcOffset: 10800,
+    }, {
+      tomorrow: { weatherCode: 3, tempMin: 7, tempMax: 12, rainChance: 20 },
+    }),
+  ],
+  [
     "осень: дождь против тепла",
     OCTOBER,
     side("Київ", OCTOBER, {
