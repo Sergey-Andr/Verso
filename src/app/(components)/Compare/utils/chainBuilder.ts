@@ -283,6 +283,14 @@ const capitalize = (value: string): string =>
 const lowerFirst = (value: string): string =>
   value.charAt(0).toLowerCase() + value.slice(1);
 
+const mix = (seed: number, salt: number): number => {
+  let value = (seed * 0x9e3779b1 + salt * 0x85ebca6b) >>> 0;
+  value ^= value >>> 15;
+  value = Math.imul(value, 0x2545f491) >>> 0;
+  value ^= value >>> 13;
+  return value >>> 0;
+};
+
 const pickJoin = (
   role: LinkRole,
   language: ChainLanguage,
@@ -294,7 +302,7 @@ const pickJoin = (
   const options = CONNECTIVE_START[language].test(body)
     ? join.plain
     : join.linked;
-  return options[(seed + salt) % options.length];
+  return options[mix(seed, salt + 0x1000) % options.length];
 };
 
 const assemble = (
@@ -325,7 +333,30 @@ const assemble = (
 };
 
 const pick = (options: Link[], seed: number, salt: number): Link =>
-  options[(seed + salt) % options.length];
+  options[mix(seed, salt) % options.length];
+
+export const roleOptions = (input: ChainInput): Record<string, number> => {
+  const ranked = rank(input);
+  if (!ranked) return {};
+
+  const slots = slotsOf(ranked);
+  const order = ranked.nightSplit
+    ? NIGHT_ORDER
+    : ranked.alike
+      ? SAME_ORDER
+      : ROLE_ORDER;
+
+  const eligible = LINKS.filter(
+    (link) => fits(link, ranked) && filled(link, ranked, slots),
+  );
+
+  return Object.fromEntries(
+    order.map((role) => [
+      role,
+      eligible.filter((link) => link.role === role).length,
+    ]),
+  );
+};
 
 export const buildChain = (input: ChainInput): string | null => {
   const ranked = rank(input);
