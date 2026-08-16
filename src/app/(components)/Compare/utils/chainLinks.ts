@@ -18,7 +18,12 @@ export type LinkRole =
   | "caveat"
   | "same"
   | "sameTime"
-  | "sameAdvice";
+  | "sameAdvice"
+  | "nightGap"
+  | "nightTurn"
+  | "nightFrame"
+  | "nightDawn"
+  | "nightTomorrow";
 
 export type LinkTopic =
   | "gap"
@@ -34,7 +39,14 @@ export type LinkTopic =
   | "body"
   | "turn"
   | "time"
-  | "same";
+  | "same"
+  | "dawn"
+  | "tomorrow"
+  | "temp"
+  | "precip"
+  | "rain"
+  | "frost"
+  | "sky";
 
 export type LinkText = { uk: string; ru: string; en: string };
 
@@ -49,6 +61,7 @@ export type Link = {
   needsWinner?: DayEventId[];
   needsPair?: PairEventId[];
   minGap?: number;
+  tomorrowModes?: SideMode[];
   loserWarmer?: boolean;
   silences?: LinkRole[];
   text: LinkText;
@@ -127,6 +140,23 @@ export const ROLE_JOIN: Record<string, Record<LinkRole, RoleJoin>> = {
       linked: [", так что ", ". ", ", поэтому ", ", и ", ", а значит, "],
       plain: [", "],
     },
+    nightGap: { linked: [""], plain: [""] },
+    nightTurn: {
+      linked: [". ", ". А ", ". Тем временем "],
+      plain: [". "],
+    },
+    nightFrame: {
+      linked: [", и ", ". ", ", а ", ", при этом ", ". И "],
+      plain: [", "],
+    },
+    nightDawn: {
+      linked: [", а ", ", и ", ". ", ", зато "],
+      plain: [", "],
+    },
+    nightTomorrow: {
+      linked: [". ", ", а ", ", и ", ". Зато "],
+      plain: [", "],
+    },
   },
   uk: {
     gap: { linked: [""], plain: [""] },
@@ -179,6 +209,23 @@ export const ROLE_JOIN: Record<string, Record<LinkRole, RoleJoin>> = {
       linked: [", тож ", ". ", ", тому ", ", і ", ", а отже, "],
       plain: [", "],
     },
+    nightGap: { linked: [""], plain: [""] },
+    nightTurn: {
+      linked: [". ", ". А ", ". Тим часом "],
+      plain: [". "],
+    },
+    nightFrame: {
+      linked: [", і ", ". ", ", а ", ", при цьому ", ". І "],
+      plain: [", "],
+    },
+    nightDawn: {
+      linked: [", а ", ", і ", ". ", ", зате "],
+      plain: [", "],
+    },
+    nightTomorrow: {
+      linked: [". ", ", а ", ", і ", ". Зате "],
+      plain: [", "],
+    },
   },
   en: {
     gap: { linked: [""], plain: [""] },
@@ -221,10 +268,44 @@ export const ROLE_JOIN: Record<string, Record<LinkRole, RoleJoin>> = {
       linked: [", so ", ". ", ", and so ", ", and "],
       plain: [", "],
     },
+    nightGap: { linked: [""], plain: [""] },
+    nightTurn: {
+      linked: [". ", ". Meanwhile ", ". And "],
+      plain: [". "],
+    },
+    nightFrame: {
+      linked: [", and ", ". ", " — ", ", while "],
+      plain: [", "],
+    },
+    nightDawn: {
+      linked: [", and ", ". ", " — "],
+      plain: [", "],
+    },
+    nightTomorrow: {
+      linked: [". ", ", and ", ". Then "],
+      plain: [", "],
+    },
   },
 };
 
 export const REQUIRED_ROLES: LinkRole[] = ["gap", "turn"];
+
+export const NIGHT_ORDER: LinkRole[] = [
+  "nightGap",
+  "nightFrame",
+  "nightDawn",
+  "nightTomorrow",
+  "nightTurn",
+  "adviceWinner",
+];
+export const NIGHT_REQUIRED: LinkRole[] = ["nightGap"];
+export const NIGHT_PRIORITY: LinkRole[] = [
+  "nightFrame",
+  "nightTurn",
+  "adviceWinner",
+  "nightTomorrow",
+  "nightDawn",
+];
 
 export const SAME_ORDER: LinkRole[] = ["same", "sameTime", "sameAdvice"];
 export const SAME_REQUIRED: LinkRole[] = ["same"];
@@ -1545,6 +1626,303 @@ export const LINKS: Link[] = [
       ru: "тепло без пекла — редкий летний день, и он весь для улицы",
       uk: "тепло без спеки — рідкісний літній день, і він увесь для вулиці",
       en: "warm without the burn, a rare summer day and all of it belongs outside",
+    },
+  },
+  {
+    id: "night_gap_phase",
+    role: "nightGap",
+    topic: "night",
+    text: {
+      ru: "{b} посреди дня, {a} уже в ночи",
+      uk: "{b} посеред дня, {a} вже в ночі",
+      en: "{b} is in the middle of the day, {a} is already in the night",
+    },
+  },
+  {
+    id: "night_gap_clock",
+    role: "nightGap",
+    topic: "night",
+    text: {
+      ru: "{b} показывает {lb}, {a} — {la}",
+      uk: "{b} показує {lb}, {a} — {la}",
+      en: "{b} reads {lb}, {a} reads {la}",
+    },
+  },
+  {
+    id: "night_gap_dark",
+    role: "nightGap",
+    topic: "night",
+    text: {
+      ru: "{b} на свету, {a} в темноте",
+      uk: "{b} на світлі, {a} у темряві",
+      en: "{b} is in daylight, {a} is in the dark",
+    },
+  },
+  {
+    id: "night_gap_sleep",
+    role: "nightGap",
+    topic: "night",
+    text: {
+      ru: "{b} проживает день, {a} досыпает ночь",
+      uk: "{b} проживає день, {a} досипає ніч",
+      en: "{b} is living the day, {a} is sleeping the night through",
+    },
+  },
+  {
+    id: "night_frame_min",
+    role: "nightFrame",
+    topic: "temp",
+    text: {
+      ru: "к утру опустится до {tna}",
+      uk: "під ранок опуститься до {tna}",
+      en: "by morning it drops to {tna}",
+    },
+  },
+  {
+    id: "night_frame_snow",
+    role: "nightFrame",
+    topic: "precip",
+    needsLoser: ["snowfall"],
+    text: {
+      ru: "снег идёт всю ночь",
+      uk: "сніг іде всю ніч",
+      en: "snow falls all night",
+    },
+  },
+  {
+    id: "night_frame_rain_starts",
+    role: "nightFrame",
+    topic: "rain",
+    needsLoser: ["rain_starts"],
+    text: {
+      ru: "дождь начнётся в {h}",
+      uk: "дощ почнеться о {h}",
+      en: "rain starts at {h}",
+    },
+  },
+  {
+    id: "night_frame_rain_ends",
+    role: "nightFrame",
+    topic: "rain",
+    needsLoser: ["rain_ends"],
+    text: {
+      ru: "дождь кончится к {h}",
+      uk: "дощ скінчиться до {h}",
+      en: "rain ends by {h}",
+    },
+  },
+  {
+    id: "night_frame_frost",
+    role: "nightFrame",
+    topic: "frost",
+    needsLoser: ["night_frost"],
+    text: {
+      ru: "к утру заморозок",
+      uk: "під ранок приморозок",
+      en: "frost comes by morning",
+    },
+  },
+  {
+    id: "night_frame_clears",
+    role: "nightFrame",
+    topic: "sky",
+    needsLoser: ["clears_up"],
+    text: {
+      ru: "к {h} развиднеется",
+      uk: "до {h} розгодиниться",
+      en: "it clears up by {h}",
+    },
+  },
+  {
+    id: "night_frame_wind_calms",
+    role: "nightFrame",
+    topic: "wind",
+    needsLoser: ["wind_calms"],
+    text: {
+      ru: "ветер стихнет к {h}",
+      uk: "вітер стихне до {h}",
+      en: "the wind drops by {h}",
+    },
+  },
+  {
+    id: "night_frame_tropical",
+    role: "nightFrame",
+    topic: "temp",
+    needsLoser: ["tropical_night"],
+    text: {
+      ru: "духота не отпускает и ночью",
+      uk: "задуха не відпускає й уночі",
+      en: "the mugginess holds through the night",
+    },
+  },
+  {
+    id: "night_dawn_time",
+    role: "nightDawn",
+    topic: "dawn",
+    text: {
+      ru: "рассвет в {sa}",
+      uk: "світанок о {sa}",
+      en: "sunrise is at {sa}",
+    },
+  },
+  {
+    id: "night_dawn_light",
+    role: "nightDawn",
+    topic: "dawn",
+    text: {
+      ru: "светло станет к {sa}",
+      uk: "світло стане до {sa}",
+      en: "daylight comes by {sa}",
+    },
+  },
+  {
+    id: "night_dawn_sun",
+    role: "nightDawn",
+    topic: "dawn",
+    text: {
+      ru: "солнце встаёт в {sa}",
+      uk: "сонце сходить о {sa}",
+      en: "the sun rises at {sa}",
+    },
+  },
+  {
+    id: "night_turn_meanwhile",
+    role: "nightTurn",
+    topic: "turn",
+    text: {
+      ru: "{b} тем временем при {tb}",
+      uk: "{b} тим часом при {tb}",
+      en: "{b} meanwhile has {tb}",
+    },
+  },
+  {
+    id: "night_turn_other_side",
+    role: "nightTurn",
+    topic: "turn",
+    text: {
+      ru: "{b} живёт на другой стороне суток",
+      uk: "{b} живе на іншому боці доби",
+      en: "{b} lives on the other side of the clock",
+    },
+  },
+  {
+    id: "night_turn_awake",
+    role: "nightTurn",
+    topic: "turn",
+    text: {
+      ru: "{b} не спит и видит {tb}",
+      uk: "{b} не спить і бачить {tb}",
+      en: "{b} is awake at {tb}",
+    },
+  },
+  {
+    id: "night_tomorrow_wet",
+    role: "nightTomorrow",
+    topic: "tomorrow",
+    tomorrowModes: ["wet"],
+    text: {
+      ru: "завтра дождь",
+      uk: "завтра дощ",
+      en: "tomorrow brings rain",
+    },
+  },
+  {
+    id: "night_tomorrow_wet_day",
+    role: "nightTomorrow",
+    topic: "tomorrow",
+    tomorrowModes: ["wet"],
+    text: {
+      ru: "день впереди дождливый, до {txa}",
+      uk: "день попереду дощовий, до {txa}",
+      en: "the day ahead is rainy, up to {txa}",
+    },
+  },
+  {
+    id: "night_tomorrow_snow",
+    role: "nightTomorrow",
+    topic: "tomorrow",
+    tomorrowModes: ["snow"],
+    text: {
+      ru: "завтра снег",
+      uk: "завтра сніг",
+      en: "tomorrow brings snow",
+    },
+  },
+  {
+    id: "night_tomorrow_slush",
+    role: "nightTomorrow",
+    topic: "tomorrow",
+    tomorrowModes: ["slush"],
+    text: {
+      ru: "завтра всё раскиснет",
+      uk: "завтра все розкисне",
+      en: "tomorrow turns to slush",
+    },
+  },
+  {
+    id: "night_tomorrow_frost",
+    role: "nightTomorrow",
+    topic: "tomorrow",
+    tomorrowModes: ["frost"],
+    text: {
+      ru: "завтра мороз, до {txa}",
+      uk: "завтра мороз, до {txa}",
+      en: "tomorrow stays in frost, up to {txa}",
+    },
+  },
+  {
+    id: "night_tomorrow_scorch",
+    role: "nightTomorrow",
+    topic: "tomorrow",
+    tomorrowModes: ["scorch"],
+    text: {
+      ru: "завтра печёт, до {txa}",
+      uk: "завтра пече, до {txa}",
+      en: "tomorrow bakes, up to {txa}",
+    },
+  },
+  {
+    id: "night_tomorrow_warm",
+    role: "nightTomorrow",
+    topic: "tomorrow",
+    tomorrowModes: ["warm", "beach"],
+    text: {
+      ru: "завтра тепло, до {txa}",
+      uk: "завтра тепло, до {txa}",
+      en: "tomorrow is warm, up to {txa}",
+    },
+  },
+  {
+    id: "night_tomorrow_warm_out",
+    role: "nightTomorrow",
+    topic: "tomorrow",
+    tomorrowModes: ["warm", "beach"],
+    text: {
+      ru: "днём будет тепло и без куртки",
+      uk: "удень буде тепло й без куртки",
+      en: "the day is warm enough without a jacket",
+    },
+  },
+  {
+    id: "night_tomorrow_cool",
+    role: "nightTomorrow",
+    topic: "tomorrow",
+    tomorrowModes: ["brisk", "chilly"],
+    text: {
+      ru: "завтра прохладно, до {txa}",
+      uk: "завтра прохолодно, до {txa}",
+      en: "tomorrow is cool, up to {txa}",
+    },
+  },
+  {
+    id: "night_tomorrow_cool_jacket",
+    role: "nightTomorrow",
+    topic: "tomorrow",
+    tomorrowModes: ["brisk", "chilly"],
+    text: {
+      ru: "день впереди курточный",
+      uk: "день попереду курточний",
+      en: "the day ahead calls for a jacket",
     },
   },
 ];

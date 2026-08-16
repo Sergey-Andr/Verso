@@ -31,6 +31,9 @@ const KNOWN_SLOTS = new Set([
   "h2",
   "la",
   "lb",
+  "tna",
+  "txa",
+  "sa",
 ]);
 
 const JANUARY = new Date(Date.UTC(2026, 0, 15));
@@ -279,6 +282,71 @@ describe("сборка цепочки", () => {
     expect(text).not.toBeNull();
     expect(text as string).toContain("Львів");
     expect(text as string).toContain("Київ");
+  });
+
+  it("ночной стороне даёт рамку, а не место проигравшего", () => {
+    const facts = {
+      weatherCode: 0,
+      temperature: 24,
+      apparentTemperature: 24,
+      windSpeed: 8,
+      windNow: 4,
+      humidity: 60,
+      uvIndexMax: 0,
+      tempMin: 18,
+      tempMax: 27,
+      isNight: true,
+      latitude: 46.6,
+      utcOffset: 10800,
+    };
+
+    const sleeping: ChainSide = {
+      ...side("Херсон", facts),
+      tomorrow: { weatherCode: 0, tempMin: 17, tempMax: 29, rainChance: 0 },
+      sunriseHour: 5.5,
+    };
+
+    const awake = side("Ванкувер", {
+      weatherCode: 3,
+      temperature: 14,
+      apparentTemperature: 12,
+      windSpeed: 12,
+      windNow: 7,
+      humidity: 70,
+      uvIndexMax: 3,
+      tempMin: 10,
+      tempMax: 16,
+      isNight: false,
+      latitude: 49.2,
+      utcOffset: -25200,
+    });
+
+    const text = chain(sleeping, awake, 0) as string;
+
+    expect(text).not.toBeNull();
+    expect(text).toMatch(/в ночи|показывает|в темноте|досыпает/);
+    expect(text).not.toContain("в выигрыше");
+  });
+
+  it("ночь без прогноза на завтра и без рассвета всё равно собирается", () => {
+    const sleeping = side("Херсон", {
+      ...kherson.facts,
+      isNight: true,
+      utcOffset: 10800,
+    });
+
+    const text = chain(sleeping, klaipeda, 3) as string;
+
+    expect(text).not.toBeNull();
+    expect(text).not.toContain("{");
+    expect(text).not.toMatch(/до \./);
+  });
+
+  it("обе стороны в ночи сравниваются общим каркасом", () => {
+    const left = side("Херсон", { ...kherson.facts, isNight: true });
+    const right = side("Одеса", { ...odesa.facts, isNight: true });
+
+    expect(chain(left, right)).not.toBeNull();
   });
 
   it("молчит на грозе", () => {

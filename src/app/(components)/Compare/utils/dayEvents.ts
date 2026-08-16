@@ -249,13 +249,20 @@ const EVENING_FROM = 17;
 const known = (value: number | null | undefined): number | null =>
   typeof value === "number" && Number.isFinite(value) ? value : null;
 
+const DAY_END = 24;
+const NIGHT_HORIZON = 36;
+
+const horizonOf = (context: EventContext): number =>
+  context.mode === "night" ? NIGHT_HORIZON : DAY_END;
+
 const rest = (
   values: (number | null)[] | undefined,
   hour: number,
+  limit = DAY_END,
 ): { at: number; value: number }[] => {
   if (!values) return [];
   const out: { at: number; value: number }[] = [];
-  for (let at = hour + 1; at < Math.min(values.length, 24); at++) {
+  for (let at = hour + 1; at < Math.min(values.length, limit); at++) {
     const value = known(values[at]);
     if (value !== null) out.push({ at, value });
   }
@@ -301,7 +308,7 @@ const peak = (
   );
 
 const timedWind = (context: EventContext, found: DayEvent[]): void => {
-  const entries = rest(context.curve?.wind, context.hour);
+  const entries = rest(context.curve?.wind, context.hour, horizonOf(context));
   if (!entries.length) return;
 
   const band = windBand(context.facts);
@@ -345,7 +352,11 @@ const spell = (
 };
 
 const timedSky = (context: EventContext, found: DayEvent[]): void => {
-  const entries = rest(context.curve?.weatherCode, context.hour);
+  const entries = rest(
+    context.curve?.weatherCode,
+    context.hour,
+    horizonOf(context),
+  );
   if (!entries.length) return;
 
   const wetNow = precipitationKind(context.facts.weatherCode) !== null;
@@ -619,6 +630,12 @@ const steady = (context: EventContext, found: DayEvent[]): void => {
   }
 };
 
+const withinClock = (event: DayEvent): DayEvent => ({
+  ...event,
+  ...(event.at === undefined ? {} : { at: event.at % DAY_END }),
+  ...(event.until === undefined ? {} : { until: event.until % DAY_END }),
+});
+
 export const collectEvents = (context: EventContext): DayEvent[] => {
   if (context.mode === "storm") return [];
 
@@ -635,8 +652,8 @@ export const collectEvents = (context: EventContext): DayEvent[] => {
   daylight(context, found);
   nextDay(context, found);
 
-  return ORDER.filter((id) => found.some((event) => event.id === id)).map(
-    (id) => found.find((event) => event.id === id) as DayEvent,
+  return ORDER.filter((id) => found.some((event) => event.id === id)).map((id) =>
+    withinClock(found.find((event) => event.id === id) as DayEvent),
   );
 };
 

@@ -204,6 +204,53 @@ describe("события с почасовыми рядами", () => {
   });
 });
 
+describe("горизонт ночной стороны", () => {
+  const nightFacts = side({
+    weatherCode: 3,
+    temperature: -2,
+    apparentTemperature: -4,
+    isNight: true,
+    latitude: 50.4,
+  });
+
+  const overnight = (): DayCurve => {
+    const codes = flat(3, 48);
+    for (let at = 25; at < 30; at++) codes[at] = 73;
+
+    return curve({
+      weatherCode: codes,
+      temperature: flat(-2, 48),
+      apparent: flat(-4, 48),
+      wind: flat(5, 48),
+      uv: flat(0, 48),
+    });
+  };
+
+  it("видит снег после полуночи и называет час по циферблату", () => {
+    const events = collectEvents({
+      facts: nightFacts,
+      season: "winter",
+      mode: "night",
+      hour: 23,
+      curve: overnight(),
+    });
+
+    expect(events.find((event) => event.id === "rain_starts")?.at).toBe(1);
+  });
+
+  it("дневной стороне те же ряды ничего не дают: день кончился в полночь", () => {
+    const events = collectEvents({
+      facts: side({ ...nightFacts, isNight: false }),
+      season: "winter",
+      mode: "chilly",
+      hour: 23,
+      curve: overnight(),
+    });
+
+    expect(events.some((event) => event.id === "rain_starts")).toBe(false);
+  });
+});
+
 describe("завтра и световой день", () => {
   it("завтрашний перелом считается от сегодняшнего максимума", () => {
     const found = ids(side({ temperature: 25, tempMax: 26 }), "summer", {

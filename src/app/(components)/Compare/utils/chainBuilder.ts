@@ -1,5 +1,8 @@
 import type { SideFacts } from "@/app/(components)/Compare/utils/compareModel";
-import type { DayEvent } from "@/app/(components)/Compare/utils/dayEvents";
+import type {
+  DayEvent,
+  Tomorrow,
+} from "@/app/(components)/Compare/utils/dayEvents";
 import {
   LINKS,
   REQUIRED_ROLES,
@@ -10,6 +13,9 @@ import {
   SAME_ORDER,
   SAME_PRIORITY,
   SAME_REQUIRED,
+  NIGHT_ORDER,
+  NIGHT_PRIORITY,
+  NIGHT_REQUIRED,
 } from "@/app/(components)/Compare/utils/chainLinks";
 import {
   localHour,
@@ -36,6 +42,8 @@ export type ChainSide = {
   name: string;
   facts: SideFacts;
   events: DayEvent[];
+  tomorrow?: Tomorrow | null;
+  sunriseHour?: number | null;
 };
 
 export type ChainInput = {
@@ -93,24 +101,46 @@ type Ranked = {
   loserWarmer: boolean;
   pair: PairEvent[];
   alike: boolean;
+  nightSplit: boolean;
+  tomorrowMode: SideMode | null;
   at: Date;
   seed: number;
+};
+
+const tomorrowModeOf = (side: ChainSide, season: Season): SideMode | null => {
+  const next = side.tomorrow;
+  if (!next || next.weatherCode === null || next.tempMax === null) return null;
+
+  return classifySide(
+    {
+      weatherCode: next.weatherCode,
+      temperature: next.tempMax,
+      windSpeed: 0,
+      isNight: false,
+      tempMin: next.tempMin,
+      tempMax: next.tempMax,
+      latitude: side.facts.latitude,
+      utcOffset: side.facts.utcOffset,
+    },
+    season,
+  );
 };
 
 const rank = (input: ChainInput): Ranked | null => {
   const at = input.at ?? new Date();
   const season = seasonOf(input.left.facts.latitude ?? 0, at);
+  const rightSeason = seasonOf(input.right.facts.latitude ?? 0, at);
   const leftMode = classifySide(input.left.facts, season);
-  const rightMode = classifySide(
-    input.right.facts,
-    seasonOf(input.right.facts.latitude ?? 0, at),
-  );
+  const rightMode = classifySide(input.right.facts, rightSeason);
 
   if (leftMode === "storm" || rightMode === "storm") return null;
 
+  const nightSplit =
+    (leftMode === "night") !== (rightMode === "night");
+
   const leftRank = OUTDOOR_RANK[leftMode];
   const rightRank = OUTDOOR_RANK[rightMode];
-  const leftLoses = leftRank <= rightRank;
+  const leftLoses = nightSplit ? leftMode === "night" : leftRank <= rightRank;
   const loser = leftLoses ? input.left : input.right;
   const winner = leftLoses ? input.right : input.left;
 
@@ -119,6 +149,10 @@ const rank = (input: ChainInput): Ranked | null => {
     winner,
     loserMode: leftLoses ? leftMode : rightMode,
     winnerMode: leftLoses ? rightMode : leftMode,
+    nightSplit,
+    tomorrowMode: nightSplit
+      ? tomorrowModeOf(loser, leftLoses ? season : rightSeason)
+      : null,
     season,
     gap: Math.abs(
       Math.round(input.left.facts.temperature) -
@@ -128,7 +162,7 @@ const rank = (input: ChainInput): Ranked | null => {
       Math.round(loser.facts.temperature) >
       Math.round(winner.facts.temperature),
     pair: pairEvents(input.left, input.right, at),
-    alike: leftRank === rightRank,
+    alike: !nightSplit && leftRank === rightRank,
     at,
     seed: input.seed,
   };
@@ -143,6 +177,13 @@ const fits = (link: Link, ranked: Ranked): boolean => {
     return false;
   }
   if (link.minGap !== undefined && ranked.gap < link.minGap) return false;
+  if (
+    link.tomorrowModes &&
+    (ranked.tomorrowMode === null ||
+      !link.tomorrowModes.includes(ranked.tomorrowMode))
+  ) {
+    return false;
+  }
   if (
     link.loserWarmer !== undefined &&
     link.loserWarmer !== ranked.loserWarmer
@@ -160,17 +201,14 @@ const fits = (link: Link, ranked: Ranked): boolean => {
   return true;
 };
 
-const render = (
-  link: Link,
-  ranked: Ranked,
-  language: ChainLanguage,
-): string => {
-  const timed = spanOf(ranked.loser.events, link.needsLoser);
+const slotsOf = (ranked: Ranked): Record<string, string> => {
   const low = ranked.loser.facts.tempMin;
   const here = localHour(ranked.loser.facts, ranked.at);
   const there = localHour(ranked.winner.facts, ranked.at);
+  const next = ranked.loser.tomorrow;
+  const dawn = ranked.loser.sunriseHour;
 
-  const slots: Record<string, string> = {
+  return {
     a: ranked.loser.name,
     b: ranked.winner.name,
     ta: degrees(ranked.loser.facts.temperature),
@@ -187,13 +225,51 @@ const render = (
     loa: low === null || low === undefined ? "" : degrees(low),
     la: here === null ? "" : clock(Math.floor(here)),
     lb: there === null ? "" : clock(Math.floor(there)),
+    tna:
+      next?.tempMin === null || next?.tempMin === undefined
+        ? ""
+        : degrees(next.tempMin),
+    txa:
+      next?.tempMax === null || next?.tempMax === undefined
+        ? ""
+        : degrees(next.tempMax),
+    sa:
+      dawn === null || dawn === undefined ? "" : clock(Math.floor(dawn)),
+  };
+};
+
+const slotsIn = (text: string): string[] =>
+  [...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1]);
+
+const filled = (
+  link: Link,
+  ranked: Ranked,
+  slots: Record<string, string>,
+): boolean => {
+  const timed = spanOf(ranked.loser.events, link.needsLoser);
+
+  return slotsIn(link.text.ru).every((key) => {
+    if (key === "h") return timed?.at !== undefined;
+    if (key === "h2") return timed?.until !== undefined;
+    return (slots[key] ?? "") !== "";
+  });
+};
+
+const render = (
+  link: Link,
+  ranked: Ranked,
+  slots: Record<string, string>,
+  language: ChainLanguage,
+): string => {
+  const timed = spanOf(ranked.loser.events, link.needsLoser);
+  const hours: Record<string, string> = {
     h: timed?.at === undefined ? "" : clock(timed.at),
     h2: timed?.until === undefined ? "" : clock(timed.until),
   };
 
   return link.text[language].replace(
     /\{(\w+)\}/g,
-    (_, key: string) => slots[key] ?? "",
+    (_, key: string) => hours[key] ?? slots[key] ?? "",
   );
 };
 
@@ -220,6 +296,7 @@ const pickJoin = (
 const assemble = (
   chosen: Map<LinkRole, Link>,
   ranked: Ranked,
+  slots: Record<string, string>,
   language: ChainLanguage,
   order: LinkRole[],
 ): string => {
@@ -229,7 +306,7 @@ const assemble = (
     const link = chosen.get(role);
     if (!link) continue;
 
-    const body = render(link, ranked, language);
+    const body = render(link, ranked, slots, language);
     const join =
       out === "" ? "" : pickJoin(role, language, body, ranked.seed, index);
     const opensSentence = out === "" || /[.!?]\s*$/.test(join);
@@ -251,10 +328,25 @@ export const buildChain = (input: ChainInput): string | null => {
   if (!ranked) return null;
 
   const budget = input.budget ?? CHAIN_BUDGET;
-  const order = ranked.alike ? SAME_ORDER : ROLE_ORDER;
-  const required = ranked.alike ? SAME_REQUIRED : REQUIRED_ROLES;
-  const priority = ranked.alike ? SAME_PRIORITY : ROLE_PRIORITY;
-  const eligible = LINKS.filter((link) => fits(link, ranked));
+  const slots = slotsOf(ranked);
+  const order = ranked.nightSplit
+    ? NIGHT_ORDER
+    : ranked.alike
+      ? SAME_ORDER
+      : ROLE_ORDER;
+  const required = ranked.nightSplit
+    ? NIGHT_REQUIRED
+    : ranked.alike
+      ? SAME_REQUIRED
+      : REQUIRED_ROLES;
+  const priority = ranked.nightSplit
+    ? NIGHT_PRIORITY
+    : ranked.alike
+      ? SAME_PRIORITY
+      : ROLE_PRIORITY;
+  const eligible = LINKS.filter(
+    (link) => fits(link, ranked) && filled(link, ranked, slots),
+  );
   const chosen = new Map<LinkRole, Link>();
   const topics = new Set<string>();
 
@@ -285,12 +377,12 @@ export const buildChain = (input: ChainInput): string | null => {
   for (const [index, role] of priority.entries()) {
     if (!take(role, index)) continue;
 
-    if (assemble(chosen, ranked, input.language, order).length > budget) {
+    if (assemble(chosen, ranked, slots, input.language, order).length > budget) {
       const link = chosen.get(role) as Link;
       chosen.delete(role);
       topics.delete(link.topic);
     }
   }
 
-  return assemble(chosen, ranked, input.language, order);
+  return assemble(chosen, ranked, slots, input.language, order);
 };

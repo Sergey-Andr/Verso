@@ -22,16 +22,21 @@ const sunTimes = (
   lon: number,
   todayKey: string,
   utcOffsetSeconds: number | undefined,
-): { sunsetHour: number | null; daylightHours: number | null } => {
+): {
+  sunsetHour: number | null;
+  sunriseHour: number | null;
+  daylightHours: number | null;
+} => {
   const bounds = solarBounds(lat, lon, todayKey, utcOffsetSeconds ?? 0);
 
   if (bounds.kind === "polar-day")
-    return { sunsetHour: null, daylightHours: 24 };
+    return { sunsetHour: null, sunriseHour: null, daylightHours: 24 };
   if (bounds.kind === "polar-night")
-    return { sunsetHour: null, daylightHours: 0 };
+    return { sunsetHour: null, sunriseHour: null, daylightHours: 0 };
 
   return {
     sunsetHour: bounds.sunsetMin / MINUTES_IN_HOUR,
+    sunriseHour: bounds.sunriseMin / MINUTES_IN_HOUR,
     daylightHours: (bounds.sunsetMin - bounds.sunriseMin) / MINUTES_IN_HOUR,
   };
 };
@@ -40,7 +45,12 @@ export const sideFromSummary = (
   summary: Summary,
   lat: number,
   lon: number,
-): { facts: SideFacts; events: DayEvent[] } => {
+): {
+  facts: SideFacts;
+  events: DayEvent[];
+  tomorrow: Summary["tomorrow"];
+  sunriseHour: number | null;
+} => {
   const facts: SideFacts = {
     weatherCode: Number(summary.weatherCode),
     temperature: Number(summary.temperature),
@@ -65,7 +75,7 @@ export const sideFromSummary = (
   };
 
   const season = seasonOf(lat);
-  const { sunsetHour, daylightHours } = sunTimes(
+  const { sunsetHour, sunriseHour, daylightHours } = sunTimes(
     lat,
     lon,
     summary.todayKey,
@@ -74,6 +84,8 @@ export const sideFromSummary = (
 
   return {
     facts,
+    tomorrow: summary.tomorrow,
+    sunriseHour,
     events: collectEvents({
       facts,
       season,
