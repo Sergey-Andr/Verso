@@ -137,6 +137,22 @@ describe("словарь звеньев", () => {
     }
   });
 
+  it("после названия города не стоит слово, согласуемое по роду", () => {
+    const adjective = /\{[ab]\}\s+[^\s,.:;!?—]*(ый|ий|ій|ой|ая|яя|ое)(?=[\s,.:;!?—]|$)/i;
+    const past =
+      /\{[ab]\}\s+[^\s,.:;!?—]{2,}(ла|ло|лся|лась|лася|лося|вся|[аеиоуяі][лв])(?=[\s,.:;!?—]|$)/i;
+
+    for (const link of LINKS) {
+      for (const language of ["ru", "uk"] as const) {
+        const text = link.text[language];
+        const label = `${link.id} ${language}: ${text}`;
+
+        expect(adjective.test(text), label).toBe(false);
+        expect(past.test(text), label).toBe(false);
+      }
+    }
+  });
+
   it("у каждой пары режимов, кроме грозы и ночи, есть звено разрыва без порога", () => {
     const ranked = Object.entries(OUTDOOR_RANK).filter(
       ([mode]) => mode !== "storm" && mode !== "night",
