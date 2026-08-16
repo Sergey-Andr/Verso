@@ -49,7 +49,7 @@ export type ChainInput = {
 
 export const CHAIN_BUDGET = 230;
 
-const OUTDOOR_RANK: Record<SideMode, number> = {
+export const OUTDOOR_RANK: Record<SideMode, number> = {
   beach: 5,
   warm: 4,
   brisk: 3,

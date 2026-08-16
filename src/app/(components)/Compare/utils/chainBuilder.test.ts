@@ -8,8 +8,10 @@ import {
 import {
   buildChain,
   CHAIN_BUDGET,
+  OUTDOOR_RANK,
 } from "@/app/(components)/Compare/utils/chainBuilder";
 import type { ChainSide } from "@/app/(components)/Compare/utils/chainBuilder";
+import type { SideMode } from "@/app/(components)/Compare/utils/sideMode";
 import { LINKS } from "@/app/(components)/Compare/utils/chainLinks";
 
 const JULY = new Date(Date.UTC(2026, 6, 15));
@@ -31,8 +33,10 @@ const KNOWN_SLOTS = new Set([
   "lb",
 ]);
 
-const side = (name: string, facts: SideFacts): ChainSide => {
-  const season = seasonOf(facts.latitude ?? 0, JULY);
+const JANUARY = new Date(Date.UTC(2026, 0, 15));
+
+const side = (name: string, facts: SideFacts, at = JULY): ChainSide => {
+  const season = seasonOf(facts.latitude ?? 0, at);
 
   return {
     name,
@@ -133,6 +137,35 @@ describe("словарь звеньев", () => {
     }
   });
 
+  it("у каждой пары режимов, кроме грозы и ночи, есть звено разрыва без порога", () => {
+    const ranked = Object.entries(OUTDOOR_RANK).filter(
+      ([mode]) => mode !== "storm" && mode !== "night",
+    ) as [SideMode, number][];
+
+    for (const [loserMode, loserRank] of ranked) {
+      for (const [winnerMode, winnerRank] of ranked) {
+        if (winnerRank <= loserRank) continue;
+
+        const covering = LINKS.filter(
+          (link) =>
+            link.role === "gap" &&
+            link.minGap === undefined &&
+            link.seasons === undefined &&
+            link.loserWarmer === undefined &&
+            link.needsLoser === undefined &&
+            link.needsWinner === undefined &&
+            link.needsPair === undefined &&
+            (link.loserModes?.includes(loserMode) ?? true) &&
+            (link.winnerModes?.includes(winnerMode) ?? true),
+        );
+
+        expect(covering.length, `${loserMode} → ${winnerMode}`).toBeGreaterThan(
+          0,
+        );
+      }
+    }
+  });
+
   it("звено с часом требует событие, у которого час бывает", () => {
     for (const link of LINKS) {
       if (!link.text.ru.includes("{h}")) continue;
@@ -180,6 +213,56 @@ describe("сборка цепочки", () => {
 
     expect(text).not.toBeNull();
     expect(text).toMatch(/почти не отличаются|одно и то же/);
+  });
+
+  it("собирает текст при разнице в два градуса и разных режимах", () => {
+    const snowy = side(
+      "Львів",
+      {
+        weatherCode: 73,
+        temperature: -4,
+        apparentTemperature: -7,
+        windSpeed: 12,
+        windNow: 6,
+        humidity: 88,
+        uvIndexMax: 0,
+        tempMin: -7,
+        tempMax: -3,
+        isNight: false,
+        latitude: 49.8,
+      },
+      JANUARY,
+    );
+
+    const frosty = side(
+      "Київ",
+      {
+        weatherCode: 0,
+        temperature: -6,
+        apparentTemperature: -11,
+        windSpeed: 14,
+        windNow: 9,
+        humidity: 76,
+        uvIndexMax: 0,
+        tempMin: -12,
+        tempMax: -5,
+        isNight: false,
+        latitude: 50.4,
+      },
+      JANUARY,
+    );
+
+    const text = buildChain({
+      left: snowy,
+      right: frosty,
+      language: "ru",
+      seed: 0,
+      at: JANUARY,
+    });
+
+    expect(text).not.toBeNull();
+    expect(text as string).toContain("Львів");
+    expect(text as string).toContain("Київ");
   });
 
   it("молчит на грозе", () => {
