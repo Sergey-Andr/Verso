@@ -59,6 +59,15 @@ export const CHAIN_BUDGET = 230;
 
 export const ALIKE_GAP = 3;
 
+export const EVENT_FIRST_ROLES = new Set<LinkRole>([
+  "adviceLoser",
+  "adviceWinner",
+  "extraLoser",
+  "caveat",
+  "culprit",
+  "burden",
+]);
+
 export const OUTDOOR_RANK: Record<SideMode, number> = {
   beach: 5,
   warm: 4,
@@ -405,9 +414,11 @@ export const buildChain = (input: ChainInput): string | null => {
     );
     if (!options.length) return false;
 
-    const specific = options.filter(
-      (link) => link.needsLoser?.length || link.needsWinner?.length,
-    );
+    const specific = EVENT_FIRST_ROLES.has(role)
+      ? options.filter(
+          (link) => link.needsLoser?.length || link.needsWinner?.length,
+        )
+      : [];
     const link = pick(specific.length ? specific : options, input.seed, salt);
     chosen.set(role, link);
     topics.add(link.topic);

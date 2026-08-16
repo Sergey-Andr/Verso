@@ -6,7 +6,8 @@ export type PairEventId =
   | "time_gap"
   | "season_gap"
   | "converging"
-  | "diverging";
+  | "diverging"
+  | "sky_gap";
 
 export type PairEvent = { id: PairEventId; hours?: number };
 
@@ -53,6 +54,12 @@ export const pairEvents = (
   ) {
     found.push({ id: "season_gap" });
   }
+
+  const clearAndGrey =
+    (holds(left.events, "clear_day") && holds(right.events, "grey_day")) ||
+    (holds(left.events, "grey_day") && holds(right.events, "clear_day"));
+
+  if (clearAndGrey) found.push({ id: "sky_gap" });
 
   const leftWarmer = left.facts.temperature > right.facts.temperature;
   const warmer = leftWarmer ? left : right;
