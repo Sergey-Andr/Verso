@@ -241,12 +241,16 @@ const slotsOf = (ranked: Ranked): Record<string, string> => {
 const slotsIn = (text: string): string[] =>
   [...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1]);
 
+const timedOf = (link: Link, ranked: Ranked): DayEvent | null =>
+  spanOf(ranked.loser.events, link.needsLoser) ??
+  spanOf(ranked.winner.events, link.needsWinner);
+
 const filled = (
   link: Link,
   ranked: Ranked,
   slots: Record<string, string>,
 ): boolean => {
-  const timed = spanOf(ranked.loser.events, link.needsLoser);
+  const timed = timedOf(link, ranked);
 
   return slotsIn(link.text.ru).every((key) => {
     if (key === "h") return timed?.at !== undefined;
@@ -261,7 +265,7 @@ const render = (
   slots: Record<string, string>,
   language: ChainLanguage,
 ): string => {
-  const timed = spanOf(ranked.loser.events, link.needsLoser);
+  const timed = timedOf(link, ranked);
   const hours: Record<string, string> = {
     h: timed?.at === undefined ? "" : clock(timed.at),
     h2: timed?.until === undefined ? "" : clock(timed.until),

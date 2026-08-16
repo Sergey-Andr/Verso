@@ -188,7 +188,10 @@ describe("словарь звеньев", () => {
   it("звено с часом требует событие, у которого час бывает", () => {
     for (const link of LINKS) {
       if (!link.text.ru.includes("{h}")) continue;
-      expect(link.needsLoser?.length, link.id).toBeGreaterThan(0);
+      expect(
+        (link.needsLoser?.length ?? 0) + (link.needsWinner?.length ?? 0),
+        link.id,
+      ).toBeGreaterThan(0);
     }
   });
 });
