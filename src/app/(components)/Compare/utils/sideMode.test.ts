@@ -88,42 +88,37 @@ describe("режим стороны", () => {
     expect(classifySide(facts, "summer")).toBe("brisk");
   });
 
-  it("небо делит сухой день на ясный, серый и туманный", () => {
+  it("облачность режима не меняет, а туман меняет", () => {
     const cool = {
       temperature: 12,
       apparentTemperature: 12,
       windNow: 5,
     };
 
-    expect(classifySide(side({ ...cool, weatherCode: 0 }), "cooling")).toBe(
-      "crisp",
-    );
-    expect(classifySide(side({ ...cool, weatherCode: 3 }), "cooling")).toBe(
-      "overcast",
-    );
+    for (const weatherCode of [0, 1, 2, 3]) {
+      expect(
+        classifySide(side({ ...cool, weatherCode }), "cooling"),
+        `код ${weatherCode}`,
+      ).toBe("brisk");
+    }
+
     expect(classifySide(side({ ...cool, weatherCode: 45 }), "cooling")).toBe(
       "fog",
     );
-    expect(classifySide(side({ ...cool, weatherCode: 2 }), "cooling")).toBe(
-      "brisk",
-    );
   });
 
-  it("дождь делится на морось, дождь и ливень", () => {
+  it("морось, дождь и ливень — один режим, потому что это одна погода", () => {
     const wet = { temperature: 10, apparentTemperature: 10 };
 
-    expect(classifySide(side({ ...wet, weatherCode: 53 }), "cooling")).toBe(
-      "drizzle",
-    );
-    expect(classifySide(side({ ...wet, weatherCode: 63 }), "cooling")).toBe(
-      "wet",
-    );
-    expect(classifySide(side({ ...wet, weatherCode: 81 }), "cooling")).toBe(
-      "downpour",
-    );
+    for (const weatherCode of [53, 63, 81]) {
+      expect(
+        classifySide(side({ ...wet, weatherCode }), "cooling"),
+        `код ${weatherCode}`,
+      ).toBe("wet");
+    }
   });
 
-  it("ледяной дождь идёт впереди слякоти, а сильный ветер — впереди полосы тепла", () => {
+  it("ледяной дождь идёт впереди слякоти, а ветер режима не меняет", () => {
     expect(
       classifySide(side({ weatherCode: 66, temperature: 0 }), "cooling"),
     ).toBe("ice");
@@ -137,7 +132,7 @@ describe("режим стороны", () => {
         }),
         "cooling",
       ),
-    ).toBe("windy");
+    ).toBe("brisk");
   });
 
   it("пляж требует ясного неба и слабого ветра", () => {

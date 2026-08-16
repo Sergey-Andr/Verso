@@ -216,10 +216,19 @@ describe("сборка цепочки", () => {
   });
 
   it("называет прохладнее того, кто действительно прохладнее", () => {
-    const text = chain(odesa, lviv, 0) as string;
+    const texts = [0, 1, 2, 3, 4, 5, 6, 7].map(
+      (seed) => chain(odesa, lviv, seed) as string,
+    );
 
-    expect(text).toContain("Львів сегодня прохладнее");
-    expect(text).not.toContain("Львів сегодня теплее");
+    for (const text of texts) {
+      expect(text, text).not.toContain("Львів сегодня теплее");
+      expect(text, text).not.toContain("Одеса сегодня прохладнее");
+    }
+
+    expect(
+      texts.some((text) => text.includes("Львів сегодня прохладнее")),
+      texts.join("\n"),
+    ).toBe(true);
   });
 
   it("совет проигравшему и совет выигравшему уживаются в одном тексте", () => {

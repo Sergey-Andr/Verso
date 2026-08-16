@@ -64,7 +64,7 @@ const common = {
 
 const states: [string, Date, ChainSide, ChainSide][] = [
   [
-    "осень: морось против ясной прохлады",
+    "осень: морось против ясного дня",
     OCTOBER,
     side("Львів", OCTOBER, {
       ...common,
@@ -92,7 +92,7 @@ const states: [string, Date, ChainSide, ChainSide][] = [
     }),
   ],
   [
-    "осень: туман против серого дня",
+    "осень: туман против серого неба",
     OCTOBER,
     side("Київ", OCTOBER, {
       ...common,

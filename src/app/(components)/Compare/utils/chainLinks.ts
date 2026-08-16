@@ -390,7 +390,7 @@ export const LINKS: Link[] = [
     role: "gap",
     topic: "gap",
     loserModes: ["frost"],
-    winnerModes: ["chilly", "overcast", "crisp"],
+    winnerModes: ["chilly"],
     text: {
       ru: "{a} в морозе, {b} просто в прохладе",
       uk: "{a} у морозі, {b} просто у прохолоді",
@@ -414,7 +414,7 @@ export const LINKS: Link[] = [
     role: "gap",
     topic: "gap",
     loserModes: ["frost"],
-    winnerModes: ["wet", "downpour", "drizzle"],
+    winnerModes: ["wet"],
     text: {
       ru: "{a} в морозе, {b} под дождём",
       uk: "{a} у морозі, {b} під дощем",
@@ -450,7 +450,7 @@ export const LINKS: Link[] = [
     role: "gap",
     topic: "gap",
     loserModes: ["slush"],
-    winnerModes: ["chilly", "overcast", "crisp"],
+    winnerModes: ["chilly"],
     text: {
       ru: "{a} в слякоти, {b} в сухой прохладе",
       uk: "{a} у сльоті, {b} у сухій прохолоді",
@@ -474,7 +474,7 @@ export const LINKS: Link[] = [
     role: "gap",
     topic: "gap",
     loserModes: ["slush"],
-    winnerModes: ["wet", "downpour", "drizzle"],
+    winnerModes: ["wet"],
     text: {
       ru: "{a} в слякоти, {b} просто под дождём",
       uk: "{a} у сльоті, {b} просто під дощем",
@@ -497,7 +497,7 @@ export const LINKS: Link[] = [
     id: "gap_kind_wet_mild",
     role: "gap",
     topic: "gap",
-    loserModes: ["wet", "downpour", "drizzle"],
+    loserModes: ["wet"],
     winnerModes: ["brisk", "warm", "beach"],
     text: {
       ru: "{a} под дождём, {b} в сухом тепле",
@@ -509,8 +509,8 @@ export const LINKS: Link[] = [
     id: "gap_kind_wet_chilly",
     role: "gap",
     topic: "gap",
-    loserModes: ["wet", "downpour", "drizzle"],
-    winnerModes: ["chilly", "overcast", "crisp"],
+    loserModes: ["wet"],
+    winnerModes: ["chilly"],
     text: {
       ru: "{a} под дождём, {b} в сухой прохладе",
       uk: "{a} під дощем, {b} у сухій прохолоді",
@@ -521,7 +521,7 @@ export const LINKS: Link[] = [
     id: "gap_kind_wet_snow",
     role: "gap",
     topic: "gap",
-    loserModes: ["wet", "downpour", "drizzle"],
+    loserModes: ["wet"],
     winnerModes: ["snow"],
     text: {
       ru: "{a} под дождём, {b} под снегом",
@@ -534,7 +534,7 @@ export const LINKS: Link[] = [
     role: "gap",
     topic: "gap",
     loserModes: ["scorch"],
-    winnerModes: ["chilly", "overcast", "crisp"],
+    winnerModes: ["chilly"],
     text: {
       ru: "{a} печёт, {b} в прохладе",
       uk: "{a} пече, {b} у прохолоді",
@@ -581,7 +581,7 @@ export const LINKS: Link[] = [
     id: "gap_kind_brisk_warmer",
     role: "gap",
     topic: "gap",
-    loserModes: ["brisk", "crisp", "overcast"],
+    loserModes: ["brisk"],
     winnerModes: ["warm", "beach"],
     text: {
       ru: "{a} ещё в куртке, {b} уже без неё",
@@ -797,7 +797,7 @@ export const LINKS: Link[] = [
     id: "winner_park",
     role: "adviceWinner",
     topic: "adviceWinner",
-    winnerModes: ["brisk", "warm", "crisp"],
+    winnerModes: ["brisk", "warm"],
     text: {
       ru: "в парк — самое время",
       uk: "до парку — саме час",
@@ -808,7 +808,7 @@ export const LINKS: Link[] = [
     id: "winner_windbreaker",
     role: "adviceWinner",
     topic: "adviceWinner",
-    winnerModes: ["brisk", "crisp", "overcast"],
+    winnerModes: ["brisk"],
     text: {
       ru: "гулять хорошо, ветровки хватит",
       uk: "гуляти добре, вітрівки вистачить",
@@ -907,7 +907,7 @@ export const LINKS: Link[] = [
     id: "loser_stay_dry",
     role: "adviceLoser",
     topic: "adviceLoser",
-    loserModes: ["wet", "downpour"],
+    loserModes: ["wet"],
     needsLoser: ["heavy_rain"],
     text: {
       ru: "Льёт всерьёз, планы на улицу отменяются",
@@ -919,7 +919,7 @@ export const LINKS: Link[] = [
     id: "loser_indoor_day",
     role: "adviceLoser",
     topic: "adviceLoser",
-    loserModes: ["wet", "slush", "downpour", "ice"],
+    loserModes: ["wet", "slush", "ice"],
     text: {
       ru: "День домашний: отложенные дела как раз кстати",
       uk: "День домашній: відкладені справи саме до речі",
@@ -930,7 +930,7 @@ export const LINKS: Link[] = [
     id: "loser_umbrella",
     role: "adviceLoser",
     topic: "adviceLoser",
-    loserModes: ["wet", "downpour"],
+    loserModes: ["wet"],
     text: {
       ru: "Без зонта не выходить — промокнет всё",
       uk: "Без парасольки не виходити — промокне все",
@@ -1064,7 +1064,7 @@ export const LINKS: Link[] = [
     role: "adviceWinner",
     topic: "adviceWinner",
     seasons: ["warming", "summer", "cooling"],
-    winnerModes: ["warm", "brisk", "crisp", "overcast"],
+    winnerModes: ["warm", "brisk"],
     text: {
       ru: "окна настежь и проветрить",
       uk: "вікна навстіж і провітрити",
@@ -1075,7 +1075,7 @@ export const LINKS: Link[] = [
     id: "winner_errands",
     role: "adviceWinner",
     topic: "adviceWinner",
-    winnerModes: ["brisk", "chilly", "crisp", "overcast"],
+    winnerModes: ["brisk", "chilly"],
     text: {
       ru: "все дела сегодня даются легко",
       uk: "усі справи сьогодні даються легко",
@@ -1150,7 +1150,7 @@ export const LINKS: Link[] = [
     id: "same_advice_out",
     role: "sameAdvice",
     topic: "adviceWinner",
-    winnerModes: ["warm", "brisk", "beach", "crisp"],
+    winnerModes: ["warm", "brisk", "beach"],
     text: {
       ru: "обоим на улицу",
       uk: "обом надвір",
@@ -1161,7 +1161,7 @@ export const LINKS: Link[] = [
     id: "same_advice_in",
     role: "sameAdvice",
     topic: "adviceLoser",
-    winnerModes: ["wet", "slush", "scorch", "frost", "downpour", "ice"],
+    winnerModes: ["wet", "slush", "scorch", "frost", "ice"],
     text: {
       ru: "обоим сегодня дома",
       uk: "обом сьогодні вдома",
@@ -1384,7 +1384,7 @@ export const LINKS: Link[] = [
     role: "adviceLoser",
     topic: "adviceLoser",
     seasons: ["cooling"],
-    loserModes: ["wet", "drizzle"],
+    loserModes: ["wet"],
     text: {
       ru: "Осенний дождь зарядил надолго, и просвета сегодня можно не ждать",
       uk: "Осінній дощ зарядив надовго, і просвітку сьогодні можна не чекати",
@@ -1396,7 +1396,7 @@ export const LINKS: Link[] = [
     role: "adviceLoser",
     topic: "adviceLoser",
     seasons: ["summer"],
-    loserModes: ["wet", "downpour"],
+    loserModes: ["wet"],
     text: {
       ru: "Летний дождь пройдёт быстро, так что переждать под крышей проще, чем мокнуть",
       uk: "Літній дощ пройде швидко, тож перечекати під дахом простіше, ніж мокнути",
@@ -1408,7 +1408,7 @@ export const LINKS: Link[] = [
     role: "adviceLoser",
     topic: "adviceLoser",
     seasons: ["warming"],
-    loserModes: ["wet", "drizzle"],
+    loserModes: ["wet"],
     text: {
       ru: "Дождь тёплый, и с зонтом гулять даже приятно",
       uk: "Дощ теплий, і з парасолькою гуляти навіть приємно",
@@ -1421,7 +1421,7 @@ export const LINKS: Link[] = [
     id: "loser_soft_fine",
     role: "adviceLoser",
     topic: "adviceLoser",
-    loserModes: ["warm", "brisk", "crisp"],
+    loserModes: ["warm", "brisk"],
     text: {
       ru: "Жаловаться особо не на что — день и здесь хорош для улицы",
       uk: "Скаржитися особливо нема на що — день і тут добрий для вулиці",
@@ -1432,7 +1432,7 @@ export const LINKS: Link[] = [
     id: "loser_soft_one_layer",
     role: "adviceLoser",
     topic: "adviceLoser",
-    loserModes: ["brisk", "chilly", "crisp", "overcast"],
+    loserModes: ["brisk", "chilly"],
     text: {
       ru: "Гулять всё равно стоит, просто одеться на слой теплее",
       uk: "Гуляти все одно варто, просто вдягтися на шар тепліше",
@@ -1490,7 +1490,7 @@ export const LINKS: Link[] = [
     id: "winner_wet_umbrella",
     role: "adviceWinner",
     topic: "adviceWinner",
-    winnerModes: ["wet", "drizzle"],
+    winnerModes: ["wet"],
     text: {
       ru: "дождь тёплый и недолгий, зонта хватит на весь день",
       uk: "дощ теплий і недовгий, парасольки вистачить на весь день",
@@ -1523,7 +1523,7 @@ export const LINKS: Link[] = [
     id: "winner_chilly_clear",
     role: "adviceWinner",
     topic: "adviceWinner",
-    winnerModes: ["chilly", "crisp"],
+    winnerModes: ["chilly"],
     text: {
       ru: "прохладно, зато сухо и ясно — для дел погода лучше не бывает",
       uk: "прохолодно, зате сухо і ясно — для справ погода краща не буває",
@@ -1537,7 +1537,7 @@ export const LINKS: Link[] = [
     role: "adviceWinner",
     topic: "adviceWinner",
     seasons: ["winter"],
-    winnerModes: ["brisk", "crisp"],
+    winnerModes: ["brisk"],
     text: {
       ru: "для января это подарок, и грех не выйти",
       uk: "як на січень це подарунок, і гріх не вийти",
@@ -1549,7 +1549,7 @@ export const LINKS: Link[] = [
     role: "adviceWinner",
     topic: "adviceWinner",
     seasons: ["warming"],
-    winnerModes: ["brisk", "crisp"],
+    winnerModes: ["brisk"],
     text: {
       ru: "весна наконец разошлась, и в парке уже сухо",
       uk: "весна нарешті розійшлася, і в парку вже сухо",
@@ -1561,7 +1561,7 @@ export const LINKS: Link[] = [
     role: "adviceWinner",
     topic: "adviceWinner",
     seasons: ["cooling"],
-    winnerModes: ["brisk", "crisp"],
+    winnerModes: ["brisk"],
     text: {
       ru: "осень мягкая, и гулять по листьям — самое то",
       uk: "осінь мʼяка, і гуляти по листю — саме те",
@@ -1573,7 +1573,7 @@ export const LINKS: Link[] = [
     role: "adviceWinner",
     topic: "adviceWinner",
     seasons: ["summer"],
-    winnerModes: ["brisk", "crisp"],
+    winnerModes: ["brisk"],
     text: {
       ru: "для лета свежо, и как раз поэтому гуляется легко",
       uk: "як на літо свіжо, і саме тому гуляється легко",
@@ -2401,7 +2401,7 @@ export const LINKS: Link[] = [
     id: "turn_no_umbrella",
     role: "turn",
     topic: "turn",
-    winnerModes: ["brisk", "warm", "beach", "chilly", "crisp", "overcast", "windy", "fog"],
+    winnerModes: ["brisk", "warm", "beach", "chilly", "fog"],
     text: {
       ru: "{b} обходится без зонта",
       uk: "{b} обходиться без парасольки",
@@ -2477,7 +2477,7 @@ export const LINKS: Link[] = [
     role: "sign",
     topic: "sign",
     seasons: ["cooling"],
-    loserModes: ["wet", "slush", "drizzle", "downpour", "fog", "overcast"],
+    loserModes: ["wet", "slush", "fog"],
     text: {
       ru: "и это уже настоящая осень",
       uk: "і це вже справжня осінь",
@@ -2722,7 +2722,7 @@ export const LINKS: Link[] = [
     id: "gap_wet_without",
     role: "gap",
     topic: "gap",
-    loserModes: ["wet", "downpour", "drizzle"],
+    loserModes: ["wet"],
     text: {
       ru: "{a} под дождём, {b} без него",
       uk: "{a} під дощем, {b} без нього",
@@ -2733,7 +2733,7 @@ export const LINKS: Link[] = [
     id: "gap_wet_soaks",
     role: "gap",
     topic: "gap",
-    loserModes: ["wet", "downpour", "drizzle"],
+    loserModes: ["wet"],
     text: {
       ru: "{a} мокнет, {b} нет",
       uk: "{a} мокне, {b} ні",
@@ -2744,7 +2744,7 @@ export const LINKS: Link[] = [
     id: "gap_wet_umbrella",
     role: "gap",
     topic: "gap",
-    loserModes: ["wet", "downpour"],
+    loserModes: ["wet"],
     text: {
       ru: "{a} стоит под дождём, {b} обходится без зонта",
       uk: "{a} стоїть під дощем, {b} обходиться без парасольки",
@@ -3004,7 +3004,7 @@ export const LINKS: Link[] = [
     id: "caveat_cool_dry",
     role: "caveat",
     topic: "precip",
-    loserModes: ["chilly", "brisk", "crisp", "overcast", "windy"],
+    loserModes: ["chilly", "brisk"],
     text: {
       ru: "правда, дождя при этом нет",
       uk: "правда, дощу при цьому немає",
@@ -3048,7 +3048,7 @@ export const LINKS: Link[] = [
     id: "extra_wet_umbrella",
     role: "extraLoser",
     topic: "rain",
-    loserModes: ["wet", "downpour"],
+    loserModes: ["wet"],
     text: {
       ru: "зонт спасает не от всего",
       uk: "парасолька рятує не від усього",
@@ -3125,7 +3125,8 @@ export const LINKS: Link[] = [
     id: "gap_drizzle_sifts",
     role: "gap",
     topic: "gap",
-    loserModes: ["drizzle"],
+    loserModes: ["wet"],
+    needsLoser: ["drizzle"],
     text: {
       ru: "{a} моросит, {b} сухо",
       uk: "{a} мрячить, {b} сухо",
@@ -3136,7 +3137,8 @@ export const LINKS: Link[] = [
     id: "gap_drizzle_damp",
     role: "gap",
     topic: "gap",
-    loserModes: ["drizzle"],
+    loserModes: ["wet"],
+    needsLoser: ["drizzle"],
     text: {
       ru: "{a} висит в сырости, {b} нет",
       uk: "{a} висить у вогкості, {b} ні",
@@ -3147,7 +3149,8 @@ export const LINKS: Link[] = [
     id: "gap_drizzle_slow",
     role: "gap",
     topic: "gap",
-    loserModes: ["drizzle"],
+    loserModes: ["wet"],
+    needsLoser: ["drizzle"],
     text: {
       ru: "{a} мокнет медленно, {b} не мокнет вовсе",
       uk: "{a} мокне поволі, {b} не мокне зовсім",
@@ -3158,7 +3161,8 @@ export const LINKS: Link[] = [
     id: "gap_downpour_pours",
     role: "gap",
     topic: "gap",
-    loserModes: ["downpour"],
+    loserModes: ["wet"],
+    needsLoser: ["heavy_rain"],
     text: {
       ru: "{a} заливает, {b} стоит сухим",
       uk: "{a} заливає, {b} стоїть сухим",
@@ -3169,7 +3173,8 @@ export const LINKS: Link[] = [
     id: "gap_downpour_wall",
     role: "gap",
     topic: "gap",
-    loserModes: ["downpour"],
+    loserModes: ["wet"],
+    needsLoser: ["heavy_rain"],
     text: {
       ru: "{a} под стеной воды, {b} без неё",
       uk: "{a} під стіною води, {b} без неї",
@@ -3180,7 +3185,8 @@ export const LINKS: Link[] = [
     id: "gap_downpour_waits",
     role: "gap",
     topic: "gap",
-    loserModes: ["downpour"],
+    loserModes: ["wet"],
+    needsLoser: ["heavy_rain"],
     text: {
       ru: "{a} пережидает ливень, {b} просто живёт день",
       uk: "{a} перечікує зливу, {b} просто живе день",
@@ -3224,7 +3230,7 @@ export const LINKS: Link[] = [
     id: "gap_windy_blows",
     role: "gap",
     topic: "gap",
-    loserModes: ["windy"],
+    needsLoser: ["windy"],
     text: {
       ru: "{a} сдувает с ног, {b} стоит спокойно",
       uk: "{a} збиває з ніг вітром, {b} стоїть спокійно",
@@ -3235,7 +3241,7 @@ export const LINKS: Link[] = [
     id: "gap_windy_against",
     role: "gap",
     topic: "gap",
-    loserModes: ["windy"],
+    needsLoser: ["windy"],
     text: {
       ru: "{a} идёт против ветра, {b} просто идёт",
       uk: "{a} йде проти вітру, {b} просто йде",
@@ -3246,77 +3252,11 @@ export const LINKS: Link[] = [
     id: "gap_windy_hat",
     role: "gap",
     topic: "gap",
-    loserModes: ["windy"],
+    needsLoser: ["windy"],
     text: {
       ru: "{a} держит шапку рукой, {b} нет",
       uk: "{a} тримає шапку рукою, {b} ні",
       en: "{a} holds its hat down, {b} does not",
-    },
-  },
-  {
-    id: "gap_overcast_grey",
-    role: "gap",
-    topic: "gap",
-    loserModes: ["overcast"],
-    text: {
-      ru: "{a} под серым небом, {b} нет",
-      uk: "{a} під сірим небом, {b} ні",
-      en: "{a} is under grey sky, {b} is not",
-    },
-  },
-  {
-    id: "gap_overcast_lid",
-    role: "gap",
-    topic: "gap",
-    loserModes: ["overcast"],
-    text: {
-      ru: "{a} сидит под облаками, {b} на свету",
-      uk: "{a} сидить під хмарами, {b} на світлі",
-      en: "{a} sits under cloud, {b} in the light",
-    },
-  },
-  {
-    id: "gap_overcast_daylight",
-    role: "gap",
-    topic: "gap",
-    loserModes: ["overcast"],
-    text: {
-      ru: "{a} живёт весь день без света, {b} со светом",
-      uk: "{a} живе весь день без світла, {b} зі світлом",
-      en: "{a} spends the day without light, {b} with it",
-    },
-  },
-  {
-    id: "gap_crisp_clear",
-    role: "gap",
-    topic: "gap",
-    loserModes: ["crisp"],
-    text: {
-      ru: "{a} в ясной прохладе, {b} теплее",
-      uk: "{a} у ясній прохолоді, {b} тепліше",
-      en: "{a} is in clear chill, {b} is warmer",
-    },
-  },
-  {
-    id: "gap_crisp_sun_no_heat",
-    role: "gap",
-    topic: "gap",
-    loserModes: ["crisp"],
-    text: {
-      ru: "{a} стоит на солнце и всё равно зябнет, {b} нет",
-      uk: "{a} стоїть на сонці й однаково мерзне, {b} ні",
-      en: "{a} stands in the sun and still shivers, {b} does not",
-    },
-  },
-  {
-    id: "gap_crisp_bright",
-    role: "gap",
-    topic: "gap",
-    loserModes: ["crisp"],
-    text: {
-      ru: "{a} светит, но не греет, {b} греет",
-      uk: "{a} світить, але не гріє, {b} гріє",
-      en: "{a} shines without warming, {b} warms",
     },
   },
   {
@@ -3334,7 +3274,8 @@ export const LINKS: Link[] = [
     id: "culprit_drizzle",
     role: "culprit",
     topic: "rain",
-    loserModes: ["drizzle"],
+    loserModes: ["wet"],
+    needsLoser: ["drizzle"],
     text: {
       ru: "морось висит в воздухе и не думает кончаться",
       uk: "мжичка висить у повітрі й не думає вщухати",
@@ -3345,7 +3286,8 @@ export const LINKS: Link[] = [
     id: "culprit_downpour",
     role: "culprit",
     topic: "rain",
-    loserModes: ["downpour"],
+    loserModes: ["wet"],
+    needsLoser: ["heavy_rain"],
     text: {
       ru: "ливень идёт стеной",
       uk: "злива йде стіною",
@@ -3367,7 +3309,7 @@ export const LINKS: Link[] = [
     id: "culprit_windy_mode",
     role: "culprit",
     topic: "wind",
-    loserModes: ["windy"],
+    needsLoser: ["windy"],
     text: {
       ru: "ветер сегодня и есть вся погода",
       uk: "вітер сьогодні і є вся погода",
@@ -3378,7 +3320,8 @@ export const LINKS: Link[] = [
     id: "culprit_overcast",
     role: "culprit",
     topic: "sky",
-    loserModes: ["overcast"],
+    loserModes: ["brisk", "chilly"],
+    needsLoser: ["grey_day"],
     text: {
       ru: "небо затянуто наглухо",
       uk: "небо затягнуло наглухо",
@@ -3390,7 +3333,8 @@ export const LINKS: Link[] = [
     role: "culprit",
     topic: "sun",
     seasons: ["cooling"],
-    loserModes: ["crisp"],
+    loserModes: ["brisk", "chilly"],
+    needsLoser: ["clear_day"],
     text: {
       ru: "солнце светит, но уже не греет",
       uk: "сонце світить, але вже не гріє",
@@ -3412,7 +3356,8 @@ export const LINKS: Link[] = [
     id: "burden_drizzle_since_morning",
     role: "burden",
     topic: "rain",
-    loserModes: ["drizzle"],
+    loserModes: ["wet"],
+    needsLoser: ["drizzle"],
     text: {
       ru: "и сеет так с самого утра",
       uk: "і мжичить так від самого ранку",
@@ -3423,7 +3368,8 @@ export const LINKS: Link[] = [
     id: "burden_downpour_rate",
     role: "burden",
     topic: "rain",
-    loserModes: ["downpour"],
+    loserModes: ["wet"],
+    needsLoser: ["heavy_rain"],
     text: {
       ru: "и за полчаса выльется больше, чем за неделю",
       uk: "і за півгодини виллється більше, ніж за тиждень",
@@ -3445,7 +3391,7 @@ export const LINKS: Link[] = [
     id: "burden_windy_gusts",
     role: "burden",
     topic: "wind",
-    loserModes: ["windy"],
+    needsLoser: ["windy"],
     text: {
       ru: "и порывами сбивает с шага",
       uk: "і поривами збиває з кроку",
@@ -3456,7 +3402,8 @@ export const LINKS: Link[] = [
     id: "burden_overcast_no_break",
     role: "burden",
     topic: "sky",
-    loserModes: ["overcast"],
+    loserModes: ["brisk", "chilly"],
+    needsLoser: ["grey_day"],
     text: {
       ru: "и просвета не будет до вечера",
       uk: "і просвітку не буде до вечора",
@@ -3467,7 +3414,7 @@ export const LINKS: Link[] = [
     id: "sign_not_for_walks",
     role: "sign",
     topic: "sign",
-    loserModes: ["fog", "drizzle", "downpour", "ice", "overcast"],
+    loserModes: ["fog", "ice"],
     text: {
       ru: "и это уже не про прогулки",
       uk: "і це вже не про прогулянки",
@@ -3499,7 +3446,8 @@ export const LINKS: Link[] = [
     id: "caveat_drizzle_not_cold",
     role: "caveat",
     topic: "temp",
-    loserModes: ["drizzle"],
+    loserModes: ["wet"],
+    needsLoser: ["drizzle"],
     text: {
       ru: "правда, и холодно при этом не будет",
       uk: "щоправда, і холодно при цьому не буде",
@@ -3510,7 +3458,8 @@ export const LINKS: Link[] = [
     id: "caveat_downpour_after",
     role: "caveat",
     topic: "sky",
-    loserModes: ["downpour"],
+    loserModes: ["wet"],
+    needsLoser: ["heavy_rain"],
     text: {
       ru: "зато после такого воздух станет чистым",
       uk: "зате після такого повітря стане чистим",
@@ -3521,7 +3470,7 @@ export const LINKS: Link[] = [
     id: "caveat_windy_dries",
     role: "caveat",
     topic: "home",
-    loserModes: ["windy"],
+    needsLoser: ["windy"],
     text: {
       ru: "зато бельё высохнет за час",
       uk: "зате білизна висохне за годину",
@@ -3532,7 +3481,8 @@ export const LINKS: Link[] = [
     id: "caveat_overcast_no_frost",
     role: "caveat",
     topic: "frost",
-    loserModes: ["overcast"],
+    loserModes: ["brisk", "chilly"],
+    needsLoser: ["grey_day"],
     text: {
       ru: "зато под облаками ночью не подморозит",
       uk: "зате під хмарами вночі не прихопить",
@@ -3554,7 +3504,8 @@ export const LINKS: Link[] = [
     id: "extra_drizzle_under_umbrella",
     role: "extraLoser",
     topic: "rain",
-    loserModes: ["drizzle"],
+    loserModes: ["wet"],
+    needsLoser: ["drizzle"],
     text: {
       ru: "мелкое достаёт и из-под зонта",
       uk: "дрібне дістає й з-під парасольки",
@@ -3565,7 +3516,8 @@ export const LINKS: Link[] = [
     id: "extra_downpour_drains",
     role: "extraLoser",
     topic: "rain",
-    loserModes: ["downpour"],
+    loserModes: ["wet"],
+    needsLoser: ["heavy_rain"],
     text: {
       ru: "ливнёвки такого не держат",
       uk: "зливова каналізація такого не тримає",
@@ -3587,7 +3539,7 @@ export const LINKS: Link[] = [
     id: "extra_windy_door",
     role: "extraLoser",
     topic: "wind",
-    loserModes: ["windy"],
+    needsLoser: ["windy"],
     text: {
       ru: "дверь придётся придерживать двумя руками",
       uk: "двері доведеться притримувати двома руками",
@@ -3599,7 +3551,8 @@ export const LINKS: Link[] = [
     role: "extraLoser",
     topic: "daylight",
     seasons: ["cooling", "winter"],
-    loserModes: ["overcast"],
+    loserModes: ["brisk", "chilly"],
+    needsLoser: ["grey_day"],
     text: {
       ru: "к четырём станет совсем сумрачно",
       uk: "до четвертої стане зовсім сутінково",
@@ -3698,7 +3651,8 @@ export const LINKS: Link[] = [
     id: "loser_drizzle_hood",
     role: "adviceLoser",
     topic: "adviceLoser",
-    loserModes: ["drizzle"],
+    loserModes: ["wet"],
+    needsLoser: ["drizzle"],
     text: {
       ru: "Зонт бесполезен, такое достаёт со всех сторон — капюшон надёжнее",
       uk: "Парасолька марна, таке дістає з усіх боків — каптур надійніший",
@@ -3709,7 +3663,8 @@ export const LINKS: Link[] = [
     id: "loser_drizzle_slow_soak",
     role: "adviceLoser",
     topic: "body",
-    loserModes: ["drizzle"],
+    loserModes: ["wet"],
+    needsLoser: ["drizzle"],
     text: {
       ru: "Промокнешь не сразу, а через полчаса и насквозь",
       uk: "Промокнеш не одразу, а за півгодини й наскрізь",
@@ -3720,7 +3675,8 @@ export const LINKS: Link[] = [
     id: "loser_drizzle_dashes",
     role: "adviceLoser",
     topic: "adviceLoser",
-    loserModes: ["drizzle"],
+    loserModes: ["wet"],
+    needsLoser: ["drizzle"],
     text: {
       ru: "Выходить можно, но короткими перебежками",
       uk: "Виходити можна, але короткими перебіжками",
@@ -3731,7 +3687,8 @@ export const LINKS: Link[] = [
     id: "loser_drizzle_nothing_dries",
     role: "adviceLoser",
     topic: "home",
-    loserModes: ["drizzle"],
+    loserModes: ["wet"],
+    needsLoser: ["drizzle"],
     text: {
       ru: "Ничего не высохнет: ни куртка, ни обувь",
       uk: "Ніщо не висохне: ні куртка, ні взуття",
@@ -3742,7 +3699,8 @@ export const LINKS: Link[] = [
     id: "loser_drizzle_bag",
     role: "adviceLoser",
     topic: "body",
-    loserModes: ["drizzle"],
+    loserModes: ["wet"],
+    needsLoser: ["drizzle"],
     text: {
       ru: "Всё, что должно остаться сухим, лучше нести в пакете",
       uk: "Усе, що має лишитися сухим, краще нести в пакеті",
@@ -3753,7 +3711,8 @@ export const LINKS: Link[] = [
     id: "loser_drizzle_no_wait",
     role: "adviceLoser",
     topic: "time",
-    loserModes: ["drizzle"],
+    loserModes: ["wet"],
+    needsLoser: ["drizzle"],
     text: {
       ru: "Пережидать нечего, так и будет висеть до вечера",
       uk: "Перечікувати нема чого, так і висітиме до вечора",
@@ -3764,7 +3723,8 @@ export const LINKS: Link[] = [
     id: "loser_drizzle_joyless",
     role: "adviceLoser",
     topic: "adviceLoser",
-    loserModes: ["drizzle"],
+    loserModes: ["wet"],
+    needsLoser: ["drizzle"],
     text: {
       ru: "Дела на улице не отменяются, просто радости в них мало",
       uk: "Справи надворі не скасовуються, просто радості в них мало",
@@ -3775,7 +3735,8 @@ export const LINKS: Link[] = [
     id: "loser_downpour_wait",
     role: "adviceLoser",
     topic: "time",
-    loserModes: ["downpour"],
+    loserModes: ["wet"],
+    needsLoser: ["heavy_rain"],
     text: {
       ru: "Полчаса под крышей — и можно идти дальше",
       uk: "Півгодини під дахом — і можна йти далі",
@@ -3786,7 +3747,8 @@ export const LINKS: Link[] = [
     id: "loser_downpour_umbrella_fails",
     role: "adviceLoser",
     topic: "adviceLoser",
-    loserModes: ["downpour"],
+    loserModes: ["wet"],
+    needsLoser: ["heavy_rain"],
     text: {
       ru: "Зонт не спасёт: вода идёт и снизу",
       uk: "Парасолька не врятує: вода йде й знизу",
@@ -3797,7 +3759,8 @@ export const LINKS: Link[] = [
     id: "loser_downpour_shoes",
     role: "adviceLoser",
     topic: "body",
-    loserModes: ["downpour"],
+    loserModes: ["wet"],
+    needsLoser: ["heavy_rain"],
     text: {
       ru: "Обувь решает всё, лужи будут по щиколотку",
       uk: "Взуття вирішує все, калюжі будуть по кісточку",
@@ -3808,7 +3771,8 @@ export const LINKS: Link[] = [
     id: "loser_downpour_road",
     role: "adviceLoser",
     topic: "adviceLoser",
-    loserModes: ["downpour"],
+    loserModes: ["wet"],
+    needsLoser: ["heavy_rain"],
     text: {
       ru: "Любая поездка растянется вдвое, дороги зальёт",
       uk: "Будь-яка поїздка розтягнеться вдвічі, дороги заллє",
@@ -3819,7 +3783,8 @@ export const LINKS: Link[] = [
     id: "loser_downpour_windows",
     role: "adviceLoser",
     topic: "home",
-    loserModes: ["downpour"],
+    loserModes: ["wet"],
+    needsLoser: ["heavy_rain"],
     text: {
       ru: "Окна лучше закрыть, иначе зальёт подоконник",
       uk: "Вікна краще зачинити, інакше заллє підвіконня",
@@ -3830,7 +3795,8 @@ export const LINKS: Link[] = [
     id: "loser_downpour_evening",
     role: "adviceLoser",
     topic: "time",
-    loserModes: ["downpour"],
+    loserModes: ["wet"],
+    needsLoser: ["heavy_rain"],
     text: {
       ru: "К вечеру сойдёт, а до этого выходить смысла нет",
       uk: "До вечора зійде, а до того виходити сенсу немає",
@@ -3841,7 +3807,8 @@ export const LINKS: Link[] = [
     id: "loser_downpour_honest_excuse",
     role: "adviceLoser",
     topic: "home",
-    loserModes: ["downpour"],
+    loserModes: ["wet"],
+    needsLoser: ["heavy_rain"],
     text: {
       ru: "Есть честный повод не выходить вовсе",
       uk: "Є чесний привід не виходити взагалі",
@@ -3918,7 +3885,7 @@ export const LINKS: Link[] = [
     id: "loser_windy_dense",
     role: "adviceLoser",
     topic: "body",
-    loserModes: ["windy"],
+    needsLoser: ["windy"],
     text: {
       ru: "Нужна не толстая куртка, а плотная — ветер выдует любое тепло",
       uk: "Потрібна не товста куртка, а щільна — вітер видує будь-яке тепло",
@@ -3929,7 +3896,7 @@ export const LINKS: Link[] = [
     id: "loser_windy_hat",
     role: "adviceLoser",
     topic: "adviceLoser",
-    loserModes: ["windy"],
+    needsLoser: ["windy"],
     text: {
       ru: "Всё, что может слететь, лучше оставить дома",
       uk: "Усе, що може злетіти, краще лишити вдома",
@@ -3940,7 +3907,7 @@ export const LINKS: Link[] = [
     id: "loser_windy_back",
     role: "adviceLoser",
     topic: "time",
-    loserModes: ["windy"],
+    needsLoser: ["windy"],
     text: {
       ru: "Спиной к ветру идти легко, обратно — вдвое дольше",
       uk: "Спиною до вітру йти легко, назад — удвічі довше",
@@ -3951,7 +3918,7 @@ export const LINKS: Link[] = [
     id: "loser_windy_balcony",
     role: "adviceLoser",
     topic: "home",
-    loserModes: ["windy"],
+    needsLoser: ["windy"],
     text: {
       ru: "С балкона убрать всё, что не привязано",
       uk: "З балкона прибрати все, що не прив'язане",
@@ -3962,7 +3929,7 @@ export const LINKS: Link[] = [
     id: "loser_windy_trees",
     role: "adviceLoser",
     topic: "adviceLoser",
-    loserModes: ["windy"],
+    needsLoser: ["windy"],
     text: {
       ru: "Под деревьями и вывесками сегодня не стоять",
       uk: "Під деревами й вивісками сьогодні не стояти",
@@ -3973,7 +3940,7 @@ export const LINKS: Link[] = [
     id: "loser_windy_no_airing",
     role: "adviceLoser",
     topic: "home",
-    loserModes: ["windy"],
+    needsLoser: ["windy"],
     text: {
       ru: "Проветривать не нужно, само выдует за минуту",
       uk: "Провітрювати не треба, само видує за хвилину",
@@ -3984,7 +3951,8 @@ export const LINKS: Link[] = [
     id: "loser_overcast_before_noon",
     role: "adviceLoser",
     topic: "time",
-    loserModes: ["overcast"],
+    loserModes: ["brisk", "chilly"],
+    needsLoser: ["grey_day"],
     text: {
       ru: "Света не прибавится, и дела лучше закончить до обеда",
       uk: "Світла не побільшає, і справи краще скінчити до обіду",
@@ -3995,7 +3963,8 @@ export const LINKS: Link[] = [
     id: "loser_overcast_no_sun",
     role: "adviceLoser",
     topic: "sky",
-    loserModes: ["overcast"],
+    loserModes: ["brisk", "chilly"],
+    needsLoser: ["grey_day"],
     text: {
       ru: "Зонт не нужен, но и солнца сегодня не будет",
       uk: "Парасолька не потрібна, але й сонця сьогодні не буде",
@@ -4006,7 +3975,8 @@ export const LINKS: Link[] = [
     id: "loser_overcast_laundry",
     role: "adviceLoser",
     topic: "home",
-    loserModes: ["overcast"],
+    loserModes: ["brisk", "chilly"],
+    needsLoser: ["grey_day"],
     text: {
       ru: "На улице бельё сохнуть не станет",
       uk: "Надворі білизна сохнути не буде",
@@ -4017,7 +3987,8 @@ export const LINKS: Link[] = [
     id: "loser_overcast_lamp",
     role: "adviceLoser",
     topic: "home",
-    loserModes: ["overcast"],
+    loserModes: ["brisk", "chilly"],
+    needsLoser: ["grey_day"],
     text: {
       ru: "Дома придётся жечь свет с самого утра",
       uk: "Удома доведеться палити світло від самого ранку",
@@ -4028,7 +3999,8 @@ export const LINKS: Link[] = [
     id: "loser_overcast_free",
     role: "adviceLoser",
     topic: "adviceLoser",
-    loserModes: ["overcast"],
+    loserModes: ["brisk", "chilly"],
+    needsLoser: ["grey_day"],
     text: {
       ru: "Выйти можно в чём угодно: ни печёт, ни мочит",
       uk: "Вийти можна в чому завгодно: ні пече, ні мочить",
@@ -4039,7 +4011,8 @@ export const LINKS: Link[] = [
     id: "loser_crisp_jacket",
     role: "adviceLoser",
     topic: "body",
-    loserModes: ["crisp"],
+    loserModes: ["brisk", "chilly"],
+    needsLoser: ["clear_day"],
     text: {
       ru: "Солнце светит, но не греет — куртку снимать рано",
       uk: "Сонце світить, але не гріє — куртку знімати рано",
@@ -4050,7 +4023,8 @@ export const LINKS: Link[] = [
     id: "loser_crisp_shade",
     role: "adviceLoser",
     topic: "sun",
-    loserModes: ["crisp"],
+    loserModes: ["brisk", "chilly"],
+    needsLoser: ["clear_day"],
     text: {
       ru: "На солнце терпимо, в тени сразу зябко",
       uk: "На сонці стерпно, у тіні одразу зимно",
@@ -4061,7 +4035,8 @@ export const LINKS: Link[] = [
     id: "winner_crisp_walk",
     role: "adviceWinner",
     topic: "adviceWinner",
-    winnerModes: ["crisp"],
+    winnerModes: ["brisk", "chilly"],
+    needsWinner: ["clear_day"],
     text: {
       ru: "ясно и свежо — пройтись и не вспотеть",
       uk: "ясно і свіжо — пройтися й не спітніти",
@@ -4072,7 +4047,8 @@ export const LINKS: Link[] = [
     id: "winner_crisp_light",
     role: "adviceWinner",
     topic: "daylight",
-    winnerModes: ["crisp"],
+    winnerModes: ["brisk", "chilly"],
+    needsWinner: ["clear_day"],
     text: {
       ru: "света вдоволь, и дела на улице даются легко",
       uk: "світла вдосталь, і справи надворі даються легко",
@@ -4083,7 +4059,8 @@ export const LINKS: Link[] = [
     id: "winner_crisp_no_umbrella",
     role: "adviceWinner",
     topic: "sky",
-    winnerModes: ["crisp"],
+    winnerModes: ["brisk", "chilly"],
+    needsWinner: ["clear_day"],
     text: {
       ru: "сухо и ясно, зонт можно оставить дома",
       uk: "сухо і ясно, парасольку можна лишити вдома",
@@ -4095,7 +4072,8 @@ export const LINKS: Link[] = [
     role: "adviceWinner",
     topic: "season",
     seasons: ["cooling"],
-    winnerModes: ["crisp"],
+    winnerModes: ["brisk", "chilly"],
+    needsWinner: ["clear_day"],
     text: {
       ru: "осеннее солнце и сухо под ногами — большего не надо",
       uk: "осіннє сонце й сухо під ногами — більшого й не треба",
@@ -4107,7 +4085,8 @@ export const LINKS: Link[] = [
     role: "adviceWinner",
     topic: "daylight",
     seasons: ["cooling"],
-    winnerModes: ["crisp"],
+    winnerModes: ["brisk", "chilly"],
+    needsWinner: ["clear_day"],
     text: {
       ru: "светлого времени немного, зато оно всё ваше",
       uk: "світлого часу небагато, зате воно все ваше",
@@ -4118,7 +4097,8 @@ export const LINKS: Link[] = [
     id: "winner_crisp_one_layer",
     role: "adviceWinner",
     topic: "body",
-    winnerModes: ["crisp"],
+    winnerModes: ["brisk", "chilly"],
+    needsWinner: ["clear_day"],
     text: {
       ru: "куртка нужна, но ничего сверх неё",
       uk: "куртка потрібна, але нічого понад неї",
@@ -4129,7 +4109,8 @@ export const LINKS: Link[] = [
     id: "winner_crisp_now",
     role: "adviceWinner",
     topic: "time",
-    winnerModes: ["crisp"],
+    winnerModes: ["brisk", "chilly"],
+    needsWinner: ["clear_day"],
     text: {
       ru: "к вечеру заберёт, а пока лучшего дня не будет",
       uk: "надвечір забере, а поки кращого дня не буде",
@@ -4140,7 +4121,8 @@ export const LINKS: Link[] = [
     id: "winner_overcast_dry",
     role: "adviceWinner",
     topic: "sky",
-    winnerModes: ["overcast"],
+    winnerModes: ["brisk", "chilly"],
+    needsWinner: ["grey_day"],
     text: {
       ru: "серо, зато сухо и без зонта",
       uk: "сіро, зате сухо й без парасольки",
@@ -4151,7 +4133,8 @@ export const LINKS: Link[] = [
     id: "winner_overcast_nothing_stops",
     role: "adviceWinner",
     topic: "adviceWinner",
-    winnerModes: ["overcast"],
+    winnerModes: ["brisk", "chilly"],
+    needsWinner: ["grey_day"],
     text: {
       ru: "выйти ничего не мешает, кроме серого неба",
       uk: "вийти ніщо не заважає, крім сірого неба",
@@ -4162,7 +4145,8 @@ export const LINKS: Link[] = [
     id: "winner_overcast_mild",
     role: "adviceWinner",
     topic: "temp",
-    winnerModes: ["overcast"],
+    winnerModes: ["brisk", "chilly"],
+    needsWinner: ["grey_day"],
     text: {
       ru: "без солнца, но и без крайностей",
       uk: "без сонця, але й без крайнощів",
@@ -4174,7 +4158,7 @@ export const LINKS: Link[] = [
     role: "adviceLoser",
     topic: "body",
     seasons: ["cooling"],
-    loserModes: ["wet", "downpour"],
+    loserModes: ["wet"],
     text: {
       ru: "Обувь к вечеру промокнет всё равно, лучше та, что не жалко",
       uk: "Взуття надвечір промокне однаково, краще те, що не шкода",
@@ -4186,7 +4170,7 @@ export const LINKS: Link[] = [
     role: "adviceLoser",
     topic: "home",
     seasons: ["cooling"],
-    loserModes: ["wet", "drizzle"],
+    loserModes: ["wet"],
     text: {
       ru: "Высохнуть до завтра не успеет ничего",
       uk: "Висохнути до завтра не встигне ніщо",
@@ -4198,7 +4182,7 @@ export const LINKS: Link[] = [
     role: "adviceLoser",
     topic: "time",
     seasons: ["cooling"],
-    loserModes: ["wet", "downpour", "drizzle"],
+    loserModes: ["wet"],
     text: {
       ru: "Все дела лучше свести в один выход",
       uk: "Усі справи краще звести в один вихід",
@@ -4210,7 +4194,7 @@ export const LINKS: Link[] = [
     role: "adviceLoser",
     topic: "adviceLoser",
     seasons: ["cooling"],
-    loserModes: ["wet", "drizzle"],
+    loserModes: ["wet"],
     text: {
       ru: "Капюшон полезнее зонта: руки останутся свободными",
       uk: "Каптур корисніший за парасольку: руки лишаться вільними",
@@ -4222,7 +4206,7 @@ export const LINKS: Link[] = [
     role: "adviceLoser",
     topic: "body",
     seasons: ["cooling"],
-    loserModes: ["chilly", "overcast"],
+    loserModes: ["chilly"],
     text: {
       ru: "Тепла хватит ровно до тех пор, пока идёшь",
       uk: "Тепла вистачить рівно доти, доки йдеш",
@@ -4246,7 +4230,7 @@ export const LINKS: Link[] = [
     role: "adviceLoser",
     topic: "time",
     seasons: ["cooling"],
-    loserModes: ["chilly", "crisp"],
+    loserModes: ["chilly"],
     text: {
       ru: "Днём терпимо, а после заката заберёт резко",
       uk: "Удень стерпно, а після заходу забере різко",
@@ -4258,7 +4242,7 @@ export const LINKS: Link[] = [
     role: "adviceLoser",
     topic: "adviceLoser",
     seasons: ["cooling"],
-    loserModes: ["chilly", "crisp"],
+    loserModes: ["chilly"],
     text: {
       ru: "Тёплое с собой сегодня не лишнее",
       uk: "Тепле з собою сьогодні не зайве",
@@ -4318,7 +4302,7 @@ export const LINKS: Link[] = [
     role: "adviceWinner",
     topic: "season",
     seasons: ["cooling"],
-    winnerModes: ["brisk", "crisp"],
+    winnerModes: ["brisk"],
     text: {
       ru: "листья сухие, и обувь останется чистой",
       uk: "листя сухе, і взуття лишиться чистим",
@@ -4330,7 +4314,7 @@ export const LINKS: Link[] = [
     role: "adviceWinner",
     topic: "time",
     seasons: ["cooling"],
-    winnerModes: ["brisk", "crisp", "warm"],
+    winnerModes: ["brisk", "warm"],
     text: {
       ru: "таких дней осталось немного",
       uk: "таких днів лишилося небагато",
@@ -4364,7 +4348,8 @@ export const LINKS: Link[] = [
     id: "loser_overcast_no_shadow",
     role: "adviceLoser",
     topic: "time",
-    loserModes: ["overcast"],
+    loserModes: ["brisk", "chilly"],
+    needsLoser: ["grey_day"],
     text: {
       ru: "Без солнца время теряется: часы придётся смотреть чаще",
       uk: "Без сонця час губиться: на годинник доведеться дивитися частіше",
@@ -4375,7 +4360,8 @@ export const LINKS: Link[] = [
     id: "loser_crisp_wind_bite",
     role: "adviceLoser",
     topic: "wind",
-    loserModes: ["crisp"],
+    loserModes: ["brisk", "chilly"],
+    needsLoser: ["clear_day"],
     text: {
       ru: "Пока стоишь на месте, холод найдёт всё, что не закрыто",
       uk: "Поки стоїш на місці, холод знайде все, що не закрите",
@@ -4387,7 +4373,8 @@ export const LINKS: Link[] = [
     role: "adviceLoser",
     topic: "daylight",
     seasons: ["cooling"],
-    loserModes: ["crisp"],
+    loserModes: ["brisk", "chilly"],
+    needsLoser: ["clear_day"],
     text: {
       ru: "Тепло уйдёт вместе с солнцем, и рассчитывать надо на это",
       uk: "Тепло піде разом із сонцем, і розраховувати треба на це",
@@ -4398,7 +4385,7 @@ export const LINKS: Link[] = [
     id: "loser_windy_talk",
     role: "adviceLoser",
     topic: "adviceLoser",
-    loserModes: ["windy"],
+    needsLoser: ["windy"],
     text: {
       ru: "Разговаривать на улице почти не выйдет — ветер съедает слова",
       uk: "Розмовляти надворі майже не вийде — вітер з'їдає слова",
@@ -4409,7 +4396,7 @@ export const LINKS: Link[] = [
     id: "loser_windy_bike",
     role: "adviceLoser",
     topic: "body",
-    loserModes: ["windy"],
+    needsLoser: ["windy"],
     text: {
       ru: "Всё, что едет на двух колёсах, сегодня даётся вдвое тяжелее",
       uk: "Усе, що їде на двох колесах, сьогодні дається вдвічі важче",

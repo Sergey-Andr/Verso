@@ -277,6 +277,32 @@ describe("завтра и световой день", () => {
   });
 });
 
+describe("сила осадков и небо — признаки, а не режимы", () => {
+  it("морось и ливень различаются признаком при одном режиме дождя", () => {
+    const light = ids(side({ weatherCode: 53, temperature: 10 }), "cooling");
+    const heavy = ids(side({ weatherCode: 82, temperature: 10 }), "cooling");
+
+    expect(light).toContain("drizzle");
+    expect(light).not.toContain("heavy_rain");
+    expect(heavy).toContain("heavy_rain");
+    expect(heavy).not.toContain("drizzle");
+  });
+
+  it("ясное и затянутое небо различаются признаком при одном режиме", () => {
+    const cool = { temperature: 12, apparentTemperature: 12, windNow: 5 };
+
+    expect(ids(side({ ...cool, weatherCode: 0 }), "cooling")).toContain(
+      "clear_day",
+    );
+    expect(ids(side({ ...cool, weatherCode: 3 }), "cooling")).toContain(
+      "grey_day",
+    );
+    expect(ids(side({ ...cool, weatherCode: 2 }), "cooling")).not.toContain(
+      "grey_day",
+    );
+  });
+});
+
 describe("перенос событий в адрес", () => {
   it("пережимается и разбирается без потерь", () => {
     const events = [

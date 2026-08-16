@@ -45,6 +45,9 @@ export type DayEventId =
   | "sun_break"
   | "fickle_day"
   | "heavy_rain"
+  | "drizzle"
+  | "grey_day"
+  | "clear_day"
   | "gusts"
   | "deep_snow"
   | "heat_since"
@@ -140,6 +143,9 @@ export const EVENT_TOPIC: Record<DayEventId, EventTopic> = {
   sun_break: "sky",
   fickle_day: "sky",
   heavy_rain: "rain",
+  drizzle: "rain",
+  grey_day: "sky",
+  clear_day: "sky",
   gusts: "wind",
   deep_snow: "precip",
   heat_since: "temp",
@@ -172,6 +178,7 @@ const ORDER: DayEventId[] = [
   "shade_reading",
   "heat_peak",
   "heavy_rain",
+  "drizzle",
   "rain_since",
   "heat_since",
   "rain_window",
@@ -200,6 +207,8 @@ const ORDER: DayEventId[] = [
   "windy",
   "sun_break",
   "morning_fog",
+  "grey_day",
+  "clear_day",
   "wide_range",
   "airing_window",
   "calm_evening",
@@ -234,6 +243,8 @@ const WINDOW_HOURS = 2;
 const WET_DAY_SHARE = 0.5;
 const FICKLE_SWINGS = 4;
 const HEAVY_RAIN_CODES = new Set([65, 67, 82, 75, 86]);
+const DRIZZLE_CODES = new Set([51, 53, 55, 56, 57]);
+const GREY_CODE = 3;
 const GUST_ALARM = 60;
 const GUST_RATIO = 2;
 const GUST_FLOOR = 40;
@@ -596,6 +607,9 @@ const steady = (context: EventContext, found: DayEvent[]): void => {
     found.push({ id: band === "strong" ? "blizzard" : "snowfall" });
   }
   if (HEAVY_RAIN_CODES.has(facts.weatherCode)) found.push({ id: "heavy_rain" });
+  if (DRIZZLE_CODES.has(facts.weatherCode)) found.push({ id: "drizzle" });
+  if (facts.weatherCode === GREY_CODE) found.push({ id: "grey_day" });
+  if (isClearCode(facts.weatherCode)) found.push({ id: "clear_day" });
   if (FOG_CODES.has(facts.weatherCode)) found.push({ id: "morning_fog" });
   if ((chance ?? 0) >= LONG_RAIN_CHANCE) found.push({ id: "long_rain" });
 

@@ -10,17 +10,12 @@ export type SideMode =
   | "frost"
   | "snow"
   | "slush"
-  | "downpour"
   | "wet"
-  | "drizzle"
   | "fog"
-  | "windy"
   | "scorch"
   | "beach"
   | "warm"
-  | "crisp"
   | "brisk"
-  | "overcast"
   | "chilly";
 
 export type WindBand = "calm" | "light" | "noticeable" | "strong";
@@ -67,10 +62,7 @@ const BANDS: Record<Season, Bands> = {
 
 const CLEAR_CODES = new Set([0, 1]);
 const FOG_CODES = new Set([45, 48]);
-const DRIZZLE_CODES = new Set([51, 53, 55]);
 const ICE_CODES = new Set([56, 57, 66, 67]);
-const DOWNPOUR_CODES = new Set([65, 80, 81, 82]);
-const OVERCAST_CODE = 3;
 
 const SLUSH_RANGE = 2;
 const HARSH_SUN_RELIEF = 3;
@@ -128,10 +120,7 @@ export const classifySide = (facts: SideFacts, season: Season): SideMode => {
   if (precipitation) {
     if (ICE_CODES.has(facts.weatherCode)) return "ice";
     if (Math.abs(facts.temperature) < SLUSH_RANGE) return "slush";
-    if (precipitation === "snow") return "snow";
-    if (DRIZZLE_CODES.has(facts.weatherCode)) return "drizzle";
-    if (DOWNPOUR_CODES.has(facts.weatherCode)) return "downpour";
-    return "wet";
+    return precipitation === "snow" ? "snow" : "wet";
   }
 
   const bands = BANDS[season];
@@ -143,10 +132,7 @@ export const classifySide = (facts: SideFacts, season: Season): SideMode => {
     return "scorch";
   if (FOG_CODES.has(facts.weatherCode)) return "fog";
   if (season === "summer" && beachable(facts, feels)) return "beach";
-  if (windNow(facts) >= WIND_STRONG) return "windy";
   if (feels >= bands.warm) return "warm";
-  if (CLEAR_CODES.has(facts.weatherCode)) return "crisp";
-  if (facts.weatherCode === OVERCAST_CODE) return "overcast";
   if (feels >= bands.walk) return "brisk";
   return "chilly";
 };

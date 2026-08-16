@@ -57,20 +57,17 @@ export type ChainInput = {
 
 export const CHAIN_BUDGET = 230;
 
+export const ALIKE_GAP = 3;
+
 export const OUTDOOR_RANK: Record<SideMode, number> = {
   beach: 5,
   warm: 4,
-  crisp: 4,
   brisk: 3,
   chilly: 2,
-  overcast: 2,
   snow: 2,
   wet: 1,
-  drizzle: 1,
   fog: 1,
-  windy: 1,
   scorch: 1,
-  downpour: 0,
   slush: 0,
   frost: 0,
   ice: -1,
@@ -147,7 +144,16 @@ const rank = (input: ChainInput): Ranked | null => {
 
   const leftRank = OUTDOOR_RANK[leftMode];
   const rightRank = OUTDOOR_RANK[rightMode];
-  const leftLoses = nightSplit ? leftMode === "night" : leftRank <= rightRank;
+  const degrees = Math.abs(
+    Math.round(input.left.facts.temperature) -
+      Math.round(input.right.facts.temperature),
+  );
+  const leftLoses = nightSplit
+    ? leftMode === "night"
+    : leftRank === rightRank
+      ? Math.round(input.left.facts.temperature) <=
+        Math.round(input.right.facts.temperature)
+      : leftRank < rightRank;
   const loser = leftLoses ? input.left : input.right;
   const winner = leftLoses ? input.right : input.left;
 
@@ -161,15 +167,12 @@ const rank = (input: ChainInput): Ranked | null => {
       ? tomorrowModeOf(loser, leftLoses ? season : rightSeason)
       : null,
     season,
-    gap: Math.abs(
-      Math.round(input.left.facts.temperature) -
-        Math.round(input.right.facts.temperature),
-    ),
+    gap: degrees,
     loserWarmer:
       Math.round(loser.facts.temperature) >
       Math.round(winner.facts.temperature),
     pair: pairEvents(input.left, input.right, at),
-    alike: !nightSplit && leftRank === rightRank,
+    alike: !nightSplit && leftRank === rightRank && degrees < ALIKE_GAP,
     at,
     seed: input.seed,
   };
