@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { SideFacts } from "@/app/(components)/Compare/utils/compareModel";
-import { collectEvents } from "@/app/(components)/Compare/utils/dayEvents";
+import {
+  collectEvents,
+  EVENT_TOPIC,
+} from "@/app/(components)/Compare/utils/dayEvents";
 import {
   classifySide,
   seasonOf,
@@ -9,6 +12,8 @@ import {
   buildChain,
   CHAIN_BUDGET,
   OUTDOOR_RANK,
+  SKELETON_ROLES,
+  subjectsOf,
 } from "@/app/(components)/Compare/utils/chainBuilder";
 import type { ChainSide } from "@/app/(components)/Compare/utils/chainBuilder";
 import type { SideMode } from "@/app/(components)/Compare/utils/sideMode";
@@ -219,32 +224,37 @@ describe("словарь звеньев", () => {
     }
   });
 
-  it("дополнительный предмет звена не совпадает с его собственным и не повторяется", () => {
+  it("предмет звена выводится из условий, а не объявляется вторым списком", () => {
     for (const link of LINKS) {
-      if (!link.covers?.length) continue;
-      expect(link.covers, link.id).not.toContain(link.topic);
-      expect(new Set(link.covers).size, link.id).toBe(link.covers.length);
+      const said = subjectsOf(link);
+
+      expect(said, link.id).toContain(link.topic);
+      expect(new Set(said).size, link.id).toBe(said.length);
+
+      if (SKELETON_ROLES.has(link.role)) {
+        expect(said, link.id).toEqual([link.topic]);
+        continue;
+      }
+
+      for (const id of [
+        ...(link.needsLoser ?? []),
+        ...(link.needsWinner ?? []),
+      ]) {
+        expect(said, `${link.id} ← ${id}`).toContain(EVENT_TOPIC[id]);
+      }
     }
   });
 
-  it("звено про сочетание требует не меньше двух условий сразу", () => {
-    for (const link of LINKS) {
-      if (!link.covers?.length) continue;
-      const conditions =
-        (link.needsLoser?.length ?? 0) +
-        (link.needsWinner?.length ?? 0) +
-        (link.loserModes?.length ? 1 : 0) +
-        (link.winnerModes?.length ? 1 : 0);
-      expect(conditions, link.id).toBeGreaterThan(1);
-    }
-  });
-
-  it("на сочетание заведён выводок, а не одно звено в роли", () => {
+  it("звено, требующее двух признаков сразу, заведено выводком, а не в одиночку", () => {
     const broods = new Map<string, number>();
 
     for (const link of LINKS) {
-      if (!link.covers?.length) continue;
-      const key = `${link.role} ${[link.topic, ...link.covers].sort().join("+")}`;
+      const required = [
+        ...(link.needsLoser ?? []),
+        ...(link.needsWinner ?? []),
+      ];
+      if (required.length < 2) continue;
+      const key = `${link.role} ${[...required].sort().join("+")}`;
       broods.set(key, (broods.get(key) ?? 0) + 1);
     }
 
@@ -341,12 +351,14 @@ describe("сборка цепочки", () => {
       OCTOBER,
     );
 
-    const combined = LINKS.filter(
-      (link) => link.covers?.includes("wind") && link.topic === "rain",
-    );
-    const windOnly = LINKS.filter(
-      (link) => link.topic === "wind" && !link.covers?.length,
-    );
+    const combined = LINKS.filter((link) => {
+      const said = subjectsOf(link);
+      return said.includes("rain") && said.includes("wind");
+    });
+    const windOnly = LINKS.filter((link) => {
+      const said = subjectsOf(link);
+      return said.includes("wind") && !said.includes("rain");
+    });
 
     let seen = 0;
 

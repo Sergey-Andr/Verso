@@ -1,6 +1,8 @@
 import type { SideFacts } from "@/app/(components)/Compare/utils/compareModel";
+import { EVENT_TOPIC } from "@/app/(components)/Compare/utils/dayEvents";
 import type {
   DayEvent,
+  DayEventId,
   Tomorrow,
 } from "@/app/(components)/Compare/utils/dayEvents";
 import {
@@ -109,8 +111,28 @@ const spanOf = (
 const has = (events: DayEvent[], ids: string[] | undefined): boolean =>
   !ids || ids.every((id) => events.some((event) => event.id === id));
 
-const subjects = (link: Link): LinkTopic[] =>
-  link.covers?.length ? [link.topic, ...link.covers] : [link.topic];
+const conditions = (link: Link): DayEventId[] => [
+  ...(link.needsLoser ?? []),
+  ...(link.needsWinner ?? []),
+];
+
+export const SKELETON_ROLES = new Set<LinkRole>([
+  "gap",
+  "sign",
+  "numbers",
+  "turn",
+  "back",
+]);
+
+export const subjectsOf = (link: Link): LinkTopic[] =>
+  SKELETON_ROLES.has(link.role)
+    ? [link.topic]
+    : [
+        ...new Set<LinkTopic>([
+          link.topic,
+          ...conditions(link).map((id) => EVENT_TOPIC[id]),
+        ]),
+      ];
 
 type Ranked = {
   loser: ChainSide;
@@ -433,7 +455,7 @@ export const buildChain = (input: ChainInput): string | null => {
       (link) =>
         link.role === role &&
         !tried.has(link.id) &&
-        !subjects(link).some((subject) => topics.has(subject)),
+        !subjectsOf(link).some((subject) => topics.has(subject)),
     );
     if (!options.length) return false;
 
@@ -442,11 +464,15 @@ export const buildChain = (input: ChainInput): string | null => {
           (link) => link.needsLoser?.length || link.needsWinner?.length,
         )
       : [];
-    const pool = specific.length ? specific : options;
-    const combined = pool.filter((link) => link.covers?.length);
-    const link = pick(combined.length ? combined : pool, input.seed, salt);
+    const sharpest = specific.length
+      ? Math.max(...specific.map((option) => conditions(option).length))
+      : 0;
+    const pool = specific.length
+      ? specific.filter((option) => conditions(option).length === sharpest)
+      : options;
+    const link = pick(pool, input.seed, salt);
     chosen.set(role, link);
-    subjects(link).forEach((subject) => topics.add(subject));
+    subjectsOf(link).forEach((subject) => topics.add(subject));
     link.silences?.forEach((muted) => silenced.add(muted));
     return true;
   };
@@ -459,7 +485,7 @@ export const buildChain = (input: ChainInput): string | null => {
     const link = chosen.get(role);
     if (!link) return;
     chosen.delete(role);
-    subjects(link).forEach((subject) => topics.delete(subject));
+    subjectsOf(link).forEach((subject) => topics.delete(subject));
     tried.add(link.id);
   };
 

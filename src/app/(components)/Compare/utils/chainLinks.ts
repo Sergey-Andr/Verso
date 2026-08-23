@@ -50,6 +50,7 @@ export type LinkTopic =
   | "frost"
   | "sky"
   | "daylight"
+  | "range"
   | "season";
 
 export type LinkText = { uk: string; ru: string; en: string };
@@ -60,7 +61,6 @@ export type Link = {
   id: string;
   role: LinkRole;
   topic: LinkTopic;
-  covers?: LinkTopic[];
   form?: LinkForm;
   seasons?: Season[];
   loserModes?: SideMode[];
@@ -5408,7 +5408,6 @@ export const LINKS: Link[] = [
     id: "wet_wind_umbrella_flips",
     role: "adviceLoser",
     topic: "rain",
-    covers: ["wind"],
     seasons: ["winter", "warming", "summer", "cooling"],
     loserModes: ["wet"],
     needsLoser: ["windy"],
@@ -5422,7 +5421,6 @@ export const LINKS: Link[] = [
     id: "wet_wind_sideways",
     role: "adviceLoser",
     topic: "rain",
-    covers: ["wind"],
     seasons: ["winter", "warming", "summer", "cooling"],
     loserModes: ["wet"],
     needsLoser: ["windy"],
@@ -5436,7 +5434,6 @@ export const LINKS: Link[] = [
     id: "wet_wind_drizzle_lies",
     role: "adviceLoser",
     topic: "rain",
-    covers: ["wind"],
     seasons: ["winter", "warming", "summer", "cooling"],
     needsLoser: ["drizzle", "windy"],
     text: {
@@ -5449,7 +5446,6 @@ export const LINKS: Link[] = [
     id: "wet_wind_jacket_stops_warming",
     role: "adviceLoser",
     topic: "rain",
-    covers: ["wind"],
     seasons: ["winter", "warming", "summer", "cooling"],
     loserModes: ["wet"],
     needsLoser: ["windy", "feels_colder"],
@@ -5463,7 +5459,6 @@ export const LINKS: Link[] = [
     id: "wet_wind_open_ground",
     role: "adviceLoser",
     topic: "rain",
-    covers: ["wind"],
     seasons: ["winter", "warming", "summer", "cooling"],
     loserModes: ["wet"],
     needsLoser: ["windy"],
@@ -5477,7 +5472,6 @@ export const LINKS: Link[] = [
     id: "wet_wind_hood_beats_umbrella",
     role: "adviceLoser",
     topic: "rain",
-    covers: ["wind"],
     seasons: ["winter", "warming", "summer", "cooling"],
     loserModes: ["wet"],
     needsLoser: ["windy"],
@@ -5491,7 +5485,6 @@ export const LINKS: Link[] = [
     id: "wet_wind_downpour_wait",
     role: "adviceLoser",
     topic: "rain",
-    covers: ["wind"],
     seasons: ["winter", "warming", "summer", "cooling"],
     needsLoser: ["heavy_rain", "windy"],
     text: {
@@ -5504,7 +5497,6 @@ export const LINKS: Link[] = [
     id: "wet_wind_culprit_angle",
     role: "culprit",
     topic: "rain",
-    covers: ["wind"],
     seasons: ["winter", "warming", "summer", "cooling"],
     loserModes: ["wet"],
     needsLoser: ["windy"],
@@ -5518,7 +5510,6 @@ export const LINKS: Link[] = [
     id: "wet_wind_culprit_direction",
     role: "culprit",
     topic: "rain",
-    covers: ["wind"],
     seasons: ["winter", "warming", "summer", "cooling"],
     loserModes: ["wet"],
     needsLoser: ["windy"],
@@ -5532,7 +5523,6 @@ export const LINKS: Link[] = [
     id: "wet_wind_burden_under_clothes",
     role: "burden",
     topic: "rain",
-    covers: ["wind"],
     seasons: ["winter", "warming", "summer", "cooling"],
     loserModes: ["wet"],
     needsLoser: ["windy"],
@@ -5546,7 +5536,6 @@ export const LINKS: Link[] = [
     id: "wet_wind_burden_no_drying",
     role: "burden",
     topic: "rain",
-    covers: ["wind"],
     seasons: ["winter", "warming", "summer", "cooling"],
     loserModes: ["wet"],
     needsLoser: ["windy"],
@@ -5560,7 +5549,6 @@ export const LINKS: Link[] = [
     id: "wet_wind_burden_sail",
     role: "burden",
     topic: "rain",
-    covers: ["wind"],
     seasons: ["winter", "warming", "summer", "cooling"],
     loserModes: ["wet"],
     needsLoser: ["windy"],
@@ -5574,7 +5562,6 @@ export const LINKS: Link[] = [
     id: "wet_wind_extra_spokes",
     role: "extraLoser",
     topic: "rain",
-    covers: ["wind"],
     seasons: ["winter", "warming", "summer", "cooling"],
     loserModes: ["wet"],
     needsLoser: ["windy"],
@@ -5588,13 +5575,74 @@ export const LINKS: Link[] = [
     id: "wet_wind_extra_soaked_all_over",
     role: "extraLoser",
     topic: "rain",
-    covers: ["wind"],
     seasons: ["winter", "warming", "summer", "cooling"],
     needsLoser: ["heavy_rain", "windy"],
     text: {
       ru: "и вымокнешь целиком, а не с одной стороны",
       uk: "і сухого місця на одязі не лишиться взагалі",
       en: "and you will be soaked all over, not just on one side",
+    },
+  },
+  {
+    id: "wet_wind_cold_hands_first",
+    role: "adviceLoser",
+    topic: "body",
+    seasons: ["winter", "warming", "summer", "cooling"],
+    loserModes: ["wet"],
+    needsLoser: ["windy", "feels_colder"],
+    text: {
+      ru: "руки замёрзнут первыми: они и мокрые, и на ветру",
+      uk: "найшвидше здадуться руки — мокрі, та ще й на вітрі",
+      en: "hands go first, wet and in the wind at once",
+    },
+  },
+  {
+    id: "wet_wind_cold_waiting",
+    role: "adviceLoser",
+    topic: "time",
+    seasons: ["winter", "warming", "summer", "cooling"],
+    loserModes: ["wet"],
+    needsLoser: ["windy", "feels_colder"],
+    text: {
+      ru: "стоять на остановке будет холоднее, чем идти пешком",
+      uk: "на зупинці змерзнеш швидше, ніж якби просто йшов",
+      en: "waiting at a stop chills you faster than walking the distance",
+    },
+  },
+  {
+    id: "wet_wind_drizzle_collar",
+    role: "adviceLoser",
+    topic: "body",
+    seasons: ["winter", "warming", "summer", "cooling"],
+    needsLoser: ["drizzle", "windy"],
+    text: {
+      ru: "мелкая вода на ветру находит воротник быстрее любого ливня",
+      uk: "за комір натече швидше, ніж від справжньої зливи",
+      en: "fine rain on this wind finds your collar faster than a downpour would",
+    },
+  },
+  {
+    id: "wet_wind_downpour_doorway",
+    role: "adviceLoser",
+    topic: "body",
+    seasons: ["winter", "warming", "summer", "cooling"],
+    needsLoser: ["heavy_rain", "windy"],
+    text: {
+      ru: "тут и до двери добежать — уже мокрым",
+      uk: "змокнути встигнеш навіть за ті кілька кроків до дверей",
+      en: "even the dash to the door leaves you wet",
+    },
+  },
+  {
+    id: "wet_wind_downpour_shoes_gone",
+    role: "extraLoser",
+    topic: "precip",
+    seasons: ["winter", "warming", "summer", "cooling"],
+    needsLoser: ["heavy_rain", "windy"],
+    text: {
+      ru: "и обувь можно сразу считать промокшей",
+      uk: "і взуття можна одразу списувати",
+      en: "and write the shoes off before you leave",
     },
   },
 ];
