@@ -14,6 +14,7 @@ export type LinkRole =
   | "adviceLoser"
   | "extraLoser"
   | "turn"
+  | "back"
   | "adviceWinner"
   | "caveat"
   | "same"
@@ -38,6 +39,7 @@ export type LinkTopic =
   | "home"
   | "body"
   | "turn"
+  | "back"
   | "time"
   | "same"
   | "dawn"
@@ -52,10 +54,13 @@ export type LinkTopic =
 
 export type LinkText = { uk: string; ru: string; en: string };
 
+export type LinkForm = "clause" | "phrase" | "tail";
+
 export type Link = {
   id: string;
   role: LinkRole;
   topic: LinkTopic;
+  form?: LinkForm;
   seasons?: Season[];
   loserModes?: SideMode[];
   winnerModes?: SideMode[];
@@ -68,6 +73,25 @@ export type Link = {
   silences?: LinkRole[];
   text: LinkText;
 };
+
+/**
+ * Второй порядок: сначала сильная сторона, потом возврат к слабой по имени. Без возврата половина
+ * текста про слабый город читалась бы продолжением про сильный — та же дыра, что закрывает nightTurn
+ * в ночном каркасе.
+ */
+export const FLIPPED_ORDER: LinkRole[] = [
+  "gap",
+  "sign",
+  "numbers",
+  "turn",
+  "adviceWinner",
+  "back",
+  "adviceLoser",
+  "caveat",
+  "extraLoser",
+];
+
+export const FLIPPED_REQUIRED: LinkRole[] = ["gap", "turn", "back"];
 
 export const ROLE_ORDER: LinkRole[] = [
   "gap",
@@ -86,7 +110,7 @@ export type RoleJoin = { linked: string[]; plain: string[] };
 
 export const CONNECTIVE_START: Record<string, RegExp> = {
   ru: /^(и|а|но|зато|только|разве|правда|при этом)(?=[\s,]|$)/i,
-  uk: /^(і|й|а|але|зате|тільки|хіба|правда|при цьому)(?=[\s,]|$)/i,
+  uk: /^(і|й|а|але|зате|тільки|хіба|щоправда|правда|при цьому)(?=[\s,]|$)/i,
   en: /^(and|but|though|only|except|still)(?=[\s,]|$)/i,
 };
 
@@ -141,6 +165,10 @@ export const ROLE_JOIN: Record<string, Record<LinkRole, RoleJoin>> = {
     sameAdvice: {
       linked: [", так что ", ". ", ", поэтому ", ", и ", ", а значит, "],
       plain: [", "],
+    },
+    back: {
+      linked: [". ", ". А ", ". Тем временем ", ". Зато "],
+      plain: [". "],
     },
     nightGap: { linked: [""], plain: [""] },
     nightTurn: {
@@ -211,6 +239,10 @@ export const ROLE_JOIN: Record<string, Record<LinkRole, RoleJoin>> = {
       linked: [", тож ", ". ", ", тому ", ", і ", ", а отже, "],
       plain: [", "],
     },
+    back: {
+      linked: [". ", ". А ", ". Тим часом ", ". Зате "],
+      plain: [". "],
+    },
     nightGap: { linked: [""], plain: [""] },
     nightTurn: {
       linked: [". ", ". А ", ". Тим часом "],
@@ -270,6 +302,10 @@ export const ROLE_JOIN: Record<string, Record<LinkRole, RoleJoin>> = {
       linked: [", so ", ". ", ", and so ", ", and "],
       plain: [", "],
     },
+    back: {
+      linked: [". ", ". Meanwhile ", ". Then again "],
+      plain: [". "],
+    },
     nightGap: { linked: [""], plain: [""] },
     nightTurn: {
       linked: [". ", ". Meanwhile ", ". And "],
@@ -322,6 +358,32 @@ export const ROLE_PRIORITY: LinkRole[] = [
   "sign",
   "burden",
   "culprit",
+];
+
+/**
+ * Состав текста: какие необязательные роли берутся сегодня. Набор выбирается тем же зерном, что и
+ * звенья, поэтому состав и длина меняются день ото дня, а не упираются каждый раз в потолок.
+ * В каждом наборе есть совет обеим сторонам, и оба стоят первыми: при нехватке места выбрасывается
+ * украшение, а не содержание. Сравнение, где второй город назван и про него ничего не сказано,
+ * хуже любого повтора.
+ */
+export const ROLE_SETS: LinkRole[][] = [
+  [
+    "adviceLoser",
+    "adviceWinner",
+    "numbers",
+    "caveat",
+    "extraLoser",
+    "sign",
+    "burden",
+    "culprit",
+  ],
+  ["adviceLoser", "adviceWinner"],
+  ["adviceLoser", "adviceWinner", "numbers", "sign"],
+  ["adviceLoser", "culprit", "adviceWinner", "burden"],
+  ["adviceLoser", "adviceWinner", "extraLoser", "caveat"],
+  ["adviceLoser", "adviceWinner", "numbers", "caveat"],
+  ["culprit", "adviceLoser", "adviceWinner", "numbers"],
 ];
 
 export const LINKS: Link[] = [
@@ -428,7 +490,7 @@ export const LINKS: Link[] = [
     loserModes: ["frost"],
     winnerModes: ["scorch"],
     text: {
-      ru: "{a} в морозе, {b} в пекле",
+      ru: "{a} мёрзнет, {b} плавится",
       uk: "{a} у морозі, {b} у спеці",
       en: "{a} is in frost, {b} in blazing heat",
     },
@@ -488,7 +550,7 @@ export const LINKS: Link[] = [
     loserModes: ["slush"],
     winnerModes: ["scorch"],
     text: {
-      ru: "{a} в слякоти, {b} в пекле",
+      ru: "{a} месит слякоть, {b} плавится от жары",
       uk: "{a} у сльоті, {b} у спеці",
       en: "{a} is in slush, {b} in blazing heat",
     },
@@ -678,11 +740,12 @@ export const LINKS: Link[] = [
     id: "burden_feels",
     role: "burden",
     topic: "feels",
+    form: "phrase",
     needsLoser: ["feels_hotter"],
     text: {
-      ru: "ощущается как {fa}",
-      uk: "відчувається як {fa}",
-      en: "feels like {fa}",
+      ru: "при ощущаемых {fa}",
+      uk: "при відчутних {fa}",
+      en: "at a felt {fa}",
     },
   },
   {
@@ -700,11 +763,12 @@ export const LINKS: Link[] = [
     id: "burden_windless",
     role: "burden",
     topic: "wind",
+    form: "phrase",
     needsLoser: ["windless"],
     text: {
-      ru: "ветра нет совсем",
-      uk: "вітру немає зовсім",
-      en: "with no wind at all",
+      ru: "без единого ветерка",
+      uk: "без жодного вітерцю",
+      en: "without a breath of wind",
     },
   },
   {
@@ -1625,7 +1689,7 @@ export const LINKS: Link[] = [
     seasons: ["summer"],
     winnerModes: ["warm"],
     text: {
-      ru: "тепло без пекла — редкий летний день, и он весь для улицы",
+      ru: "тепло, а не жара — редкий летний день, и он весь для улицы",
       uk: "тепло без спеки — рідкісний літній день, і він увесь для вулиці",
       en: "warm without the burn, a rare summer day and all of it belongs outside",
     },
@@ -1931,12 +1995,13 @@ export const LINKS: Link[] = [
     id: "autumn_early_dark_burden",
     role: "burden",
     topic: "daylight",
+    form: "phrase",
     seasons: ["cooling"],
     needsLoser: ["early_dark"],
     text: {
-      ru: "и темнеет уже в {h}",
-      uk: "і темніє вже о {h}",
-      en: "and it gets dark as early as {h}",
+      ru: "с темнотой уже в {h}",
+      uk: "з темрявою вже о {h}",
+      en: "with dark already at {h}",
     },
   },
   {
@@ -1967,12 +2032,13 @@ export const LINKS: Link[] = [
     id: "autumn_short_day_burden",
     role: "burden",
     topic: "daylight",
+    form: "phrase",
     seasons: ["cooling"],
     needsLoser: ["short_day"],
     text: {
-      ru: "и светлого времени всего ничего",
-      uk: "і світлого часу зовсім обмаль",
-      en: "and there is barely any daylight",
+      ru: "почти без светлого времени",
+      uk: "майже без світлого часу",
+      en: "with barely any daylight left",
     },
   },
   {
@@ -2779,7 +2845,7 @@ export const LINKS: Link[] = [
     topic: "gap",
     loserModes: ["scorch"],
     text: {
-      ru: "{a} стоит в пекле, {b} обходится без него",
+      ru: "{a} задыхается от жары, {b} нет",
       uk: "{a} стоїть у спеці, {b} обходиться без нього",
       en: "{a} stands in blazing heat, {b} gets none of it",
     },
@@ -3345,11 +3411,12 @@ export const LINKS: Link[] = [
     id: "burden_fog_range",
     role: "burden",
     topic: "sky",
+    form: "phrase",
     loserModes: ["fog"],
     text: {
-      ru: "видно шагов на двадцать",
-      uk: "видно кроків на двадцять",
-      en: "you can see twenty paces",
+      ru: "с видимостью шагов на двадцать",
+      uk: "з видимістю кроків на двадцять",
+      en: "with twenty paces of visibility",
     },
   },
   {
@@ -3380,11 +3447,12 @@ export const LINKS: Link[] = [
     id: "burden_ice_underfoot",
     role: "burden",
     topic: "precip",
+    form: "phrase",
     loserModes: ["ice"],
     text: {
-      ru: "и под ногами каток",
-      uk: "і під ногами ковзанка",
-      en: "and it is a rink underfoot",
+      ru: "с катком под ногами",
+      uk: "з ковзанкою під ногами",
+      en: "with a rink underfoot",
     },
   },
   {
@@ -3402,12 +3470,13 @@ export const LINKS: Link[] = [
     id: "burden_overcast_no_break",
     role: "burden",
     topic: "sky",
+    form: "phrase",
     loserModes: ["brisk", "chilly"],
     needsLoser: ["grey_day"],
     text: {
-      ru: "и просвета не будет до вечера",
-      uk: "і просвітку не буде до вечора",
-      en: "and there will be no break till evening",
+      ru: "без единого просвета до вечера",
+      uk: "без жодного просвітку до вечора",
+      en: "without a single break till evening",
     },
   },
   {
@@ -4513,6 +4582,823 @@ export const LINKS: Link[] = [
       ru: "{a} видит тени, {b} не видит",
       uk: "{a} бачить тіні, {b} не бачить",
       en: "{a} has shadows, {b} has none",
+    },
+  },
+  {
+    id: "autumn_rain_phone_pocket",
+    role: "adviceLoser",
+    topic: "body",
+    seasons: ["cooling"],
+    needsLoser: ["rain_since"],
+    text: {
+      ru: "телефон лучше во внутренний карман: мокрый экран пальцев не слушается",
+      uk: "телефон краще у внутрішню кишеню: мокрий екран пальців не слухається",
+      en: "put the phone in an inside pocket, a wet screen ignores fingers",
+    },
+  },
+  {
+    id: "autumn_rain_second_pair",
+    role: "adviceLoser",
+    topic: "home",
+    seasons: ["cooling"],
+    needsLoser: ["rain_since"],
+    text: {
+      ru: "обувь к утру не высохнет, так что вторая пара сегодня не роскошь",
+      uk: "взуття до ранку не висохне, тож друга пара сьогодні не розкіш",
+      en: "boots will not dry by morning, a second pair earns its keep",
+    },
+  },
+  {
+    id: "autumn_rain_laundry_out",
+    role: "extraLoser",
+    topic: "home",
+    form: "tail",
+    seasons: ["cooling"],
+    needsLoser: ["rain_since"],
+    text: {
+      ru: "и бельё на балконе сегодня только наберёт воды",
+      uk: "і білизна на балконі сьогодні лише набере води",
+      en: "and washing left outside only takes on more water",
+    },
+  },
+  {
+    id: "autumn_rain_dust_down",
+    role: "caveat",
+    topic: "feels",
+    form: "tail",
+    seasons: ["cooling"],
+    needsLoser: ["rain_since"],
+    text: {
+      ru: "зато пыль прибило, и дышится легче",
+      uk: "зате пил прибило, і дихається легше",
+      en: "but the dust is down and the air comes easier",
+    },
+  },
+  {
+    id: "fog_sound_lies",
+    role: "adviceLoser",
+    topic: "body",
+    needsLoser: ["morning_fog"],
+    text: {
+      ru: "звук в тумане обманывает: машина ближе, чем кажется по шуму",
+      uk: "звук у тумані оманливий: машина ближче, ніж здається за шумом",
+      en: "sound lies in fog, a car is nearer than it sounds",
+    },
+  },
+  {
+    id: "fog_windows_mist",
+    role: "extraLoser",
+    topic: "home",
+    form: "tail",
+    needsLoser: ["morning_fog"],
+    text: {
+      ru: "и стёкла в машине запотеют раньше, чем прогреется салон",
+      uk: "і скло в машині запітніє раніше, ніж прогріється салон",
+      en: "and the windows mist over before the cabin warms up",
+    },
+  },
+  {
+    id: "back_other_day",
+    role: "back",
+    topic: "back",
+    text: {
+      ru: "{a} же живёт иначе",
+      uk: "{a} ж живе інакше",
+      en: "{a}, meanwhile, has another kind of day",
+    },
+  },
+  {
+    id: "back_about_other",
+    role: "back",
+    topic: "back",
+    text: {
+      ru: "а {a} сегодня о другом",
+      uk: "а {a} сьогодні про інше",
+      en: "and {a} today is about something else",
+    },
+  },
+  {
+    id: "back_at_degrees",
+    role: "back",
+    topic: "back",
+    text: {
+      ru: "{a} тем временем при {ta}",
+      uk: "{a} тим часом при {ta}",
+      en: "{a} meanwhile sits at {ta}",
+    },
+  },
+  {
+    id: "back_returns",
+    role: "back",
+    topic: "back",
+    text: {
+      ru: "а вот {a} день достался другой",
+      uk: "а от {a} день дістався інший",
+      en: "and {a} drew a different day altogether",
+    },
+  },
+  {
+    id: "winner_open_window",
+    role: "adviceWinner",
+    topic: "time",
+    needsWinner: ["open_window"],
+    text: {
+      ru: "с {h} до {h2} можно выйти и не спешить обратно",
+      uk: "з {h} до {h2} можна вийти й не поспішати назад",
+      en: "from {h} to {h2} you can step out and take your time",
+    },
+  },
+  {
+    id: "winner_open_window_plans",
+    role: "adviceWinner",
+    topic: "time",
+    needsWinner: ["open_window"],
+    text: {
+      ru: "всё уличное сегодня складывается в окно с {h} до {h2}",
+      uk: "усе вуличне сьогодні складається у вікно з {h} до {h2}",
+      en: "everything outdoors fits the window from {h} to {h2}",
+    },
+  },
+  {
+    id: "loser_open_window",
+    role: "adviceLoser",
+    topic: "time",
+    needsLoser: ["open_window"],
+    text: {
+      ru: "окно с {h} до {h2} — в него и стоит уложить всё уличное",
+      uk: "вікно з {h} до {h2} — у нього й варто вкласти все вуличне",
+      en: "the window from {h} to {h2} is where outdoor plans belong",
+    },
+  },
+  {
+    id: "caveat_open_window_short",
+    role: "caveat",
+    topic: "time",
+    form: "tail",
+    needsWinner: ["open_window"],
+    text: {
+      ru: "правда, окно короткое: с {h} до {h2}, дальше уже не то",
+      uk: "правда, вікно коротке: з {h} до {h2}, далі вже не те",
+      en: "though the window is short, {h} to {h2}, and after that it fades",
+    },
+  },
+  {
+    id: "summer_muggy_loose",
+    role: "adviceLoser",
+    topic: "body",
+    seasons: ["warming", "summer", "cooling"],
+    needsLoser: ["muggy"],
+    text: {
+      ru: "футболка прилипнет через десять минут, так что лучше свободное",
+      uk: "вільний одяг сьогодні рятує: усе, що облягає, прилипне одразу",
+      en: "loose clothes today, anything tight sticks within minutes",
+    },
+  },
+  {
+    id: "summer_muggy_fabric",
+    role: "adviceLoser",
+    topic: "body",
+    seasons: ["warming", "summer", "cooling"],
+    needsLoser: ["muggy"],
+    text: {
+      ru: "синтетика сегодня не простит: в ней будет вдвое тяжелее",
+      uk: "льон або бавовна — синтетика перетвориться на плівку",
+      en: "cotton or linen, synthetics turn into a plastic bag in this",
+    },
+  },
+  {
+    id: "summer_muggy_spare_shirt",
+    role: "extraLoser",
+    topic: "home",
+    seasons: ["warming", "summer", "cooling"],
+    needsLoser: ["muggy"],
+    text: {
+      ru: "вторая футболка в сумке вытянет вторую половину дня",
+      uk: "запасна футболка в сумці — і день не зіпсується",
+      en: "a spare shirt in the bag saves the second half of the day",
+    },
+  },
+  {
+    id: "summer_muggy_bus",
+    role: "adviceLoser",
+    topic: "time",
+    seasons: ["warming", "summer", "cooling"],
+    needsLoser: ["muggy"],
+    text: {
+      ru: "в автобусе будет хуже, чем на улице — короткую дорогу лучше пройти",
+      uk: "у транспорті задуха гірша, ніж надворі, тож короткий шлях краще пішки",
+      en: "buses are worse than the street in this, walk the short legs",
+    },
+  },
+  {
+    id: "summer_heat_since_evening_toll",
+    role: "adviceLoser",
+    topic: "feels",
+    seasons: ["warming", "summer", "cooling"],
+    needsLoser: ["heat_since"],
+    text: {
+      ru: "печёт с {h} — к вечеру ноги будут гудеть даже без прогулки",
+      uk: "від {h} без просвіту, і надвечір голова стане чавунною",
+      en: "baking since {h}, and you will feel it by evening even sitting still",
+    },
+  },
+  {
+    id: "summer_heat_since_groceries",
+    role: "extraLoser",
+    topic: "home",
+    seasons: ["warming", "summer", "cooling"],
+    needsLoser: ["heat_since"],
+    text: {
+      ru: "печёт с {h}, и молочное до дома не доедет",
+      uk: "від {h} така спека, що молочне краще брати вже дорогою назад",
+      en: "since {h} in this heat nothing perishable survives the trip home",
+    },
+  },
+  {
+    id: "summer_heat_since_walk_longer",
+    role: "adviceLoser",
+    topic: "time",
+    seasons: ["warming", "summer", "cooling"],
+    needsLoser: ["heat_since"],
+    text: {
+      ru: "печёт с {h}, и любой путь пешком выйдет дольше, чем по карте",
+      uk: "пішки сьогодні все далі, ніж на мапі: сонце шкварить від {h}",
+      en: "baking since {h}, every walk takes longer than the map says",
+    },
+  },
+  {
+    id: "summer_sun_glasses",
+    role: "extraLoser",
+    topic: "sun",
+    seasons: ["warming", "summer", "cooling"],
+    needsLoser: ["shade_reading"],
+    text: {
+      ru: "без очков глаза устанут раньше, чем ноги",
+      uk: "окуляри сьогодні не про вигляд: без них очі здадуться першими",
+      en: "sunglasses are not a look today, your eyes give up before your legs",
+    },
+  },
+  {
+    id: "summer_sun_thin_soles",
+    role: "adviceLoser",
+    topic: "body",
+    seasons: ["warming", "summer", "cooling"],
+    needsLoser: ["shade_reading"],
+    text: {
+      ru: "тонкая подошва сегодня подведёт: асфальт держит жар до ночи",
+      uk: "асфальт розжарений — узуття треба таке, щоб не пекло знизу",
+      en: "the pavement holds the heat, thin soles will let you know",
+    },
+  },
+  {
+    id: "summer_sun_dog_paws",
+    role: "adviceLoser",
+    topic: "feels",
+    seasons: ["warming", "summer", "cooling"],
+    needsLoser: ["shade_reading"],
+    text: {
+      ru: "собаку по такому асфальту лучше вести травой",
+      uk: "лапи на такому асфальті печуться за пів хвилини, тож ведіть травою",
+      en: "walk the dog on grass, this pavement burns paws",
+    },
+  },
+  {
+    id: "summer_harsh_sun_through_cloud",
+    role: "caveat",
+    topic: "sun",
+    form: "tail",
+    seasons: ["warming", "summer", "cooling"],
+    needsLoser: ["harsh_sun"],
+    text: {
+      ru: "правда, за облаками солнце не слабее — сгореть выйдет и так",
+      uk: "щоправда, крізь хмари сонце пече так само, і згоріти можна непомітно",
+      en: "though the cloud does not soften it and you can still burn",
+    },
+  },
+  {
+    id: "summer_peak_housework",
+    role: "adviceLoser",
+    topic: "home",
+    seasons: ["warming", "summer", "cooling"],
+    needsLoser: ["heat_peak"],
+    text: {
+      ru: "к {h} станет хуже всего, так что домашние дела лучше закрыть раньше",
+      uk: "хатні справи до {h}, бо потім уже не до них",
+      en: "the worst of it lands at {h}, so get the housework done before",
+    },
+  },
+  {
+    id: "summer_peak_dog_walk",
+    role: "adviceLoser",
+    topic: "feels",
+    seasons: ["warming", "summer", "cooling"],
+    needsLoser: ["heat_peak"],
+    text: {
+      ru: "к {h} будет тяжелее всего, и собаку лучше вывести до или после",
+      uk: "вигул краще зсунути: о {h} буде найгірше",
+      en: "{h} is the hard hour, take the dog out before it or after",
+    },
+  },
+  {
+    id: "summer_peak_outdoor_work",
+    role: "adviceLoser",
+    topic: "time",
+    seasons: ["warming", "summer", "cooling"],
+    needsLoser: ["heat_peak"],
+    text: {
+      ru: "если работа на улице, {h} лучше пересидеть в тени",
+      uk: "хто працює надворі — о {h} варто зробити перерву в тіні",
+      en: "if you work outside, take the {h} hour in the shade",
+    },
+  },
+  {
+    id: "summer_relief_sleeves",
+    role: "extraLoser",
+    topic: "body",
+    seasons: ["warming", "summer", "cooling"],
+    needsLoser: ["evening_relief"],
+    text: {
+      ru: "к {h} упадёт, и вечером понадобится что-то с рукавом",
+      uk: "на вечір беріть щось із рукавом: по {h} стане прохолодно",
+      en: "it drops by {h}, so bring something with sleeves for later",
+    },
+  },
+  {
+    id: "summer_relief_best_part",
+    role: "adviceWinner",
+    topic: "daylight",
+    seasons: ["warming", "summer", "cooling"],
+    needsWinner: ["evening_relief"],
+    text: {
+      ru: "после {h} отпустит, и вечер вытянет весь день",
+      uk: "найкраще сьогодні почнеться по {h}, коли спека спаде",
+      en: "the good part starts after {h}, once the heat backs off",
+    },
+  },
+  {
+    id: "summer_uv_watering",
+    role: "adviceLoser",
+    topic: "home",
+    seasons: ["warming", "summer", "cooling"],
+    needsLoser: ["uv_peak"],
+    text: {
+      ru: "поливать сейчас бессмысленно: к {h} солнце заберёт всё обратно",
+      uk: "квіти краще ввечері: до {h} сонце випалить усе, що наллєш",
+      en: "watering now is wasted, the {h} sun takes it all back",
+    },
+  },
+  {
+    id: "summer_uv_run",
+    role: "adviceLoser",
+    topic: "time",
+    seasons: ["warming", "summer", "cooling"],
+    needsLoser: ["uv_peak"],
+    text: {
+      ru: "любую пробежку сегодня — только не в {h}",
+      uk: "пробіжку сьогодні варто зсунути якнайдалі від {h}",
+      en: "shift any run as far from {h} as you can",
+    },
+  },
+  {
+    id: "summer_tropical_no_oven",
+    role: "adviceLoser",
+    topic: "home",
+    seasons: ["summer"],
+    needsLoser: ["tropical_night"],
+    text: {
+      ru: "духовку сегодня лучше не включать, ночью и так не остынет",
+      uk: "готувати сьогодні краще без духовки — вночі квартира однаково не охолоне",
+      en: "keep the oven off, the flat will not cool down overnight anyway",
+    },
+  },
+  {
+    id: "summer_clear_shutters",
+    role: "adviceLoser",
+    topic: "home",
+    seasons: ["warming", "summer", "cooling"],
+    loserModes: ["scorch"],
+    needsLoser: ["clear_day"],
+    text: {
+      ru: "окна и шторы лучше закрыть с утра, иначе комната наберёт жар",
+      uk: "зашторитися зранку — і кімната протримається до вечора",
+      en: "shut windows and curtains early or the room stores the heat all day",
+    },
+  },
+  {
+    id: "summer_clear_balcony_plants",
+    role: "extraLoser",
+    topic: "home",
+    seasons: ["warming", "summer", "cooling"],
+    loserModes: ["scorch"],
+    needsLoser: ["clear_day"],
+    text: {
+      ru: "цветы на балконе за такой день сгорят",
+      uk: "усе, що росте на балконі, сьогодні краще прибрати в тінь",
+      en: "anything growing on the balcony wants shade today",
+    },
+  },
+  {
+    id: "summer_clear_phone",
+    role: "extraLoser",
+    topic: "sun",
+    seasons: ["warming", "summer", "cooling"],
+    loserModes: ["scorch"],
+    needsLoser: ["clear_day"],
+    text: {
+      ru: "телефон на солнце выключится сам, лучше держать его в тени",
+      uk: "на сонці телефон просто згасне, і зробити з цим нічого не вийде",
+      en: "a phone left in the sun shuts itself off, keep it covered",
+    },
+  },
+  {
+    id: "summer_clear_park_shade",
+    role: "adviceLoser",
+    topic: "temp",
+    seasons: ["warming", "summer", "cooling"],
+    loserModes: ["scorch"],
+    needsLoser: ["clear_day"],
+    text: {
+      ru: "машину лучше в тень: салон нагреется так, что руль не взять",
+      uk: "авто в тінь — інакше в салоні потім нічим дихати",
+      en: "find shade for the car, the cabin turns into an oven",
+    },
+  },
+  {
+    id: "summer_clear_shopping_in_car",
+    role: "extraLoser",
+    topic: "temp",
+    seasons: ["warming", "summer", "cooling"],
+    loserModes: ["scorch"],
+    needsLoser: ["clear_day"],
+    text: {
+      ru: "и пакет из магазина в машине не оставлять",
+      uk: "і покупки в салоні не лишати навіть на пів години",
+      en: "and do not leave the shopping in the car, even briefly",
+    },
+  },
+  {
+    id: "summer_scorch_bicycle",
+    role: "adviceLoser",
+    topic: "feels",
+    seasons: ["warming", "summer", "cooling"],
+    loserModes: ["scorch"],
+    text: {
+      ru: "велосипед в такую жару выматывает быстрее, чем ходьба",
+      uk: "педалі в таку спеку з'їдають сили швидше за власні ноги",
+      en: "cycling drains you faster than walking in this",
+    },
+  },
+  {
+    id: "summer_long_day_fits_more",
+    role: "adviceWinner",
+    topic: "daylight",
+    seasons: ["warming", "summer"],
+    needsWinner: ["long_day"],
+    text: {
+      ru: "светло допоздна, и день растягивается на два",
+      uk: "видно до пізнього вечора, тож у день влізе вдвічі більше",
+      en: "the light runs late, so the day holds twice as much",
+    },
+  },
+  {
+    id: "summer_long_day_no_rush",
+    role: "adviceLoser",
+    topic: "daylight",
+    seasons: ["warming", "summer"],
+    loserModes: ["chilly", "brisk", "warm", "scorch", "fog"],
+    needsLoser: ["long_day"],
+    text: {
+      ru: "торопиться некуда: темнеть начнёт совсем поздно",
+      uk: "сонце сяде пізно, і вечір ще буде довгий",
+      en: "no need to rush, darkness comes late tonight",
+    },
+  },
+  {
+    id: "summer_laundry_day",
+    role: "adviceWinner",
+    topic: "home",
+    seasons: ["warming", "summer", "cooling"],
+    needsWinner: ["laundry_weather"],
+    text: {
+      ru: "стирку сегодня стоит затеять: высохнет прямо на глазах",
+      uk: "як не сьогодні прати, то коли: висохне ще до вечора",
+      en: "today is the day for laundry, it dries while you watch",
+    },
+  },
+  {
+    id: "summer_tomorrow_easier",
+    role: "adviceLoser",
+    topic: "tomorrow",
+    seasons: ["summer"],
+    needsLoser: ["tomorrow_colder"],
+    text: {
+      ru: "завтра будет мягче, и уличное лучше отложить на него",
+      uk: "усе вуличне спокійно дочекається завтра, коли відпустить",
+      en: "tomorrow eases off, so push the outdoor things there",
+    },
+  },
+  {
+    id: "summer_tomorrow_breaks",
+    role: "caveat",
+    topic: "tomorrow",
+    form: "tail",
+    seasons: ["summer"],
+    needsWinner: ["tomorrow_rain"],
+    text: {
+      ru: "правда, к завтрашнему дню это сорвётся дождём",
+      uk: "щоправда, завтра прийде дощ і змиє все це",
+      en: "though tomorrow will break it with rain",
+    },
+  },
+  {
+    id: "summer_winner_out_of_town",
+    role: "adviceWinner",
+    topic: "season",
+    seasons: ["summer"],
+    winnerModes: ["warm", "beach"],
+    text: {
+      ru: "в такой день грех не выбраться за город",
+      uk: "такий день просить виїхати за місто",
+      en: "a day like this asks to be spent out of town",
+    },
+  },
+  {
+    id: "summer_dry_heat_cold_drink",
+    role: "extraLoser",
+    topic: "feels",
+    seasons: ["warming", "summer", "cooling"],
+    needsLoser: ["dry_heat"],
+    text: {
+      ru: "холодное сегодня работает лучше любого совета",
+      uk: "склянка крижаної води сьогодні варта більше за пораду",
+      en: "something cold beats any advice today",
+    },
+  },
+  {
+    id: "summer_long_day_evening_out",
+    role: "adviceWinner",
+    topic: "daylight",
+    seasons: ["warming", "summer"],
+    needsWinner: ["long_day"],
+    text: {
+      ru: "после работы ещё останется полвечера на улице",
+      uk: "робота скінчиться, а надворі ще буде як удень",
+      en: "half an evening outdoors is still left after work",
+    },
+  },
+  {
+    id: "summer_long_day_supper_outside",
+    role: "adviceWinner",
+    topic: "daylight",
+    seasons: ["warming", "summer"],
+    needsWinner: ["long_day"],
+    text: {
+      ru: "ужинать можно на улице и не включать свет",
+      uk: "надворі ще ясно, і вечерю можна не переносити всередину",
+      en: "supper can happen outside with no lamp at all",
+    },
+  },
+  {
+    id: "summer_long_day_two_plans",
+    role: "adviceWinner",
+    topic: "daylight",
+    seasons: ["warming", "summer"],
+    needsWinner: ["long_day"],
+    text: {
+      ru: "в такой длинный день влезает и работа, и вылазка",
+      uk: "день такий довгий, що після роботи ще встигнеш кудись поїхати",
+      en: "a day this long takes both the work and the outing",
+    },
+  },
+  {
+    id: "summer_long_day_dark_late",
+    role: "adviceLoser",
+    topic: "daylight",
+    seasons: ["warming", "summer"],
+    loserModes: ["chilly", "brisk", "warm", "scorch", "fog"],
+    needsLoser: ["long_day"],
+    text: {
+      ru: "выйти можно и после ужина — стемнеет нескоро",
+      uk: "до темряви далеко, тож прогулянка після вечері цілком реальна",
+      en: "stepping out after supper still works, the dark is far off",
+    },
+  },
+  {
+    id: "summer_long_day_no_lamp",
+    role: "adviceLoser",
+    topic: "daylight",
+    seasons: ["warming", "summer"],
+    loserModes: ["chilly", "brisk", "warm", "scorch", "fog"],
+    needsLoser: ["long_day"],
+    text: {
+      ru: "свет дома понадобится только перед сном",
+      uk: "лампи вдома простоять без діла аж до ночі",
+      en: "the lamps at home stay off until very late",
+    },
+  },
+  {
+    id: "summer_rain_warm_soak",
+    role: "adviceLoser",
+    topic: "rain",
+    seasons: ["summer"],
+    needsLoser: ["rain_since"],
+    text: {
+      ru: "идёт с {h}, но вода тёплая — промокнуть не страшно",
+      uk: "вода тепла, і змокнути не біда — від {h} не вщухає",
+      en: "the water is warm and soaking is no disaster, it has been going since {h}",
+    },
+  },
+  {
+    id: "summer_rain_steam",
+    role: "adviceLoser",
+    topic: "feels",
+    seasons: ["summer"],
+    needsLoser: ["rain_since"],
+    text: {
+      ru: "как перестанет, дышать станет только тяжелее: воду с {h} никуда не денешь",
+      uk: "щойно вщухне, стане ще задушливіше — вода з {h} нікуди не подінеться",
+      en: "the air gets heavier once it stops, all that water since {h} has to go somewhere",
+    },
+  },
+  {
+    id: "summer_rain_gear_bag",
+    role: "extraLoser",
+    topic: "home",
+    seasons: ["summer"],
+    needsLoser: ["rain_since"],
+    text: {
+      ru: "телефон и наушники лучше в пакет",
+      uk: "усе, що боїться води, сьогодні їде в пакеті",
+      en: "phone and earbuds want a plastic bag today",
+    },
+  },
+  {
+    id: "summer_rain_shoes_dry_fast",
+    role: "adviceLoser",
+    topic: "body",
+    seasons: ["summer"],
+    needsLoser: ["rain_since"],
+    text: {
+      ru: "обувь высохнет за вечер, так что можно не выбирать",
+      uk: "яке взуття не взуй — до ранку висохне",
+      en: "shoes dry by evening, so there is nothing to agonise over",
+    },
+  },
+  {
+    id: "summer_winner_water_evening",
+    role: "adviceWinner",
+    topic: "time",
+    seasons: ["summer"],
+    winnerModes: ["warm", "beach", "brisk"],
+    text: {
+      ru: "и вечер не придётся сворачивать из-за холода",
+      uk: "і додому можна не поспішати",
+      en: "and the evening need not end early",
+    },
+  },
+  {
+    id: "summer_winner_light_clothes",
+    role: "adviceWinner",
+    topic: "body",
+    seasons: ["summer"],
+    winnerModes: ["warm", "beach"],
+    text: {
+      ru: "и собираться недолго: футболка и всё",
+      uk: "і зборів на дві хвилини",
+      en: "and getting ready takes one shirt",
+    },
+  },
+  {
+    id: "summer_rain_dries_in_an_hour",
+    role: "adviceLoser",
+    topic: "time",
+    seasons: ["summer"],
+    needsLoser: ["rain_since"],
+    text: {
+      ru: "переждать стоит: через час после конца всё будет сухим",
+      uk: "пересидіти є сенс: щойно вщухне, за годину все підсохне",
+      en: "worth waiting out, an hour after it stops everything is dry again",
+    },
+  },
+  {
+    id: "summer_rain_warm_puddles",
+    role: "extraLoser",
+    topic: "precip",
+    seasons: ["summer"],
+    needsLoser: ["rain_since"],
+    text: {
+      ru: "лужи тёплые, и обувь можно не жалеть",
+      uk: "у теплі калюжі можна й не цілитися повз",
+      en: "the puddles are warm, so the shoes hardly matter",
+    },
+  },
+  {
+    id: "summer_rain_smell_after",
+    role: "caveat",
+    topic: "feels",
+    form: "tail",
+    seasons: ["summer"],
+    needsLoser: ["rain_since"],
+    text: {
+      ru: "зато потом будет тот самый запах, ради которого стоит выйти",
+      uk: "зате по дощу повітря стане таким, що аж хочеться вийти",
+      en: "and afterwards comes the smell that is worth going out for",
+    },
+  },
+  {
+    id: "summer_rain_awning_twenty",
+    role: "adviceLoser",
+    topic: "home",
+    seasons: ["summer"],
+    needsLoser: ["rain_since"],
+    text: {
+      ru: "под козырьком это переждать — минут двадцать, не больше",
+      uk: "двадцять хвилин під дашком — і можна рушати далі",
+      en: "twenty minutes under an awning covers most of it",
+    },
+  },
+  {
+    id: "summer_rain_dust_settled",
+    role: "adviceLoser",
+    topic: "feels",
+    seasons: ["summer"],
+    needsLoser: ["rain_since"],
+    text: {
+      ru: "воздух после этого станет чище, чем был всю неделю",
+      uk: "після такого дихається так, як не дихалося весь тиждень",
+      en: "the air will come out cleaner than it has been all week",
+    },
+  },
+  {
+    id: "summer_laundry_bedding",
+    role: "adviceWinner",
+    topic: "home",
+    seasons: ["warming", "summer", "cooling"],
+    needsWinner: ["laundry_weather"],
+    text: {
+      ru: "постель можно вынести на воздух — к вечеру будет пахнуть улицей",
+      uk: "ковдру варто винести на повітря: увечері вона пахнутиме вітром",
+      en: "hang the bedding out, by evening it smells of the outdoors",
+    },
+  },
+  {
+    id: "summer_laundry_shoes",
+    role: "adviceWinner",
+    topic: "body",
+    seasons: ["warming", "summer", "cooling"],
+    needsWinner: ["laundry_weather"],
+    text: {
+      ru: "и промокшие кроссовки к вечеру будут сухими",
+      uk: "і мокрі кросівки до вечора стануть як нові",
+      en: "and soaked trainers will be dry by evening",
+    },
+  },
+  {
+    id: "summer_laundry_windows",
+    role: "adviceLoser",
+    topic: "home",
+    seasons: ["warming", "summer", "cooling"],
+    needsLoser: ["laundry_weather"],
+    text: {
+      ru: "окна мыть сегодня легко: вода сходит без разводов",
+      uk: "вікна сьогодні миються самі — вода збігає й не лишає слідів",
+      en: "windows wash easily today, the water runs off without streaks",
+    },
+  },
+  {
+    id: "summer_harsh_sun_hat",
+    role: "adviceLoser",
+    topic: "sun",
+    seasons: ["warming", "summer", "cooling"],
+    needsLoser: ["harsh_sun"],
+    text: {
+      ru: "кепка нужна и в такой день — солнца не видно, а достаёт",
+      uk: "кепка потрібна й сьогодні: сонця не видно, а воно дістає",
+      en: "a cap earns its place even now, the sun is hidden but not gone",
+    },
+  },
+  {
+    id: "summer_dry_heat_lips",
+    role: "adviceLoser",
+    topic: "body",
+    seasons: ["warming", "summer", "cooling"],
+    needsLoser: ["dry_heat"],
+    text: {
+      ru: "пить захочется раньше, чем вспомнишь про воду",
+      uk: "спрага прийде швидше, ніж згадаєш про пляшку",
+      en: "the thirst arrives before you think of the bottle",
+    },
+  },
+  {
+    id: "summer_tomorrow_last_hot",
+    role: "adviceWinner",
+    topic: "tomorrow",
+    seasons: ["summer"],
+    needsWinner: ["tomorrow_colder"],
+    text: {
+      ru: "и такой день завтра уже не повторится",
+      uk: "і завтра такого дня вже не буде",
+      en: "and tomorrow will not repeat this",
     },
   },
 ];
