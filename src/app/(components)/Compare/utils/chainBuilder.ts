@@ -9,7 +9,9 @@ import {
   CONNECTIVE_START,
   ROLE_JOIN,
   ROLE_ORDER,
-  ROLE_PRIORITY,
+  ROLE_SETS,
+  FLIPPED_ORDER,
+  FLIPPED_REQUIRED,
   SAME_ORDER,
   SAME_PRIORITY,
   SAME_REQUIRED,
@@ -25,6 +27,7 @@ import type { PairEvent } from "@/app/(components)/Compare/utils/pairEvents";
 import type {
   Link,
   LinkRole,
+  LinkTopic,
 } from "@/app/(components)/Compare/utils/chainLinks";
 import {
   classifySide,
@@ -58,6 +61,8 @@ export type ChainInput = {
 export const CHAIN_BUDGET = 230;
 
 export const ALIKE_GAP = 3;
+
+export const KEPT_ROLES = new Set<LinkRole>(["adviceLoser", "adviceWinner"]);
 
 export const EVENT_FIRST_ROLES = new Set<LinkRole>([
   "adviceLoser",
@@ -103,6 +108,9 @@ const spanOf = (
 
 const has = (events: DayEvent[], ids: string[] | undefined): boolean =>
   !ids || ids.every((id) => events.some((event) => event.id === id));
+
+const subjects = (link: Link): LinkTopic[] =>
+  link.covers?.length ? [link.topic, ...link.covers] : [link.topic];
 
 type Ranked = {
   loser: ChainSide;
@@ -338,8 +346,13 @@ const assemble = (
     if (!link) continue;
 
     const body = render(link, ranked, slots, language);
+    const glued = link.form === "phrase" || link.form === "tail";
     const join =
-      out === "" ? "" : pickJoin(role, language, body, ranked.seed, index);
+      out === ""
+        ? ""
+        : glued
+          ? " "
+          : pickJoin(role, language, body, ranked.seed, index);
     const opensSentence = out === "" || /[.!?]\s*$/.test(join);
     const named = link.text[language].trimStart().startsWith("{");
 
@@ -383,26 +396,33 @@ export const buildChain = (input: ChainInput): string | null => {
 
   const budget = input.budget ?? CHAIN_BUDGET;
   const slots = slotsOf(ranked);
+  const flipped =
+    !ranked.nightSplit && !ranked.alike && mix(input.seed, 0x3000) % 3 === 0;
   const order = ranked.nightSplit
     ? NIGHT_ORDER
     : ranked.alike
       ? SAME_ORDER
-      : ROLE_ORDER;
+      : flipped
+        ? FLIPPED_ORDER
+        : ROLE_ORDER;
   const required = ranked.nightSplit
     ? NIGHT_REQUIRED
     : ranked.alike
       ? SAME_REQUIRED
-      : REQUIRED_ROLES;
+      : flipped
+        ? FLIPPED_REQUIRED
+        : REQUIRED_ROLES;
   const priority = ranked.nightSplit
     ? NIGHT_PRIORITY
     : ranked.alike
       ? SAME_PRIORITY
-      : ROLE_PRIORITY;
+      : ROLE_SETS[mix(input.seed, 0x2000) % ROLE_SETS.length];
   const eligible = LINKS.filter(
     (link) => fits(link, ranked) && filled(link, ranked, slots),
   );
   const chosen = new Map<LinkRole, Link>();
   const topics = new Set<string>();
+  const tried = new Set<string>();
 
   const silenced = new Set<LinkRole>();
 
@@ -410,7 +430,10 @@ export const buildChain = (input: ChainInput): string | null => {
     if (silenced.has(role)) return false;
 
     const options = eligible.filter(
-      (link) => link.role === role && !topics.has(link.topic),
+      (link) =>
+        link.role === role &&
+        !tried.has(link.id) &&
+        !subjects(link).some((subject) => topics.has(subject)),
     );
     if (!options.length) return false;
 
@@ -419,9 +442,11 @@ export const buildChain = (input: ChainInput): string | null => {
           (link) => link.needsLoser?.length || link.needsWinner?.length,
         )
       : [];
-    const link = pick(specific.length ? specific : options, input.seed, salt);
+    const pool = specific.length ? specific : options;
+    const combined = pool.filter((link) => link.covers?.length);
+    const link = pick(combined.length ? combined : pool, input.seed, salt);
     chosen.set(role, link);
-    topics.add(link.topic);
+    subjects(link).forEach((subject) => topics.add(subject));
     link.silences?.forEach((muted) => silenced.add(muted));
     return true;
   };
@@ -430,14 +455,26 @@ export const buildChain = (input: ChainInput): string | null => {
     if (!take(role, index)) return null;
   }
 
+  const drop = (role: LinkRole): void => {
+    const link = chosen.get(role);
+    if (!link) return;
+    chosen.delete(role);
+    subjects(link).forEach((subject) => topics.delete(subject));
+    tried.add(link.id);
+  };
+
+  const overBudget = (): boolean =>
+    assemble(chosen, ranked, slots, input.language, order).length > budget;
+
   for (const [index, role] of priority.entries()) {
     if (!take(role, index)) continue;
 
-    if (assemble(chosen, ranked, slots, input.language, order).length > budget) {
-      const link = chosen.get(role) as Link;
-      chosen.delete(role);
-      topics.delete(link.topic);
+    while (overBudget() && KEPT_ROLES.has(role)) {
+      drop(role);
+      if (!take(role, index)) break;
     }
+
+    if (overBudget()) drop(role);
   }
 
   return assemble(chosen, ranked, slots, input.language, order);

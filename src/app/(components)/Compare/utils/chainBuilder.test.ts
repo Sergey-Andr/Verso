@@ -12,7 +12,17 @@ import {
 } from "@/app/(components)/Compare/utils/chainBuilder";
 import type { ChainSide } from "@/app/(components)/Compare/utils/chainBuilder";
 import type { SideMode } from "@/app/(components)/Compare/utils/sideMode";
-import { LINKS } from "@/app/(components)/Compare/utils/chainLinks";
+import {
+  CONNECTIVE_START,
+  FLIPPED_ORDER,
+  LINKS,
+  NIGHT_ORDER,
+  NIGHT_PRIORITY,
+  ROLE_ORDER,
+  ROLE_SETS,
+  SAME_ORDER,
+  SAME_PRIORITY,
+} from "@/app/(components)/Compare/utils/chainLinks";
 import type { LinkRole } from "@/app/(components)/Compare/utils/chainLinks";
 
 const JULY = new Date(Date.UTC(2026, 6, 15));
@@ -38,6 +48,8 @@ const KNOWN_SLOTS = new Set([
 ]);
 
 const JANUARY = new Date(Date.UTC(2026, 0, 15));
+
+const OCTOBER = new Date(Date.UTC(2026, 9, 15));
 
 const side = (name: string, facts: SideFacts, at = JULY): ChainSide => {
   const season = seasonOf(facts.latitude ?? 0, at);
@@ -186,6 +198,61 @@ describe("словарь звеньев", () => {
     }
   });
 
+  it("роль, которую состав может выбрать, стоит в порядке слов — иначе звено исчезает молча", () => {
+    const chosen = new Set(ROLE_SETS.flat());
+
+    for (const [name, order] of [
+      ["прямой", ROLE_ORDER],
+      ["перевёрнутый", FLIPPED_ORDER],
+    ] as [string, LinkRole[]][]) {
+      const rendered = new Set(order);
+      for (const role of chosen) {
+        expect(rendered.has(role), `${name}: ${role}`).toBe(true);
+      }
+    }
+
+    for (const role of SAME_PRIORITY) {
+      expect(new Set(SAME_ORDER).has(role), `общий: ${role}`).toBe(true);
+    }
+    for (const role of NIGHT_PRIORITY) {
+      expect(new Set(NIGHT_ORDER).has(role), `ночной: ${role}`).toBe(true);
+    }
+  });
+
+  it("дополнительный предмет звена не совпадает с его собственным и не повторяется", () => {
+    for (const link of LINKS) {
+      if (!link.covers?.length) continue;
+      expect(link.covers, link.id).not.toContain(link.topic);
+      expect(new Set(link.covers).size, link.id).toBe(link.covers.length);
+    }
+  });
+
+  it("звено про сочетание требует не меньше двух условий сразу", () => {
+    for (const link of LINKS) {
+      if (!link.covers?.length) continue;
+      const conditions =
+        (link.needsLoser?.length ?? 0) +
+        (link.needsWinner?.length ?? 0) +
+        (link.loserModes?.length ? 1 : 0) +
+        (link.winnerModes?.length ? 1 : 0);
+      expect(conditions, link.id).toBeGreaterThan(1);
+    }
+  });
+
+  it("на сочетание заведён выводок, а не одно звено в роли", () => {
+    const broods = new Map<string, number>();
+
+    for (const link of LINKS) {
+      if (!link.covers?.length) continue;
+      const key = `${link.role} ${[link.topic, ...link.covers].sort().join("+")}`;
+      broods.set(key, (broods.get(key) ?? 0) + 1);
+    }
+
+    for (const [key, count] of broods) {
+      expect(count, key).toBeGreaterThan(1);
+    }
+  });
+
   it("звено с часом требует событие, у которого час бывает", () => {
     for (const link of LINKS) {
       if (!link.text.ru.includes("{h}")) continue;
@@ -195,9 +262,120 @@ describe("словарь звеньев", () => {
       ).toBeGreaterThan(0);
     }
   });
+
+  it("оборот присоединяется без знака, поэтому не начинается ни с союза, ни с точки", () => {
+    for (const link of LINKS) {
+      if (link.form !== "phrase") continue;
+      for (const language of ["ru", "uk", "en"] as const) {
+        const text = link.text[language].trimStart();
+        expect(
+          CONNECTIVE_START[language].test(text),
+          `${link.id} ${language}`,
+        ).toBe(false);
+        expect(/[.!?]$/.test(text), `${link.id} ${language}`).toBe(false);
+        expect(/^\{|^[a-zа-яіїєґ]/u.test(text), `${link.id} ${language}`).toBe(
+          true,
+        );
+      }
+    }
+  });
+
+  it("в каждом составе есть совет обеим сторонам, и оба стоят первыми", () => {
+    for (const [index, set] of ROLE_SETS.entries()) {
+      expect(set.includes("adviceLoser"), `состав ${index}`).toBe(true);
+      expect(set.includes("adviceWinner"), `состав ${index}`).toBe(true);
+      expect(set.indexOf("adviceLoser"), `состав ${index}`).toBeLessThan(2);
+      expect(set.indexOf("adviceWinner"), `состав ${index}`).toBeLessThan(2);
+    }
+  });
+
+  it("хвост начинается с союза, иначе он приклеится без знака и слипнется", () => {
+    for (const link of LINKS) {
+      if (link.form !== "tail") continue;
+      for (const language of ["ru", "uk", "en"] as const) {
+        expect(
+          CONNECTIVE_START[language].test(link.text[language].trimStart()),
+          `${link.id} ${language}`,
+        ).toBe(true);
+      }
+    }
+  });
 });
 
 describe("сборка цепочки", () => {
+  it("после звена о сочетании текст не говорит про ветер второй раз", () => {
+    const windyDrizzle = side(
+      "Одеса",
+      {
+        weatherCode: 53,
+        temperature: 9,
+        apparentTemperature: 4,
+        windSpeed: 10,
+        windNow: 32,
+        humidity: 85,
+        uvIndexMax: 1,
+        tempMin: 7,
+        tempMax: 11,
+        precipitation: 60,
+        isNight: false,
+        latitude: 46.4,
+      },
+      OCTOBER,
+    );
+    const clearWarm = side(
+      "Херсон",
+      {
+        weatherCode: 0,
+        temperature: 18,
+        apparentTemperature: 18,
+        windSpeed: 10,
+        windNow: 5,
+        humidity: 60,
+        uvIndexMax: 2,
+        tempMin: 12,
+        tempMax: 19,
+        precipitation: 0,
+        isNight: false,
+        latitude: 46.6,
+      },
+      OCTOBER,
+    );
+
+    const combined = LINKS.filter(
+      (link) => link.covers?.includes("wind") && link.topic === "rain",
+    );
+    const windOnly = LINKS.filter(
+      (link) => link.topic === "wind" && !link.covers?.length,
+    );
+
+    let seen = 0;
+
+    for (let seed = 0; seed < 200; seed++) {
+      const text = buildChain({
+        left: windyDrizzle,
+        right: clearWarm,
+        language: "ru",
+        seed,
+        at: OCTOBER,
+      });
+      if (!text) continue;
+
+      const said = combined.filter((link) =>
+        text.includes(link.text.ru.slice(0, 20)),
+      );
+      if (!said.length) continue;
+      seen += 1;
+
+      for (const wind of windOnly) {
+        expect(text.includes(wind.text.ru.slice(0, 18)), `${seed} ${wind.id}`).toBe(
+          false,
+        );
+      }
+    }
+
+    expect(seen).toBeGreaterThan(0);
+  });
+
   it("укладывается в бюджет и не оставляет незакрытых подстановок", () => {
     for (const seed of [0, 1, 2, 3, 4, 5]) {
       for (const pair of [
