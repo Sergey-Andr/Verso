@@ -64,8 +64,6 @@ export const CHAIN_BUDGET = 230;
 
 export const ALIKE_GAP = 3;
 
-export const KEPT_ROLES = new Set<LinkRole>(["adviceLoser", "adviceWinner"]);
-
 export const EVENT_FIRST_ROLES = new Set<LinkRole>([
   "adviceLoser",
   "adviceWinner",
@@ -444,17 +442,18 @@ export const buildChain = (input: ChainInput): string | null => {
   );
   const chosen = new Map<LinkRole, Link>();
   const topics = new Set<string>();
-  const tried = new Set<string>();
 
   const silenced = new Set<LinkRole>();
 
+  const rendered = new Set(order);
+
   const take = (role: LinkRole, salt: number): boolean => {
     if (silenced.has(role)) return false;
+    if (!rendered.has(role)) return false;
 
     const options = eligible.filter(
       (link) =>
         link.role === role &&
-        !tried.has(link.id) &&
         !subjectsOf(link).some((subject) => topics.has(subject)),
     );
     if (!options.length) return false;
@@ -481,26 +480,14 @@ export const buildChain = (input: ChainInput): string | null => {
     if (!take(role, index)) return null;
   }
 
-  const drop = (role: LinkRole): void => {
-    const link = chosen.get(role);
-    if (!link) return;
-    chosen.delete(role);
-    subjectsOf(link).forEach((subject) => topics.delete(subject));
-    tried.add(link.id);
-  };
-
-  const overBudget = (): boolean =>
-    assemble(chosen, ranked, slots, input.language, order).length > budget;
-
   for (const [index, role] of priority.entries()) {
     if (!take(role, index)) continue;
 
-    while (overBudget() && KEPT_ROLES.has(role)) {
-      drop(role);
-      if (!take(role, index)) break;
+    if (assemble(chosen, ranked, slots, input.language, order).length > budget) {
+      const link = chosen.get(role) as Link;
+      chosen.delete(role);
+      subjectsOf(link).forEach((subject) => topics.delete(subject));
     }
-
-    if (overBudget()) drop(role);
   }
 
   return assemble(chosen, ranked, slots, input.language, order);

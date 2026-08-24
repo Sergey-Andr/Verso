@@ -84,8 +84,6 @@ export const FLIPPED_ORDER: LinkRole[] = [
   "gap",
   "sign",
   "numbers",
-  "culprit",
-  "burden",
   "turn",
   "adviceWinner",
   "back",
@@ -383,10 +381,10 @@ export const ROLE_SETS: LinkRole[][] = [
   ],
   ["adviceLoser", "adviceWinner"],
   ["adviceLoser", "adviceWinner", "numbers", "sign"],
-  ["adviceLoser", "adviceWinner", "culprit", "burden"],
+  ["adviceLoser", "culprit", "adviceWinner", "burden"],
   ["adviceLoser", "adviceWinner", "extraLoser", "caveat"],
   ["adviceLoser", "adviceWinner", "numbers", "caveat"],
-  ["adviceLoser", "adviceWinner", "culprit", "numbers"],
+  ["culprit", "adviceLoser", "adviceWinner", "numbers"],
 ];
 
 export const LINKS: Link[] = [
