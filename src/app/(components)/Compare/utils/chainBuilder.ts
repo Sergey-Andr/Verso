@@ -463,12 +463,7 @@ export const buildChain = (input: ChainInput): string | null => {
           (link) => link.needsLoser?.length || link.needsWinner?.length,
         )
       : [];
-    const sharpest = specific.length
-      ? Math.max(...specific.map((option) => conditions(option).length))
-      : 0;
-    const pool = specific.length
-      ? specific.filter((option) => conditions(option).length === sharpest)
-      : options;
+    const pool = specific.length ? specific : options;
     const link = pick(pool, input.seed, salt);
     chosen.set(role, link);
     subjectsOf(link).forEach((subject) => topics.add(subject));
