@@ -1,6 +1,12 @@
 import { precipitationKind } from "@/app/(components)/Compare/utils/compareModel";
 import type { SideFacts } from "@/app/(components)/Compare/utils/compareModel";
 import {
+  BANDS,
+  HARSH_UV,
+  WIDE_RANGE,
+  WIND_LIGHT,
+  WIND_NOTICEABLE,
+  WIND_STRONG,
   feelsLike,
   isClearCode,
   isHarshUv,
@@ -56,6 +62,7 @@ export type DayEventId =
   | "dark_soon"
   | "laundry_weather"
   | "airing_window"
+  | "open_window"
   | "calm_evening"
   | "clears_up"
   | "indian_summer"
@@ -83,7 +90,12 @@ export type EventTopic =
   | "season"
   | "tomorrow";
 
-export type DayEvent = { id: DayEventId; at?: number; until?: number };
+export type DayEvent = {
+  id: DayEventId;
+  at?: number;
+  until?: number;
+  weight?: number;
+};
 
 export type DayCurve = {
   weatherCode: (number | null)[];
@@ -154,6 +166,7 @@ export const EVENT_TOPIC: Record<DayEventId, EventTopic> = {
   dark_soon: "daylight",
   laundry_weather: "home",
   airing_window: "home",
+  open_window: "time",
   calm_evening: "wind",
   clears_up: "sky",
   indian_summer: "season",
@@ -181,6 +194,7 @@ const ORDER: DayEventId[] = [
   "drizzle",
   "rain_since",
   "heat_since",
+  "open_window",
   "rain_window",
   "fickle_day",
   "rain_starts",
@@ -259,6 +273,16 @@ const EVENING_FROM = 17;
 
 const known = (value: number | null | undefined): number | null =>
   typeof value === "number" && Number.isFinite(value) ? value : null;
+
+export const WEIGHT_STEPS = 10;
+
+const over = (value: number, threshold: number, span: number): number => {
+  if (!(span > 0)) return 0;
+  const excess = (value - threshold) / span;
+  if (excess <= 0) return 0;
+  if (excess >= 1) return 1;
+  return Math.round(excess * WEIGHT_STEPS) / WEIGHT_STEPS;
+};
 
 const DAY_END = 24;
 const NIGHT_HORIZON = 36;
@@ -390,7 +414,9 @@ const timedSky = (context: EventContext, found: DayEvent[]): void => {
   const swings = entries.filter(
     (entry, index) => index > 0 && entry.value !== entries[index - 1].value,
   ).length;
-  if (swings >= FICKLE_SWINGS) found.push({ id: "fickle_day" });
+  if (swings >= FICKLE_SWINGS) {
+    found.push({ id: "fickle_day", weight: over(swings, FICKLE_SWINGS, 8) });
+  }
 
   if (wetHours / entries.length >= WET_DAY_SHARE) {
     const gap = spell(
@@ -398,7 +424,14 @@ const timedSky = (context: EventContext, found: DayEvent[]): void => {
       (code) => precipitationKind(code) === null,
       WINDOW_HOURS,
     );
-    if (gap) found.push({ id: "rain_window", at: gap.at, until: gap.until });
+    if (gap) {
+      found.push({
+        id: "rain_window",
+        at: gap.at,
+        until: gap.until,
+        weight: over(gap.until - gap.at + 1, WINDOW_HOURS, 6),
+      });
+    }
   }
 
   if (!isClearCode(context.facts.weatherCode)) {
@@ -407,7 +440,14 @@ const timedSky = (context: EventContext, found: DayEvent[]): void => {
 
     if (!wetHours) {
       const sun = spell(entries, (code) => isClearCode(code), WINDOW_HOURS);
-      if (sun) found.push({ id: "sun_break", at: sun.at, until: sun.until });
+      if (sun) {
+        found.push({
+          id: "sun_break",
+          at: sun.at,
+          until: sun.until,
+          weight: over(sun.until - sun.at + 1, WINDOW_HOURS, 6),
+        });
+      }
     }
   }
 };
@@ -420,11 +460,21 @@ const timedHeat = (context: EventContext, found: DayEvent[]): void => {
   const top = peak(entries);
 
   if (top && top.value - now >= PEAK_RISE) {
-    found.push({ id: "heat_peak", at: top.at });
+    found.push({
+      id: "heat_peak",
+      at: top.at,
+      weight: over(top.value - now, PEAK_RISE, 8),
+    });
   }
 
-  const relief = firstWhere(entries, (value) => now - value >= RELIEF_DROP);
-  if (relief !== null) found.push({ id: "evening_relief", at: relief });
+  const cool = entries.find((entry) => now - entry.value >= RELIEF_DROP);
+  if (cool) {
+    found.push({
+      id: "evening_relief",
+      at: cool.at,
+      weight: over(now - cool.value, RELIEF_DROP, 8),
+    });
+  }
 };
 
 const airing = (context: EventContext, found: DayEvent[]): void => {
@@ -446,6 +496,37 @@ const airing = (context: EventContext, found: DayEvent[]): void => {
       id: "airing_window",
       at: open[0].at,
       until: open[open.length - 1].at,
+      weight: over(open.length, WINDOW_HOURS, 6),
+    });
+  }
+};
+
+const openWindow = (context: EventContext, found: DayEvent[]): void => {
+  const codes = context.curve?.weatherCode;
+  const temps = context.curve?.apparent;
+  const winds = context.curve?.wind;
+  if (!codes || !temps || !winds) return;
+
+  const band = BANDS[context.season];
+  const hours = rest(codes, context.hour).map((entry) => ({
+    at: entry.at,
+    value:
+      precipitationKind(entry.value) === null &&
+      (known(temps[entry.at]) ?? -99) >= band.walk &&
+      (known(temps[entry.at]) ?? 99) < band.scorch &&
+      windBandOfSpeed(known(winds[entry.at]) ?? 0) !== "strong"
+        ? 1
+        : 0,
+  }));
+
+  const open = spell(hours, (value) => value === 1, WINDOW_HOURS);
+  const closed = hours.filter((entry) => entry.value === 0).length;
+  if (open && open.until > open.at && closed > 0) {
+    found.push({
+      id: "open_window",
+      at: open.at,
+      until: open.until,
+      weight: over(open.until - open.at + 1, WINDOW_HOURS, 6),
     });
   }
 };
@@ -465,7 +546,13 @@ const calmEvening = (context: EventContext, found: DayEvent[]): void => {
 
 const timedSun = (context: EventContext, found: DayEvent[]): void => {
   const top = peak(rest(context.curve?.uv, context.hour));
-  if (top && isHarshUv(top.value)) found.push({ id: "uv_peak", at: top.at });
+  if (top && isHarshUv(top.value)) {
+    found.push({
+      id: "uv_peak",
+      at: top.at,
+      weight: over(top.value, HARSH_UV, 4),
+    });
+  }
 };
 
 const streaks = (context: EventContext, found: DayEvent[]): void => {
@@ -474,7 +561,13 @@ const streaks = (context: EventContext, found: DayEvent[]): void => {
       before(context.curve?.apparent, context.hour),
       (value) => value >= feelsLike(context.facts) - 4,
     );
-    if (from !== null) found.push({ id: "heat_since", at: from });
+    if (from !== null) {
+      found.push({
+        id: "heat_since",
+        at: from,
+        weight: over(context.hour - from + 1, STREAK_HOURS, 9),
+      });
+    }
   }
 
   if (precipitationKind(context.facts.weatherCode)) {
@@ -482,7 +575,13 @@ const streaks = (context: EventContext, found: DayEvent[]): void => {
       before(context.curve?.weatherCode, context.hour),
       (code) => precipitationKind(code) !== null,
     );
-    if (from !== null) found.push({ id: "rain_since", at: from });
+    if (from !== null) {
+      found.push({
+        id: "rain_since",
+        at: from,
+        weight: over(context.hour - from + 1, STREAK_HOURS, 9),
+      });
+    }
   }
 
   const tomorrowNight = (context.curve?.temperature ?? []).slice(
@@ -512,10 +611,18 @@ const daylight = (context: EventContext, found: DayEvent[]): void => {
   }
 
   if (sunset !== null && sunset < EARLY_SUNSET) {
-    found.push({ id: "early_dark", at: Math.round(sunset) });
+    found.push({
+      id: "early_dark",
+      at: Math.round(sunset),
+      weight: over(EARLY_SUNSET - sunset, 0, 3),
+    });
   }
-  if (hours !== null && hours < SHORT_DAY) found.push({ id: "short_day" });
-  if (hours !== null && hours > LONG_DAY) found.push({ id: "long_day" });
+  if (hours !== null && hours < SHORT_DAY) {
+    found.push({ id: "short_day", weight: over(SHORT_DAY - hours, 0, 3) });
+  }
+  if (hours !== null && hours > LONG_DAY) {
+    found.push({ id: "long_day", weight: over(hours - LONG_DAY, 0, 3) });
+  }
 };
 
 const nextDay = (context: EventContext, found: DayEvent[]): void => {
@@ -526,8 +633,18 @@ const nextDay = (context: EventContext, found: DayEvent[]): void => {
   const high = known(tomorrow.tempMax);
 
   if (today !== null && high !== null) {
-    if (high - today >= TOMORROW_STEP) found.push({ id: "tomorrow_warmer" });
-    if (today - high >= TOMORROW_STEP) found.push({ id: "tomorrow_colder" });
+    if (high - today >= TOMORROW_STEP) {
+      found.push({
+        id: "tomorrow_warmer",
+        weight: over(high - today, TOMORROW_STEP, 8),
+      });
+    }
+    if (today - high >= TOMORROW_STEP) {
+      found.push({
+        id: "tomorrow_colder",
+        weight: over(today - high, TOMORROW_STEP, 8),
+      });
+    }
   }
 
   const wetNow = precipitationKind(context.facts.weatherCode) !== null;
@@ -537,7 +654,10 @@ const nextDay = (context: EventContext, found: DayEvent[]): void => {
   const chance = known(tomorrow.rainChance) ?? 0;
 
   if (!wetNow && (wetThen || chance >= TOMORROW_RAIN_CHANCE)) {
-    found.push({ id: "tomorrow_rain" });
+    found.push({
+      id: "tomorrow_rain",
+      weight: over(chance, TOMORROW_RAIN_CHANCE, 100 - TOMORROW_RAIN_CHANCE),
+    });
   }
   if (wetNow && !wetThen && chance < TOMORROW_RAIN_CHANCE) {
     found.push({ id: "tomorrow_clears" });
@@ -556,43 +676,80 @@ const steady = (context: EventContext, found: DayEvent[]): void => {
   const clear = isClearCode(facts.weatherCode);
   const precipitation = precipitationKind(facts.weatherCode);
 
-  if (gap !== null && gap >= FEELS_GAP) found.push({ id: "feels_hotter" });
-  if (gap !== null && gap <= -FEELS_GAP) found.push({ id: "feels_colder" });
+  if (gap !== null && gap >= FEELS_GAP) {
+    found.push({ id: "feels_hotter", weight: over(gap, FEELS_GAP, 7) });
+  }
+  if (gap !== null && gap <= -FEELS_GAP) {
+    found.push({ id: "feels_colder", weight: over(-gap, FEELS_GAP, 7) });
+  }
   if (modifiers.muggy && (humidity ?? 0) >= MUGGY_HUMIDITY) {
-    found.push({ id: "muggy" });
+    found.push({
+      id: "muggy",
+      weight: over(humidity ?? 0, MUGGY_HUMIDITY, 100 - MUGGY_HUMIDITY),
+    });
   }
   if (
     humidity !== null &&
     humidity <= DRY_HUMIDITY &&
     (mode === "scorch" || mode === "beach" || mode === "warm")
   ) {
-    found.push({ id: "dry_heat" });
+    found.push({
+      id: "dry_heat",
+      weight: over(DRY_HUMIDITY - (humidity ?? DRY_HUMIDITY), 0, DRY_HUMIDITY),
+    });
   }
   if (season === "warming" && clear && gap !== null && gap <= -DECEPTIVE_GAP) {
-    found.push({ id: "deceptive_sun" });
+    found.push({
+      id: "deceptive_sun",
+      weight: over(-(gap ?? 0), DECEPTIVE_GAP, 6),
+    });
   }
 
+  const uv = known(facts.uvIndexMax) ?? 0;
   if (modifiers.harshSun) {
-    found.push({ id: clear ? "shade_reading" : "harsh_sun" });
+    found.push({
+      id: clear ? "shade_reading" : "harsh_sun",
+      weight: over(uv, HARSH_UV, 4),
+    });
   }
 
+  const speed = known(facts.windNow) ?? facts.windSpeed;
   const band = windBand(facts);
-  if (band === "calm") found.push({ id: "windless" });
-  if (band === "noticeable" || band === "strong") found.push({ id: "windy" });
-
-  if (modifiers.wideRange) found.push({ id: "wide_range" });
-  if (season === "summer" && (low ?? -99) >= TROPICAL_NIGHT) {
-    found.push({ id: "tropical_night" });
+  if (band === "calm") {
+    found.push({ id: "windless", weight: over(WIND_LIGHT - speed, 0, WIND_LIGHT) });
   }
-  if (feels <= DEEP_FROST) found.push({ id: "deep_frost" });
+  if (band === "noticeable" || band === "strong") {
+    found.push({
+      id: "windy",
+      weight: over(speed, WIND_NOTICEABLE, WIND_STRONG - WIND_NOTICEABLE),
+    });
+  }
+
+  if (modifiers.wideRange) {
+    found.push({
+      id: "wide_range",
+      weight: over((high ?? 0) - (low ?? 0), WIDE_RANGE, WIDE_RANGE),
+    });
+  }
+  if (season === "summer" && (low ?? -99) >= TROPICAL_NIGHT) {
+    found.push({
+      id: "tropical_night",
+      weight: over(low ?? 0, TROPICAL_NIGHT, 6),
+    });
+  }
+  if (feels <= DEEP_FROST) {
+    found.push({ id: "deep_frost", weight: over(-feels, -DEEP_FROST, 15) });
+  }
 
   if (season === "cooling" && low !== null && low <= 0 && (high ?? 0) > 8) {
-    found.push({ id: "first_frost_risk" });
+    found.push({ id: "first_frost_risk", weight: over(-low, 0, 5) });
   }
   if (season === "warming" && low !== null && low <= 0 && (high ?? 0) >= 10) {
-    found.push({ id: "night_frost" });
+    found.push({ id: "night_frost", weight: over(-low, 0, 5) });
   }
-  if (season === "winter" && facts.temperature > 2) found.push({ id: "thaw" });
+  if (season === "winter" && facts.temperature > 2) {
+    found.push({ id: "thaw", weight: over(facts.temperature, 2, 8) });
+  }
   if (
     low !== null &&
     high !== null &&
@@ -600,31 +757,46 @@ const steady = (context: EventContext, found: DayEvent[]): void => {
     high > 0 &&
     (chance ?? 0) >= ICE_RAIN_CHANCE
   ) {
-    found.push({ id: "black_ice" });
+    found.push({
+      id: "black_ice",
+      weight: over(chance ?? 0, ICE_RAIN_CHANCE, 100 - ICE_RAIN_CHANCE),
+    });
   }
 
   if (precipitation === "snow") {
-    found.push({ id: band === "strong" ? "blizzard" : "snowfall" });
+    found.push(
+      band === "strong"
+        ? { id: "blizzard", weight: over(speed, WIND_STRONG, WIND_STRONG) }
+        : { id: "snowfall" },
+    );
   }
-  if (HEAVY_RAIN_CODES.has(facts.weatherCode)) found.push({ id: "heavy_rain" });
+  if (HEAVY_RAIN_CODES.has(facts.weatherCode)) {
+    found.push({ id: "heavy_rain", weight: over(chance ?? 0, 50, 50) });
+  }
   if (DRIZZLE_CODES.has(facts.weatherCode)) found.push({ id: "drizzle" });
   if (facts.weatherCode === GREY_CODE) found.push({ id: "grey_day" });
   if (isClearCode(facts.weatherCode)) found.push({ id: "clear_day" });
   if (FOG_CODES.has(facts.weatherCode)) found.push({ id: "morning_fog" });
-  if ((chance ?? 0) >= LONG_RAIN_CHANCE) found.push({ id: "long_rain" });
+  if ((chance ?? 0) >= LONG_RAIN_CHANCE) {
+    found.push({
+      id: "long_rain",
+      weight: over(chance ?? 0, LONG_RAIN_CHANCE, 100 - LONG_RAIN_CHANCE),
+    });
+  }
 
   const gust = known(facts.gusts);
-  const wind = known(facts.windNow) ?? facts.windSpeed;
   if (
     gust !== null &&
     gust >= GUST_FLOOR &&
-    (gust >= GUST_ALARM || gust >= wind * GUST_RATIO)
+    (gust >= GUST_ALARM || gust >= speed * GUST_RATIO)
   ) {
-    found.push({ id: "gusts" });
+    found.push({ id: "gusts", weight: over(gust, GUST_FLOOR, 60) });
   }
 
-  if ((known(facts.snowDepth) ?? 0) >= DEEP_SNOW)
-    found.push({ id: "deep_snow" });
+  const depth = known(facts.snowDepth) ?? 0;
+  if (depth >= DEEP_SNOW) {
+    found.push({ id: "deep_snow", weight: over(depth, DEEP_SNOW, 0.35) });
+  }
 
   if (
     !precipitation &&
@@ -636,11 +808,12 @@ const steady = (context: EventContext, found: DayEvent[]): void => {
     found.push({ id: "laundry_weather" });
   }
 
+  const warmBand = BANDS[season].warm;
   if (season === "cooling" && mode === "warm") {
-    found.push({ id: "indian_summer" });
+    found.push({ id: "indian_summer", weight: over(feels, warmBand, 10) });
   }
   if (season === "warming" && (mode === "warm" || mode === "scorch")) {
-    found.push({ id: "unexpected_warmth" });
+    found.push({ id: "unexpected_warmth", weight: over(feels, warmBand, 10) });
   }
 };
 
@@ -662,21 +835,29 @@ export const collectEvents = (context: EventContext): DayEvent[] => {
   timedHeat(context, found);
   timedSun(context, found);
   airing(context, found);
+  openWindow(context, found);
   calmEvening(context, found);
   daylight(context, found);
   nextDay(context, found);
 
-  return ORDER.filter((id) => found.some((event) => event.id === id)).map((id) =>
-    withinClock(found.find((event) => event.id === id) as DayEvent),
-  );
+  const picked = ORDER.filter((id) =>
+    found.some((event) => event.id === id),
+  ).map((id) => withinClock(found.find((event) => event.id === id) as DayEvent));
+
+  return picked.sort((left, right) => (right.weight ?? 0) - (left.weight ?? 0));
 };
 
 export const EVENT_ORDER: readonly DayEventId[] = ORDER;
 
+const head = (event: DayEvent): string => {
+  const weight = Math.round((event.weight ?? 0) * WEIGHT_STEPS);
+  return weight ? `${event.id}@${weight}` : event.id;
+};
+
 const span = (event: DayEvent): string => {
-  if (event.at === undefined) return event.id;
-  if (event.until === undefined) return `${event.id}:${event.at}`;
-  return `${event.id}:${event.at}-${event.until}`;
+  if (event.at === undefined) return head(event);
+  if (event.until === undefined) return `${head(event)}:${event.at}`;
+  return `${head(event)}:${event.at}-${event.until}`;
 };
 
 export const serializeEvents = (events: DayEvent[]): string =>
@@ -687,9 +868,16 @@ export const parseEvents = (raw: string | null): DayEvent[] => {
 
   return raw
     .split(",")
-    .map((chunk) => {
-      const [id, range] = chunk.split(":");
+    .map((chunk): DayEvent | null => {
+      const [name, range] = chunk.split(":");
+      const [id, mark] = name.split("@");
       if (!(id in EVENT_TOPIC)) return null;
+
+      const steps = Number(mark);
+      const weight =
+        Number.isInteger(steps) && steps > 0 && steps <= WEIGHT_STEPS
+          ? { weight: steps / WEIGHT_STEPS }
+          : {};
 
       const [from, to] = (range ?? "")
         .split("-")
@@ -699,6 +887,7 @@ export const parseEvents = (raw: string | null): DayEvent[] => {
 
       return {
         id: id as DayEventId,
+        ...weight,
         ...(valid(from) ? { at: from } : {}),
         ...(valid(from) && valid(to) ? { until: to } : {}),
       };

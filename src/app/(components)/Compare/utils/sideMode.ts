@@ -51,9 +51,9 @@ const NORTHERN: Season[] = [
   "winter",
 ];
 
-type Bands = { frost: number; walk: number; warm: number; scorch: number };
+export type Bands = { frost: number; walk: number; warm: number; scorch: number };
 
-const BANDS: Record<Season, Bands> = {
+export const BANDS: Record<Season, Bands> = {
   winter: { frost: -8, walk: 0, warm: 8, scorch: 28 },
   warming: { frost: -5, walk: 6, warm: 16, scorch: 30 },
   summer: { frost: 0, walk: 14, warm: 20, scorch: 32 },
@@ -66,14 +66,14 @@ const ICE_CODES = new Set([56, 57, 66, 67]);
 
 const SLUSH_RANGE = 2;
 const HARSH_SUN_RELIEF = 3;
-const HARSH_UV = 8;
+export const HARSH_UV = 8;
 const MUGGY_HUMIDITY = 70;
-const WIDE_RANGE = 10;
+export const WIDE_RANGE = 10;
 const WARM_NIGHT = 20;
 
-const WIND_LIGHT = 7;
-const WIND_NOTICEABLE = 18;
-const WIND_STRONG = 36;
+export const WIND_LIGHT = 7;
+export const WIND_NOTICEABLE = 18;
+export const WIND_STRONG = 36;
 const BEACH_WIND = 20;
 const BEACH_DEGREES = 25;
 

@@ -177,8 +177,8 @@ describe("события с почасовыми рядами", () => {
       }),
     });
 
-    expect(found).toContainEqual({ id: "heat_peak", at: 15 });
-    expect(found).toContainEqual({ id: "evening_relief", at: 21 });
+    expect(found).toContainEqual({ id: "heat_peak", at: 15, weight: 0.5 });
+    expect(found).toContainEqual({ id: "evening_relief", at: 21, weight: 0.4 });
   });
 
   it("пик ультрафиолета появляется только когда он злой", () => {
@@ -200,7 +200,53 @@ describe("события с почасовыми рядами", () => {
         uv: flat(4).map((value, at) => (at === 14 ? 9 : value)),
       }),
     });
-    expect(harsh).toContainEqual({ id: "uv_peak", at: 14 });
+    expect(harsh).toContainEqual({ id: "uv_peak", at: 14, weight: 0.3 });
+  });
+});
+
+describe("вес признака", () => {
+  it("растёт вместе с превышением собственного порога", () => {
+    const weightOf = (uv: number) =>
+      collectEvents({
+        facts: side({ temperature: 24, uvIndexMax: uv }),
+        season: "summer",
+        mode: "warm",
+        hour: 10,
+      }).find((event) => event.id === "shade_reading")?.weight;
+
+    expect(weightOf(8)).toBe(0);
+    expect(weightOf(10)).toBe(0.5);
+    expect(weightOf(12)).toBe(1);
+    expect(weightOf(20)).toBe(1);
+  });
+
+  it("ставит тяжёлое впереди лёгкого", () => {
+    const events = collectEvents({
+      facts: side({
+        temperature: 30,
+        apparentTemperature: 38,
+        uvIndexMax: 9,
+        humidity: 95,
+        tempMin: 26,
+        tempMax: 34,
+      }),
+      season: "summer",
+      mode: "scorch",
+      hour: 10,
+    });
+
+    const weights = events.map((event) => event.weight ?? 0);
+    expect(weights).toEqual([...weights].sort((a, b) => b - a));
+  });
+
+  it("переживает строку адреса картинки", () => {
+    const events = [
+      { id: "muggy" as const, weight: 0.7 },
+      { id: "rain_window" as const, at: 12, until: 15, weight: 0.3 },
+      { id: "grey_day" as const },
+    ];
+
+    expect(parseEvents(serializeEvents(events))).toEqual(events);
   });
 });
 

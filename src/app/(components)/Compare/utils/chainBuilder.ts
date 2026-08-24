@@ -58,9 +58,12 @@ export type ChainInput = {
   seed: number;
   at?: Date;
   budget?: number;
+  edge?: number;
 };
 
 export const CHAIN_BUDGET = 230;
+
+export const CHAIN_EDGE = 0.5;
 
 export const ALIKE_GAP = 3;
 
@@ -99,11 +102,15 @@ const spanOf = (
   ids: string[] | undefined,
 ): DayEvent | null => {
   if (!ids) return null;
+
+  let best: DayEvent | null = null;
   for (const id of ids) {
     const found = events.find((event) => event.id === id);
-    if (found?.at !== undefined) return found;
+    if (found?.at === undefined) continue;
+    if (best === null || (found.weight ?? 0) > (best.weight ?? 0)) best = found;
   }
-  return null;
+
+  return best;
 };
 
 const has = (events: DayEvent[], ids: string[] | undefined): boolean =>
@@ -384,8 +391,41 @@ const assemble = (
   return out.endsWith(".") ? out : `${out}.`;
 };
 
-const pick = (options: Link[], seed: number, salt: number): Link =>
-  options[mix(seed, salt) % options.length];
+const weightOf = (link: Link, ranked: Ranked): number => {
+  const top = (events: DayEvent[], ids: DayEventId[] | undefined): number =>
+    (ids ?? []).reduce((best, id) => {
+      const found = events.find((event) => event.id === id);
+      return Math.max(best, found?.weight ?? 0);
+    }, 0);
+
+  return Math.max(
+    top(ranked.loser.events, link.needsLoser),
+    top(ranked.winner.events, link.needsWinner),
+  );
+};
+
+const SHARE_STEPS = 10000;
+
+const pick = (
+  options: Link[],
+  seed: number,
+  salt: number,
+  ranked: Ranked,
+  edge: number,
+): Link => {
+  if (edge <= 0) return options[mix(seed, salt) % options.length];
+
+  const shares = options.map((link) => (1 + weightOf(link, ranked)) ** edge);
+  const total = shares.reduce((sum, share) => sum + share, 0);
+  let point = ((mix(seed, salt) % SHARE_STEPS) / SHARE_STEPS) * total;
+
+  for (const [index, share] of shares.entries()) {
+    point -= share;
+    if (point < 0) return options[index];
+  }
+
+  return options[options.length - 1];
+};
 
 export const roleOptions = (input: ChainInput): Record<string, number> => {
   const ranked = rank(input);
@@ -410,7 +450,14 @@ export const roleOptions = (input: ChainInput): Record<string, number> => {
   );
 };
 
-export const buildChain = (input: ChainInput): string | null => {
+type Chain = {
+  ranked: Ranked;
+  chosen: Map<LinkRole, Link>;
+  slots: Record<string, string>;
+  order: LinkRole[];
+};
+
+const runChain = (input: ChainInput): Chain | null => {
   const ranked = rank(input);
   if (!ranked) return null;
 
@@ -464,7 +511,7 @@ export const buildChain = (input: ChainInput): string | null => {
         )
       : [];
     const pool = specific.length ? specific : options;
-    const link = pick(pool, input.seed, salt);
+    const link = pick(pool, input.seed, salt, ranked, input.edge ?? CHAIN_EDGE);
     chosen.set(role, link);
     subjectsOf(link).forEach((subject) => topics.add(subject));
     link.silences?.forEach((muted) => silenced.add(muted));
@@ -485,5 +532,28 @@ export const buildChain = (input: ChainInput): string | null => {
     }
   }
 
-  return assemble(chosen, ranked, slots, input.language, order);
+  return { ranked, chosen, slots, order };
+};
+
+export const buildChain = (input: ChainInput): string | null => {
+  const chain = runChain(input);
+  if (!chain) return null;
+
+  return assemble(
+    chain.chosen,
+    chain.ranked,
+    chain.slots,
+    input.language,
+    chain.order,
+  );
+};
+
+export const chainParts = (input: ChainInput): string[] => {
+  const chain = runChain(input);
+  if (!chain) return [];
+
+  return chain.order
+    .map((role) => chain.chosen.get(role))
+    .filter((link): link is Link => Boolean(link))
+    .map((link) => render(link, chain.ranked, chain.slots, input.language));
 };

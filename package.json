@@ -16,7 +16,8 @@
     "db:migrate": "dotenv -e .env.development.local -- drizzle-kit migrate",
     "preview:compare": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/compareChainPreview.ts",
     "audit:compare": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/compareDictionaryAudit.ts",
-    "variety:compare": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/compareVariety.ts"
+    "variety:compare": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/compareVariety.ts",
+    "weights:compare": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/compareWeights.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.1.0",
