@@ -128,4 +128,101 @@ export const KINDS: Kind[] = [
       },
     ],
   },
+  {
+    id: 2,
+    question: "Что надеть и что взять",
+    answers: [
+      {
+        id: "sun_cover",
+        thought: "закрыть голову и плечи, пока солнце жёсткое",
+        when: [
+          { seasons: ["summer"], needsSide: ["shade_reading"] },
+          { seasons: ["summer"], needsSide: ["uv_peak"] },
+          { seasons: ["summer"], needsSide: ["harsh_sun"] },
+        ],
+        texts: [
+          {
+            ru: "Голову сегодня лучше чем-нибудь закрыть, а то напечёт за двадцать минут.",
+            uk: "Голову варто чимось прикрити, бо за двадцять хвилин напече.",
+            en: "Cover your head before you go out, or it will start aching in twenty minutes.",
+          },
+          {
+            ru: "Кепка сегодня нужнее очков.",
+            uk: "Кепка потрібніша за окуляри.",
+            en: "A cap beats sunglasses today.",
+          },
+        ],
+      },
+      {
+        id: "loose_fabric",
+        thought: "ткань, которая не липнет в духоту",
+        when: [{ seasons: ["summer"], needsSide: ["muggy"] }],
+        texts: [
+          {
+            ru: "Синтетика прилипнет сразу, так что лучше надеть свободное и хлопковое.",
+            uk: "Синтетика прилипне одразу, тож краще щось вільне й бавовняне.",
+            en: "Synthetic fabric sticks straight away, so pick something loose and cotton.",
+          },
+          {
+            ru: "Запасная футболка не помешает.",
+            uk: "Запасна футболка не завадить.",
+            en: "A spare t-shirt helps.",
+          },
+        ],
+      },
+      {
+        id: "thin_soles",
+        thought: "обувь на раскалённом асфальте",
+        when: [{ seasons: ["summer"], sideModes: ["scorch"] }],
+        texts: [
+          {
+            ru: "Асфальт раскалён так, что через тонкую подошву жжёт.",
+            uk: "Асфальт розпечений так, що крізь тонку підошву пече.",
+            en: "The tarmac is so hot it burns through thin soles.",
+          },
+          {
+            ru: "Тонкая подошва не спасёт от горячего асфальта.",
+            uk: "Тонка підошва від гарячого асфальту не врятує.",
+            en: "Thin soles won't save you from hot tarmac.",
+          },
+        ],
+      },
+      {
+        id: "hood_and_sandals",
+        thought: "в ливень с ветром зонт бесполезен",
+        when: [{ seasons: ["summer"], needsSide: ["heavy_rain", "windy"] }],
+        texts: [
+          {
+            ru: "Зонт в летний ливень выворачивает, поэтому капюшон надёжнее.",
+            uk: "Парасолька в літню зливу вивертається, тож капюшон надійніший.",
+            en: "An umbrella turns inside out in a summer downpour, so a hood works better.",
+          },
+          {
+            ru: "Сандалии в такой ливень лучше остальной обуви, потому что высохнут прямо на ногах.",
+            uk: "Сандалі в таку зливу кращі за інше взуття, бо висохнуть просто на ногах.",
+            en: "Sandals beat any other shoes in this kind of rain, because they dry right on your feet.",
+          },
+        ],
+      },
+      {
+        id: "windbreaker",
+        thought: "взять сверху то, что не продувается",
+        when: [
+          { seasons: ["summer"], sideModes: ["brisk"], needsSide: ["windy"] },
+        ],
+        texts: [
+          {
+            ru: "Ветер продувает насквозь, так что сверху нужна ветровка, а не футболка.",
+            uk: "Вітер продуває наскрізь, тож зверху потрібна вітрівка, а не футболка.",
+            en: "The wind cuts through everything, so you need a windbreaker on top, not a t-shirt.",
+          },
+          {
+            ru: "Кофта пригодится и летом.",
+            uk: "Кофта знадобиться і влітку.",
+            en: "A jumper comes in handy even in summer.",
+          },
+        ],
+      },
+    ],
+  },
 ];
