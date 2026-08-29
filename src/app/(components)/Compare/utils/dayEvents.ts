@@ -1,3 +1,4 @@
+import type { LinkTopic } from "@/app/(components)/Compare/utils/chainLinks";
 import { precipitationKind } from "@/app/(components)/Compare/utils/compareModel";
 import type { SideFacts } from "@/app/(components)/Compare/utils/compareModel";
 import {
@@ -75,20 +76,7 @@ export type DayEventId =
   | "tomorrow_rain"
   | "tomorrow_clears";
 
-export type EventTopic =
-  | "home"
-  | "feels"
-  | "sun"
-  | "wind"
-  | "range"
-  | "temp"
-  | "frost"
-  | "precip"
-  | "sky"
-  | "rain"
-  | "daylight"
-  | "season"
-  | "tomorrow";
+export type EventTopic = LinkTopic;
 
 export type DayEvent = {
   id: DayEventId;
