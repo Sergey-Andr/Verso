@@ -147,9 +147,9 @@ export const KINDS: Kind[] = [
             en: "Cover your head before you go out, or it will start aching in twenty minutes.",
           },
           {
-            ru: "Кепка сегодня нужнее очков.",
-            uk: "Кепка потрібніша за окуляри.",
-            en: "A cap beats sunglasses today.",
+            ru: "Одних очков сегодня мало.",
+            uk: "Самих окулярів сьогодні замало.",
+            en: "Sunglasses alone won't cut it today.",
           },
         ],
       },
@@ -188,19 +188,21 @@ export const KINDS: Kind[] = [
         ],
       },
       {
-        id: "hood_and_sandals",
-        thought: "в ливень с ветром зонт бесполезен",
-        when: [{ seasons: ["summer"], needsSide: ["heavy_rain", "windy"] }],
+        id: "rain_on_wind",
+        thought: "под дождём на ветру решает не зонт, а одежда",
+        when: [
+          { seasons: ["summer"], sideModes: ["wet"], needsSide: ["windy"] },
+        ],
         texts: [
           {
-            ru: "Зонт в летний ливень выворачивает, поэтому капюшон надёжнее.",
-            uk: "Парасолька в літню зливу вивертається, тож капюшон надійніший.",
-            en: "An umbrella turns inside out in a summer downpour, so a hood works better.",
+            ru: "Кепка под дождём хуже капюшона, потому что вода на ветру идёт в воротник.",
+            uk: "Кепка під дощем гірша за капюшон, бо вітер жене воду за комір.",
+            en: "A cap is worse than a hood in this rain, because the wind drives water down your collar.",
           },
           {
-            ru: "Сандалии в такой ливень лучше остальной обуви, потому что высохнут прямо на ногах.",
-            uk: "Сандалі в таку зливу кращі за інше взуття, бо висохнуть просто на ногах.",
-            en: "Sandals beat any other shoes in this kind of rain, because they dry right on your feet.",
+            ru: "Сандалии высохнут прямо на ногах, так что сегодня они удобнее кроссовок.",
+            uk: "Сандалі висохнуть просто на ногах, тож сьогодні вони зручніші за кросівки.",
+            en: "Sandals dry right on your feet, so they beat trainers today.",
           },
         ],
       },
