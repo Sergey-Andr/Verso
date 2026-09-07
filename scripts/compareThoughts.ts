@@ -138,12 +138,17 @@ for (const line of forbidden) console.log(`  ${line}`);
 
 console.log("\nпары мыслей, у которых сошлось больше половины значимых слов:");
 let twins = 0;
+let tooShort = 0;
 for (let i = 0; i < thoughts.length; i++) {
   for (let j = i + 1; j < thoughts.length; j++) {
     const left = significant(thoughts[i].text);
     const right = significant(thoughts[j].text);
-    if (!left.size || !right.size) continue;
+    if (Math.min(left.size, right.size) < 4) {
+      tooShort += 1;
+      continue;
+    }
     const shared = [...left].filter((word) => right.has(word)).length;
+    if (shared < 3) continue;
     if (shared / Math.min(left.size, right.size) < 0.6) continue;
     twins += 1;
     console.log(
@@ -154,7 +159,76 @@ for (let i = 0; i < thoughts.length; i++) {
     console.log(`     ${thoughts[j].text}`);
   }
 }
-console.log(`пар: ${twins}`);
+console.log(`пар: ${twins}; пропущено пар, где в одной строке меньше четырёх значимых слов: ${tooShort}`);
+
+const CATEGORY_WORDS = [
+  "уличные дела",
+  "уличное дело",
+  "уличных дел",
+  "планы",
+  "занятия",
+  "мероприят",
+  "техник",
+  "дела на улице",
+];
+const RARE_WORDS = [
+  "неметь",
+  "выстудит",
+  "дубеет",
+  "сплошняком",
+  "вхолостую",
+  "пробирало",
+  "щиплет",
+  "кутаться",
+  "шиворот",
+  "начисто",
+  "зябко",
+  "развезет",
+  "развезёт",
+  "ломить",
+];
+const PARTICLES =
+  /(?<![а-яё])(уже|зато|а то|разве что|всё равно|все равно|аж|да и|тож|хоть)(?![а-яё])/i;
+const SPLIT = / — |: /;
+
+const bare = (text: string) => text.replace(/\*\([^)]*\)\*/g, "").trim();
+const wordCount = (text: string) => (bare(text).match(/[а-яёa-z0-9]+/gi) ?? []).length;
+
+console.log("\nправила голоса, считаемые по классу:");
+let voice = 0;
+const classes2 = new Map<string, Thought[]>();
+for (const thought of thoughts) {
+  const key = `${thought.kind} ${thought.klass}`;
+  classes2.set(key, [...(classes2.get(key) ?? []), thought]);
+}
+for (const [key, list] of classes2) {
+  const split = list.filter(({ text }) => SPLIT.test(bare(text))).length;
+  const short = list.filter(({ text }) => wordCount(text) < 5).length;
+  const future = list.filter(({ text }) =>
+    /[а-яё]+(ешь|ишь)(?![а-яё])/i.test(bare(text)),
+  ).length;
+  const particles = list.filter(({ text }) => PARTICLES.test(bare(text))).length;
+  const splitLimit = Math.ceil((list.length * 2) / 10);
+  const shortFloor = Math.floor((list.length * 3) / 10);
+  const particleFloor = Math.ceil(list.length / 10);
+  const broken: string[] = [];
+  if (split > splitLimit) broken.push(`14: строение «наблюдение — вывод» ${split}, потолок ${splitLimit}`);
+  if (short < shortFloor) broken.push(`15: строк короче пяти слов ${short}, надо ${shortFloor}`);
+  if (future > Math.floor(list.length / 2)) broken.push(`18: второе лицо ${future}`);
+  if (particles < particleFloor) broken.push(`19: разговорных частиц ${particles}, надо ${particleFloor}`);
+  if (!broken.length) continue;
+  voice += broken.length;
+  console.log(`  ${key} (строк ${list.length}): ${broken.join("; ")}`);
+}
+console.log(`нарушений: ${voice}`);
+
+const words = thoughts.flatMap(({ kind, klass, question, text }) =>
+  [...CATEGORY_WORDS, ...RARE_WORDS]
+    .filter((word) => text.toLowerCase().includes(word))
+    .map((word) => `${kind} / ${klass} q${question}: «${word}» — ${text}`),
+);
+console.log(`\nкатегория вместо предмета и редкие слова: ${words.length}`);
+for (const line of words) console.log(`  ${line}`);
 
 const opening = (text: string) =>
   (text.toLowerCase().match(/[а-яё]+/)?.[0] ?? "").slice(0, 4);
