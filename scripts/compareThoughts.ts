@@ -56,7 +56,12 @@ const FEELING_WORDS = ["устал", "некомфортн", "самочувст
 type Thought = { kind: string; klass: string; question: number; text: string };
 
 const significant = (text: string) =>
-  new Set(text.toLowerCase().match(/[а-яё]{5,}/g) ?? []);
+  new Set(
+    text
+      .toLowerCase()
+      .replace(/\*\([^)]*\)\*/g, "")
+      .match(/[а-яё]{5,}/g) ?? [],
+  );
 
 const source = readFileSync(FILE, "utf8");
 const kinds = source.split(/^## Вид /m).slice(1);
