@@ -55,12 +55,27 @@ const FEELING_WORDS = ["устал", "некомфортн", "самочувст
 
 type Thought = { kind: string; klass: string; question: number; text: string };
 
+const SHARED_VOCABULARY = new Set([
+  "минут",
+  "минуты",
+  "минуту",
+  "полчаса",
+  "десять",
+  "пятнадцать",
+  "двадцать",
+  "тридцать",
+  "первый",
+  "сегодня",
+]);
+
 const significant = (text: string) =>
   new Set(
-    text
-      .toLowerCase()
-      .replace(/\*\([^)]*\)\*/g, "")
-      .match(/[а-яё]{5,}/g) ?? [],
+    (
+      text
+        .toLowerCase()
+        .replace(/\*\([^)]*\)\*/g, "")
+        .match(/[а-яё]{5,}/g) ?? []
+    ).filter((word) => !SHARED_VOCABULARY.has(word)),
   );
 
 const source = readFileSync(FILE, "utf8");
@@ -193,6 +208,77 @@ const SPLIT = / — |: /;
 
 const bare = (text: string) => text.replace(/\*\([^)]*\)\*/g, "").trim();
 const wordCount = (text: string) => (bare(text).match(/[а-яёa-z0-9]+/gi) ?? []).length;
+
+const LIVE = "src/app/(components)/Compare/utils/kinds.ts";
+const SECOND =
+  /(?<![а-яё])(ты|теб[еяй]|тво[йяеи])(?![а-яё])|[а-яё]+(ешь|ёшь|ишь)(ся)?(?![а-яё])/i;
+const GLUE = /(?<![а-яё])(так что|а то|что аж|зато|правда,|иначе)(?![а-яё])/i;
+const TERM =
+  /(за|через)\s+(пару|полчаса|\d+|десять|двадцать|пятнадцать|тридцать)|минут\s+через/i;
+const THING =
+  /(?<![а-яё])(плеч|голов|лиц|нос|ух[аои]|уши|щёк|щек|рук|пальц|ног|шея|шеи|горло|кож|спин|футболк|куртк|шапк|шарф|варежк|перчатк|обув|подошв|ботин|сапог|кроссовк|капюшон|зонт|очк|штор|окн|батаре|одеял|ковёр|ковер|лопат|фар|резин|коляск|асфальт|свитер|ветровк|пуховик|термобель|бель|труб|ключ|замок|шнурк|ступен|бордюр|порог|рукав|ворот|манжет|машин|колёс|колес|лобов|стекл|форточк|подоконник|верёвк|веревк|градусник|сугроб|скребок|санк|сосульк|крыш|ветк|крыльц|тротуар|лестниц|поручн|лавк|шин[аыу]|двери|дверь|печк|термос|санитар)/i;
+
+const CARRIES_BODY = new Set([1, 2, 3, 7, 8, 11, 28]);
+
+const REGISTER: [string, RegExp, Set<number> | null][] = [
+  ["второе лицо", SECOND, null],
+  ["связка «так что»-класса", GLUE, null],
+  ["срок от выхода", TERM, CARRIES_BODY],
+  ["телесное или предметное", THING, CARRIES_BODY],
+];
+
+const share = (list: string[], test: RegExp) =>
+  Math.round((list.filter((text) => test.test(text)).length * 100) / list.length);
+
+const live = [...readFileSync(LIVE, "utf8").matchAll(/ru:\s*"([^"]{12,})"/g)]
+  .map((m) => m[1])
+  .filter((text) => !/\{[a-z]/.test(text));
+const mine = thoughts.map(({ text }) => bare(text));
+const mineBody = thoughts
+  .filter(({ question }) => CARRIES_BODY.has(question))
+  .map(({ text }) => bare(text));
+
+console.log(
+  `\nрегистр: доля мыслей против доли живых текстов ${LIVE} (${live.length} строк)`,
+);
+let register = 0;
+for (const [name, test, only] of REGISTER) {
+  const got = share(only ? mineBody : mine, test);
+  const norm = share(live, test);
+  const bad = got < norm;
+  if (bad) register += 1;
+  const scope = only ? " (по вопросам про человека и дорогу)" : "";
+  console.log(
+    `  ${name}: ${got}% при норме ${norm}%${scope}${bad ? " — ниже нормы" : ""}`,
+  );
+}
+console.log(`признаков ниже нормы: ${register}`);
+
+const DAY_PART = /(к обеду|до обеда|к вечеру|к ночи|к утру|к полудню|под вечер)/i;
+const DENIAL = /(не поможет|бесполезн|не спасёт|не спасет|не выручит)/i;
+const BODY_QUESTIONS = new Set([1, 28]);
+
+console.log("\nправило 27: срок для человека назван частью суток, а не отсчётом от выхода:");
+let clock = 0;
+for (const { kind, klass, question, text } of thoughts) {
+  if (!BODY_QUESTIONS.has(question)) continue;
+  if (!DAY_PART.test(text)) continue;
+  clock += 1;
+  console.log(`  ${kind} / ${klass} q${question}: ${text}`);
+}
+console.log(`нарушений: ${clock}`);
+
+console.log("\nправило 31: отрицание стоит раньше предмета, которому отказывают:");
+let denials = 0;
+for (const { kind, klass, question, text } of thoughts) {
+  const hit = text.match(DENIAL);
+  if (!hit) continue;
+  const before = text.slice(0, hit.index ?? 0);
+  if (/[а-яё]{3,}/i.test(before)) continue;
+  denials += 1;
+  console.log(`  ${kind} / ${klass} q${question}: ${text}`);
+}
+console.log(`нарушений: ${denials}`);
 
 console.log("\nправила голоса, считаемые по классу:");
 let voice = 0;
