@@ -156,6 +156,35 @@ for (let i = 0; i < thoughts.length; i++) {
 }
 console.log(`пар: ${twins}`);
 
+const opening = (text: string) =>
+  (text.toLowerCase().match(/[а-яё]+/)?.[0] ?? "").slice(0, 4);
+
+const columns = new Map<string, Thought[]>();
+for (const thought of thoughts) {
+  const key = `${thought.kind} q${thought.question}`;
+  columns.set(key, [...(columns.get(key) ?? []), thought]);
+}
+
+console.log("\nстолбцы, где больше половины классов начинают мысль одним словом:");
+let formulas = 0;
+for (const [key, column] of columns) {
+  if (column.length < 3) continue;
+  const counts = new Map<string, number>();
+  for (const thought of column) {
+    const word = opening(thought.text);
+    if (word) counts.set(word, (counts.get(word) ?? 0) + 1);
+  }
+  for (const [word, count] of counts) {
+    if (count * 2 <= column.length) continue;
+    formulas += 1;
+    console.log(`  ${key}: «${word}…» ${count} из ${column.length}`);
+    for (const thought of column) {
+      if (opening(thought.text) === word) console.log(`     ${thought.klass}: ${thought.text}`);
+    }
+  }
+}
+console.log(`столбцов с формулой: ${formulas}`);
+
 const echoes = thoughts.filter(({ question, text }) => {
   const asked = new Set(
     (QUESTIONS[question] ?? "").split(" ").filter((word) => word.length > 4),
