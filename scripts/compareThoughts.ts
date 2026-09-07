@@ -1,0 +1,166 @@
+import { readFileSync } from "node:fs";
+
+const FILE = "docs/Implementation Details/Compare Winter Thoughts.md";
+
+const QUESTIONS: Record<number, string> = {
+  1: "что со мной будет если выйти как есть",
+  2: "что надеть и что взять",
+  3: "стоит ли выходить вообще",
+  4: "в какой час это терпимо",
+  5: "что будет дальше к вечеру ночью завтра",
+  6: "чем заняться раз погода такая",
+  7: "что сделать по хозяйству пока так",
+  8: "что с дорогой",
+  9: "о ком позаботиться кроме себя",
+  10: "чего сегодня можно не делать",
+  11: "что перенести или отменить",
+  12: "насколько сегодняшний день обычен для этого места",
+  13: "почему между городами такая разница",
+  14: "чего опасаться",
+  15: "что прямо сейчас у второго города",
+  16: "что на улице не так как показывают числа",
+  17: "кому из двух сегодня лучше",
+  18: "что у вас общего сегодня",
+  19: "сходитесь или расходитесь к завтра",
+  20: "что у них уже прошло а у нас ещё нет",
+  21: "который час у них и чем они сейчас заняты",
+  22: "какой это день по счёту",
+  23: "что кончилось",
+  24: "как быстро меняется день",
+  25: "что сегодня не случится хотя ждали",
+  26: "какой сегодня день без всякого совета",
+  27: "что будут делать все",
+  28: "что дастся тяжелее обычного",
+  29: "как это будет выглядеть",
+  30: "во что это обойдётся",
+};
+
+const FORECAST_WORDS = [
+  "осадк",
+  "облачност",
+  "порыв",
+  "ощущаемая",
+  "ультрафиолет",
+  "атмосферн",
+];
+const SYSTEM_WORDS = [
+  "состояни",
+  "признак",
+  "режим",
+  "параметр",
+  "активност",
+  "звено",
+];
+const FEELING_WORDS = ["устал", "некомфортн", "самочувстви"];
+
+type Thought = { kind: string; klass: string; question: number; text: string };
+
+const significant = (text: string) =>
+  new Set(text.toLowerCase().match(/[а-яё]{5,}/g) ?? []);
+
+const source = readFileSync(FILE, "utf8");
+const kinds = source.split(/^## Вид /m).slice(1);
+
+const thoughts: Thought[] = [];
+let holes = 0;
+
+for (const block of kinds) {
+  const kind = block.split("\n")[0].trim();
+  const head = block.split("### Класс ")[0];
+  const closedForKind = new Set(
+    [...head.matchAll(/\*\*(\d+)\./g)].map((m) => Number(m[1])),
+  );
+  const classes = block.split(/^### Класс /m).slice(1);
+
+  let written = 0;
+  let declared = 0;
+
+  for (const classBlock of classes) {
+    const klass = classBlock.split("\n")[0].trim();
+    const body = classBlock.split("\n").slice(1).join("\n").split("\n## ")[0];
+    const cells = new Map<number, string>();
+    let last = 0;
+
+    for (const line of body.split("\n")) {
+      const numbered = line.match(/^(\d+)\.\s+(.*)$/);
+      if (numbered) {
+        last = Number(numbered[1]);
+        cells.set(last, numbered[2]);
+      } else if (line.startsWith("    ") && last) {
+        cells.set(last, `${cells.get(last)} ${line.trim()}`);
+      }
+    }
+
+    for (let question = 1; question <= 30; question++) {
+      if (closedForKind.has(question)) {
+        if (cells.has(question)) {
+          console.log(
+            `дважды закрыт: ${kind} / ${klass} — вопрос ${question} закрыт на уровне вида`,
+          );
+        }
+        continue;
+      }
+      const cell = cells.get(question);
+      if (cell === undefined) {
+        holes += 1;
+        console.log(`дыра: ${kind} / ${klass} — вопрос ${question}`);
+      } else if (cell.startsWith("—")) {
+        declared += 1;
+      } else {
+        written += 1;
+        thoughts.push({ kind, klass, question, text: cell });
+      }
+    }
+  }
+
+  const cells = classes.length * 30;
+  console.log(
+    `${kind}: классов ${classes.length}, ячеек ${cells}, ` +
+      `закрыто видом ${closedForKind.size * classes.length}, ` +
+      `мыслей ${written}, объявлено пусто ${declared}`,
+  );
+}
+
+console.log(`\nвсего мыслей ${thoughts.length}, незаполненных ячеек ${holes}`);
+
+const forbidden = thoughts.flatMap(({ kind, klass, question, text }) =>
+  [...FORECAST_WORDS, ...SYSTEM_WORDS, ...FEELING_WORDS]
+    .filter((word) => text.toLowerCase().includes(word))
+    .map((word) => `${kind} / ${klass} q${question}: «${word}» — ${text}`),
+);
+console.log(`\nзапрещённые слова: ${forbidden.length}`);
+for (const line of forbidden) console.log(`  ${line}`);
+
+console.log("\nпары мыслей, у которых сошлось больше половины значимых слов:");
+let twins = 0;
+for (let i = 0; i < thoughts.length; i++) {
+  for (let j = i + 1; j < thoughts.length; j++) {
+    const left = significant(thoughts[i].text);
+    const right = significant(thoughts[j].text);
+    if (!left.size || !right.size) continue;
+    const shared = [...left].filter((word) => right.has(word)).length;
+    if (shared / Math.min(left.size, right.size) < 0.6) continue;
+    twins += 1;
+    console.log(
+      `  ${thoughts[i].kind} ${thoughts[i].klass} q${thoughts[i].question}  ||  ` +
+        `${thoughts[j].kind} ${thoughts[j].klass} q${thoughts[j].question}`,
+    );
+    console.log(`     ${thoughts[i].text}`);
+    console.log(`     ${thoughts[j].text}`);
+  }
+}
+console.log(`пар: ${twins}`);
+
+const echoes = thoughts.filter(({ question, text }) => {
+  const asked = new Set(
+    (QUESTIONS[question] ?? "").split(" ").filter((word) => word.length > 4),
+  );
+  const opening = significant(text.slice(0, 40));
+  return [...asked].filter((word) => opening.has(word)).length >= 2;
+});
+console.log(
+  `\nмыслей, начинающихся словами своего вопроса: ${echoes.length} из ${thoughts.length}`,
+);
+for (const { kind, klass, question, text } of echoes) {
+  console.log(`  ${kind} ${klass} q${question}: ${text}`);
+}
