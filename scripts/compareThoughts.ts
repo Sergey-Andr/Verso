@@ -220,8 +220,11 @@ const THING =
 
 const CARRIES_BODY = new Set([1, 2, 3, 7, 8, 11, 28]);
 
+const IMPERATIVE =
+  /(?<![а-яё])(бери|сними|снимай|позвони|перенеси|переноси|одевайся|одевай|оденься|надень|выходи|выйди|иди|жди|лови|держись|держи|закрой|разверни|вытри|возьми|напиши|скажи|предупреди|передвинь|сдвинь|меняй|доставай|достань|разбей|уложись|накинь|проверь|откопай|отодвинь|вынеси|гуляй|суйся|трогай|ставь|верь)(?![а-яё])/i;
+const ADDRESS = new RegExp(`${SECOND.source}|${IMPERATIVE.source}`, "i");
+
 const REGISTER: [string, RegExp, Set<number> | null][] = [
-  ["второе лицо", SECOND, null],
   ["связка «так что»-класса", GLUE, null],
   ["срок от выхода", TERM, CARRIES_BODY],
   ["телесное или предметное", THING, CARRIES_BODY],
@@ -279,6 +282,39 @@ for (const { kind, klass, question, text } of thoughts) {
   console.log(`  ${kind} / ${klass} q${question}: ${text}`);
 }
 console.log(`нарушений: ${denials}`);
+
+console.log("\nобращение к одному человеку — доля, а не пол и не потолок:");
+{
+  const got = share(mine, ADDRESS);
+  const norm = share(live, ADDRESS);
+  const off = Math.abs(got - norm) > 5;
+  console.log(
+    `  на «ты» или повелительным: ${got}% при норме ${norm}%${off ? " — мимо нормы" : ""}`,
+  );
+}
+
+console.log("\nмысль говорит от лица одного из городов:");
+{
+  const WE = /(?<![а-яё])(нам|у нас|мы|наш[аеиу]?)(?![а-яё])/i;
+  const hits = thoughts.filter(({ text }) => WE.test(bare(text)));
+  for (const { kind, klass, question, text } of hits) {
+    console.log(`  ${kind} / ${klass} q${question}: ${text}`);
+  }
+  console.log(`  нарушений: ${hits.length}`);
+}
+
+console.log("\nразброс связок среди строк, где связка есть:");
+{
+  const GLUE_WORDS = ["так что", "а то", "что аж", "зато", "правда,", "иначе"];
+  const glued = mine.filter((text) =>
+    GLUE_WORDS.some((word) => text.toLowerCase().includes(word)),
+  );
+  for (const word of GLUE_WORDS) {
+    const n = glued.filter((text) => text.toLowerCase().includes(word)).length;
+    const part = Math.round((n * 100) / glued.length);
+    console.log(`  «${word}»: ${n} из ${glued.length} (${part}%)${part > 40 ? " — берёт больше сорока процентов" : ""}`);
+  }
+}
 
 console.log("\nправила голоса, считаемые по классу:");
 let voice = 0;
