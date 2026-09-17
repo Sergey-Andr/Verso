@@ -164,7 +164,7 @@ const ComparePanel = ({
           cone_exp={1}
           fullscreenFlash={false}
           fogHeightFactor={2}
-          className="z-20 !-inset-6 !h-[calc(100%+3rem)] !w-[calc(100%+3rem)]"
+          className="!-inset-6 z-20 !h-[calc(100%+3rem)] !w-[calc(100%+3rem)]"
         />
       )}
 

@@ -7,10 +7,7 @@ import CategoryIcon, {
   HomeIcon,
 } from "@/app/(components)/MyCities/CategoryIcon";
 import RowMenu from "@/app/(components)/MyCities/RowMenu";
-import {
-  CityWeather,
-  StoredCity,
-} from "@/app/(components)/MyCities/types";
+import { CityWeather, StoredCity } from "@/app/(components)/MyCities/types";
 import { canBeHome } from "@/app/(components)/MyCities/utils/roles";
 import { getDetailedIconName } from "@/utils/getWeatherIcon";
 
@@ -108,7 +105,11 @@ const CityRow = ({
             <span ref={boxRef} className="min-w-0 overflow-hidden">
               <span
                 ref={textRef}
-                style={shift ? ({ "--row-shift": `${shift}px` } as React.CSSProperties) : undefined}
+                style={
+                  shift
+                    ? ({ "--row-shift": `${shift}px` } as React.CSSProperties)
+                    : undefined
+                }
                 className={cx(
                   "block w-max max-w-full truncate text-sm leading-4",
                   shift &&
@@ -119,7 +120,7 @@ const CityRow = ({
               </span>
             </span>
             {city.isHome && (
-              <HomeIcon className="h-3 w-3 shrink-0 text-soft-purple" />
+              <HomeIcon className="text-soft-purple h-3 w-3 shrink-0" />
             )}
           </span>
 
