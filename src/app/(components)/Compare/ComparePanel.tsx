@@ -110,7 +110,7 @@ const ComparePanel = ({
             "absolute z-30 block -translate-x-1/2",
             compact ? "top-[4%] h-16 w-16" : "top-[5%] h-24 w-24",
           )}
-          style={{ left: mirrored ? "56%" : "44%" }}
+          style={{ left: mirrored ? "56%" : "86%" }}
         >
           <Image
             ref={iconRef}
