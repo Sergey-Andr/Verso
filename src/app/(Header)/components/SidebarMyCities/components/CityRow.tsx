@@ -93,7 +93,7 @@ const CityRow = ({
                   width={16}
                   height={16}
                   loading="lazy"
-                  className="absolute -top-1 -right-1 z-0 h-auto w-3.5 -rotate-15"
+                  className="absolute -top-1 right-0 z-0 h-auto w-3.5 -rotate-15"
                 />
               )}
             </>
