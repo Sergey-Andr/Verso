@@ -78,16 +78,13 @@ export const compareImageUrl = ({
   left,
   right,
   language,
-  vertical,
 }: {
   left: ComparePoint;
   right: ComparePoint;
   language: string;
-  vertical: boolean;
 }): string =>
   `/api/compare?${[
     `lang=${language}`,
-    `v=${vertical ? 1 : 0}`,
     ...point(1, left),
     ...point(2, right),
   ].join("&")}`;

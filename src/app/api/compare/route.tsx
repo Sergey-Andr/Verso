@@ -24,7 +24,7 @@ import {
   parseEvents,
 } from "@/app/(components)/Compare/utils/dayEvents";
 import { sideFromSummary } from "@/app/api/compare/sideFromSummary";
-import { compareFrame } from "@/app/(components)/Compare/frame";
+import { COMPARE_FRAME } from "@/app/(components)/Compare/frame";
 import uk from "@/locales/uk/translation.json";
 import ru from "@/locales/ru/translation.json";
 import en from "@/locales/en/translation.json";
@@ -186,8 +186,6 @@ export async function GET(request: Request) {
     ? (params.get("lang") as string)
     : "uk";
   const dictionary = DICTIONARIES[language];
-  const vertical = params.get("v") === "1";
-  const size = compareFrame(vertical);
 
   let readings: Reading[];
   try {
@@ -274,12 +272,11 @@ export async function GET(request: Request) {
         date={dayjs().locale(language).format("D MMMM YYYY")}
         logo={logoAsset}
         cloud={cloudAsset}
-        vertical={vertical}
         delta={temperatureDelta(facts[0], facts[1])}
       />
     ),
     {
-      ...size,
+      ...COMPARE_FRAME,
       headers: {
         "Cache-Control": `public, max-age=0, s-maxage=${CACHE_SECONDS}, stale-while-revalidate=${CACHE_SECONDS}`,
       },

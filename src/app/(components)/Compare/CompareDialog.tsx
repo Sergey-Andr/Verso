@@ -186,7 +186,7 @@ const CompareDialog = ({
         : (city.country ?? ""),
     );
 
-  const vertical = compact;
+  const prefersShare = compact;
   const points =
     here && selected
       ? {
@@ -197,12 +197,11 @@ const CompareDialog = ({
             weather: sides.right.weather,
           },
           language: toLanguage(i18n.language),
-          vertical,
         }
       : null;
 
   const exportUrl = points ? compareImageUrl(points) : null;
-  const image = useCompareImage(exportUrl, vertical);
+  const image = useCompareImage(exportUrl, prefersShare);
 
   const oneSky = useMemo(() => {
     const left = sides.left.weather;
@@ -361,7 +360,7 @@ const CompareDialog = ({
                   ? t("compare.copied")
                   : image.state === "failed"
                     ? t("compare.failed")
-                    : vertical
+                    : prefersShare
                       ? t("compare.share")
                       : t("compare.copy")}
               </button>
