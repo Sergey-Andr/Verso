@@ -227,4 +227,106 @@ export const KINDS: Kind[] = [
       },
     ],
   },
+  {
+    id: 3,
+    question: "Стоит ли выходить вообще",
+    answers: [
+      {
+        id: "wait_out_downpour",
+        thought: "переждать ливень, а не идти сквозь него",
+        when: [{ seasons: ["summer"], needsSide: ["heavy_rain"] }],
+        texts: [
+          {
+            ru: "Ливень такой, что зонт не спасёт, так что лучше переждать под крышей.",
+            uk: "Злива така, що парасолька не врятує, тож краще перечекати під дахом.",
+            en: "The rain is too heavy for an umbrella, so wait it out under a roof.",
+          },
+          {
+            ru: "Пятнадцать минут под крышей — и пойдёшь сухим.",
+            uk: "П'ятнадцять хвилин перечекати — і взуття лишиться сухим.",
+            en: "Fifteen minutes under cover and you walk out dry.",
+          },
+        ],
+      },
+      {
+        id: "not_in_this_heat",
+        thought: "в самые жаркие часы уличные дела откладываются",
+        when: [
+          {
+            seasons: ["summer"],
+            sideModes: ["scorch"],
+            needsSide: ["uv_peak"],
+          },
+          {
+            seasons: ["summer"],
+            sideModes: ["scorch"],
+            needsSide: ["heat_since"],
+          },
+        ],
+        texts: [
+          {
+            ru: "Жара сейчас в самом пике, так что дела на улице подождут.",
+            uk: "Спека зараз у самому розпалі, тож вуличні справи почекають.",
+            en: "The heat is at its worst right now, so anything outdoors can wait.",
+          },
+          {
+            ru: "Дома сейчас прохладнее.",
+            uk: "Удома зараз прохолодніше.",
+            en: "It's cooler indoors.",
+          },
+        ],
+      },
+      {
+        id: "rain_break",
+        thought: "льёт весь день, и выйти получится только в перерыв",
+        when: [{ seasons: ["summer"], needsSide: ["rain_window"] }],
+        texts: [
+          {
+            ru: "Льёт почти весь день, но сейчас перерыв, и выйти получится только в него.",
+            uk: "Ллє майже цілий день, але зараз перерва, і вийти вдасться тільки в неї.",
+            en: "It rains most of the day, but there's a break now, and it's the only way out.",
+          },
+          {
+            ru: "Сухо ненадолго.",
+            uk: "Сухо ненадовго.",
+            en: "The dry spell is short.",
+          },
+        ],
+      },
+      {
+        id: "evening_is_the_time",
+        thought: "выйти лучше вечером, когда жара отпустит",
+        when: [{ seasons: ["summer"], needsSide: ["evening_relief"] }],
+        texts: [
+          {
+            ru: "Жара к вечеру отпустит, так что выйти лучше тогда, а не сейчас.",
+            uk: "Спека надвечір відпустить, тож виходити краще тоді, а не зараз.",
+            en: "The heat drops off by evening, so that's the time to go out, not now.",
+          },
+          {
+            ru: "Вечером футболка уже не липнет.",
+            uk: "Увечері футболка вже не липне.",
+            en: "By evening your shirt stops sticking.",
+          },
+        ],
+      },
+      {
+        id: "no_hurry_long_day",
+        thought: "спешить некуда: светло допоздна",
+        when: [{ seasons: ["summer"], needsSide: ["long_day"] }],
+        texts: [
+          {
+            ru: "Светло будет допоздна, так что и после ужина успеешь дойти куда нужно.",
+            uk: "Світло триматиметься допізна, тож і після вечері встигнеш дійти куди треба.",
+            en: "The light holds late, so you can still get where you need after supper.",
+          },
+          {
+            ru: "Темнеть начнёт поздно.",
+            uk: "Темніти почне пізно.",
+            en: "It gets dark late.",
+          },
+        ],
+      },
+    ],
+  },
 ];
