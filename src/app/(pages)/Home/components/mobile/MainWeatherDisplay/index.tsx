@@ -14,10 +14,7 @@ import {
 import cx from "clsx";
 import WeatherPrecipitation from "@/app/(pages)/Home/components/mobile/MainWeatherDisplay/components/WeatherPrecipitation";
 import AllowGeolocationPanel from "@/app/(components)/AllowGeolocationPanel";
-import {
-  getDayDisplayCode,
-  getSegmentCodeAtHour,
-} from "@/app/(pages)/Home/components/shared/Highcharts/components/WeatherTimeline";
+import { getDayDisplayCode, getSegmentCodeAtHour } from "@/utils/daySegments";
 import { getCityClockFromDay } from "@/utils/cityTime";
 import { isNightForDay } from "@/utils/dayNight";
 import OfflineNotice from "@/app/(components)/OfflineNotice";

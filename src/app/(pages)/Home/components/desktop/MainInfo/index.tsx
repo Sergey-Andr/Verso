@@ -20,10 +20,7 @@ import WeatherPrecipitation
 import cx from "clsx";
 import { getPrecipitation } from "@/app/(pages)/Home/components/mobile/MainWeatherDisplay/features/getPrecipitation";
 import HeroStrip, { Model, } from "@/app/(pages)/Home/components/mobile/HeroStrip";
-import {
-  getDayDisplayCode,
-  getSegmentCodeAtHour,
-} from "@/app/(pages)/Home/components/shared/Highcharts/components/WeatherTimeline";
+import { getDayDisplayCode, getSegmentCodeAtHour } from "@/utils/daySegments";
 import { getCityClockFromDay } from "@/utils/cityTime";
 import { isNightForDay } from "@/utils/dayNight";
 import { windDirectionShortKey } from "@/utils/windDirection";

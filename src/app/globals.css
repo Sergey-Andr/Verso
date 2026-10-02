@@ -193,6 +193,15 @@ html[data-display-fx] body {
     }
 }
 
+@keyframes rowMarquee {
+    0%, 12% {
+        translate: 0 0;
+    }
+    88%, 100% {
+        translate: var(--row-shift, 0) 0;
+    }
+}
+
 .cloud-drift {
     will-change: transform;
 
@@ -483,10 +492,14 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
     .animate-cloudsScrollTop,
-    .animate-cloudsScrollBottom,
-    .settings-cloud,
-    .settings-cloud-bob {
+    .animate-cloudsScrollBottom {
         animation: none !important;
+    }
+
+    .settings-cloud,
+    .settings-cloud-bob,
+    .scene-star {
+        animation-play-state: paused !important;
     }
 }
 
@@ -511,6 +524,22 @@ body {
     }
     to {
         transform: translateX(-110%);
+    }
+}
+
+.scene-star {
+    animation-name: sceneStarTwinkle;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    animation-direction: alternate;
+}
+
+@keyframes sceneStarTwinkle {
+    from {
+        opacity: 0.35;
+    }
+    to {
+        opacity: 1;
     }
 }
 

@@ -3,11 +3,7 @@ import React, { memo, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import dayjs from "@/utils/dayjs";
 import { WeatherForecastData } from "@/types/forecast";
-import {
-  buildDaySegments,
-  PRECIP_GLYPHS,
-  TimelineSegment,
-} from "@/app/(pages)/Home/components/shared/Highcharts/components/WeatherTimeline";
+import { PRECIP_GLYPHS, TimelineSegment, buildDaySegments } from "@/utils/daySegments";
 import { formatMetricDeltaAbs } from "@/metrics/registry";
 import { getCityClockFromDay } from "@/utils/cityTime";
 import cx from "clsx";

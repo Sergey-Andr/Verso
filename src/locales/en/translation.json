@@ -109,7 +109,64 @@
     "collapse": "Collapse",
     "remove_city": "Remove from list",
     "settings": "Settings",
-    "empty_my_cities": "Add a city to keep it at hand"
+    "empty_my_cities": "Save the place you are in now. Add home next — and see both at once",
+    "home_badge": "Home",
+    "role": {
+      "add": "Add a role",
+      "title": "Place role",
+      "intro_title": "Whose place is this?",
+      "intro_hint": "The category gives an icon, the caption gives the meaning",
+      "caption_label": "Caption",
+      "caption_placeholder": "mum, Sasha, cottage",
+      "save": "Save",
+      "category": {
+        "mine": "Mine",
+        "family": "Family",
+        "friends": "Friends",
+        "places": "Places"
+      },
+      "example_1": "Family — mum",
+      "example_2": "Mine — home town",
+      "example_3": "Places — cottage",
+      "example_4": "Friends — Sasha",
+      "example_5": "Friends — Vadym"
+    },
+    "menu": {
+      "aria": "City actions",
+      "edit_role": "Change the role",
+      "compare_with": "Compare with this one",
+      "delete": "Delete",
+      "delete_question": "Remove the city from the list?",
+      "delete_yes": "Remove",
+      "delete_no": "Cancel"
+    }
+  },
+  "compare": {
+    "open": "Compare",
+    "title": "Here and home",
+    "with_label": "Compare with",
+    "me": "Me",
+    "here_now": "here now",
+    "copy": "Copy image",
+    "copied": "Copied",
+    "share": "Share",
+    "download": "Download",
+    "failed": "The image could not be built",
+    "retry": "Try again",
+    "empty": "Save a second place and there will be something to compare",
+    "aria_scene": "Weather comparison of two cities",
+    "hero_storm": "{{name}} — thunderstorm, take care.",
+    "hero_dry": "Dry — {{name}}.",
+    "hero_warmer": "{{degrees}}° warmer — {{name}}.",
+    "hero_night": "Night — {{night}}, day — {{day}}.",
+    "hero_same": "The weather is nearly the same.",
+    "hero_beach": "Beach day — {{name}}.",
+    "hero_walk": "Better for a walk — {{name}}.",
+    "metric_rain": "Rain",
+    "metric_wind": "Wind",
+    "metric_day": "Day",
+    "hero_beach_same": "Beach weather there, too.",
+    "hero_walk_same": "A good walk there, too."
   },
   "header": {
     "search_city": {

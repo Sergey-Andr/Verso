@@ -2,6 +2,9 @@ import dayjs from "@/utils/dayjs";
 import { MOMENT_FORMAT } from "@/constants";
 import { ForecastProps, WeatherForecastData } from "@/types/forecast";
 import { getCityClock } from "@/utils/cityTime";
+import { getSegmentCodeAtHour } from "@/utils/daySegments";
+import { blockProvider, isProviderBlocked } from "@/services/providerCooldown";
+import { numberOrNull } from "@/utils/numberOrNull";
 
 export class ForecastUnavailableError extends Error {
   readonly status?: number;
@@ -14,8 +17,6 @@ export class ForecastUnavailableError extends Error {
 }
 
 const LAST_KNOWN_LIMIT = 200;
-const RATE_LIMIT_COOLDOWN_MS = 15 * 60 * 1000;
-const RATE_LIMIT_COOLDOWN_MAX_MS = 60 * 60 * 1000;
 
 type KnownForecast = { data: WeatherForecastData; at: number };
 
@@ -28,7 +29,6 @@ const freshness = new Map<string, ForecastFreshness>();
 export const readForecastFreshness = (
   coords: ForecastProps,
 ): ForecastFreshness | null => freshness.get(coordsKey(coords)) ?? null;
-let providerBlockedUntil = 0;
 
 const coordsKey = ({ lat, lon }: ForecastProps): string =>
   `${Number(lat).toFixed(2)},${Number(lon).toFixed(2)}`;
@@ -48,18 +48,6 @@ const rememberForecast = (key: string, data: WeatherForecastData): void => {
 const fallbackTo = (key: string, known: KnownForecast): WeatherForecastData => {
   freshness.set(key, { fetchedAt: known.at, stale: true });
   return known.data;
-};
-
-const isProviderBlocked = (): boolean => Date.now() < providerBlockedUntil;
-
-const blockProvider = (retryAfter?: string | null): void => {
-  const seconds = Number(retryAfter);
-  const requested =
-    Number.isFinite(seconds) && seconds > 0
-      ? seconds * 1000
-      : RATE_LIMIT_COOLDOWN_MS;
-  providerBlockedUntil =
-    Date.now() + Math.min(requested, RATE_LIMIT_COOLDOWN_MAX_MS);
 };
 
 const cacheInit = (fresh?: boolean): RequestInit =>
@@ -120,7 +108,7 @@ const loadForecast = async (
   { signal }: { signal?: AbortSignal } = {},
   fresh = false,
 ): Promise<WeatherForecastData> => {
-  if (isProviderBlocked()) {
+  if (await isProviderBlocked()) {
     throw new ForecastUnavailableError("provider cooldown after 429", 429);
   }
 
@@ -130,7 +118,7 @@ const loadForecast = async (
   ]);
 
   if (data.status === 429 || airData.status === 429) {
-    blockProvider(
+    await blockProvider(
       data.headers.get("retry-after") ?? airData.headers.get("retry-after"),
     );
   }
@@ -154,7 +142,9 @@ const loadForecast = async (
       forecastData,
       forecastAirData,
     });
-    throw new ForecastUnavailableError("Invalid data structure from weather API");
+    throw new ForecastUnavailableError(
+      "Invalid data structure from weather API",
+    );
   }
 
   const weatherForecast: WeatherForecastData = {};
@@ -408,19 +398,41 @@ export const fetchForecast = async (
   return cached;
 };
 
-export const fetchDetailedSummary = async ({ lat, lon, city }) => {
-  if (isProviderBlocked()) {
+const DAILY_BASE =
+  "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_mean,wind_speed_10m_max";
+const CURRENT_BASE = "weather_code,temperature_2m";
+const HOURLY_BASE = "weather_code,temperature_2m";
+const HOURLY_EXTENDED =
+  "apparent_temperature,wind_speed_10m,uv_index,snow_depth";
+
+const numberList = (value: unknown): (number | null)[] =>
+  Array.isArray(value) ? value.map(numberOrNull) : [];
+
+export const fetchDetailedSummary = async ({
+  lat,
+  lon,
+  city,
+  extended = false,
+}: {
+  lat: number;
+  lon: number;
+  city: string;
+  extended?: boolean;
+}) => {
+  if (await isProviderBlocked()) {
     throw new ForecastUnavailableError("provider cooldown after 429", 429);
   }
 
   const params = new URLSearchParams({
     latitude: String(lat),
     longitude: String(lon),
-    daily:
-      "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_mean,wind_speed_10m_max",
-    current: "weather_code,temperature_2m",
+    daily: extended ? `${DAILY_BASE},uv_index_max` : DAILY_BASE,
+    hourly: extended ? `${HOURLY_BASE},${HOURLY_EXTENDED}` : HOURLY_BASE,
+    current: extended
+      ? `${CURRENT_BASE},apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_gusts_10m`
+      : CURRENT_BASE,
     timezone: "auto",
-    forecast_days: "1",
+    forecast_days: extended ? "2" : "1",
   });
   const response = await fetch(
     `https://api.open-meteo.com/v1/forecast?${params.toString()}`,
@@ -428,7 +440,7 @@ export const fetchDetailedSummary = async ({ lat, lon, city }) => {
   );
 
   if (response.status === 429) {
-    blockProvider(response.headers.get("retry-after"));
+    await blockProvider(response.headers.get("retry-after"));
   }
 
   if (!response.ok) {
@@ -439,25 +451,80 @@ export const fetchDetailedSummary = async ({ lat, lon, city }) => {
   }
   const forecastData = await response.json();
 
+  const timezone =
+    typeof forecastData.timezone === "string"
+      ? forecastData.timezone
+      : undefined;
+  const utcOffsetSeconds = Number.isFinite(
+    Number(forecastData.utc_offset_seconds),
+  )
+    ? Number(forecastData.utc_offset_seconds)
+    : undefined;
+
+  const hourlyCodes = forecastData.hourly?.weather_code;
+  const hourlyTemperature = forecastData.hourly?.temperature_2m;
+  const { hour: cityHour, todayKey } = getCityClock(utcOffsetSeconds);
+
+  const segmentCode = Array.isArray(hourlyCodes)
+    ? getSegmentCodeAtHour(
+        {
+          date: todayKey,
+          lat: forecastData.latitude,
+          lon: forecastData.longitude,
+          timezone,
+          utcOffsetSeconds,
+          hourlyWeatherCode: hourlyCodes,
+        },
+        cityHour,
+      )
+    : null;
+
+  const hourTemperature = hourlyTemperature?.[cityHour];
+
   return {
     city,
     lon: forecastData.longitude,
     lat: forecastData.latitude,
     weatherCode:
-      forecastData.current?.weather_code ?? forecastData.daily.weather_code[0],
-    timezone:
-      typeof forecastData.timezone === "string"
-        ? forecastData.timezone
-        : undefined,
-    utcOffsetSeconds: Number.isFinite(Number(forecastData.utc_offset_seconds))
-      ? Number(forecastData.utc_offset_seconds)
-      : undefined,
+      segmentCode ??
+      forecastData.current?.weather_code ??
+      forecastData.daily.weather_code[0],
+    timezone,
+    utcOffsetSeconds,
     tempMin: forecastData.daily.temperature_2m_min[0],
     tempMax: forecastData.daily.temperature_2m_max[0],
     temperature:
+      hourTemperature ??
       forecastData.current?.temperature_2m ??
       forecastData.daily.temperature_2m_max[0],
     windSpeed: forecastData.daily.wind_speed_10m_max[0],
     precipitation: forecastData.daily.precipitation_probability_mean[0],
+    windNow: numberOrNull(forecastData.current?.wind_speed_10m),
+    apparentTemperature: numberOrNull(
+      forecastData.current?.apparent_temperature,
+    ),
+    humidity: numberOrNull(forecastData.current?.relative_humidity_2m),
+    uvIndexMax: numberOrNull(forecastData.daily.uv_index_max?.[0]),
+    gusts: numberOrNull(forecastData.current?.wind_gusts_10m),
+    snowDepth: numberOrNull(
+      forecastData.hourly?.snow_depth?.[getCityClock(utcOffsetSeconds).hour],
+    ),
+    cityHour,
+    todayKey,
+    hourly: {
+      weatherCode: numberList(hourlyCodes),
+      temperature: numberList(hourlyTemperature),
+      apparent: numberList(forecastData.hourly?.apparent_temperature),
+      wind: numberList(forecastData.hourly?.wind_speed_10m),
+      uv: numberList(forecastData.hourly?.uv_index),
+    },
+    tomorrow: {
+      weatherCode: numberOrNull(forecastData.daily.weather_code?.[1]),
+      tempMin: numberOrNull(forecastData.daily.temperature_2m_min?.[1]),
+      tempMax: numberOrNull(forecastData.daily.temperature_2m_max?.[1]),
+      rainChance: numberOrNull(
+        forecastData.daily.precipitation_probability_mean?.[1],
+      ),
+    },
   };
 };

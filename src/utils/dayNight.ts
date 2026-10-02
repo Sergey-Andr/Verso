@@ -6,6 +6,11 @@ import {
 } from "@/utils/solar";
 import type { DailyWeatherForecastData } from "@/types/forecast";
 
+export type DayLocation = Pick<
+  DailyWeatherForecastData,
+  "date" | "lat" | "lon" | "timezone" | "utcOffsetSeconds"
+>;
+
 export const ANCHOR_RADIUS_MINUTES = 50;
 
 type Anchor = { lat: number; lon: number };
@@ -71,7 +76,7 @@ export const resolveIsNight = ({
 };
 
 export const isNightForDay = (
-  day?: DailyWeatherForecastData,
+  day?: DayLocation,
   nowMs?: number,
 ): boolean => {
   if (!day) return false;
@@ -117,7 +122,7 @@ export const resolveIsNightAtHour = (
 };
 
 export const isNightForDayAtHour = (
-  day: DailyWeatherForecastData | undefined,
+  day: DayLocation | undefined,
   hour: number,
 ): boolean => {
   if (!day) return false;

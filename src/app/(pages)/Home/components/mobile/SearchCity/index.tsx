@@ -7,12 +7,17 @@ import { fetchCitiesSummary } from "@/app/(pages)/Home/services/fetchCitiesSumma
 import { CitiesSummary } from "@/app/(pages)/Home/types/citiesSummary";
 import { useTranslation } from "react-i18next";
 import CityCard from "@/app/(pages)/Home/components/mobile/SearchCity/components/CityCard";
+import MyCityCard from "@/app/(pages)/Home/components/mobile/SearchCity/components/MyCityCard";
 import { HandleCitySearchBtn } from "@/app/(pages)/Home/types/handlers";
 import SearchCity from "@/app/(components)/SearchCity";
 import { getStoredData } from "@/utils/store";
 import { REQUESTED_CITIES } from "@/constants";
 import { SearchingCityStates } from "@/types/subscriptions";
 import { PreparedCities } from "@/types/citySearch";
+import RoleDialog from "@/app/(components)/MyCities/RoleDialog";
+import CompareDialog from "@/app/(components)/Compare/CompareDialog";
+import { useMyCities } from "@/app/(components)/MyCities/useMyCities";
+import { cityKey } from "@/app/(components)/MyCities/utils/sameCity";
 
 type SearchCityProps = {
   handleCitySearchBtn: HandleCitySearchBtn;
@@ -37,7 +42,9 @@ const SearchCityMobile = ({
   const [searchedCity, setSearchedCity] = useState<SearchedCities[]>([]);
   const [cities, setCities] = useState<CitiesSummary>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [summaryLoading, setSummaryLoading] = useState(true);
   const [isError, setIsError] = useState(false);
+  const myCities = useMyCities();
 
   useEffect(() => {
     if (isCitySearchOpen) {
@@ -66,12 +73,12 @@ const SearchCityMobile = ({
   useEffect(() => {
     let canceled = false;
     (async () => {
-      setIsLoading(true);
+      setSummaryLoading(true);
       try {
         const res = await fetchCitiesSummary(i18n.language);
         if (!canceled) setCities(res);
       } finally {
-        if (!canceled) setIsLoading(false);
+        if (!canceled) setSummaryLoading(false);
       }
     })();
     return () => {
@@ -128,10 +135,97 @@ const SearchCityMobile = ({
         <div className="absolute inset-0 z-50 flex h-full w-full items-center justify-center">
           <div className="loader" aria-label={t("a11y.loading")} />
         </div>
-      ) : (
+      ) : searchedCity.length > 0 ? (
         <ul className="relative z-50 overflow-auto">
-          {searchedCity.length > 0
-            ? searchedCity.map((city, i) => (
+          {searchedCity.map((city, i) => (
+            <CityCard
+              key={`${city.city}_${city.lat}_${city.lon}_${city?.country}`}
+              city={city}
+              t={t}
+              i={i}
+              handleCitySearchBtn={handleCitySearchBtn}
+            />
+          ))}
+        </ul>
+      ) : (
+        <div className="relative z-50 overflow-auto">
+          <h2 className="relative z-50 mb-6 w-full text-center text-sm tracking-[1px] text-white/75 uppercase">
+            {t("sidebar.my_cities")}
+          </h2>
+          <ul>
+            {myCities.isEmpty && (
+              <li className="relative z-50 mb-6 px-4 text-center text-sm leading-5 text-white/55">
+                {t("sidebar.empty_my_cities")}
+              </li>
+            )}
+            {myCities.cities.map((city, i) => (
+              <MyCityCard
+                key={cityKey(city)}
+                city={city}
+                weather={myCities.weather[cityKey(city)]}
+                index={i}
+                onOpen={() => {
+                  myCities.rememberCity(city);
+                  handleCitySearchBtn(false);
+                }}
+                onEditRole={() => myCities.editRole(city)}
+                onCompare={() => myCities.openCompare(city)}
+                onCompareWith={() => myCities.compareWith(city)}
+                onDelete={() => myCities.removeCity(city)}
+              />
+            ))}
+
+            {myCities.comparable.length > 0 && (
+              <li className="relative mb-4 h-fit w-full">
+                <button
+                  type="button"
+                  onClick={() => myCities.openCompare()}
+                  className="relative h-fit w-full cursor-pointer p-4 text-center text-base text-white/85"
+                >
+                  <span
+                    aria-hidden
+                    className="absolute inset-0 rounded-2xl border border-white bg-[#48319D]/20 mix-blend-overlay"
+                  />
+                  <span className="relative z-50">{t("compare.open")}</span>
+                </button>
+              </li>
+            )}
+
+            <li className="relative mb-10 h-fit w-full">
+              <button
+                type="button"
+                onClick={myCities.addCurrent}
+                disabled={myCities.currentSaved}
+                className={cx(
+                  "relative h-fit w-full p-4 text-center text-base",
+                  myCities.currentSaved
+                    ? "cursor-default text-white/45 opacity-60"
+                    : "cursor-pointer text-white/85",
+                )}
+              >
+                <span
+                  aria-hidden
+                  className="absolute inset-0 rounded-2xl border border-white bg-[#48319D]/20 mix-blend-overlay"
+                />
+                <span className="relative z-50">
+                  {myCities.currentSaved
+                    ? t("sidebar.city_added")
+                    : `+ ${t("sidebar.add_city")}`}
+                </span>
+              </button>
+            </li>
+          </ul>
+
+          <h2 className="relative z-50 mb-6 w-full text-center text-sm tracking-[1px] text-white/75 uppercase">
+            {t("footer.label")}
+          </h2>
+          {summaryLoading ? (
+            <div className="flex justify-center py-8">
+              <div className="loader" aria-label={t("a11y.loading")} />
+            </div>
+          ) : (
+            <ul>
+              {cities.map((city, i) => (
                 <CityCard
                   key={`${city.city}_${city.lat}_${city.lon}_${city?.country}`}
                   city={city}
@@ -139,20 +233,31 @@ const SearchCityMobile = ({
                   i={i}
                   handleCitySearchBtn={handleCitySearchBtn}
                 />
-              ))
-            : cities?.length > 0
-              ? cities.map((city, i) => (
-                  <CityCard
-                    key={`${city.city}_${city.lat}_${city.lon}_${city?.country}`}
-                    city={city}
-                    t={t}
-                    i={i}
-                    handleCitySearchBtn={handleCitySearchBtn}
-                  />
-                ))
-              : null}
-        </ul>
+              ))}
+            </ul>
+          )}
+        </div>
       )}
+
+      <RoleDialog
+        open={Boolean(myCities.dialog)}
+        mode={myCities.dialog?.mode ?? "edit"}
+        cityLabel={myCities.dialog?.city.cityLabel ?? ""}
+        initialRole={myCities.dialog?.city.role}
+        onSave={myCities.saveRole}
+        onClose={myCities.closeDialog}
+        variant="mobile"
+      />
+
+      <CompareDialog
+        open={myCities.comparing}
+        here={myCities.here}
+        options={myCities.comparable}
+        selected={myCities.compareTarget}
+        onSelect={myCities.selectCompare}
+        onClose={myCities.closeCompare}
+        variant="mobile"
+      />
 
       <div
         className="from-deep-indigo to-charcoal-indigo absolute inset-0 h-full w-full bg-linear-145"
