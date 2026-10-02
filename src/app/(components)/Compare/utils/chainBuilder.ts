@@ -61,7 +61,7 @@ export type ChainInput = {
   edge?: number;
 };
 
-export const CHAIN_BUDGET = 230;
+export const CHAIN_BUDGET = 250;
 
 export const CHAIN_EDGE = 0.5;
 

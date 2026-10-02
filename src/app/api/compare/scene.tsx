@@ -2,7 +2,7 @@ import React from "react";
 import { Side } from "@/app/(components)/Compare/utils/compareModel";
 import CategoryIcon from "@/app/(components)/MyCities/CategoryIcon";
 import { RoleCategory } from "@/app/(components)/MyCities/types";
-import { compareFrame } from "@/app/(components)/Compare/frame";
+import { COMPARE_FRAME } from "@/app/(components)/Compare/frame";
 import { STORM_CODES, skyGradient } from "@/app/(components)/Compare/sky";
 import { weatherIconCorrection } from "@/utils/getWeatherIcon";
 import { getPrecipitation } from "@/app/(pages)/Home/components/mobile/MainWeatherDisplay/features/getPrecipitation";
@@ -11,14 +11,11 @@ import {
   backdropMarks,
   glowLayer,
   markOpacity,
-  PanelSpan,
   resolveBackdrop,
   SCENE_CLOUD_SCALE,
   sceneCloudLeft,
   sceneCloudTop,
   sceneFogTop,
-  sharesOneSky,
-  spanCount,
 } from "@/app/(components)/Compare/backdrop";
 import { CLOUD_HEIGHT, CLOUD_POOL, CLOUD_WIDTH } from "@/utils/clouds";
 
@@ -43,7 +40,6 @@ export type SceneProps = {
   date: string;
   logo: string;
   cloud: string;
-  vertical: boolean;
   delta: { warm: Side | null; degrees: number };
 };
 
@@ -75,57 +71,49 @@ const SNOW_MARKS = speck(23, 20);
 const HAIL_MARKS = speck(41, 12);
 
 const TOKENS = {
-  horizontal: {
-    pad: 30,
-    gutter: 20,
-    radius: 30,
-    name: 30,
-    caption: 22,
-    chipPad: 14,
-    chipGap: 10,
-    temperature: 104,
-    icon: 112,
-    sun: 56,
-    state: 26,
-    stateGap: 14,
-    band: 168,
-    phrase: 34,
-    phraseLong: 76,
-    phraseSmall: 28,
-    meta: 22,
-    logo: 30,
-    accent: 6,
-    pill: 40,
-    delta: 24,
-    speck: 6,
-  },
-  vertical: {
-    pad: 34,
-    gutter: 22,
-    radius: 34,
-    name: 36,
-    caption: 26,
-    chipPad: 16,
-    chipGap: 12,
-    temperature: 124,
-    icon: 132,
-    sun: 66,
-    state: 30,
-    stateGap: 16,
-    band: 206,
-    phrase: 40,
-    phraseLong: 72,
-    phraseSmall: 32,
-    meta: 26,
-    logo: 34,
-    accent: 7,
-    pill: 46,
-    delta: 28,
-    speck: 7,
-  },
+  pad: 34,
+  gutter: 22,
+  radius: 34,
+  name: 48,
+  caption: 40,
+  chipPad: 21,
+  chipGap: 14,
+  temperature: 124,
+  icon: 132,
+  sun: 66,
+  state: 44,
+  stateGap: 18,
+  bandSpace: 52,
+  phrase: 56,
+  phraseLong: 72,
+  phraseSmall: 48,
+  meta: 40,
+  logo: 52,
+  accent: 7,
+  pill: 72,
+  delta: 44,
+  speck: 7,
 };
 
-type Tokens = (typeof TOKENS)["horizontal"];
+type Tokens = typeof TOKENS;
+
+const GLYPH_WIDTH = 0.53;
+
+const lineCount = (text: string, size: number, width: number): number => {
+  const limit = width / (size * GLYPH_WIDTH);
+  let lines = 1;
+  let used = 0;
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    const next = used === 0 ? word.length : used + 1 + word.length;
+    if (used === 0 || next <= limit) {
+      used = next;
+    } else {
+      lines += 1;
+      used = word.length;
+    }
+  }
+  return lines;
+};
 
 const TEXT_SHARE = 0.46;
 
@@ -138,9 +126,7 @@ const Weather = ({
   t: Tokens;
   box: { width: number; height: number };
 }) => {
-  const precip = getPrecipitation(
-    weatherIconCorrection(side.weatherCode).code,
-  );
+  const precip = getPrecipitation(weatherIconCorrection(side.weatherCode).code);
   const take = (
     marks: Array<[number, number]>,
     strength: number | undefined,
@@ -221,47 +207,27 @@ const Weather = ({
 
 const Backdrop = ({
   side,
-  mirrored,
   cloud,
-  span,
-  gutter,
   box,
 }: {
   side: SceneSide;
-  mirrored: boolean;
   cloud: string;
-  span: PanelSpan | null;
-  gutter: number;
   box: { width: number; height: number };
 }) => (
   <>
     {resolveBackdrop(side.weatherCode, side.isNight).map((backdrop, index) => (
-      <BackdropLayer
-        key={index}
-        backdrop={backdrop}
-        mirrored={mirrored}
-        cloud={cloud}
-        span={span}
-        gutter={gutter}
-        box={box}
-      />
+      <BackdropLayer key={index} backdrop={backdrop} cloud={cloud} box={box} />
     ))}
   </>
 );
 
 const BackdropLayer = ({
   backdrop,
-  mirrored,
   cloud,
-  span,
-  gutter,
   box,
 }: {
   backdrop: Backdrop;
-  mirrored: boolean;
   cloud: string;
-  span: PanelSpan | null;
-  gutter: number;
   box: { width: number; height: number };
 }) => {
   if (backdrop.kind === "glow") {
@@ -274,7 +240,7 @@ const BackdropLayer = ({
           top: 0,
           width: box.width,
           height: box.height,
-          backgroundImage: glowLayer(backdrop, mirrored),
+          backgroundImage: glowLayer(backdrop, false),
         }}
       />
     );
@@ -305,21 +271,16 @@ const BackdropLayer = ({
     );
   }
 
-  const count = spanCount(backdrop.count, span);
+  const count = Math.min(CLOUD_POOL.length, backdrop.count);
 
   return (
     <>
       {CLOUD_POOL.slice(0, count).map((item, index) => {
-        const layer = span ? box.width * 2 + gutter : box.width;
-        const scaled = item.widthPct * SCENE_CLOUD_SCALE;
-        const widthPct = span ? scaled / 2 : scaled;
-        const offset = span === "right" ? -(box.width + gutter) : 0;
-        const width = Math.round((widthPct / 100) * layer);
-        const left =
-          offset +
-          Math.round(
-            (sceneCloudLeft(item, index, count, widthPct) / 100) * layer,
-          );
+        const widthPct = item.widthPct * SCENE_CLOUD_SCALE;
+        const width = Math.round((widthPct / 100) * box.width);
+        const left = Math.round(
+          (sceneCloudLeft(item, index, count, widthPct) / 100) * box.width,
+        );
         const top = Math.round(
           ((backdrop.kind === "fog"
             ? sceneFogTop(item.topPct)
@@ -366,18 +327,12 @@ const BackdropLayer = ({
 const Panel = ({
   side,
   t,
-  mirrored,
   cloud,
-  span,
-  gutter,
   box,
 }: {
   side: SceneSide;
   t: Tokens;
-  mirrored: boolean;
   cloud: string;
-  span: PanelSpan | null;
-  gutter: number;
   box: { width: number; height: number };
 }) => {
   const houseWidth = Math.round(
@@ -393,6 +348,10 @@ const Panel = ({
   const secondWidth = Math.round(slot * (32 / 52));
   const secondHeight = Math.round(secondWidth / ratio);
   const textWidth = Math.round(box.width * TEXT_SHARE);
+  const houseLeft = box.width - houseWidth + Math.round(houseWidth * 0.06);
+  const iconLeft = Math.round(
+    (textWidth + t.chipPad * 3 + houseLeft) / 2 - slot / 2,
+  );
   const scrimWidth = Math.round(box.width * 0.72);
   const nameSize = Math.max(
     Math.round(t.name * 0.55),
@@ -416,14 +375,7 @@ const Panel = ({
         backgroundImage: skyGradient(side.weatherCode, side.isNight),
       }}
     >
-      <Backdrop
-        side={side}
-        mirrored={mirrored}
-        cloud={cloud}
-        span={span}
-        gutter={gutter}
-        box={box}
-      />
+      <Backdrop side={side} cloud={cloud} box={box} />
 
       <Weather side={side} t={t} box={box} />
 
@@ -435,10 +387,7 @@ const Panel = ({
         style={{
           position: "absolute",
           top: box.height - houseHeight + Math.round(box.height * 0.06),
-          left: mirrored
-            ? -Math.round(houseWidth * 0.06)
-            : box.width - houseWidth + Math.round(houseWidth * 0.06),
-          ...(mirrored ? { transform: "scaleX(-1)" } : {}),
+          left: houseLeft,
         }}
       />
 
@@ -447,10 +396,10 @@ const Panel = ({
           display: "flex",
           position: "absolute",
           top: 0,
-          left: mirrored ? box.width - scrimWidth : 0,
+          left: 0,
           width: scrimWidth,
           height: box.height,
-          backgroundImage: `linear-gradient(${mirrored ? 270 : 90}deg, rgba(6,4,20,0.68) 0%, rgba(6,4,20,0.42) 58%, rgba(6,4,20,0) 100%)`,
+          backgroundImage: `linear-gradient(90deg, rgba(6,4,20,0.68) 0%, rgba(6,4,20,0.42) 58%, rgba(6,4,20,0) 100%)`,
         }}
       />
 
@@ -458,10 +407,8 @@ const Panel = ({
         style={{
           display: "flex",
           position: "absolute",
-          top: Math.round(box.height * 0.05),
-          left:
-            Math.round(box.width * (mirrored ? 0.56 : 0.44)) -
-            Math.round(slot / 2),
+          top: Math.max(Math.round(box.height * 0.05), t.pill),
+          left: iconLeft,
           width: slot,
           height: mainHeight,
         }}
@@ -504,18 +451,18 @@ const Panel = ({
           flexDirection: "column",
           position: "absolute",
           top: 0,
-          left: mirrored ? box.width - textWidth - t.chipPad * 3 : 0,
+          left: 0,
           width: textWidth + t.chipPad * 3,
           height: box.height,
           padding: t.chipPad * 1.5,
           justifyContent: "flex-end",
-          alignItems: mirrored ? "flex-end" : "flex-start",
+          alignItems: "flex-start",
         }}
       >
         <div
           style={{
             display: "flex",
-            flexDirection: mirrored ? "row-reverse" : "row",
+            flexDirection: "row",
             alignItems: "center",
             gap: t.chipGap,
             maxWidth: "100%",
@@ -554,7 +501,7 @@ const Panel = ({
                 whiteSpace: "nowrap",
                 alignItems: "center",
                 gap: Math.round(t.chipGap / 2),
-                flexDirection: mirrored ? "row-reverse" : "row",
+                flexDirection: "row",
               }}
             >
               {side.captionIcon && (
@@ -588,7 +535,7 @@ const Panel = ({
             fontSize: t.state,
             lineHeight: 1.2,
             color: "rgba(255,255,255,0.8)",
-            textAlign: mirrored ? "right" : "left",
+            textAlign: "left",
           }}
         >
           {side.state}
@@ -598,6 +545,33 @@ const Panel = ({
   );
 };
 
+export const sceneLayout = (hero: string) => {
+  const t = TOKENS;
+  const frame = COMPARE_FRAME;
+  const heroSize = hero.length > t.phraseLong ? t.phraseSmall : t.phrase;
+  const heroLines = lineCount(hero, heroSize, frame.width - t.pad * 2);
+  const band =
+    heroLines * Math.round(heroSize * 1.3) +
+    t.bandSpace +
+    t.logo +
+    Math.round(t.pad / 2);
+  const stageHeight = frame.height - band - t.pad;
+  const panel = {
+    width: frame.width - t.pad * 2,
+    height: Math.round((stageHeight - t.gutter) / 2),
+  };
+  const labels =
+    t.chipPad * 3 +
+    Math.round(t.name * 1.21) +
+    t.chipPad +
+    t.stateGap +
+    t.temperature +
+    Math.round(t.stateGap / 2) +
+    Math.round(t.state * 1.2);
+
+  return { heroSize, heroLines, band, panel, labels };
+};
+
 const CompareScene = ({
   left,
   right,
@@ -605,48 +579,20 @@ const CompareScene = ({
   date,
   logo,
   cloud,
-  vertical,
   delta,
 }: SceneProps) => {
-  const t = vertical ? TOKENS.vertical : TOKENS.horizontal;
-  const frame = compareFrame(vertical);
+  const t = TOKENS;
+  const frame = COMPARE_FRAME;
   const alarm = isAlarming(left, right);
-
-  const heroSize = hero.length > t.phraseLong ? t.phraseSmall : t.phrase;
-  const heroLines = Math.min(
-    3,
-    Math.max(
-      1,
-      Math.ceil((hero.length * heroSize * 0.58) / (frame.width - t.pad * 2)),
-    ),
-  );
-  const band = t.band + (heroLines - 1) * Math.round(heroSize * 1.3);
-
-  const stageHeight = frame.height - band - t.pad;
-  const panel = vertical
-    ? {
-        width: frame.width - t.pad * 2,
-        height: Math.round((stageHeight - t.gutter) / 2),
-      }
-    : {
-        width: Math.round((frame.width - t.pad * 2 - t.gutter) / 2),
-        height: stageHeight,
-      };
+  const { heroSize, panel } = sceneLayout(hero);
 
   const pillLabel = delta.warm
-    ? `${delta.warm === "left" ? "←" : ""}${delta.degrees}°${delta.warm === "right" ? "→" : ""}`
+    ? `${delta.warm === "left" ? "↑" : "↓"}${delta.degrees}°`
     : "=";
   const pillWidth = Math.max(
     t.pill,
     Math.round(pillLabel.length * t.delta * 0.62) + t.chipPad * 2,
   );
-  const oneSky =
-    !vertical &&
-    sharesOneSky(
-      resolveBackdrop(left.weatherCode, left.isNight),
-      resolveBackdrop(right.weatherCode, right.isNight),
-    );
-
   return (
     <div
       style={{
@@ -662,29 +608,13 @@ const CompareScene = ({
       <div
         style={{
           display: "flex",
-          flexDirection: vertical ? "column" : "row",
+          flexDirection: "column",
           gap: t.gutter,
           padding: `${t.pad}px ${t.pad}px 0`,
         }}
       >
-        <Panel
-          side={left}
-          t={t}
-          mirrored={false}
-          cloud={cloud}
-          span={oneSky ? "left" : null}
-          gutter={t.gutter}
-          box={panel}
-        />
-        <Panel
-          side={right}
-          t={t}
-          mirrored={!vertical}
-          cloud={cloud}
-          span={oneSky ? "right" : null}
-          gutter={t.gutter}
-          box={panel}
-        />
+        <Panel side={left} t={t} cloud={cloud} box={panel} />
+        <Panel side={right} t={t} cloud={cloud} box={panel} />
       </div>
 
       <div
@@ -758,9 +688,7 @@ const CompareScene = ({
           position: "absolute",
           alignItems: "center",
           justifyContent: "center",
-          top: vertical
-            ? t.pad + panel.height + Math.round(t.gutter / 2 - t.pill / 2)
-            : Math.round(t.pad + panel.height / 2 - t.pill / 2),
+          top: t.pad + panel.height + Math.round(t.gutter / 2 - t.pill / 2),
           left: Math.round(frame.width / 2 - pillWidth / 2),
           width: pillWidth,
           height: t.pill,
