@@ -31,7 +31,12 @@
   шутливые». Действующее для шуток, их основное задание не пишет.
 - `generate-role-kind-sr.md`, `-lu.md`, `-nb.md`, `-pr.md` — та же фраза о роде для сравнения, людей и
   животных, описания дня и предупреждений. Отклонены пробой 10 октября ([[History/Compare Voice]]).
-- `classify-kinds.md` — разметка сообщений по роду, девять родов.
+- `generate-role-topics-subset.md` — задание по ролям с подборкой тем (`--topics <файл>`, строки
+  вида «- Что с дорогой.»). Действующее основное задание.
+- `generate-role-topics.md`, `generate-role-form-sr-each.md`, `-sr-topics.md`, `-fact-each.md`,
+  `-fact-topics.md` — полный список тем и заданная форма, отклонены пробой 10 октября.
+- `classify-topics.md` — разметка сообщений по теме из тридцати вопросов.
+- `classify-kinds.md` — разметка по девяти «родам», смешавшим тему и форму; отклонена.
 - `judge-blind.md` — судья вслепую: живое, сводка или не сходится, по каждому сообщению.
 - `classify-worse.md` — разметка вслепую: говорит ли сообщение стороны, где хуже, о худшем дне или это
   обычный совет. Ею проверялся предел длины.
@@ -51,7 +56,7 @@ node scripts/compareVoice/run.mjs judge-role --forecast scripts/compareVoice/for
 node scripts/compareVoice/run.mjs generate-plain --forecast scripts/compareVoice/forecasts/frost-1.txt --print
 ```
 
-`--role` принимает `worse`, `better` и `same`, `--limit` — `80` и `110`, `--model` по умолчанию
+`--role` принимает `worse`, `better` и `same`, `--limit` — `80` и `110`, `--topics` — файл подборки тем, `--model` по умолчанию
 `claude-opus-5-5`; `--print` выводит задание, не запуская сессию. Запускать из WSL, где стоит `claude`.
 
 `runs/2026-10-06/` — сырые выводы прогонов этого дня: ответы сессий, собранные из них пулы, ответы
@@ -65,6 +70,9 @@ node scripts/compareVoice/run.mjs generate-plain --forecast scripts/compareVoice
 `runs/2026-10-10/kinds/` — разметка 405 сообщений пробы по роду (`all.txt`, `labels.txt`), сессии с
 заданным родом для «Мороза на ветру» (`typed-<род>-s<номер>.md`) и их чтение вслепую двумя судьями
 (`blind.txt`, `blind-map.json` с источником каждой записи, `blind-j1.txt`, `blind-j2.txt`).
+`runs/2026-10-10/forms/` — формы с темами и без, их чтение судьями и разметка тем (`map.json`,
+`judge-*.txt`, `topics.txt`; второй прогон — `map2.json`, `judge2-*.txt`, `topics2.txt`), подборки тем
+со сравнением (`subsets-form-sr/`) и без формы (`subsets-no-form/`).
 
 ## Чекпоинт
 
