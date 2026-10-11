@@ -71,7 +71,7 @@ try {
     timeout: 600_000,
   });
   if (result.status !== 0) {
-    process.stderr.write(result.stderr ?? "");
+    process.stderr.write(`${result.stderr ?? ""}${result.stdout ?? ""}${result.error ? String(result.error) : ""}`);
     process.exit(result.status ?? 1);
   }
   if (values.out) writeFileSync(values.out, result.stdout);
