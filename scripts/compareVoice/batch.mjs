@@ -11,6 +11,7 @@ const { values } = parseArgs({
     out: { type: "string" },
     jobs: { type: "string", default: "12" },
     sessions: { type: "string", default: "3" },
+    reverse: { type: "boolean", default: false },
   },
 });
 
@@ -26,6 +27,7 @@ const classes = readdirSync(forecasts)
   .map((f) => f.replace(/\.txt$/, ""))
   .filter((id) => !wanted || wanted.some((w) => id === w || id.startsWith(`${w}-`)))
   .sort();
+if (values.reverse) classes.reverse();
 
 const variants = [
   { name: "plain", template: "generate-plain", role: null },
@@ -51,6 +53,7 @@ console.log(`classes ${classes.length}, sessions to run ${queue.length}`);
 
 let done = 0;
 let failed = 0;
+let limitHit = "";
 const started = Date.now();
 
 const runOne = ({ id, v, dir, file }) =>
@@ -65,6 +68,8 @@ const runOne = ({ id, v, dir, file }) =>
       if (code === 0) done++;
       else {
         failed++;
+        const limit = err.match(/hit your (?:session|usage|weekly)? ?limit[^\n]*/i);
+        if (limit) limitHit = limit[0].trim();
         appendFileSync(log, `${new Date().toISOString()} ${id} ${v.name} ${file} exit ${code} ${err.slice(0, 300).replace(/\s+/g, " ")}\n`);
       }
       resolve();
@@ -72,7 +77,7 @@ const runOne = ({ id, v, dir, file }) =>
   });
 
 const workers = Array.from({ length: Number(values.jobs) }, async () => {
-  while (queue.length) {
+  while (queue.length && !limitHit) {
     await runOne(queue.shift());
     if ((done + failed) % 20 === 0) {
       console.log(`done ${done}, failed ${failed}, left ${queue.length}, ${Math.round((Date.now() - started) / 1000)}s`);
@@ -81,4 +86,8 @@ const workers = Array.from({ length: Number(values.jobs) }, async () => {
 });
 
 await Promise.all(workers);
-console.log(`finished: done ${done}, failed ${failed}, ${Math.round((Date.now() - started) / 1000)}s`);
+console.log(`finished: done ${done}, failed ${failed}, left ${queue.length}, ${Math.round((Date.now() - started) / 1000)}s`);
+if (limitHit) {
+  console.log(`stopped on limit: ${limitHit}`);
+  process.exit(3);
+}
