@@ -1,0 +1,55 @@
+import { readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const [, , runDate, outPath] = process.argv;
+if (!runDate || !outPath) {
+  console.error("usage: node build.mjs <run date as in the source line, e.g. «11 октября 2026»> <out.html>");
+  process.exit(2);
+}
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = join(here, "..", "..", "..");
+const winter = readFileSync(join(root, "docs/Implementation Details/Compare Winter.md"), "utf8");
+const thoughts = readFileSync(join(root, "docs/Implementation Details/Compare Winter Thoughts.md"), "utf8");
+
+const kindsBlock = winter.split("## Виды зимней погоды")[1].split("\n## ")[0];
+const kindNames = [...kindsBlock.matchAll(/^\*\*(.+?)\.\*\*/gm)].map((m) => m[1]);
+
+const blockKey = { "В любой паре": "a", "Где сегодня хуже": "w", "Где сегодня лучше": "b" };
+const kinds = [];
+let total = 0;
+for (const section of thoughts.split(/^## Вид «/m).slice(1)) {
+  const name = section.slice(0, section.indexOf("»"));
+  const index = kindNames.indexOf(name);
+  if (index < 0) throw new Error(`kind «${name}» is not in Compare Winter.md`);
+  const id = `k${String(index + 1).padStart(2, "0")}`;
+  const classes = [];
+  for (const part of section.split(/^### Класс /m).slice(1)) {
+    const head = part.split("\n")[0].match(/^(\d+)\.\s*(.+)$/);
+    const source = part.match(/^Записи (.+?): прогноз, данный сессиям, — «(.+)»\. По три/m);
+    if (!source || source[1] !== runDate) continue;
+    const cls = { id: `c${head[1]}`, title: head[2].trim(), forecast: source[2], a: [], w: [], b: [] };
+    let block = null;
+    for (const line of part.split("\n")) {
+      const b = line.match(/^\*\*(.+)\*\*$/);
+      if (b) {
+        block = blockKey[b[1]] ?? null;
+        continue;
+      }
+      const r = line.match(/^\d+\.\s+(.+)$/);
+      if (r && block) {
+        cls[block].push(r[1].trim());
+        total++;
+      }
+    }
+    classes.push(cls);
+  }
+  if (classes.length) kinds.push({ id, name, classes });
+}
+kinds.sort((x, y) => x.id.localeCompare(y.id));
+
+const template = readFileSync(join(here, "template.html"), "utf8");
+const data = JSON.stringify({ run: runDate, kinds }).replace(/</g, "\\u003c");
+writeFileSync(outPath, template.replace("/*DATA*/null", data));
+console.log(`kinds ${kinds.length}, classes ${kinds.reduce((s, k) => s + k.classes.length, 0)}, records ${total}`);
