@@ -27,12 +27,21 @@ if (!existsSync(forecasts)) {
   process.exit(2);
 }
 const wanted = values.classes ? values.classes.split(",") : null;
-const classes = readdirSync(forecasts)
-  .filter((f) => f.endsWith(".txt"))
-  .map((f) => f.replace(/\.txt$/, ""))
-  .filter((id) => !wanted || wanted.some((w) => id === w || id.startsWith(`${w}-`)))
-  .sort();
-if (values.reverse) classes.reverse();
+const days = readdirSync(forecasts)
+  .flatMap((entry) => {
+    const path = join(forecasts, entry);
+    if (statSync(path).isDirectory()) {
+      return readdirSync(path)
+        .filter((f) => /^d\d+\.txt$/.test(f))
+        .map((f) => ({ id: entry, day: f.replace(/\.txt$/, ""), forecast: join(path, f) }));
+    }
+    if (entry.endsWith(".txt")) return [{ id: entry.replace(/\.txt$/, ""), day: null, forecast: path }];
+    return [];
+  })
+  .filter(({ id }) => !wanted || wanted.some((w) => id === w || id.startsWith(`${w}-`)))
+  .sort((a, b) => a.id.localeCompare(b.id) || (a.day ?? "").localeCompare(b.day ?? "", undefined, { numeric: true }));
+if (values.reverse) days.reverse();
+const classes = [...new Set(days.map((d) => d.id))];
 
 const variants = [
   { name: "plain", template: "generate-plain", role: null },
@@ -40,31 +49,35 @@ const variants = [
   { name: "better", template: "generate-role", role: "better" },
 ];
 
+const filesOf = ({ id, day }) => {
+  const dir = day ? join(values.out, id, day) : join(values.out, id);
+  return variants.flatMap((v) =>
+    Array.from({ length: Number(values.sessions) }, (_, i) => ({ v, dir, file: join(dir, `${v.name}-s${i + 1}.md`) })),
+  );
+};
+const ready = (file) => existsSync(file) && statSync(file).size > 0;
+
 const queue = [];
-for (const id of classes) {
-  for (const v of variants) {
-    for (let s = 1; s <= Number(values.sessions); s++) {
-      const dir = join(values.out, id);
-      const file = join(dir, `${v.name}-s${s}.md`);
-      if (existsSync(file) && statSync(file).size > 0) continue;
-      queue.push({ id, v, dir, file });
-    }
+for (const d of days) {
+  for (const f of filesOf(d)) {
+    if (ready(f.file)) continue;
+    queue.push({ id: d.day ? `${d.id}/${d.day}` : d.id, forecast: d.forecast, ...f });
   }
 }
 
 const log = join(values.out, "batch.log");
 mkdirSync(values.out, { recursive: true });
-console.log(`classes ${classes.length}, sessions to run ${queue.length}`);
+console.log(`classes ${classes.length}, forecasts ${days.length}, sessions to run ${queue.length}`);
 
 let done = 0;
 let failed = 0;
 let limitHit = "";
 const started = Date.now();
 
-const runOne = ({ id, v, dir, file }) =>
+const runOne = ({ id, forecast, v, dir, file }) =>
   new Promise((resolve) => {
     mkdirSync(dir, { recursive: true });
-    const args = [join(here, "run.mjs"), v.template, "--forecast", join(forecasts, `${id}.txt`), "--out", file];
+    const args = [join(here, "run.mjs"), v.template, "--forecast", forecast, "--out", file];
     if (v.role) args.push("--role", v.role);
     const child = spawn("node", args, { stdio: ["ignore", "ignore", "pipe"] });
     let err = "";
@@ -92,6 +105,10 @@ const workers = Array.from({ length: Number(values.jobs) }, async () => {
 
 await Promise.all(workers);
 console.log(`finished: done ${done}, failed ${failed}, left ${queue.length}, ${Math.round((Date.now() - started) / 1000)}s`);
+const complete = classes.filter((id) => days.filter((d) => d.id === id).every((d) => filesOf(d).every((f) => ready(f.file))));
+console.log(`classes complete ${complete.length} of ${classes.length}`);
+const incomplete = classes.filter((id) => !complete.includes(id));
+if (incomplete.length) console.log(`incomplete: ${incomplete.join(" ")}`);
 if (limitHit) {
   console.log(`stopped on limit: ${limitHit}`);
   process.exit(3);

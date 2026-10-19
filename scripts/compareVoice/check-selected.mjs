@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 const [, , runDir, ...only] = process.argv;
@@ -19,14 +19,13 @@ for (const f of readdirSync(sel).filter((f) => f.endsWith(".txt")).sort()) {
     if (!line.trim()) continue;
     total++;
     const variant = source[block];
-    const pool = [1, 2, 3]
-      .map((s) => {
-        try {
-          return readFileSync(join(runDir, id, `${variant}-s${s}.md`), "utf8");
-        } catch {
-          return "";
-        }
-      })
+    const classDir = join(runDir, id);
+    const dayDirs = readdirSync(classDir)
+      .filter((d) => /^d\d+$/.test(d) && statSync(join(classDir, d)).isDirectory())
+      .map((d) => join(classDir, d));
+    const pool = (dayDirs.length ? dayDirs : [classDir])
+      .flatMap((dir) => [1, 2, 3].map((s) => join(dir, `${variant}-s${s}.md`)))
+      .map((file) => (existsSync(file) ? readFileSync(file, "utf8") : ""))
       .join("\n")
       .split("\n")
       .map((l) => l.replace(/^\d+\.\s*/, "").trim());
