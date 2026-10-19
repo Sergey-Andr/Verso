@@ -82,6 +82,23 @@ node scripts/compareVoice/run.mjs generate-plain --forecast scripts/compareVoice
 против них и первый лист для пользователя, `review-sheet-1.json`: двадцать пар «Мороза на ветру», сторона,
 где хуже, основное задание против подборки тем, источник каждой стороны в поле `A_src`.
 
+`batch.mjs` гонит прогон сезона целиком: по каждому прогнозу `forecasts/<сезон>/kNN-cM.txt` три сессии
+`generate-plain` и по три `generate-role` на роли «хуже» и «лучше», ответы кладёт в `<out>/kNN-cM/`.
+Готовые непустые ответы пропускает, поэтому прерванный прогон продолжается той же командой. Сезон
+задаётся `--season` (`winter` по умолчанию, `spring`). Упёршись в лимит, скрипт пишет время сброса и
+выходит с кодом 3.
+`dump-class.sh <каталог прогона> kNN-cM` выводит прогноз и все девять ответов класса подряд, для отбора.
+Сезон прогноза он берёт из имени каталога: `spring-…` — весна, иначе зима.
+
+```bash
+node scripts/compareVoice/batch.mjs --season spring --out scripts/compareVoice/runs/spring-<дата> --classes k01,k02 --jobs 12
+```
+
+`runs/2026-10-19-forecast-scope/` — проверка того, сколько прогноз класса должен говорить. Класс
+«Короткий день» зимы с прогнозом без снега и ветра (`omit.txt`) и с добавленной строкой «остальная
+погода бывает любой» (`any.txt`), по две сессии `generate-plain`; `orig.txt` — прогноз прогона 11
+октября. Вывод — [[History/Compare Voice]], абзац «Записи, верные только при прогнозе генерации».
+
 `review/` — страница, на которой пользователь читает отобранные записи прогона и отмечает каждую
 «хорошо» или «плохо», с заметкой к записи, классу и виду. `build.mjs` берёт записи не из `selected/`, а
 из [[Implementation Details/Compare Winter Thoughts]], потому что читать нужно то, что стоит в статье,
@@ -97,6 +114,7 @@ https://claude.ai/artifact/92yaenLirvdcc9eHyAmywc. Пересобрать пос
 
 ```bash
 node scripts/compareVoice/review/build.mjs "11 октября 2026" scripts/compareVoice/runs/winter-2026-10-11/review.html
+node scripts/compareVoice/review/build.mjs "<дата прогона>" scripts/compareVoice/runs/spring-<дата>/review.html Spring
 ```
 
 ## Чекпоинт
