@@ -12,15 +12,20 @@ const { values } = parseArgs({
     jobs: { type: "string", default: "12" },
     sessions: { type: "string", default: "3" },
     reverse: { type: "boolean", default: false },
+    season: { type: "string", default: "winter" },
   },
 });
 
 if (!values.out) {
-  console.error("node scripts/compareVoice/batch.mjs --out <dir> [--classes k07,k08-c2] [--jobs 12] [--sessions 3]");
+  console.error("node scripts/compareVoice/batch.mjs --out <dir> [--season winter|spring] [--classes k07,k08-c2] [--jobs 12] [--sessions 3]");
   process.exit(2);
 }
 
-const forecasts = join(here, "forecasts", "winter");
+const forecasts = join(here, "forecasts", values.season);
+if (!existsSync(forecasts)) {
+  console.error(`no forecasts for season ${values.season}: ${forecasts}`);
+  process.exit(2);
+}
 const wanted = values.classes ? values.classes.split(",") : null;
 const classes = readdirSync(forecasts)
   .filter((f) => f.endsWith(".txt"))

@@ -2,18 +2,18 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const [, , runDate, outPath] = process.argv;
+const [, , runDate, outPath, season = "Winter"] = process.argv;
 if (!runDate || !outPath) {
-  console.error("usage: node build.mjs <run date as in the source line, e.g. «11 октября 2026»> <out.html>");
+  console.error("usage: node build.mjs <run date as in the source line, e.g. «11 октября 2026»> <out.html> [Winter|Spring]");
   process.exit(2);
 }
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..", "..");
-const winter = readFileSync(join(root, "docs/Implementation Details/Compare Winter.md"), "utf8");
-const thoughts = readFileSync(join(root, "docs/Implementation Details/Compare Winter Thoughts.md"), "utf8");
+const winter = readFileSync(join(root, `docs/Implementation Details/Compare ${season}.md`), "utf8");
+const thoughts = readFileSync(join(root, `docs/Implementation Details/Compare ${season} Thoughts.md`), "utf8");
 
-const kindsBlock = winter.split("## Виды зимней погоды")[1].split("\n## ")[0];
+const kindsBlock = winter.split(/^## Виды .+ погоды$/m)[1].split("\n## ")[0];
 const kindNames = [...kindsBlock.matchAll(/^\*\*(.+?)\.\*\*/gm)].map((m) => m[1]);
 
 const blockKey = { "В любой паре": "a", "Где сегодня хуже": "w", "Где сегодня лучше": "b" };
