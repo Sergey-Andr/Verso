@@ -39,7 +39,9 @@ for (const section of thoughts.split(/^## Вид «/m).slice(1)) {
       }
       const r = line.match(/^\d+\.\s+(.+)$/);
       if (r && block) {
-        cls[block].push(r[1].trim());
+        const tag = r[1].match(/^(.*?)\s*\*\(при: (.+)\)\*$/);
+        cls[block].push(tag ? tag[1] : r[1].trim());
+        (cls.when ??= {})[`${block}-${cls[block].length}`] = tag ? tag[2] : undefined;
         total++;
       }
     }

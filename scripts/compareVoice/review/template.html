@@ -86,6 +86,7 @@ li.rec[data-m="good"] { border-color: var(--good); background: var(--good-bg); }
 li.rec[data-m="bad"] { border-color: var(--bad); background: var(--bad-bg); }
 .text { font-family: var(--font-read); font-size: 1.04rem; line-height: 1.45; min-width: 0; }
 .text .pre { color: var(--muted); }
+.text .when { display: block; margin-top: 4px; font-family: var(--font-ui); font-size: 0.8rem; color: var(--accent); }
 .acts { display: flex; gap: 4px; }
 .acts button {
   font: inherit; font-size: 0.82rem; padding: 4px 9px; border-radius: 6px; cursor: pointer;
@@ -191,7 +192,7 @@ function renderNav() {
   document.getElementById("progress").textContent = `отмечено ${all} из ${TOTAL}`;
 }
 
-function recordItem(kindId, key, text, role) {
+function recordItem(kindId, key, text, role, when) {
   const ks = kindState(kindId);
   const r = ks.records[key] ?? {};
   const li = el("li", { class: "rec", "data-m": r.m ?? "" });
@@ -221,6 +222,7 @@ function recordItem(kindId, key, text, role) {
   const t = el("div", { class: "text" });
   if (role) t.append(el("span", { class: "pre" }, PRE));
   t.append(text);
+  if (when) t.append(el("span", { class: "when" }, `только при: ${when}`));
   li.append(t, el("div", { class: "acts" }, g, b, c), note);
   return li;
 }
@@ -258,7 +260,7 @@ function renderKind() {
       const grp = el("div", { class: "group" },
         el("h4", {}, LABEL[g], g === "a" ? null : el("small", {}, "продолжает фразу алгоритма")));
       if (!c[g].length) grp.append(el("div", { class: "empty" }, "Набор пуст: ни одна запись не прошла отбор"));
-      else grp.append(el("ul", { class: "recs" }, ...c[g].map((t, i) => recordItem(k.id, `${c.id}-${g}-${i + 1}`, t, g !== "a"))));
+      else grp.append(el("ul", { class: "recs" }, ...c[g].map((t, i) => recordItem(k.id, `${c.id}-${g}-${i + 1}`, t, g !== "a", c.when?.[`${g}-${i + 1}`]))));
       sec.append(grp);
     }
     sec.append(noteBox(k.id, c.id, "О классе", "Что в классе не так целиком: мысли не к этому классу, повторы, чего не хватает"));
