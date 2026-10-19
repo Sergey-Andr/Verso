@@ -1,8 +1,8 @@
 /code verso
 
 Продолжаем весну для текста сравнения. Зима закрыта, весну строим тем же порядком, но с первого шага:
-у весны пока нет ни видов, ни классов, ни прогнозов. Работа идёт в C:\Users\andri\verso_wt_spring
-(из WSL — /mnt/c/Users/andri/verso_wt_spring), ветка docs/47-spring-records. Весна в продукте — сезон
+у весны пока нет ни видов, ни классов, ни прогнозов. Работа идёт в C:\Users\andri\verso_weather-worktrees\47-spring-records
+(из WSL — /mnt/c/Users/andri/verso_weather-worktrees/47-spring-records), ветка docs/47-spring-records. Весна в продукте — сезон
 `warming`, март, апрель и май в северном полушарии (`sideMode.ts`). Сессия закрывает один этап целиком,
 а на этапе генерации — четыре вида целиком, а не начинает больше.
 
