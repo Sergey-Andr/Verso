@@ -8,3 +8,7 @@
 2026-10-20T08:31:14.162Z k08-c3/d2 worse scripts/compareVoice/runs/spring-2026-10-19/k08-c3/d2/worse-s3.md exit 1 You've hit your session limit · resets 10:10am (UTC) 
 2026-10-25T19:05:59.350Z k15-c2/d3 plain scripts/compareVoice/runs/spring-2026-10-19/k15-c2/d3/plain-s2.md exit 1 You've hit your session limit · resets 8:50pm (UTC) 
 2026-10-25T19:05:59.506Z k15-c2/d3 plain scripts/compareVoice/runs/spring-2026-10-19/k15-c2/d3/plain-s3.md exit 1 You've hit your session limit · resets 8:50pm (UTC) 
+2026-10-26T10:07:45.078Z k18-c7/d2 worse scripts/compareVoice/runs/spring-2026-10-19/k18-c7/d2/worse-s2.md exit 1 You've hit your session limit · resets 12pm (UTC) 
+2026-10-26T10:07:45.291Z k18-c7/d2 worse scripts/compareVoice/runs/spring-2026-10-19/k18-c7/d2/worse-s3.md exit 1 You've hit your session limit · resets 12pm (UTC) 
+2026-10-26T10:07:45.380Z k18-c7/d2 better scripts/compareVoice/runs/spring-2026-10-19/k18-c7/d2/better-s1.md exit 1 You've hit your session limit · resets 12pm (UTC) 
+2026-10-26T10:07:47.460Z k18-c7/d2 better scripts/compareVoice/runs/spring-2026-10-19/k18-c7/d2/better-s2.md exit 1 You've hit your session limit · resets 12pm (UTC) 
