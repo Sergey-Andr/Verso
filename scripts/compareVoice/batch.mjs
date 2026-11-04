@@ -86,7 +86,7 @@ const runOne = ({ id, forecast, v, dir, file }) =>
       if (code === 0) done++;
       else {
         failed++;
-        const limit = err.match(/hit your (?:session|usage|weekly)? ?limit[^\n]*/i);
+        const limit = err.match(/hit your [^\n]*?limit[^\n]*/i);
         if (limit) limitHit = limit[0].trim();
         appendFileSync(log, `${new Date().toISOString()} ${id} ${v.name} ${file} exit ${code} ${err.slice(0, 300).replace(/\s+/g, " ")}\n`);
       }
