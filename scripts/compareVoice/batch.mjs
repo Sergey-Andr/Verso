@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, statSync, appendFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, appendFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { parseArgs } from "node:util";
 
@@ -55,7 +55,7 @@ const filesOf = ({ id, day }) => {
     Array.from({ length: Number(values.sessions) }, (_, i) => ({ v, dir, file: join(dir, `${v.name}-s${i + 1}.md`) })),
   );
 };
-const ready = (file) => existsSync(file) && statSync(file).size > 0;
+const ready = (file) => existsSync(file) && /^\d+\. /m.test(readFileSync(file, "utf8"));
 
 const queue = [];
 for (const d of days) {

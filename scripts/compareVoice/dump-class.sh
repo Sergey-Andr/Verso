@@ -8,7 +8,7 @@ answers() {
     echo "### $v"
     for s in 1 2 3; do
       f="$1/$v-s$s.md"
-      if [ ! -s "$f" ]; then echo "!! нет ответа: $f" >&2; status=1; continue; fi
+      if ! grep -q '^[0-9]*\. ' "$f" 2>/dev/null; then echo "!! нет ответа: $f" >&2; status=1; continue; fi
       sed -n 's/^[0-9]*\. //p' "$f"
     done
   done
