@@ -22,6 +22,7 @@ const { values, positionals } = parseArgs({
     limit: { type: "string", default: "80" },
     messages: { type: "string" },
     topics: { type: "string" },
+    audience: { type: "string" },
     model: { type: "string", default: "claude-opus-5-5" },
     out: { type: "string" },
     print: { type: "boolean", default: false },
@@ -31,7 +32,7 @@ const { values, positionals } = parseArgs({
 const [template] = positionals;
 if (!template || !values.forecast) {
   console.error(
-    "node scripts/compareVoice/run.mjs <template> --forecast <file> [--role worse|better|same] [--limit 80|110] [--messages <file>] [--topics <file>] [--out <file>] [--model <id>] [--print]",
+    "node scripts/compareVoice/run.mjs <template> --forecast <file> [--role worse|better|same] [--limit 80|110] [--messages <file>] [--topics <file>] [--audience <file>] [--out <file>] [--model <id>] [--print]",
   );
   process.exit(2);
 }
@@ -53,6 +54,10 @@ prompt = fill(prompt, "ROLE", values.role && ROLES[values.role]);
 prompt = fill(prompt, "LIMIT", LIMITS[values.limit]);
 prompt = fill(prompt, "MESSAGES", values.messages && read(values.messages).trimEnd());
 prompt = fill(prompt, "TOPICS", values.topics && read(values.topics).trimEnd());
+if (values.audience) {
+  const note = fill(read(join(here, "prompts", "audience-note.md")).trim(), "AUDIENCE", read(values.audience).trim());
+  prompt = `${prompt.trimEnd()}\n\n${note}\n`;
+}
 
 if (values.print) {
   process.stdout.write(prompt);

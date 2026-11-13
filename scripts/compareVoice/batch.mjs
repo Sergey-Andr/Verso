@@ -33,7 +33,12 @@ const days = readdirSync(forecasts)
     if (statSync(path).isDirectory()) {
       return readdirSync(path)
         .filter((f) => /^d\d+\.txt$/.test(f))
-        .map((f) => ({ id: entry, day: f.replace(/\.txt$/, ""), forecast: join(path, f) }));
+        .map((f) => ({
+          id: entry,
+          day: f.replace(/\.txt$/, ""),
+          forecast: join(path, f),
+          audience: existsSync(join(path, "audience.txt")) ? join(path, "audience.txt") : null,
+        }));
     }
     if (entry.endsWith(".txt")) return [{ id: entry.replace(/\.txt$/, ""), day: null, forecast: path }];
     return [];
@@ -61,7 +66,7 @@ const queue = [];
 for (const d of days) {
   for (const f of filesOf(d)) {
     if (ready(f.file)) continue;
-    queue.push({ id: d.day ? `${d.id}/${d.day}` : d.id, forecast: d.forecast, ...f });
+    queue.push({ id: d.day ? `${d.id}/${d.day}` : d.id, forecast: d.forecast, audience: d.audience, ...f });
   }
 }
 
@@ -74,11 +79,12 @@ let failed = 0;
 let limitHit = "";
 const started = Date.now();
 
-const runOne = ({ id, forecast, v, dir, file }) =>
+const runOne = ({ id, forecast, audience, v, dir, file }) =>
   new Promise((resolve) => {
     mkdirSync(dir, { recursive: true });
     const args = [join(here, "run.mjs"), v.template, "--forecast", forecast, "--out", file];
     if (v.role) args.push("--role", v.role);
+    if (audience) args.push("--audience", audience);
     const child = spawn("node", args, { stdio: ["ignore", "ignore", "pipe"] });
     let err = "";
     child.stderr.on("data", (d) => (err += d));
