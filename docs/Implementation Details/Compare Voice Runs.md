@@ -111,20 +111,25 @@ node scripts/compareVoice/batch.mjs --season spring --out scripts/compareVoice/r
 
 `review/` — страница, на которой пользователь читает отобранные записи прогона и отмечает каждую
 «хорошо» или «плохо», с заметкой к записи, классу и виду. `build.mjs` берёт записи не из `selected/`, а
-из [[Implementation Details/Compare Winter Thoughts]], потому что читать нужно то, что стоит в статье,
-и отбирает классы по дате в строке-источнике. Начало фразы алгоритма у записей ролей страница
+из статьи сезона ([[Implementation Details/Compare Winter Thoughts]] или
+[[Implementation Details/Compare Spring Thoughts]]), потому что читать нужно то, что стоит в статье.
+Класс входит в страницу, если дата в его строке-источнике не раньше даты прогона: весна генерировалась с
+19 октября по 16 ноября, и в строках у неё тринадцать разных дат, а у зимы так отсекается «Мороз» 6
+октября. Все прогнозы класса страница показывает списком, заголовок и запомненный вид у каждого сезона
+свои. Начало фразы алгоритма у записей ролей страница
 показывает серым. Отметки страница держит в базе артефакта claude.ai, по документу на вид в коллекции
 `marks`: `{records: {"c1-a-3": {m: "good" | "bad", n: "заметка"}}, notes: {kind: "…", c1: "…"}}`, где
 `a`, `w` и `b` — наборы «в любой паре», «где хуже» и «где лучше», а число — номер записи в наборе.
 Ассистент читает их инструментом ArtifactData, пользователю пересказывать отметки не нужно. Страница
 прогона 11 октября — `runs/winter-2026-10-11/review.html`, опубликована 19 октября 2026 по адресу
-https://claude.ai/artifact/92yaenLirvdcc9eHyAmywc. Пересобрать после правки статьи и опубликовать по
+https://claude.ai/artifact/92yaenLirvdcc9eHyAmywc. Страница прогона весны — `runs/spring-2026-10-19/review.html`,
+опубликована 16 ноября 2026 по адресу https://claude.ai/artifact/ABFs9z6guwnn5mMZHQYczb. Пересобрать после правки статьи и опубликовать по
 тому же адресу, отметки сохранятся. Номера записей при этом не должны сдвигаться, иначе отметки лягут
 на чужие записи.
 
 ```bash
 node scripts/compareVoice/review/build.mjs "11 октября 2026" scripts/compareVoice/runs/winter-2026-10-11/review.html
-node scripts/compareVoice/review/build.mjs "<дата прогона>" scripts/compareVoice/runs/spring-<дата>/review.html Spring
+node scripts/compareVoice/review/build.mjs "19 октября 2026" scripts/compareVoice/runs/spring-2026-10-19/review.html Spring
 ```
 
 ## Чекпоинт

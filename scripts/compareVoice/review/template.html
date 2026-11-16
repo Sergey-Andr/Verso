@@ -76,6 +76,7 @@ section.cls { margin-top: 34px; padding-top: 18px; border-top: 1px solid var(--l
 section.cls h3 { font-family: var(--font-read); font-size: 1.2rem; font-weight: 600; margin: 0; text-wrap: balance; }
 section.cls h3 .n { color: var(--muted); font-weight: 400; margin-right: 6px; }
 .forecast { font-size: 0.9rem; color: var(--muted); max-width: 72ch; }
+.forecast p { margin: 4px 0 0; }
 .forecast span { text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.75rem; margin-right: 6px; }
 .group h4 { margin: 0 0 6px; font-size: 0.8rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
 .group h4 small { text-transform: none; letter-spacing: 0; color: var(--muted); font-weight: 400; margin-left: 6px; }
@@ -109,7 +110,7 @@ li.rec textarea { grid-column: 1 / -1; }
 </style>
 
 <header>
-  <h1>Зима, записи прогона <span id="run"></span></h1>
+  <h1><span id="season"></span>, записи прогона <span id="run"></span></h1>
   <span class="progress" id="progress"></span>
   <span class="status" id="status">Подключаю сохранение…</span>
 </header>
@@ -255,7 +256,7 @@ function renderKind() {
   for (const c of k.classes) {
     const sec = el("section", { class: "cls" },
       el("h3", {}, el("span", { class: "n" }, c.id.slice(1) + "."), c.title),
-      el("div", { class: "forecast" }, el("span", {}, "Прогноз сессиям"), c.forecast));
+      el("div", { class: "forecast" }, el("span", {}, c.forecasts.length > 1 ? `Прогнозы сессиям, ${c.forecasts.length}` : "Прогноз сессиям"), ...c.forecasts.map((f) => el("p", {}, f))));
     for (const g of ["a", "w", "b"]) {
       const grp = el("div", { class: "group" },
         el("h4", {}, LABEL[g], g === "a" ? null : el("small", {}, "продолжает фразу алгоритма")));
@@ -275,16 +276,20 @@ function renderKind() {
 
 function show(id) {
   current = id;
-  try { localStorage.setItem("winter-review-kind", id); } catch {}
+  try { localStorage.setItem(KIND_KEY, id); } catch {}
   renderNav();
   renderKind();
   window.scrollTo(0, 0);
 }
 
+const SEASON = { Winter: ["Зима", "Зимние записи на чтение"], Spring: ["Весна", "Весенние записи на чтение"] }[DATA.season ?? "Winter"];
+document.getElementById("season").textContent = SEASON[0];
+document.title = SEASON[1];
 document.getElementById("run").textContent = DATA.run;
+const KIND_KEY = `${(DATA.season ?? "Winter").toLowerCase()}-review-kind`;
 document.getElementById("pick").addEventListener("change", (e) => show(e.target.value));
 let saved = null;
-try { saved = localStorage.getItem("winter-review-kind"); } catch {}
+try { saved = localStorage.getItem(KIND_KEY); } catch {}
 show(DATA.kinds.some((k) => k.id === saved) ? saved : DATA.kinds[0].id);
 
 (async () => {
