@@ -99,3 +99,29 @@ describe("countryAffinity", () => {
     expect(affinity.LT).toBeGreaterThan(affinity.UA);
   });
 });
+
+describe("POST /api/cities/search", () => {
+  it("finds a misspelled city and reports the country of the caller's IP", async () => {
+    const { POST } = await import("@/app/api/cities/search/route");
+    const { NextRequest } = await import("next/server");
+    const req = new NextRequest("http://localhost/api/cities/search", {
+      method: "POST",
+      headers: { "x-forwarded-for": "91.215.68.156", "accept-language": "uk-UA,uk;q=0.9" },
+      body: JSON.stringify({ q: "Хесрон", signals: { timeZone: "Europe/Kiev" } }),
+    });
+    const body = await (await POST(req)).json();
+    expect(body.affinity.UA).toBe(2.5);
+    expect(body.candidates[0].id).toBe(706448);
+  });
+
+  it("answers an empty query without failing, which warms the index", async () => {
+    const { POST } = await import("@/app/api/cities/search/route");
+    const { NextRequest } = await import("next/server");
+    const req = new NextRequest("http://localhost/api/cities/search", {
+      method: "POST",
+      body: JSON.stringify({ q: "" }),
+    });
+    const body = await (await POST(req)).json();
+    expect(body).toEqual({ candidates: [], affinity: {}, indexReady: true });
+  });
+});
