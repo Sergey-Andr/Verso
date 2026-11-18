@@ -643,8 +643,8 @@
     "data_we_process": {
       "title": "2. What data we process",
       "intro": "Only three categories:",
-      "ip": "IP address — automatically captured in the server/hosting technical logs.",
-      "geolocation": "Geolocation — only with your permission via the browser API. We receive coordinates to show the weather for your location.",
+      "ip": "IP address — automatically captured in the server/hosting technical logs. When you search for a city, the server derives your country from it using its own copy of the DB-IP database, to list cities of your country first; for this the address is neither shared nor stored.",
+      "geolocation": "Geolocation — only with your permission via the browser API. We receive coordinates to show the weather for your location. The coordinates are kept only in your browser; when you search for a city they are sent to the server together with the coordinates of your saved cities and your device time zone to order the results, and are not stored there.",
       "device": "Device information (e.g., screen type/width or mobile/desktop indicators) — used to adapt the interface.",
       "no_marketing": "We do not collect registration data, do not maintain a marketing profile, and do not use third-party advertising networks."
     },
@@ -673,7 +673,8 @@
       "hosting_text": "{{hosting_provider}} — technical logs (including IP) may be retained by the provider to ensure security and stability.",
       "providers_label": "Weather/geo-data providers (when you select a city/allow geolocation): {{weather_provider}} (weather forecast), {{geocoding_provider}} (Reverse Geocoding) — converting coordinates into a city name.",
       "scope_note": "These providers receive only the necessary request parameters (e.g., latitude/longitude) and the IP as a result of the network request.",
-      "no_sale": "We do not sell data to third parties."
+      "no_sale": "We do not sell data to third parties.",
+      "data_sources": "City directory for search — GeoNames (CC BY 4.0). Country by IP address — IP Geolocation by DB-IP (CC BY 4.0)."
     },
     "intl_transfers": {
       "title": "7. International transfers",

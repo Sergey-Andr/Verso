@@ -8,6 +8,6 @@ export const HOSTING_PROVIDER = "Google Cloud Run";
 export const WEATHER_DATA_PROVIDER = "Open-Meteo";
 export const GEOCODING_PROVIDER = "OpenWeatherMap";
 
-export const PRIVACY_LAST_UPDATED = "2025-10-07";
+export const PRIVACY_LAST_UPDATED = "2026-11-18";
 
 export const LOGS_RETENTION_DAYS = 30;
