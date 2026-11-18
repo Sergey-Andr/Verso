@@ -8,7 +8,7 @@ import { toLanguage } from "@/constants/i18n";
 import { setCookie } from "@/utils/store";
 import { LATEST_CITY, cityPagePath } from "@/constants";
 import { PreparedCities } from "@/types/citySearch";
-import { findCitiesByName } from "@/services/geolocation";
+import { findCitiesByName, warmCitySearch } from "@/services/geolocation";
 import { publish } from "@/providers/WebSocketProvider";
 import { CITY_LABEL } from "@/app/(pages)/Home/constants/shared";
 import { translateBatch } from "@/services/aiTranslate";
@@ -72,7 +72,10 @@ const SidebarSearch = ({ onActiveChange }: Props) => {
           setState({ kind: "idle" });
           return;
         }
-        if (q.length <= 3) return;
+        if (q.length <= 3) {
+          warmCitySearch();
+          return;
+        }
 
         setState({ kind: "pending" });
         const geoData = await findCitiesByName(q, i18n.language, {

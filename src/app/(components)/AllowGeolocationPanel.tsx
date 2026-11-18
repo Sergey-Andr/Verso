@@ -6,8 +6,8 @@ import {Trans, useTranslation} from "react-i18next";
 import {toLanguage} from "@/constants/i18n";
 import {useRouter} from "next/navigation";
 import {fetchCityByCords} from "@/services/geolocation";
-import {getCookie, setCookie} from "@/utils/store";
-import {cityPagePath, LATEST_CITY} from "@/constants";
+import {getCookie, setCookie, setStoredData} from "@/utils/store";
+import {cityPagePath, DEVICE_PLACE, LATEST_CITY} from "@/constants";
 
 type UserAgentInfo = {
   isPC: boolean;
@@ -200,6 +200,7 @@ export default function AllowGeolocationPanel({
       try {
         const lat = position.coords.latitude;
         const lon = position.coords.longitude;
+        setStoredData(DEVICE_PLACE, { lat, lon });
 
         const resp = await fetchCityByCords({ lat, lon, lang: i18n.language });
         if (!resp.ok) throw new Error(`reverse-geocode ${resp.status}`);

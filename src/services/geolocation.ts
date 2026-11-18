@@ -1,64 +1,105 @@
 import { LocationResult } from "@/types/geolocation";
 import { shouldTranslate } from "@/app/(components)/SearchCity";
+import { mergeCandidates } from "@/services/citySearch/merge";
+import { readSearchSignals } from "@/services/citySearch/clientSignals";
+import { EXCLUDED_COUNTRIES } from "@/services/citySearch/countries";
+import type { CountryAffinity, LocalCandidate } from "@/services/citySearch/types";
 
-function detectQueryLang(q: string): "uk" | "ru" | "en" | null {
-  const s = q.toLowerCase();
-  if (/[a-z]/.test(s)) return "en";
-  if (/[ґєії]/.test(s)) return "uk";
-  if (/[ёыэъ]/.test(s)) return "ru";
-  if (/[а-я]/.test(s)) return "ru";
-  return null;
-}
+const GEOCODER = "https://geocoding-api.open-meteo.com/v1";
+const GEOCODER_COUNT = 20;
 
-async function normalizeNameToLang(
+const searchGeocoder = async (
   name: string,
   lang: string,
   signal?: AbortSignal,
-): Promise<string> {
-  const detected = detectQueryLang(name);
-  if (!detected || detected === lang) return name;
-
-  const r = await fetch(
-    `/api/normalize-city?name=${encodeURIComponent(name)}&lang=${lang}`,
-    { method: "GET", cache: "no-store", signal },
+): Promise<LocationResult[]> => {
+  const resp = await fetch(
+    `${GEOCODER}/search?name=${encodeURIComponent(name)}&count=${GEOCODER_COUNT}&language=${lang}&format=json`,
+    { method: "GET", cache: "no-cache", signal },
   );
-  if (!r.ok) return name;
-  const { name: norm } = await r.json();
-  return norm || name;
-}
-
-const weatherFn = async (
-  name: string,
-  lang: string,
-  init?: RequestInit,
-): Promise<Response> => {
-  return fetch(
-    `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(
-      name,
-    )}&count=10&language=${lang}&format=json`,
-    {
-      method: "GET",
-      cache: "no-cache",
-      ...init,
-    },
-  );
+  if (!resp.ok) return [];
+  const data = await resp.json();
+  return data?.results ?? [];
 };
 
-const EXCLUDED_COUNTRIES = ["RU", "BY", "AM", "KZ", "TJ", "UZ", "KG"];
+const fetchPlaceById = async (
+  id: number,
+  lang: string,
+  signal?: AbortSignal,
+): Promise<LocationResult | null> => {
+  try {
+    const resp = await fetch(`${GEOCODER}/get?id=${id}&language=${lang}`, {
+      method: "GET",
+      signal,
+    });
+    if (!resp.ok) return null;
+    const place = await resp.json();
+    return place?.id === id ? place : null;
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    return null;
+  }
+};
+
+type LocalSearch = { candidates: LocalCandidate[]; affinity: CountryAffinity };
+
+const searchLocal = async (
+  q: string,
+  signal?: AbortSignal,
+): Promise<LocalSearch> => {
+  try {
+    const resp = await fetch("/api/cities/search", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ q, signals: readSearchSignals() }),
+      signal,
+    });
+    if (!resp.ok) return { candidates: [], affinity: {} };
+    const data = await resp.json();
+    return {
+      candidates: Array.isArray(data?.candidates) ? data.candidates : [],
+      affinity: data?.affinity && typeof data.affinity === "object" ? data.affinity : {},
+    };
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    return { candidates: [], affinity: {} };
+  }
+};
+
+let warmed = false;
+
+export const warmCitySearch = () => {
+  if (warmed || typeof window === "undefined") return;
+  warmed = true;
+  fetch("/api/cities/search", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ q: "" }),
+  }).catch(() => {
+    warmed = false;
+  });
+};
 
 export const findCitiesByName = async (
   name: string,
   lang: string,
   { signal }: { signal?: AbortSignal } = {},
 ): Promise<LocationResult[]> => {
-  const q = await normalizeNameToLang(name, lang, signal);
-  const resp = await weatherFn(q, lang, { signal });
-  const data = resp.ok ? await resp.json() : { results: [] };
-  return (data?.results ?? [])
-    .filter(
-      (city: LocationResult) => !EXCLUDED_COUNTRIES.includes(city.country_code),
-    )
-    .map((city: LocationResult) => {
+  const q = name.trim();
+  const [geocoder, local] = await Promise.all([
+    searchGeocoder(q, lang, signal),
+    searchLocal(q, signal),
+  ]);
+
+  const ranked = mergeCandidates(q, geocoder, local.candidates, local.affinity);
+  const places = await Promise.all(
+    ranked.map((entry) => entry.place ?? fetchPlaceById(entry.id, lang, signal)),
+  );
+
+  return places
+    .filter((city): city is LocationResult => !!city)
+    .filter((city) => !EXCLUDED_COUNTRIES.includes(city.country_code))
+    .map((city) => {
       const needTranslate =
         shouldTranslate(city.name, lang) ||
         shouldTranslate(city.admin1, lang) ||
