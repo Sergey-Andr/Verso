@@ -3,10 +3,18 @@ import {
   WeatherForecastData,
 } from "@/types/forecast";
 
-export type DayTalkItem = {
+export type DayTalkWhen =
+  | "soon"
+  | "before_lunch"
+  | "lunch"
+  | "afternoon"
+  | "evening"
+  | "late";
+
+export type DayTalk = {
   key: string;
-  time?: string;
-  when?: "noon" | "afternoon" | "evening";
+  base: string;
+  when?: DayTalkWhen;
 };
 
 type Day = DailyWeatherForecastData;
@@ -16,8 +24,8 @@ export const TOMORROW_FROM_HOUR = 20;
 const DAY_START = 7;
 const DAY_END = 21;
 const WET_DAY_HOURS = 3;
-const EVENING = 17;
 const RECENT_HOURS = 3;
+const EVENING = 17;
 const STRONG_WIND = 25;
 const STRONG_GUST = 40;
 
@@ -37,10 +45,14 @@ const codes = (day?: Day) =>
 const hoursOf = (from: number, to: number) =>
   Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => from + i);
 
-const fmt = (hour: number) => `${String(hour).padStart(2, "0")}:00`;
-
-const whenOf = (hour: number): DayTalkItem["when"] =>
-  hour < 13 ? "noon" : hour < 17 ? "afternoon" : "evening";
+export const whenOf = (target: number, now: number): DayTalkWhen => {
+  if (target - now <= 2) return "soon";
+  if (target <= 11) return "before_lunch";
+  if (target <= 14) return "lunch";
+  if (target <= 16) return "afternoon";
+  if (target <= 19) return "evening";
+  return "late";
+};
 
 export const isWetDay = (day?: Day) => {
   const c = codes(day);
@@ -50,185 +62,182 @@ export const isWetDay = (day?: Day) => {
   );
 };
 
-const isGreyDay = (day?: Day) => {
+const litHours = (day: Day | undefined, from = DAY_START) =>
+  hoursOf(from, DAY_END).filter((h) => (day?.isDay?.[h] ?? 0) === 1);
+
+const share = (
+  day: Day | undefined,
+  hours: number[],
+  test: (c: number) => boolean,
+) => {
   const c = codes(day);
-  const lit = hoursOf(DAY_START, DAY_END).filter(
-    (h) => (day?.isDay?.[h] ?? 1) === 1,
-  );
-  if (!lit.length || !c.length) return false;
-  return (
-    lit.filter((h) => c[h] === 3 || c[h] === 45 || c[h] === 48 || wetKind(c[h]))
-      .length /
-      lit.length >=
-    0.7
-  );
+  return hours.length
+    ? hours.filter((h) => test(c[h])).length / hours.length
+    : 0;
 };
 
-const isSunnyDay = (day?: Day) => {
-  const c = codes(day);
-  const lit = hoursOf(DAY_START, DAY_END).filter(
-    (h) => (day?.isDay?.[h] ?? 1) === 1,
-  );
-  if (!lit.length || !c.length) return false;
-  return lit.filter((h) => c[h] === 0 || c[h] === 1).length / lit.length >= 0.6;
-};
+const isSunnyCode = (c: number) => c === 0 || c === 1;
+const isGreyCode = (c: number) =>
+  c === 3 || c === 45 || c === 48 || !!wetKind(c);
+
+const isGreyDay = (day?: Day) => share(day, litHours(day), isGreyCode) >= 0.7;
+const isSunnyDay = (day?: Day) => share(day, litHours(day), isSunnyCode) >= 0.6;
 
 const strongAt = (day: Day, h: number) =>
   (day.windSpeed?.[h] ?? 0) >= STRONG_WIND ||
   (day.windGusts?.[h] ?? 0) >= STRONG_GUST;
 
-const precipToday = (day: Day, from: number): DayTalkItem | null => {
+const wetRuns = (day: Day, from: number) => {
   const c = codes(day);
-  const window = hoursOf(from, DAY_END);
-  const wet = window.filter((h) => wetKind(c[h]));
-  if (!wet.length) return null;
-
-  const severe = wet.find((h) => wetKind(c[h]) === "thunder");
-  if (severe !== undefined) return { key: "thunder", time: fmt(severe) };
-  if (wet.some((h) => wetKind(c[h]) === "ice")) return { key: "ice" };
-
-  const kind =
-    wet.filter((h) => wetKind(c[h]) === "snow").length * 2 >= wet.length
-      ? "snow"
-      : "rain";
-  if (wetKind(c[from])) {
-    let end = from;
-    while (end + 1 <= DAY_END && wetKind(c[end + 1])) end += 1;
-    return end >= DAY_END - 1
-      ? { key: from >= EVENING ? `${kind}_night` : `${kind}_all` }
-      : { key: `${kind}_ends`, time: fmt(end + 1) };
-  }
-  return { key: `${kind}_later`, time: fmt(wet[0]) };
+  const runs: { from: number; to: number }[] = [];
+  hoursOf(from, DAY_END).forEach((h) => {
+    if (!wetKind(c[h])) return;
+    const last = runs[runs.length - 1];
+    if (last && h - last.to <= 2) last.to = h;
+    else runs.push({ from: h, to: h });
+  });
+  return runs;
 };
 
-const duration = (
-  wetLeft: boolean,
-  wetMorning: boolean,
-  wetYesterday: boolean,
-  next: Day[],
-): DayTalkItem | null => {
-  const [d1, d2] = next;
-  if (wetLeft) {
-    if (!d1) return null;
-    if (isWetDay(d1))
-      return { key: d2 && isWetDay(d2) ? "wet_days" : "wet_tomorrow" };
-    return { key: "dry_tomorrow" };
-  }
-  if (d1 && isWetDay(d1)) return { key: "rain_returns" };
-  if (wetMorning) return { key: "rain_over" };
-  if (wetYesterday) return { key: "dry_after_wet" };
-  return null;
-};
+const talk = (base: string, suffix = "", when?: DayTalkWhen): DayTalk => ({
+  key: `${base}${suffix}`,
+  base,
+  when,
+});
 
-const wind = (day: Day, from: number, rainy: boolean): DayTalkItem | null => {
-  const first = hoursOf(from, DAY_END).find((h) => strongAt(day, h));
-  if (first === undefined) return null;
-  if (rainy) return { key: "wind_rain" };
-  return first >= from + 2
-    ? { key: "wind_later", when: whenOf(first) }
-    : { key: "wind_strong" };
-};
-
-const sky = (
+const today = (
+  day: Day,
   yesterday: Day | undefined,
-  today: Day,
-  tomorrow: Day | undefined,
-  from: number,
-): DayTalkItem | null => {
-  const c = codes(today);
-  const lit = hoursOf(from, DAY_END).filter(
-    (h) => (today.isDay?.[h] ?? 0) === 1,
+  next: Day[],
+  hour: number,
+): DayTalk => {
+  const c = codes(day);
+  const [d1, d2] = next;
+  const longAhead = !!d1 && !!d2 && isWetDay(d1) && isWetDay(d2);
+  const wetYesterday = !!yesterday && isWetDay(yesterday);
+  const windNow = hoursOf(hour, Math.min(hour + 3, DAY_END)).some((h) =>
+    strongAt(day, h),
   );
-  if (lit.length < 2) return { key: "calm" };
-  const sunny = (h: number) => c[h] === 0 || c[h] === 1;
-  const sunnyShare = lit.filter(sunny).length / lit.length;
-  if (sunnyShare >= 0.6)
-    return {
-      key: yesterday && isGreyDay(yesterday) ? "sun_after_grey" : "sun",
-    };
-  const clears = lit.find(
-    (h, i) => i >= 1 && sunny(h) && lit.slice(i).every(sunny),
-  );
-  if (clears !== undefined && !sunny(lit[0]))
-    return { key: "clears_later", when: whenOf(clears) };
-  if (sunnyShare <= 0.2) {
-    if (yesterday && isGreyDay(yesterday) && tomorrow && isGreyDay(tomorrow))
-      return { key: "grey_streak" };
-    return { key: "grey" };
+  const windFirst = hoursOf(hour, DAY_END).find((h) => strongAt(day, h));
+
+  const runs = wetRuns(day, hour);
+  if (runs.length) {
+    const wet = runs
+      .flatMap((r) => hoursOf(r.from, r.to))
+      .filter((h) => wetKind(c[h]));
+    const thunder = wet.find((h) => wetKind(c[h]) === "thunder");
+    if (thunder !== undefined)
+      return talk("thunder", "", whenOf(thunder, hour));
+    if (wet.some((h) => wetKind(c[h]) === "ice")) return talk("ice");
+    const kind =
+      wet.filter((h) => wetKind(c[h]) === "snow").length * 2 >= wet.length
+        ? "snow"
+        : "rain";
+    const windy = windFirst !== undefined;
+
+    if (runs.length >= 2) {
+      return talk(
+        `${kind}_showers`,
+        longAhead ? "_cont" : windy ? "_wind" : "",
+      );
+    }
+    const run = runs[0];
+    if (run.from <= hour && run.to >= DAY_END - 1) {
+      const all = `${kind}_${hour >= EVENING ? "eve" : "all"}`;
+      if (longAhead) return talk(all, "_cont");
+      if (wetYesterday && d1 && !isWetDay(d1)) return talk(all, "_end");
+      if (wetYesterday) return talk(all, "_streak");
+      return talk(all, windy ? "_wind" : "");
+    }
+    if (run.from <= hour) {
+      const when = whenOf(run.to + 1, hour);
+      if (windy && windFirst! <= run.to)
+        return talk(`${kind}_ends`, "_wind", when);
+      if (d1 && isWetDay(d1)) return talk(`${kind}_ends`, "_cont", when);
+      if (wetYesterday) return talk(`${kind}_ends`, "_end", when);
+      return talk(`${kind}_ends`, "", when);
+    }
+    const when = whenOf(run.from, hour);
+    if (longAhead) return talk(`${kind}_later`, "_cont", when);
+    return talk(`${kind}_later`, windy ? "_wind" : "", when);
   }
-  return null;
+
+  if (d1 && isWetDay(d1)) {
+    const longRain = !!d2 && isWetDay(d2);
+    if (hoursOf(DAY_START, hour - 1).some((h) => wetKind(c[h])))
+      return talk("pause", longRain ? "_long" : "");
+    if (longRain) return talk("returns", "_long");
+    return talk("returns", windNow ? "_wind" : "");
+  }
+
+  const lit = litHours(day, hour);
+  const sunny = share(day, lit, isSunnyCode) >= 0.6;
+  const recentRain =
+    hoursOf(Math.max(DAY_START, hour - RECENT_HOURS), hour - 1).some((h) =>
+      wetKind(c[h]),
+    ) || wetYesterday;
+  if (recentRain)
+    return talk("dry_after", lit.length >= 2 && sunny ? "_sun" : "");
+
+  if (lit.length < 2) return talk(windNow ? "wind" : "calm");
+  if (windFirst !== undefined && windFirst >= hour + 2) {
+    return talk("wind_later", "", whenOf(windFirst, hour));
+  }
+  if (sunny) {
+    if (windNow) return talk("sun", "_wind");
+    return talk(yesterday && isGreyDay(yesterday) ? "sun_after_grey" : "sun");
+  }
+  const clears = lit.find(
+    (h, i) => i >= 1 && lit.slice(i).every((x) => isSunnyCode(c[x])),
+  );
+  if (clears !== undefined) return talk("clears", "", whenOf(clears, hour));
+  if (share(day, lit, isGreyCode) >= 0.7) {
+    if (windNow) return talk("grey", "_wind");
+    if (yesterday && isGreyDay(yesterday) && d1 && isGreyDay(d1))
+      return talk("grey_streak");
+    return talk("grey");
+  }
+  return talk(windNow ? "wind" : "mixed");
 };
 
-const tomorrowTalk = (tomorrow: Day): DayTalkItem[] => {
-  const c = codes(tomorrow);
-  const items: DayTalkItem[] = [];
+const tomorrow = (day: Day, todayDay: Day, after?: Day): DayTalk => {
+  const c = codes(day);
+  const t = codes(todayDay);
   const wet = hoursOf(DAY_START, DAY_END).filter((h) => wetKind(c[h]));
+  const windy = hoursOf(DAY_START, DAY_END).some((h) => strongAt(day, h));
+  const wetEvening = hoursOf(EVENING, DAY_END).some((h) => wetKind(t[h]));
+  const wetToday = isWetDay(todayDay) || wetEvening;
   if (wet.length >= WET_DAY_HOURS) {
-    const snow =
-      wet.filter((h) => wetKind(c[h]) === "snow").length * 2 >= wet.length;
-    items.push({ key: snow ? "tm_snow" : "tm_rain" });
+    if (wet.filter((h) => wetKind(c[h]) === "snow").length * 2 >= wet.length)
+      return talk("tm_snow");
+    const longRain = !!after && isWetDay(after);
+    if (wetToday) return talk("tm_rain_cont", longRain ? "_long" : "");
+    if (longRain) return talk("tm_rain", "_long");
+    return talk("tm_rain", windy ? "_wind" : "");
   }
-  if (hoursOf(DAY_START, DAY_END).some((h) => strongAt(tomorrow, h)))
-    items.push({ key: items.length ? "tm_and_wind" : "tm_wind" });
-  if (!items.length) {
-    if (isSunnyDay(tomorrow)) items.push({ key: "tm_sun" });
-    else if (isGreyDay(tomorrow)) items.push({ key: "tm_grey" });
-    else items.push({ key: "tm_dry" });
-  }
-  return items.slice(0, 2);
+  if (wetEvening) return talk("tm_dry_after");
+  if (windy) return talk("tm_wind");
+  if (isSunnyDay(day)) return talk("tm_sun");
+  if (isGreyDay(day)) return talk("tm_grey");
+  return talk("tm_dry");
 };
 
 export const buildDayTalk = (
   weather: WeatherForecastData,
   dayKey: string,
   hour: number,
-): DayTalkItem[] => {
+): DayTalk | null => {
   const keys = Object.keys(weather).sort();
   const index = keys.indexOf(dayKey);
-  const today = weather[dayKey];
-  if (index < 0 || !today || !codes(today).length) return [];
+  const day = weather[dayKey];
+  if (index < 0 || !day || !codes(day).length) return null;
   const yesterday = index > 0 ? weather[keys[index - 1]] : undefined;
   const next = keys.slice(index + 1).map((k) => weather[k]);
 
   if (hour >= TOMORROW_FROM_HOUR) {
-    const tomorrow = next[0];
-    if (!tomorrow) return [];
-    return tomorrowTalk(tomorrow);
+    return next[0] ? tomorrow(next[0], day, next[1]) : null;
   }
-
-  const from = Math.max(hour, 0);
-  const precip = precipToday(today, from);
-  const items: DayTalkItem[] = [];
-  if (precip) items.push(precip);
-
-  const rainy = !!precip && !["snow_later", "rain_later"].includes(precip.key);
-  const blow = wind(today, from, rainy);
-  const c = codes(today);
-  const wetMorning = hoursOf(
-    Math.max(DAY_START, from - RECENT_HOURS),
-    from - 1,
-  ).some((h) => wetKind(c[h]));
-  const days = duration(
-    !!precip,
-    wetMorning,
-    !!yesterday && isWetDay(yesterday),
-    next,
-  );
-
-  if (precip) {
-    if (blow && blow.key === "wind_rain") items.push(blow);
-    else if (days) items.push(days);
-    else if (blow) items.push(blow);
-    return items.slice(0, 2);
-  }
-
-  if (blow) items.push(blow);
-  if (days) items.push(days);
-  if (items.length < 2 && !blow) {
-    const s = sky(yesterday, today, next[0], from);
-    if (s && !(s.key === "calm" && items.length)) items.push(s);
-  }
-  return items.slice(0, 2);
+  return today(day, yesterday, next, Math.max(hour, 0));
 };
 
 export const pickVariant = (seed: string, count = 2) => {

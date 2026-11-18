@@ -89,20 +89,20 @@ const HeroStrip = ({
       null,
     );
 
-    const talk = isToday ? buildDayTalk(weather, todayKey, currentHour) : [];
-    const talkPhrase = talk.length
-      ? talk
-          .map((item) =>
-            t(
-              `day_talk.${item.key}_${pickVariant(`${todayKey}|${day.lat}|${day.lon}|${item.key}`)}`,
-              {
-                time: item.time,
-                when: item.when ? t(`day_talk.when.${item.when}`) : undefined,
-                interpolation: { escapeValue: false },
-              },
-            ),
-          )
-          .join(" ")
+    const talk = isToday ? buildDayTalk(weather, todayKey, currentHour) : null;
+    const talkKey = talk
+      ? t(`day_talk.${talk.key}_1`, { defaultValue: "" })
+        ? talk.key
+        : talk.base
+      : null;
+    const talkPhrase = talk && talkKey
+      ? t(
+          `day_talk.${talkKey}_${pickVariant(`${todayKey}|${day.lat}|${day.lon}|${talkKey}`)}`,
+          {
+            when: talk.when ? t(`day_talk.when.${talk.when}`) : undefined,
+            interpolation: { escapeValue: false },
+          },
+        )
       : null;
 
     let phrase: string | null = null;

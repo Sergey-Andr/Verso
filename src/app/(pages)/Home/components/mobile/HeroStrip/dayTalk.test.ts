@@ -36,53 +36,75 @@ const sunny = () => 0;
 const week = (...days: DailyWeatherForecastData[]): WeatherForecastData =>
   Object.fromEntries(days.map((d) => [d.date, d]));
 
-const keys = (w: WeatherForecastData, hour: number) =>
-  buildDayTalk(w, "2026-11-18", hour).map((i) => i.key);
+const at = (w: WeatherForecastData, hour: number) =>
+  buildDayTalk(w, "2026-11-18", hour);
 
 describe("buildDayTalk", () => {
-  it("rain all day that stays for days says both", () => {
+  it("rain all day that stays for days is one thought about the long rain", () => {
     const w = week(
       day("2026-11-17", { code: rain }),
       day("2026-11-18", { code: rain }),
       day("2026-11-19", { code: rain }),
       day("2026-11-20", { code: rain }),
     );
-    expect(keys(w, 10)).toEqual(["rain_all", "wet_days"]);
+    expect(at(w, 10)?.key).toBe("rain_all_cont");
   });
 
-  it("rain that stops today and a dry tomorrow gives the hour and the relief", () => {
+  it("the second rainy day in a row is said as a streak", () => {
+    const w = week(
+      day("2026-11-17", { code: rain }),
+      day("2026-11-18", { code: rain }),
+      day("2026-11-19", { code: rain }),
+      day("2026-11-20", { code: dry }),
+    );
+    expect(at(w, 10)?.key).toBe("rain_all_streak");
+  });
+
+  it("rain that stops says when in words of the day, not the hour", () => {
     const w = week(
       day("2026-11-18", { code: (h) => (h < 14 ? 61 : 3) }),
       day("2026-11-19", { code: dry }),
     );
-    const talk = buildDayTalk(w, "2026-11-18", 9);
-    expect(talk[0]).toEqual({ key: "rain_ends", time: "14:00" });
-    expect(talk[1].key).toBe("dry_tomorrow");
+    expect(at(w, 9)).toEqual({
+      key: "rain_ends",
+      base: "rain_ends",
+      when: "lunch",
+    });
   });
 
-  it("rain with strong wind speaks of the umbrella, not of the days ahead", () => {
+  it("rain and strong wind become one thought", () => {
     const w = week(
       day("2026-11-18", { code: rain, gust: () => 47 }),
-      day("2026-11-19", { code: rain }),
+      day("2026-11-19", { code: dry }),
     );
-    expect(keys(w, 12)).toEqual(["rain_all", "wind_rain"]);
+    expect(at(w, 12)?.key).toBe("rain_all_wind");
   });
 
-  it("a dry day before rain warns about tomorrow", () => {
+  it("rain that comes and goes is told as showers", () => {
+    const w = week(
+      day("2026-11-18", {
+        code: (h) => ([11, 12, 17, 18].includes(h) ? 61 : 3),
+      }),
+    );
+    expect(at(w, 9)?.key).toBe("rain_showers");
+  });
+
+  it("a dry day before several rainy ones says the rain is coming", () => {
     const w = week(
       day("2026-11-18", { code: dry }),
       day("2026-11-19", { code: rain }),
+      day("2026-11-20", { code: rain }),
     );
-    expect(keys(w, 10)).toEqual(["rain_returns", "grey"]);
+    expect(at(w, 10)?.key).toBe("returns_long");
   });
 
-  it("sun after grey days is named as such and wind stays silent when calm", () => {
+  it("sun after grey days is named as such", () => {
     const w = week(
       day("2026-11-17", { code: dry }),
       day("2026-11-18", { code: sunny }),
       day("2026-11-19", { code: sunny }),
     );
-    expect(keys(w, 9)).toEqual(["sun_after_grey"]);
+    expect(at(w, 9)?.key).toBe("sun_after_grey");
   });
 
   it("after 20:00 it talks about tomorrow", () => {
@@ -90,97 +112,107 @@ describe("buildDayTalk", () => {
       day("2026-11-18", { code: dry }),
       day("2026-11-19", { code: rain, wind: () => 30 }),
     );
-    expect(keys(w, 21)).toEqual(["tm_rain", "tm_and_wind"]);
+    expect(at(w, 21)?.key).toBe("tm_rain_wind");
   });
 
-  it("a dark calm evening says it is calm instead of reading numbers", () => {
+  it("rain that goes on into tomorrow is not called a new rain", () => {
     const w = week(
-      day("2026-11-18", { code: dry }),
-      day("2026-11-19", { code: dry }),
+      day("2026-11-18", { code: rain }),
+      day("2026-11-19", { code: rain }),
     );
-    expect(keys(w, 18)).toEqual(["calm"]);
+    expect(at(w, 21)?.key).toBe("tm_rain_cont");
+    expect(at(w, 18)?.base).toBe("rain_eve");
   });
 
-  it("rain that already passed this morning is not followed by a dangling 'but tomorrow'", () => {
+  it("a dry afternoon after morning rain is a pause, not the last dry day", () => {
+    const w = week(
+      day("2026-11-18", { code: (h) => (h >= 9 && h <= 12 ? 61 : 3) }),
+      day("2026-11-19", { code: rain }),
+      day("2026-11-20", { code: rain }),
+    );
+    expect(at(w, 18)?.key).toBe("pause_long");
+  });
+
+  it("morning rain is not mentioned in a dark calm evening", () => {
     const w = week(
       day("2026-11-18", { code: (h) => (h < 9 ? 61 : 3) }),
       day("2026-11-19", { code: dry }),
     );
-    expect(keys(w, 11)[0]).toBe("rain_over");
+    expect(at(w, 18)?.key).toBe("calm");
   });
 
-  it("rain that keeps going in the evening is said until night, not until evening", () => {
+  it("rain that just stopped is said to be behind", () => {
     const w = week(
-      day("2026-11-18", { code: rain }),
+      day("2026-11-18", { code: (h) => (h < 9 ? 61 : 3) }),
       day("2026-11-19", { code: dry }),
     );
-    expect(keys(w, 18)).toEqual(["rain_night", "dry_tomorrow"]);
+    expect(at(w, 11)?.key).toBe("dry_after");
   });
 
-  it("names the hour a thunderstorm comes", () => {
+  it("names when a thunderstorm comes", () => {
     const w = week(day("2026-11-18", { code: (h) => (h === 16 ? 95 : 3) }));
-    expect(buildDayTalk(w, "2026-11-18", 10)[0]).toEqual({
+    expect(at(w, 10)).toEqual({
       key: "thunder",
-      time: "16:00",
+      base: "thunder",
+      when: "afternoon",
     });
   });
 });
 
 describe("phrase tables", () => {
-  const all = [
+  const bases = [
     "rain_all",
     "rain_ends",
     "rain_later",
+    "rain_showers",
     "snow_all",
     "snow_ends",
     "snow_later",
+    "snow_showers",
     "thunder",
     "ice",
-    "wet_tomorrow",
-    "wet_days",
-    "dry_tomorrow",
-    "rain_returns",
-    "dry_after_wet",
-    "wind_strong",
-    "wind_rain",
-    "wind_later",
+    "dry_after",
+    "returns",
     "sun",
     "sun_after_grey",
     "grey",
     "grey_streak",
-    "clears_later",
+    "clears",
+    "mixed",
+    "wind",
+    "wind_later",
     "calm",
-    "rain_night",
-    "snow_night",
-    "rain_over",
-    "tm_and_wind",
     "tm_rain",
     "tm_snow",
-    "tm_dry",
-    "tm_wind",
+    "tm_dry_after",
     "tm_sun",
     "tm_grey",
+    "tm_wind",
+    "tm_dry",
   ];
+  const advice = {
+    uk: /(?<![а-яіїєґ])(краще|парасол\S*|візьми|бери|вдягайся|не виходь)/i,
+    ru: /(?<![а-яё])(лучше|зонт\S*|возьми|бери|одевайся|не выходи)/i,
+    en: /\b(better|umbrella|take|wear|don't go)\b/i,
+  };
   it.each([
     ["uk", uk],
     ["ru", ru],
     ["en", en],
-  ])("%s has two variants of every item", (_, file) => {
-    const table = (file as unknown as { day_talk: Record<string, unknown> })
-      .day_talk;
-    all.forEach((key) => {
-      expect(typeof table[`${key}_1`]).toBe("string");
-      expect(typeof table[`${key}_2`]).toBe("string");
-    });
-  });
-});
-
-describe("old rain", () => {
-  it("morning rain is not mentioned in the evening", () => {
-    const w = week(
-      day("2026-11-18", { code: (h) => (h < 9 ? 61 : 3) }),
-      day("2026-11-19", { code: dry }),
-    );
-    expect(keys(w, 18)).toEqual(["calm"]);
-  });
+  ] as const)(
+    "%s has both variants of every situation and gives no advice",
+    (lang, file) => {
+      const table = (file as unknown as { day_talk: Record<string, unknown> })
+        .day_talk;
+      bases.forEach((key) => {
+        expect(typeof table[`${key}_1`]).toBe("string");
+        expect(typeof table[`${key}_2`]).toBe("string");
+      });
+      Object.entries(table)
+        .filter(([k]) => k !== "when")
+        .forEach(([, text]) =>
+          expect(text as string).not.toMatch(advice[lang]),
+        );
+    },
+  );
 });
