@@ -102,6 +102,7 @@ const WeatherPageMobile = ({
     handleDragEnd,
     startDrag,
     overflowY,
+    touchAction,
     borderRadius,
     height,
     y,
@@ -195,6 +196,8 @@ const WeatherPageMobile = ({
               )}
               style={{
                 overflowY,
+                touchAction,
+                overscrollBehaviorY: "contain",
                 paddingBottom: "max(16px, env(safe-area-inset-bottom, 16px))",
               }}
             >
@@ -211,12 +214,15 @@ const WeatherPageMobile = ({
                 aria-expanded={panelOpen}
                 onClick={togglePanel}
               >
-                {panelOpen ? t("panel.collapse_panel") : t("panel.expand_panel")}
+                {panelOpen
+                  ? t("panel.collapse_panel")
+                  : t("panel.expand_panel")}
               </button>
               <motion.button
                 className={cx("absolute inset-0 z-100 h-6 w-full touch-none")}
                 role="presentation"
                 aria-hidden="true"
+                data-panel-handle
                 onPointerDown={startDrag}
                 style={{
                   height,
