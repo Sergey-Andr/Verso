@@ -38,6 +38,7 @@ COPY --from=prod-deps /app/node_modules     ./node_modules
 COPY --from=builder   /app/.next            ./.next
 COPY --chown=1001:1001 --from=builder /app/.next ./.next
 COPY --from=builder   /app/public           ./public
+COPY --from=builder   /app/data             ./data
 COPY --from=builder   /app/next.config.*    ./
 COPY --from=builder   /app/package*.json    ./
 
