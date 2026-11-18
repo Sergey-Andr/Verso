@@ -1,5 +1,6 @@
 import { LocationResult } from "@/types/geolocation";
 import { shouldTranslate } from "@/app/(components)/SearchCity";
+import { rankByOwnCountries, readOwnCountries } from "@/services/ownCountries";
 
 function detectQueryLang(q: string): "uk" | "ru" | "en" | null {
   const s = q.toLowerCase();
@@ -46,18 +47,46 @@ const weatherFn = async (
 
 const EXCLUDED_COUNTRIES = ["RU", "BY", "AM", "KZ", "TJ", "UZ", "KG"];
 
+const searchGeocoder = async (
+  name: string,
+  lang: string,
+  signal?: AbortSignal,
+): Promise<LocationResult[]> => {
+  const resp = await weatherFn(name, lang, { signal });
+  const data = resp.ok ? await resp.json() : { results: [] };
+  return (data?.results ?? []).filter(
+    (city: LocationResult) => !EXCLUDED_COUNTRIES.includes(city.country_code),
+  );
+};
+
+const fixCityName = async (
+  name: string,
+  lang: string,
+  signal?: AbortSignal,
+): Promise<string> => {
+  const r = await fetch(
+    `/api/fix-city-name?name=${encodeURIComponent(name)}&lang=${lang}`,
+    { method: "GET", signal },
+  );
+  if (!r.ok) return "";
+  const { name: fixed } = await r.json();
+  return typeof fixed === "string" ? fixed.trim() : "";
+};
+
 export const findCitiesByName = async (
   name: string,
   lang: string,
   { signal }: { signal?: AbortSignal } = {},
 ): Promise<LocationResult[]> => {
   const q = await normalizeNameToLang(name, lang, signal);
-  const resp = await weatherFn(q, lang, { signal });
-  const data = resp.ok ? await resp.json() : { results: [] };
-  return (data?.results ?? [])
-    .filter(
-      (city: LocationResult) => !EXCLUDED_COUNTRIES.includes(city.country_code),
-    )
+  let found = await searchGeocoder(q, lang, signal);
+  if (!found.length) {
+    const fixed = await fixCityName(q, lang, signal);
+    if (fixed && fixed.toLocaleLowerCase() !== q.toLocaleLowerCase()) {
+      found = await searchGeocoder(fixed, lang, signal);
+    }
+  }
+  return rankByOwnCountries(found, readOwnCountries())
     .map((city: LocationResult) => {
       const needTranslate =
         shouldTranslate(city.name, lang) ||
