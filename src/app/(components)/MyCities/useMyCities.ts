@@ -45,6 +45,7 @@ export const readLatestCity = (): StoredCity | null => {
   return {
     cityLabel: parsed.cityLabel || parsed.cityEn || "",
     country: parsed.country,
+    countryCode: parsed.countryCode,
     lat: +parsed.lat,
     lon: +parsed.lon,
   };

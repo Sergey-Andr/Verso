@@ -105,6 +105,7 @@ const SearchCity = ({
         const base: PreparedCities = geoData.map((g) => ({
           city: g.name ?? "",
           country: g.country ?? "",
+          countryCode: g.country_code,
           admin: g.admin2 ?? g.admin1 ?? "",
           lat: g.latitude,
           lon: g.longitude,
@@ -137,6 +138,7 @@ const SearchCity = ({
               withSummary.push({
                 ...res.value,
                 country: slice[j].country,
+                countryCode: slice[j].countryCode,
                 admin: slice[j].admin,
                 needTranslate: slice[j].needTranslate,
               } as PreparedCity);
@@ -230,6 +232,7 @@ const SearchCity = ({
       JSON.stringify({
         cityLabel: city.city,
         country: city.country,
+        countryCode: city.countryCode,
         lat: city.lat,
         lon: city.lon,
       }),
