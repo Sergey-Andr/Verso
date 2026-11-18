@@ -7,6 +7,7 @@ import { PRECIP_GLYPHS, TimelineSegment, buildDaySegments } from "@/utils/daySeg
 import { formatMetricDeltaAbs } from "@/metrics/registry";
 import { getCityClockFromDay } from "@/utils/cityTime";
 import cx from "clsx";
+import { useDayNote } from "@/app/(pages)/Home/components/mobile/HeroStrip/useDayNote";
 
 type Props = {
   weather: WeatherForecastData;
@@ -42,6 +43,10 @@ const HeroStrip = ({
 }: Props) => {
   const { t, i18n } = useTranslation();
   const day = weather[activeDay];
+  const isActiveToday = day
+    ? dayStr(day.date) === getCityClockFromDay(day).todayKey
+    : false;
+  const dayNote = useDayNote(day?.lat, day?.lon, i18n.language, isActiveToday);
 
   const model: Model = useMemo(() => {
     if (!day) return null;
@@ -86,7 +91,9 @@ const HeroStrip = ({
     );
 
     let phrase: string | null = null;
-    if (isToday) {
+    if (isToday && dayNote) {
+      phrase = dayNote;
+    } else if (isToday) {
       const active = precip.find(
         (s) => currentHour >= s.from && currentHour <= s.to,
       );
@@ -129,7 +136,9 @@ const HeroStrip = ({
         if (v > gusts[maxIdx]) maxIdx = i;
       });
       const showGusts =
-        gusts[maxIdx] >= GUSTS_THRESHOLD && (!isToday || maxIdx > currentHour);
+        !(isToday && dayNote) &&
+        gusts[maxIdx] >= GUSTS_THRESHOLD &&
+        (!isToday || maxIdx > currentHour);
       if (showGusts) {
         const when =
           maxIdx < 12
@@ -203,7 +212,7 @@ const HeroStrip = ({
 
     if (!phrase && !chip) return null;
     return { phrase, chip, chipTone };
-  }, [day, t, i18n.language]);
+  }, [day, t, i18n.language, dayNote]);
 
   if (!model) return null;
 
