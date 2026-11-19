@@ -333,7 +333,7 @@ SITUATIONS.push(
   ["s113", ALL, (x, y, d, yd, t1) => y && t1 && y.wet && t1.wet && x.dry],
   ["s114", ALL, (x) => x.nightWet && x.dry],
   ["s115", M(3, 4, 5, 6, 7, 8, 9, 10), (x, y, d, yd, t1, t2, c) => x.T - 3 >= Math.max(...[-1, 1, 2, 3, 4, 5, 6].map((k) => c.feats[c.i + k]?.T ?? -99))],
-  ["s116", M(10, 11, 12), (x, y, d, yd, t1, t2, c) => x.snowAny && c.i >= 7 && span(c, -7, -1, (f) => !f.snowAny)],
+  ["s116", M(10, 11), (x, y, d, yd, t1, t2, c) => x.snowAny && c.i >= 7 && span(c, -7, -1, (f) => !f.snowAny)],
   ["s117", M(9, 10, 11), (x, y, d, yd, t1, t2, c) => x.nightMin <= 0 && c.i >= 7 && span(c, -7, -1, (f) => f.dayMin > 0)],
   ["s118", M(3, 4), (x, y, d, yd, t1, t2, c) => x.T >= 15 && c.i >= 7 && span(c, -7, -1, (f) => f.T < 15)],
   ["s119", M(5, 6), (x, y, d, yd, t1, t2, c) => x.T >= 28 && c.i >= 7 && span(c, -7, -1, (f) => f.T < 28)],
