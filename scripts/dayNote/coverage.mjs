@@ -234,13 +234,18 @@ export const TOMORROW = [
   ["s87", ALL, (x, t1) => x.eveWet && !t1.wet],
   ["s88", M(11, 12, 1, 2, 3, 4), (x, t1) => t1.snowH >= 3],
   ["s89", ALL, (x, t1) => strong(t1)],
-  ["s90", ALL, (x, t1) => t1.sunny && !t1.wet],
-  ["s91", ALL, (x, t1) => t1.sunShare < 0.2 && !t1.wet],
+  ["s90", ALL, (x, t1) => !x.sunny && t1.sunny && !t1.wet],
+  ["s120", ALL, (x, t1, t2, c) => x.sunny && t1.sunny && !t1.wet && !span(c, -3, 0, (f) => f.sunny)],
+  ["s123", ALL, (x, t1, t2, c) => t1.sunny && !t1.wet && span(c, -3, 0, (f) => f.sunny)],
+  ["s91", ALL, (x, t1) => x.sunShare >= 0.2 && t1.sunShare < 0.2 && !t1.wet],
+  ["s121", ALL, (x, t1, t2, c) => x.sunShare < 0.2 && t1.sunShare < 0.2 && !t1.wet && !span(c, -3, 0, (f) => f.sunShare < 0.2)],
+  ["s122", ALL, (x, t1, t2, c) => t1.sunShare < 0.2 && !t1.wet && span(c, -3, 0, (f) => f.sunShare < 0.2)],
   ["s92", ALL, (x, t1) => t1.T - x.T >= 6],
   ["s93", ALL, (x, t1) => x.T - t1.T >= 6 && t1.T >= 1],
   ["s94", M(11, 12, 1, 2, 3), (x, t1) => x.T >= 1 && t1.T <= -2],
   ["s95", M(5, 6, 7, 8), (x, t1) => t1.T >= 28 && x.T <= 25],
-  ["s99", ALL, (x, t1) => t1.sunShare >= 0.2 && t1.sunShare < 0.6 && !t1.wet],
+  ["s99", ALL, (x, t1) => x.sunShare < 0.2 && t1.sunShare >= 0.2 && t1.sunShare < 0.6 && !t1.wet],
+  ["s124", ALL, (x, t1) => x.sunShare >= 0.2 && t1.sunShare >= 0.2 && t1.sunShare < 0.6 && !t1.wet],
   ["s100", ALL, (x, t1) => t1.wetH >= 1 && t1.wetH < 3],
   ["s98", M(11, 12, 1, 2, 3), (x, t1) => x.wetH >= 1 && x.T >= 1 && t1.nightMin <= -1],
 ];
@@ -270,15 +275,31 @@ SITUATIONS.push(
   ["s113", ALL, (x, y, d, yd, t1) => y && t1 && y.wet && t1.wet && x.dry],
   ["s114", ALL, (x) => x.nightWet && x.dry],
   ["s115", M(3, 4, 5, 6, 7, 8, 9, 10), (x, y, d, yd, t1, t2, c) => x.T - 3 >= Math.max(...[-1, 1, 2, 3, 4, 5, 6].map((k) => c.feats[c.i + k]?.T ?? -99))],
-  ["s116", M(10, 11, 12), (x, y, d, yd, t1, t2, c) => x.snowAny && c.i >= 60 && span(c, -60, -1, (f) => !f.snowAny)],
-  ["s117", M(9, 10, 11), (x, y, d, yd, t1, t2, c) => x.nightMin <= 0 && c.i >= 60 && span(c, -60, -1, (f) => f.dayMin > 0)],
-  ["s118", M(3, 4), (x, y, d, yd, t1, t2, c) => x.T >= 15 && c.i >= 60 && span(c, -60, -1, (f) => f.T < 15)],
-  ["s119", M(5, 6), (x, y, d, yd, t1, t2, c) => x.T >= 28 && c.i >= 60 && span(c, -60, -1, (f) => f.T < 28)],
+  ["s116", M(10, 11, 12), (x, y, d, yd, t1, t2, c) => x.snowAny && c.i >= 7 && span(c, -7, -1, (f) => !f.snowAny)],
+  ["s117", M(9, 10, 11), (x, y, d, yd, t1, t2, c) => x.nightMin <= 0 && c.i >= 7 && span(c, -7, -1, (f) => f.dayMin > 0)],
+  ["s118", M(3, 4), (x, y, d, yd, t1, t2, c) => x.T >= 15 && c.i >= 7 && span(c, -7, -1, (f) => f.T < 15)],
+  ["s119", M(5, 6), (x, y, d, yd, t1, t2, c) => x.T >= 28 && c.i >= 7 && span(c, -7, -1, (f) => f.T < 28)],
   ["s108", M(4, 5, 6, 7, 8, 9), (x, y, d, yd, t1, t2, c) => x.T >= 15 && span(c, -7, 0, (f) => !f.wet)],
 );
 
+const SEASONS = [
+  ["a", M(11, 12, 1, 2, 3)],
+  ["b", M(4, 5, 9, 10)],
+  ["c", M(6, 7, 8)],
+];
+export const SEASON_SPLIT = new Set(
+  "s33 s34 s35 s36 s37 s38 s42 s43 s44 s45 s46 s60 s61 s62 s63 s66 s69 s70 s71 s73 s84 s85 s86 s87 s89 s90 s120 s123 s91 s121 s122 s99 s124 s100 s101 s102 s104 s109 s110 s111 s113 s114".split(" "),
+);
+for (const list of [SITUATIONS, TOMORROW]) {
+  const split = list.flatMap(([id, m, p]) =>
+    SEASON_SPLIT.has(id) ? SEASONS.map(([k, sm]) => [id + k, (n) => m(n) && sm(n), p]) : [[id, m, p]],
+  );
+  list.splice(0, list.length, ...split);
+}
+
 const cities = fs.readdirSync(dir).filter((n) => n.endsWith(".json") && !n.endsWith(".air.json") && !n.endsWith(".prob.json"));
 const uncovered = [];
+const perDay = [];
 const counts = {};
 let total = 0;
 for (const file of cities) {
@@ -289,9 +310,10 @@ for (const file of cities) {
     total++;
     const args = [feats[i], feats[i - 1], days[i], days[i - 1], feats[i + 1], feats[i + 2], { feats, i }];
     const hit = tomorrowMode
-      ? TOMORROW.filter(([, m, p]) => m(days[i + 1].month) && p(feats[i], feats[i + 1], feats[i + 2])).map(([id]) => id)
+      ? TOMORROW.filter(([, m, p]) => m(days[i + 1].month) && p(feats[i], feats[i + 1], feats[i + 2], { feats, i })).map(([id]) => id)
       : SITUATIONS.filter(([, m, p]) => m(days[i].month) && p(...args)).map(([id]) => id);
     hit.forEach((id) => (counts[id] = (counts[id] || 0) + 1));
+    perDay.push({ city: file.replace(".json", ""), date: days[i].date, hits: hit });
     if (!hit.length) {
       const x = tomorrowMode ? feats[i + 1] : feats[i];
       uncovered.push(
@@ -300,6 +322,7 @@ for (const file of cities) {
     }
   }
 }
+if (process.env.DUMP) fs.writeFileSync(process.env.DUMP, JSON.stringify(perDay));
 console.log(`days ${total}, uncovered ${uncovered.length}`);
 console.log(Object.entries(counts).sort().map(([k, v]) => `${k}:${v}`).join(" "));
 const silent = (tomorrowMode ? TOMORROW : SITUATIONS).map(([id]) => id).filter((id) => !counts[id]);
