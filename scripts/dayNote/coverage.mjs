@@ -1,12 +1,15 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const [dir, hourArg = "9"] = process.argv.slice(2);
-if (!dir) {
-  console.error("usage: node scripts/dayNote/coverage.mjs <archive-dir> [hour]");
+const SEASON_MONTHS = { winter: [12, 1, 2], spring: [3, 4, 5], summer: [6, 7, 8], autumn: [9, 10, 11] };
+const [dir, hourArg = "9", seasonArg] = process.argv.slice(2);
+if (!dir || (seasonArg && !SEASON_MONTHS[seasonArg])) {
+  console.error("usage: node scripts/dayNote/coverage.mjs <archive-dir> [hour] [winter|spring|summer|autumn]");
   process.exit(1);
 }
 const HOUR = Number(hourArg);
+const YEARS = (process.env.YEARS || "2025").split(",");
+const NOW = process.env.NOW === "1";
 const DAY = [7, 21];
 const hours = (a, b) => Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i);
 const dayHours = hours(...DAY);
@@ -20,6 +23,10 @@ const wetKind = (c) => {
 };
 const max = (a) => Math.max(...a.filter(Number.isFinite));
 const min = (a) => Math.min(...a.filter(Number.isFinite));
+const avg = (a) => {
+  const f = a.filter(Number.isFinite);
+  return f.length ? f.reduce((s, x) => s + x, 0) / f.length : NaN;
+};
 
 const loadCity = (file) => {
   const j = JSON.parse(fs.readFileSync(file, "utf8"));
@@ -35,6 +42,7 @@ const loadCity = (file) => {
     return {
       date,
       month: Number(date.slice(5, 7)),
+      dom: Number(date.slice(8, 10)),
       temp: sl("temperature_2m"),
       feels: sl("apparent_temperature"),
       hum: sl("relative_humidity_2m"),
@@ -45,6 +53,10 @@ const loadCity = (file) => {
       isDay: sl("is_day"),
       vis: sl("visibility"),
       uv: sl("uv_index"),
+      cloud: sl("cloud_cover"),
+      low: sl("cloud_cover_low"),
+      mid: sl("cloud_cover_mid"),
+      high: sl("cloud_cover_high"),
       aqi: al("european_aqi"),
       pollen: {
         alder: al("alder_pollen"),
@@ -55,7 +67,7 @@ const loadCity = (file) => {
       },
       psum: j.daily.precipitation_sum[i],
       daylight: j.daily.daylight_duration[i] / 3600,
-      prob: P[i],
+      prob: P[i] ?? NaN,
     };
   });
   return days;
@@ -66,6 +78,7 @@ const f = (d) => {
   const share = (hs, t) => (hs.length ? hs.filter((h) => t(d.code[h])).length / hs.length : 0);
   const sunnyC = (c) => c === 0 || c === 1;
   const greyC = (c) => c === 3 || c === 45 || c === 48 || !!wetKind(c);
+  const fogC = (c) => c === 45 || c === 48;
   const wetH = dayHours.filter((h) => wetKind(d.code[h]));
   const T = max(dayHours.map((h) => d.temp[h]));
   const tH = dayHours.find((h) => d.temp[h] === T);
@@ -77,6 +90,10 @@ const f = (d) => {
     else runs.push({ from: h, to: h });
   });
   const kinds = (k) => wetH.filter((h) => wetKind(d.code[h]) === k).length;
+  const ahead = hours(HOUR, DAY[1]).filter((h) => wetKind(d.code[h]));
+  const snowAhead = ahead.filter((h) => wetKind(d.code[h]) === "snow");
+  const rainAhead = ahead.filter((h) => wetKind(d.code[h]) === "rain");
+  const night = hours(0, 6);
   return {
     T,
     F: d.feels[tH],
@@ -130,6 +147,42 @@ const f = (d) => {
       const th = dayHours.find((h) => d.code[h] >= 95);
       return th !== undefined && hours(DAY[0], th).some((h) => d.temp[h] >= 27 && d.dew[h] >= 17);
     })(),
+    maxHour: tH,
+    Tmean: avg(d.temp),
+    cloudMean: avg(d.cloud.map(Number)),
+    aqiMean: avg(d.aqi),
+    lowMean: avg(lit.map((h) => d.low[h])),
+    lightAt17: d.isDay[17] === 1,
+    nowDry: ahead.length === 0,
+    earlyWetH: hours(DAY[0], HOUR - 1).filter((h) => wetKind(d.code[h])).length,
+    snowAheadH: snowAhead.length,
+    rainAheadH: rainAhead.length,
+    snowFirst: snowAhead.length && rainAhead.length ? avg(snowAhead) < avg(rainAhead) : false,
+    showerSnow: hours(HOUR, DAY[1]).some((h) => d.code[h] === 85 || d.code[h] === 86),
+    nightSnowH: night.filter((h) => wetKind(d.code[h]) === "snow").length,
+    nightRainH: night.filter((h) => wetKind(d.code[h]) === "rain").length,
+    nightWetPlusH: night.filter((h) => wetKind(d.code[h]) && d.temp[h] >= 0).length,
+    freezeAfterNight: min(hours(6, 9).map((h) => d.temp[h])),
+    fogH: dayHours.filter((h) => fogC(d.code[h])).length,
+    fog48: dayHours.some((h) => d.code[h] === 48),
+    fogLitShare: share(lit, fogC),
+    fogAhead: hours(HOUR, 10).some((h) => fogC(d.code[h])),
+    fogLate: hours(12, 21).some((h) => fogC(d.code[h])),
+    fogMorningCode: hours(6, 10).some((h) => fogC(d.code[h])),
+    frzDrizzleH: hours(HOUR, DAY[1]).filter((h) => d.code[h] === 56 || d.code[h] === 57).length,
+    iceAheadH: hours(HOUR, DAY[1]).filter((h) => d.code[h] === 66 || d.code[h] === 67).length,
+    thunderAheadH: hours(HOUR, DAY[1]).filter((h) => d.code[h] >= 95).length,
+    gustAhead: max(hours(HOUR, DAY[1]).map((h) => d.gust[h])),
+    strongAheadH: hours(HOUR, DAY[1]).filter((h) => d.wind[h] >= 30 || d.gust[h] >= 50).length,
+    nowStrong: hours(HOUR, HOUR + 2).some((h) => d.wind[h] >= 25 || d.gust[h] >= 40),
+    snowWindH: hours(HOUR, DAY[1]).filter((h) => wetKind(d.code[h]) === "snow" && (d.wind[h] >= 20 || d.gust[h] >= 35)).length,
+    blizzardH: hours(HOUR, DAY[1]).filter((h) => wetKind(d.code[h]) === "snow" && (d.wind[h] >= 30 || d.gust[h] >= 50)).length,
+    stickyH: hours(HOUR, DAY[1]).filter((h) => wetKind(d.code[h]) === "snow" && d.temp[h] >= -1 && d.temp[h] <= 1 && (d.wind[h] >= 25 || d.gust[h] >= 40)).length,
+    sunAhead: lit.some((h) => h >= HOUR && sunnyC(d.code[h])),
+    eveSnow: hours(17, 21).some((h) => wetKind(d.code[h]) === "snow"),
+    eveRain: hours(17, 21).some((h) => wetKind(d.code[h]) === "rain"),
+    t18: d.temp[18],
+    weekendDay: [0, 6].includes(new Date(`${d.date}T12:00:00Z`).getUTCDay()),
   };
 };
 
@@ -260,6 +313,11 @@ const countIn = (c, from, to, test) => {
   for (let k = from; k <= to; k++) if (c.feats[c.i + k] && test(c.feats[c.i + k])) n++;
   return n;
 };
+const streakBack = (c, test) => {
+  let n = 0;
+  while (c.feats[c.i - n] && test(c.feats[c.i - n])) n++;
+  return n;
+};
 SITUATIONS.push(
   ["s101", ALL, (x, y, d, yd, t1, t2, c) => span(c, -3, 0, (f) => f.wet)],
   ["s102", ALL, (x, y, d, yd, t1, t2, c) => x.wet && countIn(c, 1, 6, (f) => f.wet) >= 5],
@@ -297,34 +355,237 @@ for (const list of [SITUATIONS, TOMORROW]) {
   list.splice(0, list.length, ...split);
 }
 
+const windy = (x) => x.W >= 20 || x.G >= 35;
+const calm = (x) => !windy(x);
+const one = (x) => x.runs.length === 1;
+const allDay = (x) => one(x) && x.runs[0].from <= HOUR && x.runs[0].to >= 20;
+const ends = (x) => one(x) && x.runs[0].from <= HOUR && x.runs[0].to < 20;
+const later = (x) => one(x) && x.runs[0].from > HOUR;
+const snowLeads = (x) => x.snowAheadH > x.rainAheadH;
+const rainLeads = (x) => x.rainAheadH >= x.snowAheadH && x.rainAheadH > 0;
+const tonight = (d, td, key) => [...hours(21, 23).map((h) => d[key][h]), ...hours(0, 8).map((h) => td[key][h])];
+const weekend = (d) => [0, 6].includes(new Date(`${d.date}T12:00:00Z`).getUTCDay());
+
+export const SEASON_CLASSES = {
+  winter: {
+    today: [
+      ["k01-c1", (x) => x.T <= 0 && windy(x) && x.H < 80],
+      ["k01-c2", (x) => x.T <= 0 && windy(x) && x.H >= 80],
+      ["k01-c3", (x) => x.T <= -3 && calm(x) && x.sunny],
+      ["k01-c4", (x) => x.T <= -3 && calm(x) && !x.sunny && x.H >= 88 && x.nowDry],
+      ["k01-c5", (x) => x.T <= -3 && calm(x) && !x.sunny && x.H < 80 && x.nowDry],
+      ["k01-c6", (x) => x.T <= -3 && calm(x) && !x.sunny && x.H >= 80 && x.H < 88 && x.nowDry],
+      ["k01-c7", (x) => x.T > -15 && x.T <= -8],
+      ["k01-c8", (x) => x.T <= -15 || x.morningMin <= -20],
+      ["k01-c9", (x) => HOUR <= 11 && x.morningMin <= -10 && x.T - x.morningMin >= 6],
+      ["k01-c10", (x, y, d, yd, t1, t2, c, td) => HOUR >= 16 && td && min(tonight(d, td, "temp")) <= -8 && min(tonight(d, td, "temp")) <= x.t18 - 5],
+      ["k02-c1", (x) => x.T > -3 && x.T <= 0 && calm(x) && x.H >= 88 && x.nowDry],
+      ["k02-c2", (x) => x.T > 0 && x.T < 8 && calm(x) && x.H >= 88 && x.nowDry],
+      ["k02-c3", (x) => x.T > 0 && x.T < 12 && windy(x) && x.H < 88 && x.nowDry],
+      ["k02-c4", (x) => x.T > 0 && x.T < 12 && windy(x) && x.H >= 88 && x.nowDry],
+      ["k03-c1", (x) => x.T >= 3 && x.T < 8 && calm(x) && x.H < 88 && !x.sunny && x.nowDry],
+      ["k03-c2", (x) => x.T >= 8 && x.T < 12],
+      ["k03-c3", (x) => x.T >= 12],
+      ["k03-c4", (x) => x.T >= 5 && x.sunny],
+      ["k04-c1", (x, y) => y && x.T >= 1 && y.Tmean <= -3 && x.dry],
+      ["k04-c2", (x, y) => y && x.T >= 1 && y.Tmean <= -3 && x.rainH >= 1],
+      ["k04-c3", (x, y, d, yd, t1, t2, c) => x.T >= 1 && span(c, -5, -1, (f) => f.T <= -1), "week"],
+      ["k05-c1", (x) => x.morningMin <= -1 && x.T >= 3],
+      ["k05-c2", (x, y) => y && y.Tmean <= -3 && x.Tmean - y.Tmean >= 5 && x.T <= 0],
+      ["k05-c3", (x, y) => y && y.Tmean > -3 && x.Tmean - y.Tmean >= 5],
+      ["k05-c4", (x, y) => y && x.Tmean - y.Tmean <= -5 && x.T > 0],
+      ["k05-c5", (x, y) => y && y.Tmean >= 0 && x.T <= -2],
+      ["k05-c6", (x, y) => y && y.Tmean < 0 && x.Tmean - y.Tmean <= -5 && x.T <= 0],
+      ["k05-c7", (x) => HOUR <= 15 && x.maxHour <= 15 && x.T - x.t21 >= 6],
+      ["k06-c1", (x) => x.wetH >= 1 && x.T > 0 && x.t21 <= -1],
+      ["k06-c2", (x, y, d, yd) => HOUR <= 12 && x.freezeAfterNight <= -1 && (x.nightWetPlusH >= 1 || (!NOW && y && yd.psum >= 1 && y.T >= 1))],
+      ["k07-c1", (x) => x.sunny],
+      ["k07-c2", (x, y, d, yd, t1, t2, c, td) => HOUR >= 16 && td && t1 && avg(tonight(d, td, "cloud").map(Number)) <= 25 && t1.morningMin <= x.t18 - 5],
+      ["k07-c3", (x, y) => x.sunny && (x.nightSnowH >= 2 || (!NOW && y && y.snowH >= 3))],
+      ["k07-c4", (x, y, d, yd, t1, t2, c) => x.weekendDay && x.sunny && x.dry && countIn(c, -5, -1, (f) => f.grey) >= 3, "week"],
+      ["k08-c1", (x) => x.sunShare >= 0.2 && x.sunShare < 0.6 && x.nowDry],
+      ["k08-c2", (x) => x.clearsLater],
+      ["k08-c3", (x) => HOUR <= 13 && x.morningSun && x.eveGrey],
+      ["k08-c4", (x) => x.sunShare > 0 && x.sunShare < 0.2 && x.sunAhead && x.nowDry],
+      ["k09-c1", (x) => x.grey && x.lowMean >= 40 && x.nowDry && x.daylight < 9],
+      ["k09-c2", (x) => x.grey && x.lowMean >= 40 && x.nowDry && x.daylight >= 9],
+      ["k09-c3", (x) => x.grey && x.lowMean < 40 && x.sunShare < 0.2 && x.nowDry],
+      ["k09-c4", (x, y, d, yd, t1) => (x.earlyWetH >= 2 || (!NOW && y && y.wet)) && x.nowDry && !x.sunny && t1 && !t1.wet],
+      ["k10-c1", (x) => x.sunShare >= 0.4 && x.uvMax < 2],
+      ["k10-c2", (x) => x.sunShare >= 0.4 && x.uvMax >= 2],
+      ["k10-c3", (x, y) => y && x.sunShare >= 0.4 && y.cloudMean >= 85],
+      ["k11-c1", (x) => x.daylight < 9],
+      ["k11-c2", (x, y, d) => d.month === 12 && (d.dom === 21 || d.dom === 22)],
+      ["k11-c3", (x) => x.lightAt17],
+      ["k12-c1", (x) => x.aqiMax >= 60 && x.aqiMax < 100 && x.W < 20],
+      ["k12-c2", (x) => x.aqiMax >= 100],
+      ["k12-c3", (x, y) => y && y.aqiMean >= 35 && y.aqiMean - x.aqiMean >= 15 && x.aqiMean <= 25],
+      ["k13-c1", (x, y, d) => (d.month === 12 || d.month === 1) && x.pollen.alder >= 50],
+      ["k13-c2", (x, y, d) => d.month === 2 && x.pollen.alder >= 50],
+      ["k14-c1", (x) => HOUR <= 10 && x.fogAhead && !x.fogLate],
+      ["k14-c2", (x) => x.fogLitShare >= 0.5 && x.T > -1],
+      ["k14-c3", (x) => x.fog48 || (x.fogH >= 1 && x.T <= -1)],
+      ["k15-c1", (x) => x.T <= 0 && allDay(x) && snowLeads(x)],
+      ["k15-c2", (x) => x.T <= 0 && ends(x) && snowLeads(x)],
+      ["k15-c3", (x) => x.T <= 0 && later(x) && snowLeads(x)],
+      ["k15-c4", (x) => x.T <= 0 && (x.runs.length >= 2 || x.showerSnow) && snowLeads(x)],
+      ["k15-c5", (x) => x.T <= 0 && ((x.snowH >= 3 && x.snowH >= x.rainH && x.psum >= 5) || x.heavySnow)],
+      ["k15-c6", (x) => x.T <= -5 && x.snowH >= 2],
+      ["k15-c7", (x, y, d) => HOUR <= 12 && x.nightSnowH >= 2 && hours(7, 12).every((h) => !wetKind(d.code[h])) && d.temp[7] <= 0],
+      ["k15-c8", (x, y, d, yd, t1, t2, c) => x.snowH >= 3 && c.i >= 7 && span(c, -7, -1, (f) => !f.snowAny), "week"],
+      ["k15-c9", (x, y, d, yd, t1) => x.dry && t1 && t1.snowH >= 3 && t1.snowH >= t1.rainH],
+      ["k16-c1", (x) => x.T > 0 && x.snowAheadH >= 1 && x.rainAheadH === 0],
+      ["k16-c2", (x) => x.snowAheadH >= 1 && x.rainAheadH >= 1 && x.snowFirst],
+      ["k16-c3", (x) => x.snowAheadH >= 1 && x.rainAheadH >= 1 && !x.snowFirst],
+      ["k16-c4", (x) => x.stickyH >= 2],
+      ["k17-c1", (x) => allDay(x) && rainLeads(x) && x.T < 8],
+      ["k17-c2", (x) => allDay(x) && rainLeads(x) && x.T >= 8],
+      ["k17-c3", (x) => ends(x) && rainLeads(x)],
+      ["k17-c4", (x) => later(x) && rainLeads(x)],
+      ["k17-c5", (x) => x.runs.length >= 2 && rainLeads(x)],
+      ["k17-c6", (x) => x.rainH >= 3 && (x.W >= 25 || x.G >= 40)],
+      ["k17-c7", (x) => x.drizzleH >= 5 && x.psum <= 2],
+      ["k17-c8", (x, y, d, yd, t1) => t1 && x.earlyWetH >= 1 && x.nowDry && t1.wet && t1.rainH >= t1.snowH],
+      ["k17-c9", (x, y, d, yd, t1, t2) => t1 && t2 && x.dry && t1.wet && t1.rainH >= t1.snowH && !t2.wet],
+      ["k17-c10", (x, y, d, yd, t1, t2) => t1 && t2 && x.dry && t1.wet && t2.wet && t1.rainH >= t1.snowH],
+      ["k17-c11", (x, y, d, yd, t1) => y && t1 && y.wet && x.wet && x.rainH >= x.snowH && !t1.wet, "yesterday"],
+      ["k17-c12", (x) => x.commuteWet],
+      ["k17-c13", (x, y, d, yd, t1) => y && t1 && y.wet && t1.wet && x.dry, "yesterday"],
+      ["k17-c14", (x) => HOUR <= 12 && x.nightRainH >= 1 && x.dry],
+      ["k17-c15", (x, y, d, yd, t1, t2, c) => x.weekendDay && x.wet && x.rainH >= x.snowH && countIn(c, -5, -1, (f) => !f.wet) >= 3, "week"],
+      ["k18-c1", (x) => x.frzDrizzleH >= 1],
+      ["k18-c2", (x) => x.iceAheadH >= 1],
+      ["k19-c1", (x) => x.thunderAheadH >= 1 && x.T > 1],
+      ["k19-c2", (x) => x.thunderAheadH >= 1 && x.T <= 1],
+      ["k20-c1", (x) => x.gustAhead >= 70],
+      ["k20-c2", (x) => x.strongAheadH >= 6 && x.gustAhead < 70],
+      ["k20-c3", (x) => x.nowW < 20 && x.strongLater],
+      ["k20-c4", (x) => HOUR <= 16 && x.nowStrong && x.eveW < 15],
+      ["k21-c1", (x) => x.snowWindH >= 2 && x.blizzardH === 0],
+      ["k21-c2", (x) => x.blizzardH >= 1],
+      ["k22-c1", (x) => x.T > -3 && x.T <= 0 && calm(x) && x.H < 88 && !x.sunny && x.nowDry],
+      ["k22-c2", (x) => x.T > 0 && x.T < 3 && calm(x) && x.H < 88 && !x.sunny && x.nowDry],
+      ["k23-c1", (x, y, d, yd, t1, t2, c) => x.wet && x.rainH >= x.snowH && [2, 3].includes(streakBack(c, (f) => f.wet)), "week"],
+      ["k23-c2", (x, y, d, yd, t1, t2, c) => x.rainH >= x.snowH && span(c, -3, 0, (f) => f.wet), "week"],
+      ["k23-c3", (x, y, d, yd, t1, t2, c) => t1 && t2 && x.wet && x.rainH >= x.snowH && t1.wet && t2.wet && countIn(c, 1, 6, (f) => f.wet) < 5],
+      ["k23-c4", (x, y, d, yd, t1, t2, c) => x.wet && x.rainH >= x.snowH && countIn(c, 1, 6, (f) => f.wet) >= 5],
+      ["k23-c5", (x, y, d, yd, t1, t2, c) => countIn(c, 0, 4, (f) => f.anyWet && f.prob <= 35 && f.psum < 1) >= 3],
+      ["k23-c6", (x, y) => y && x.snowH >= 3 && y.snowH >= 3, "yesterday"],
+      ["k23-c7", (x, y, d, yd, t1, t2) => t1 && t2 && x.snowH >= 3 && t1.snowH >= 3 && t2.snowH >= 3],
+      ["k23-c8", (x, y, d, yd, t1) => y && t1 && y.cloudMean >= 85 && x.grey && t1.grey],
+      ["k23-c9", (x, y, d, yd, t1, t2, c) => span(c, -4, 0, (f) => f.grey), "week"],
+      ["k23-c10", (x, y, d, yd, t1, t2, c) => span(c, 0, 3, (f) => f.T <= -5)],
+      ["k23-c11", (x, y, d, yd, t1, t2, c) => span(c, 0, 3, (f) => f.T >= 6)],
+      ["k23-c12", (x, y) => y && x.sunny && y.cloudMean <= 35],
+      ["k23-c13", (x, y, d, yd, t1, t2, c) => c.i >= 7 && span(c, -7, 0, (f) => f.wetH < 3 && f.psum < 1), "week"],
+      ["k23-c14", (x, y, d, yd, t1, t2, c) => span(c, 0, 6, (f) => f.wetH < 3 && f.psum < 1)],
+    ],
+    tomorrow: [
+      ["k24-c1", (x, t1, t2) => !x.wet && !x.eveWet && t1.wet && t1.rainH >= t1.snowH && !t2.wet],
+      ["k24-c2", (x, t1, t2) => !x.wet && !x.eveWet && t1.wet && t2.wet && t1.rainH >= t1.snowH],
+      ["k24-c3", (x, t1) => ((x.wet && x.rainH >= x.snowH) || x.eveRain) && t1.wet && t1.rainH >= t1.snowH],
+      ["k24-c4", (x, t1) => ((x.wet && x.snowH > x.rainH) || x.eveSnow) && !x.eveRain && t1.wet && t1.rainH >= t1.snowH],
+      ["k24-c5", (x, t1) => (x.wet || x.eveWet) && t1.wetH === 0],
+      ["k24-c6", (x, t1) => t1.wetH >= 1 && t1.wetH < 3],
+      ["k24-c7", (x, t1) => t1.snowH >= 3 && t1.snowH >= t1.rainH && t1.T <= 0 && x.snowH < 3 && !x.eveSnow],
+      ["k24-c8", (x, t1) => (x.snowH >= 3 || x.eveSnow) && t1.snowH >= 3 && t1.snowH >= t1.rainH && t1.T <= 0],
+      ["k24-c9", (x, t1) => t1.snowH >= 2 && (t1.rainH >= 1 || t1.T > 0)],
+      ["k24-c10", (x, t1) => (t1.W >= 25 || t1.G >= 40) && t1.W < 30 && t1.G < 50],
+      ["k24-c11", (x, t1) => (t1.W >= 30 || t1.G >= 50) && t1.G < 70],
+      ["k24-c12", (x, t1) => t1.G >= 70],
+      ["k24-c13", (x, t1) => !x.sunny && t1.sunny && t1.wetH < 3],
+      ["k24-c14", (x, t1, t2, c) => x.sunny && t1.sunny && t1.wetH < 3 && (NOW || !span(c, -3, 0, (f) => f.sunny))],
+      ["k24-c15", (x, t1, t2, c) => t1.sunny && t1.wetH < 3 && span(c, -3, 0, (f) => f.sunny), "week"],
+      ["k24-c16", (x, t1) => x.sunShare >= 0.2 && t1.sunShare < 0.2 && t1.wetH < 3],
+      ["k24-c17", (x, t1, t2, c) => x.sunShare < 0.2 && t1.sunShare < 0.2 && t1.wetH < 3 && (NOW || !span(c, -3, 0, (f) => f.sunShare < 0.2))],
+      ["k24-c18", (x, t1, t2, c) => t1.sunShare < 0.2 && t1.wetH < 3 && span(c, -3, 0, (f) => f.sunShare < 0.2), "week"],
+      ["k24-c19", (x, t1) => x.sunShare < 0.2 && t1.sunShare >= 0.2 && t1.sunShare < 0.6 && t1.wetH < 3],
+      ["k24-c20", (x, t1) => x.sunShare >= 0.2 && t1.sunShare >= 0.2 && t1.sunShare < 0.6 && t1.wetH < 3],
+      ["k24-c21", (x, t1) => x.T <= 0 && t1.T >= 1],
+      ["k24-c22", (x, t1) => x.T <= -5 && t1.T - x.T >= 5 && t1.T <= 0],
+      ["k24-c23", (x, t1) => x.T > 0 && t1.T - x.T >= 6],
+      ["k24-c24", (x, t1) => x.T - t1.T >= 6 && t1.T >= 1],
+      ["k24-c25", (x, t1) => x.T >= 1 && t1.T <= -2],
+      ["k24-c26", (x, t1) => x.T <= 0 && x.T - t1.T >= 5],
+      ["k24-c27", (x, t1) => x.T <= -3 && t1.T <= -3 && Math.abs(t1.T - x.T) < 5],
+      ["k24-c28", (x, t1, t2, c, td) => x.wetH >= 1 && x.T >= 1 && min(hours(4, 9).map((h) => td.temp[h])) <= -1],
+      ["k24-c29", (x, t1, t2, c, td) => hours(6, 10).some((h) => td.code[h] === 45 || td.code[h] === 48)],
+      ["k24-c30", (x, t1, t2, c, td) => weekend(td) && t1.wet],
+      ["k24-c31", (x, t1, t2, c, td) => weekend(td) && t1.sunny],
+    ],
+  },
+};
+
+const active = (list) => list.filter(([, , need]) => !(NOW && need));
+const seasonMonths = seasonArg ? SEASON_MONTHS[seasonArg] : null;
+const seasonLists = seasonArg
+  ? { today: active(SEASON_CLASSES[seasonArg]?.today ?? []), tomorrow: active(SEASON_CLASSES[seasonArg]?.tomorrow ?? []) }
+  : null;
+if (seasonArg && !SEASON_CLASSES[seasonArg]) {
+  console.error(`no classes for ${seasonArg} yet`);
+  process.exit(1);
+}
+const inYears = (date) => YEARS.includes("all") || YEARS.some((y) => date.startsWith(y));
+
 const cities = fs.readdirSync(dir).filter((n) => n.endsWith(".json") && !n.endsWith(".air.json") && !n.endsWith(".prob.json"));
 const uncovered = [];
+const backgroundOnly = [];
 const perDay = [];
 const counts = {};
+const stats = {};
 let total = 0;
 for (const file of cities) {
   const days = loadCity(path.join(dir, file));
   const feats = days.map(f);
   for (let i = 1; i < days.length - 2; i++) {
-    if (!days[i].date.startsWith("2025")) continue;
+    if (!inYears(days[i].date)) continue;
+    const spoken = tomorrowMode ? days[i + 1] : days[i];
+    if (seasonMonths && !seasonMonths.includes(spoken.month)) continue;
     total++;
-    const args = [feats[i], feats[i - 1], days[i], days[i - 1], feats[i + 1], feats[i + 2], { feats, i }];
-    const hit = tomorrowMode
-      ? TOMORROW.filter(([, m, p]) => m(days[i + 1].month) && p(feats[i], feats[i + 1], feats[i + 2], { feats, i })).map(([id]) => id)
-      : SITUATIONS.filter(([, m, p]) => m(days[i].month) && p(...args)).map(([id]) => id);
-    hit.forEach((id) => (counts[id] = (counts[id] || 0) + 1));
-    perDay.push({ city: file.replace(".json", ""), date: days[i].date, hits: hit });
-    if (!hit.length) {
-      const x = tomorrowMode ? feats[i + 1] : feats[i];
-      uncovered.push(
-        `${file.replace(".json", "")} ${days[i].date} T${x.T.toFixed(0)} F${x.F.toFixed(0)} W${x.W.toFixed(0)} G${x.G.toFixed(0)} H${x.H} D${x.D.toFixed(0)} wetH${x.wetH} rain${x.rainH} snow${x.snowH} sun${x.sunShare.toFixed(2)} grey${x.grey ? 1 : 0}`,
-      );
+    const c = { feats, i, days };
+    const args = [feats[i], feats[i - 1], days[i], days[i - 1], feats[i + 1], feats[i + 2], c, days[i + 1]];
+    let hit;
+    if (seasonLists) {
+      hit = tomorrowMode
+        ? seasonLists.tomorrow.filter(([, p]) => p(feats[i], feats[i + 1], feats[i + 2], c, days[i + 1])).map(([id]) => id)
+        : seasonLists.today.filter(([, p]) => p(...args)).map(([id]) => id);
+    } else {
+      hit = tomorrowMode
+        ? TOMORROW.filter(([, m, p]) => m(days[i + 1].month) && p(feats[i], feats[i + 1], feats[i + 2], c)).map(([id]) => id)
+        : SITUATIONS.filter(([, m, p]) => m(days[i].month) && p(...args)).map(([id]) => id);
     }
+    hit.forEach((id) => {
+      counts[id] = (counts[id] || 0) + 1;
+      if (process.env.STATS) ((stats[id] ||= []).push({ ...(tomorrowMode ? feats[i + 1] : feats[i]), month: spoken.month }));
+    });
+    perDay.push({ city: file.replace(".json", ""), date: days[i].date, hits: hit });
+    const x = tomorrowMode ? feats[i + 1] : feats[i];
+    const line = `${file.replace(".json", "")} ${days[i].date} T${x.T.toFixed(0)} F${x.F.toFixed(0)} W${x.W.toFixed(0)} G${x.G.toFixed(0)} H${x.H} D${x.D.toFixed(0)} wetH${x.wetH} rain${x.rainH} snow${x.snowH} sun${x.sunShare.toFixed(2)} grey${x.grey ? 1 : 0}`;
+    if (!hit.length) uncovered.push(line);
+    else if (seasonLists && hit.every((id) => id.startsWith("k11-"))) backgroundOnly.push(`${line} ${hit.join(",")}`);
   }
 }
 if (process.env.DUMP) fs.writeFileSync(process.env.DUMP, JSON.stringify(perDay));
-console.log(`days ${total}, uncovered ${uncovered.length}`);
+console.log(`days ${total}, uncovered ${uncovered.length}${seasonLists ? `, only light and day length ${backgroundOnly.length}` : ""}`);
 console.log(Object.entries(counts).sort().map(([k, v]) => `${k}:${v}`).join(" "));
-const silent = (tomorrowMode ? TOMORROW : SITUATIONS).map(([id]) => id).filter((id) => !counts[id]);
+const all = seasonLists ? (tomorrowMode ? seasonLists.tomorrow : seasonLists.today) : tomorrowMode ? TOMORROW : SITUATIONS;
+const silent = all.map(([id]) => id).filter((id) => !counts[id]);
 console.log(`never matched: ${silent.join(" ") || "none"}`);
 console.log(uncovered.join("\n"));
+if (seasonLists && backgroundOnly.length) console.log(`only light and day length:\n${backgroundOnly.join("\n")}`);
+if (process.env.STATS) {
+  const q = (a, p) => {
+    const s = a.filter(Number.isFinite).sort((x, y) => x - y);
+    return s.length ? s[Math.floor(p * (s.length - 1))].toFixed(0) : "-";
+  };
+  const r = (xs, k) => `${q(xs.map((x) => x[k]), 0.1)}..${q(xs.map((x) => x[k]), 0.9)}`;
+  const months = seasonMonths ?? [...new Set(Object.values(stats).flat().map((x) => x.month))].sort((a, b) => a - b);
+  console.log(`class n by-month(${months.join(",")}) T F dT W G H (10th..90th percentile)`);
+  Object.keys(stats)
+    .sort((a, b) => a.localeCompare(b, "en", { numeric: true }))
+    .forEach((id) => {
+      const xs = stats[id];
+      const by = months.map((m) => xs.filter((x) => x.month === m).length).join("/");
+      console.log(`${id} n${xs.length} ${by} T ${r(xs, "T")} F ${r(xs, "F")} dT ${r(xs, "dT")} W ${r(xs, "W")} G ${r(xs, "G")} H ${r(xs, "H")}`);
+    });
+}
