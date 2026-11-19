@@ -27,6 +27,8 @@ const loadCity = (file) => {
   const airFile = file.replace(/\.json$/, ".air.json");
   const A = fs.existsSync(airFile) ? JSON.parse(fs.readFileSync(airFile, "utf8")).hourly : null;
   const none = Array(24).fill(NaN);
+  const probFile = file.replace(/\.json$/, ".prob.json");
+  const P = fs.existsSync(probFile) ? JSON.parse(fs.readFileSync(probFile, "utf8")).daily.precipitation_probability_mean : [];
   const days = j.daily.time.map((date, i) => {
     const sl = (k) => (H[k] ? H[k].slice(i * 24, i * 24 + 24) : none);
     const al = (k) => (A && A[k] ? A[k].slice(i * 24, i * 24 + 24) : none);
@@ -53,6 +55,7 @@ const loadCity = (file) => {
       },
       psum: j.daily.precipitation_sum[i],
       daylight: j.daily.daylight_duration[i] / 3600,
+      prob: P[i],
     };
   });
   return days;
@@ -110,6 +113,8 @@ const f = (d) => {
     eveWet: hours(17, 21).some((h) => wetKind(d.code[h])),
     daylight: d.daylight,
     psum: d.psum,
+    prob: d.prob,
+    anyWet: wetH.length > 0,
     uvMax: max(dayHours.map((h) => d.uv[h])),
     aqiMax: max(dayHours.map((h) => d.aqi[h])),
     pollen: Object.fromEntries(Object.entries(d.pollen).map(([k, v]) => [k, max(dayHours.map((h) => v[h]))])),
@@ -236,7 +241,27 @@ export const TOMORROW = [
 ];
 
 const tomorrowMode = HOUR >= 20;
-const cities = fs.readdirSync(dir).filter((n) => n.endsWith(".json") && !n.endsWith(".air.json"));
+const span = (c, from, to, test) => {
+  for (let k = from; k <= to; k++) if (!c.feats[c.i + k] || !test(c.feats[c.i + k])) return false;
+  return true;
+};
+const countIn = (c, from, to, test) => {
+  let n = 0;
+  for (let k = from; k <= to; k++) if (c.feats[c.i + k] && test(c.feats[c.i + k])) n++;
+  return n;
+};
+SITUATIONS.push(
+  ["s101", ALL, (x, y, d, yd, t1, t2, c) => span(c, -3, 0, (f) => f.wet)],
+  ["s102", ALL, (x, y, d, yd, t1, t2, c) => x.wet && countIn(c, 1, 6, (f) => f.wet) >= 5],
+  ["s103", M(4, 5, 6, 7, 8, 9, 10), (x, y, d, yd, t1, t2, c) => x.wet && span(c, -7, -1, (f) => !f.wet)],
+  ["s104", ALL, (x, y, d, yd, t1, t2, c) => countIn(c, 0, 4, (f) => f.anyWet && f.prob <= 35 && f.psum < 1) >= 3],
+  ["s105", M(10, 11, 12, 1, 2, 3), (x, y, d, yd, t1, t2, c) => span(c, -4, 0, (f) => f.grey)],
+  ["s106", M(6, 7, 8), (x, y, d, yd, t1, t2, c) => span(c, -1, 1, (f) => f.T >= 28)],
+  ["s107", M(12, 1, 2), (x, y, d, yd, t1, t2, c) => span(c, 0, 3, (f) => f.T <= -5)],
+  ["s108", M(4, 5, 6, 7, 8, 9), (x, y, d, yd, t1, t2, c) => x.T >= 15 && span(c, -7, 0, (f) => !f.wet)],
+);
+
+const cities = fs.readdirSync(dir).filter((n) => n.endsWith(".json") && !n.endsWith(".air.json") && !n.endsWith(".prob.json"));
 const uncovered = [];
 const counts = {};
 let total = 0;
@@ -246,7 +271,7 @@ for (const file of cities) {
   for (let i = 1; i < days.length - 2; i++) {
     if (!days[i].date.startsWith("2025")) continue;
     total++;
-    const args = [feats[i], feats[i - 1], days[i], days[i - 1], feats[i + 1], feats[i + 2]];
+    const args = [feats[i], feats[i - 1], days[i], days[i - 1], feats[i + 1], feats[i + 2], { feats, i }];
     const hit = tomorrowMode
       ? TOMORROW.filter(([, m, p]) => m(days[i + 1].month) && p(feats[i], feats[i + 1], feats[i + 2])).map(([id]) => id)
       : SITUATIONS.filter(([, m, p]) => m(days[i].month) && p(...args)).map(([id]) => id);
