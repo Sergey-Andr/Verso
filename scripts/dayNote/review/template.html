@@ -1,0 +1,269 @@
+<title>Записи сводки дня</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one reading column, sticky bar with language switch and save state; records large, the session's struck answer small under each. */
+:root {
+  --bg: #eef2f5;
+  --paper: #fbfcfd;
+  --ink: #17212c;
+  --muted: #5d6a78;
+  --line: #d5dde5;
+  --accent: #2c5a85;
+  --chip: #dce8f3;
+  --good: #2c7a4d;
+  --good-bg: #e2f1e8;
+  --bad: #a8382c;
+  --bad-bg: #f7e3e0;
+  --font-read: "Literata", Georgia, "Times New Roman", serif;
+  --font-ui: "IBM Plex Sans", "Segoe UI", Roboto, Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111821; --paper: #18212c; --ink: #e3e9ef; --muted: #96a3b1; --line: #2c3845;
+    --accent: #8ab6dd; --chip: #233547; --good: #7ccf9d; --good-bg: #1d3427; --bad: #ee9488; --bad-bg: #3b221f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111821; --paper: #18212c; --ink: #e3e9ef; --muted: #96a3b1; --line: #2c3845;
+  --accent: #8ab6dd; --chip: #233547; --good: #7ccf9d; --good-bg: #1d3427; --bad: #ee9488; --bad-bg: #3b221f;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-ui); font-size: 15px; line-height: 1.5; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
+header {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  padding-block: 10px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px;
+}
+header h1 { font-family: var(--font-read); font-size: 1.1rem; font-weight: 600; margin: 0; }
+.tabs { display: flex; gap: 4px; }
+.tabs button { font: inherit; font-size: 0.9rem; padding: 5px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+.tabs button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+.progress { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 0.9rem; }
+.status { margin-left: auto; font-size: 0.85rem; color: var(--muted); }
+.status.err { color: var(--bad); }
+main {
+  max-width: 820px; margin: 0 auto; display: grid; gap: 22px;
+  padding-block: 20px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.intro { color: var(--muted); max-width: 66ch; display: grid; gap: 8px; }
+.intro p { margin: 0; }
+.intro b { color: var(--ink); font-weight: 600; }
+.chip { font-family: var(--font-ui); font-size: 0.9em; background: var(--chip); color: var(--ink); border-radius: 4px; padding: 0 4px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+label.note-label { display: block; font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; }
+textarea {
+  width: 100%; font: inherit; font-size: 0.92rem; color: var(--ink); background: var(--paper);
+  border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; resize: vertical; min-height: 2.6em;
+}
+textarea:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+section.cls { display: grid; gap: 16px; }
+.cls-head h2 { font-family: var(--font-read); font-size: 1.55rem; font-weight: 600; margin: 0; text-wrap: balance; }
+.cls-head p { margin: 4px 0 0; color: var(--muted); }
+.given { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 24px; font-size: 0.9rem; }
+.given h3 { margin: 0 0 4px; font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.given ol { margin: 0; padding-left: 1.6em; display: grid; gap: 3px; }
+.given li::marker { color: var(--muted); font-variant-numeric: tabular-nums; }
+.thought { display: grid; gap: 8px; }
+.thought h3 { margin: 0; font-size: 0.8rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+.thought h3 .n { color: var(--muted); margin-right: 6px; }
+ul.recs { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+li.rec { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: start; }
+li.rec[data-m="good"] { border-color: var(--good); background: var(--good-bg); }
+li.rec[data-m="bad"] { border-color: var(--bad); background: var(--bad-bg); }
+.text { font-family: var(--font-read); font-size: 1.1rem; line-height: 1.45; min-width: 0; }
+.src { grid-column: 1 / -1; font-size: 0.82rem; color: var(--muted); min-width: 0; }
+.src s { opacity: 0.7; }
+.src .q { display: block; margin-bottom: 2px; }
+.acts { display: flex; gap: 4px; }
+.acts button { font: inherit; font-size: 0.82rem; padding: 4px 9px; border-radius: 6px; cursor: pointer; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.acts button.g[aria-pressed="true"] { background: var(--good); border-color: var(--good); color: var(--paper); }
+.acts button.b[aria-pressed="true"] { background: var(--bad); border-color: var(--bad); color: var(--paper); }
+.acts button.c[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+li.rec textarea { grid-column: 1 / -1; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 6px 0; width: 100%; }
+@media (max-width: 640px) {
+  .given { grid-template-columns: minmax(0, 1fr); }
+  li.rec { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+
+<header>
+  <h1 id="head"></h1>
+  <div class="tabs" id="tabs" role="group" aria-label="Язык"></div>
+  <span class="progress" id="progress"></span>
+  <span class="status" id="status">Подключаю сохранение…</span>
+</header>
+<main>
+  <div class="intro">
+    <p>Это записи для текста под названием города. Сводка показывает одну из них в день, когда прогноз совпал с классом. Выделенное число сводка подставит из прогноза того дня, здесь стоит число из примера.</p>
+    <p>Под каждой записью — ответ сессии целиком, <b>зачёркнуто</b> то, что убрано при отборе. Других правок нет. Отметка ставится и снимается повторным нажатием, заметки сохраняются сами.</p>
+  </div>
+  <div id="general"></div>
+  <div id="content"></div>
+</main>
+
+<script>
+const DATA = /*DATA*/null;
+const state = {};
+let db = null;
+let lang = DATA.langs[0].id;
+
+const el = (tag, attrs = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") n.className = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v);
+  }
+  for (const c of kids) if (c != null) n.append(c);
+  return n;
+};
+const docState = (id) => (state[id] ??= { records: {}, notes: {} });
+const total = (l) => l.classes.reduce((s, c) => s + c.thoughts.reduce((t, th) => t + th.variants.length, 0), 0);
+const marked = (l) => l.classes.reduce((s, c) => s + Object.values(docState(`${l.id}-${c.id}`).records).filter((r) => r.m).length, 0);
+
+function setStatus(text, err) {
+  const s = document.getElementById("status");
+  s.textContent = text;
+  s.classList.toggle("err", !!err);
+}
+
+const timers = {};
+const writing = {};
+const again = {};
+function save(id) {
+  clearTimeout(timers[id]?.t);
+  const t = { pending: true };
+  t.t = setTimeout(() => { t.pending = false; flush(id); }, 700);
+  timers[id] = t;
+  setStatus("Сохраняю…");
+}
+async function flush(id) {
+  if (!db) { setStatus("Отметки не сохраняются: откройте страницу на claude.ai под своим аккаунтом", true); return; }
+  if (writing[id]) { again[id] = true; return; }
+  writing[id] = true;
+  try {
+    await db.collection("marks").doc(id).set(JSON.parse(JSON.stringify(docState(id))));
+    setStatus("Сохранено");
+  } catch (e) {
+    setStatus(e && e.code === "quota_exceeded" ? "Хранилище заполнено, отметка не сохранена" : "Не сохранилось, повторю при следующей отметке", true);
+  } finally {
+    writing[id] = false;
+    if (again[id]) { again[id] = false; flush(id); }
+  }
+}
+
+function noteBox(id, key, label, placeholder) {
+  const ds = docState(id);
+  const tid = `note-${id}-${key}`;
+  const ta = el("textarea", { id: tid, rows: "2", placeholder });
+  ta.value = ds.notes[key] ?? "";
+  ta.addEventListener("input", () => {
+    if (ta.value) ds.notes[key] = ta.value; else delete ds.notes[key];
+    save(id);
+  });
+  return el("div", {}, el("label", { class: "note-label", for: tid }, label), ta);
+}
+
+function recordItem(id, key, v) {
+  const ds = docState(id);
+  const r = ds.records[key] ?? {};
+  const li = el("li", { class: "rec", "data-m": r.m ?? "" });
+  const text = el("div", { class: "text" });
+  for (const p of v.parts) text.append(p.place ? el("span", { class: "chip", title: `число дня: ${p.place}` }, p.value) : p.text);
+  const note = el("textarea", { id: `n-${id}-${key}`, rows: "2", placeholder: "Что не так или что хорошо в этой записи" });
+  note.value = r.n ?? "";
+  note.hidden = !r.n;
+  note.addEventListener("input", () => {
+    const cur = (ds.records[key] ??= {});
+    cur.n = note.value;
+    if (!cur.n) delete cur.n;
+    if (!cur.n && !cur.m) delete ds.records[key];
+    save(id);
+  });
+  const mark = (m) => () => {
+    const cur = (ds.records[key] ??= {});
+    if (cur.m === m) delete cur.m; else cur.m = m;
+    if (!cur.m && !cur.n) delete ds.records[key];
+    li.dataset.m = cur.m ?? "";
+    g.setAttribute("aria-pressed", String(cur.m === "good"));
+    b.setAttribute("aria-pressed", String(cur.m === "bad"));
+    renderProgress();
+    save(id);
+  };
+  const g = el("button", { class: "g", "aria-pressed": String(r.m === "good"), onclick: mark("good") }, "хорошо");
+  const b = el("button", { class: "b", "aria-pressed": String(r.m === "bad"), onclick: mark("bad") }, "плохо");
+  const c = el("button", { class: "c", "aria-pressed": String(!!r.n), onclick: () => { note.hidden = false; note.focus(); } }, "заметка");
+  const src = el("div", { class: "src" }, el("span", { class: "q" }, `День ${v.day.slice(1)}, вопрос «${v.question}», ответ ${v.source}:`));
+  v.answer.forEach((w, i) => {
+    if (i) src.append(" ");
+    src.append(w.kept ? w.text : el("s", {}, w.text));
+  });
+  li.append(text, el("div", { class: "acts" }, g, b, c), src, note);
+  return li;
+}
+
+function renderProgress() {
+  const l = DATA.langs.find((x) => x.id === lang);
+  document.getElementById("progress").textContent = `отмечено ${marked(l)} из ${total(l)}`;
+}
+
+function render() {
+  const tabs = document.getElementById("tabs");
+  tabs.replaceChildren(...DATA.langs.map((l) => el("button", { "aria-pressed": String(l.id === lang), onclick: () => { lang = l.id; try { localStorage.setItem("day-note-review-lang", lang); } catch {} render(); } }, l.name)));
+  const general = document.getElementById("general");
+  general.replaceChildren(noteBox("general", "all", "О пробе в целом", "Годится ли такой текст для блока под названием города, что в нём не так"));
+  const l = DATA.langs.find((x) => x.id === lang);
+  const box = document.getElementById("content");
+  box.replaceChildren();
+  for (const c of l.classes) {
+    const id = `${l.id}-${c.id}`;
+    const sec = el("section", { class: "cls" },
+      el("div", { class: "cls-head" }, el("h2", {}, c.title), el("p", {}, `${c.kind}, ${c.id}, ${c.months}. Мыслей ${c.thoughts.length}, записей ${c.thoughts.reduce((s, t) => s + t.variants.length, 0)}.`)),
+      el("div", { class: "given" },
+        el("div", {}, el("h3", {}, "Дни, которые получили сессии"), el("ol", {}, ...c.days.map((d) => el("li", {}, d.text)))),
+        el("div", {}, el("h3", {}, "Вопросы соседа"), el("ol", {}, ...c.questions.map((q) => el("li", {}, q))))));
+    c.thoughts.forEach((t, ti) => {
+      sec.append(el("div", { class: "thought" },
+        el("h3", {}, el("span", { class: "n" }, `Мысль ${ti + 1}`), t.label),
+        el("ul", { class: "recs" }, ...t.variants.map((v, vi) => recordItem(id, `t${ti + 1}-v${vi + 1}`, v)))));
+    });
+    sec.append(noteBox(id, "class", "О классе", "Чего не хватает, какие мысли лишние или повторяют друг друга"));
+    box.append(sec, el("hr"));
+  }
+  renderProgress();
+}
+
+document.getElementById("head").textContent = `${DATA.season}, проба ${DATA.run}`;
+try { const s = localStorage.getItem("day-note-review-lang"); if (DATA.langs.some((l) => l.id === s)) lang = s; } catch {}
+render();
+
+(async () => {
+  db = window.claude?.use ? await window.claude.use("db") : null;
+  if (!db) { setStatus("Отметки не сохраняются: откройте страницу на claude.ai под своим аккаунтом", true); return; }
+  setStatus("Загружаю отметки…");
+  const timeout = setTimeout(() => setStatus("Отметки не загрузились, перезагрузите страницу", true), 10000);
+  db.collection("marks").limit(100).onSnapshot((snap) => {
+    clearTimeout(timeout);
+    let changed = false;
+    for (const d of snap.docs) {
+      if (d.metadata?.hasPendingWrites || writing[d.id] || timers[d.id]?.pending) continue;
+      const body = JSON.stringify(d.data() ?? {});
+      if (body === JSON.stringify(docState(d.id))) continue;
+      state[d.id] = JSON.parse(body);
+      changed = true;
+    }
+    if (changed && document.activeElement?.tagName !== "TEXTAREA") render();
+    else renderProgress();
+    setStatus("Сохранено");
+  }, () => { clearTimeout(timeout); setStatus("Связь с хранилищем потеряна, перезагрузите страницу", true); });
+})();
+</script>
