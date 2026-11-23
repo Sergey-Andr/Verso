@@ -10,7 +10,7 @@ if (!runDir) {
 
 const here = dirname(import.meta.filename);
 const season = basename(runDir).split("-")[0];
-const MAX = 100;
+const MAX = 140;
 
 let bad = 0;
 let variants = 0;
