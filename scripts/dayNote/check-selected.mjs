@@ -11,6 +11,7 @@ if (!runDir) {
 const here = dirname(import.meta.filename);
 const season = basename(runDir).split("-")[0];
 const MAX = 140;
+const BANNED = /[:—–]|\s-\s|зябк|мерзлякуват|слоями|шарами|колотун|перебежк|перебіжк|прихват/i;
 
 let bad = 0;
 let variants = 0;
@@ -36,6 +37,8 @@ for (const lang of langs.sort()) {
         variants++;
         const id = `${v.day}/${v.file}`;
         if (questions[v.q - 1] !== v.question) fail(`${id} question is «${questions[v.q - 1]}», not «${v.question}»`);
+        const banned = v.text.match(BANNED);
+        if (banned) fail(`${id} «${banned[0].trim()}» is not taken by form: ${v.text}`);
         for (const place of v.text.match(/\{\{(\w+)\}\}/g) ?? []) if (!PLACES.has(place.slice(2, -2))) fail(`${id} unknown place ${place}`);
         const source = join(runDir, lang, cls, v.day, `${v.file}.md`);
         const answer = existsSync(source) ? readFileSync(source, "utf8") : "";
