@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 
-export const PLACES = new Set(["temp", "feels", "wind", "gusts", "humidity", "now", "morning", "night"]);
+export const PLACES = new Set(["temp", "feels", "wind", "gusts", "humidity", "now", "morning", "night", "yesterday", "evening"]);
 const NUM = /[+\-−]?\d+(?:[.,]\d+)?/g;
 const WORDS = new Set(
   (
@@ -60,7 +60,7 @@ export const numbersOf = (file) => {
   const text = existsSync(file) ? readFileSync(file, "utf8") : "";
   const n = (re) => text.match(re)?.[1];
   return {
-    temp: n(/(?:Днём|Днем|днём|Удень|Вдень|удень|вдень|потеплеет до|потеплішає до)\s+(?:до\s+)?([+\-−]?\d+)/),
+    temp: n(/(?:Днём|Днем|днём|Удень|Вдень|удень|вдень|сегодня|сьогодні|потеплеет до|потеплішає до)\s+(?:до\s+)?([+\-−]?\d+)/),
     feels: n(/(?:ощущается как|відчувається як)\s+([+\-−]?\d+)/),
     humidity: n(/(?:Влажность|Вологість)\s+(\d+)/),
     wind: n(/(?:ветер|вітер)\s+(\d+)/),
@@ -68,6 +68,8 @@ export const numbersOf = (file) => {
     now: n(/(?:Сейчас|Зараз)\s+([+\-−]?\d+)/),
     morning: n(/(?:Утром|Зранку)\s+([+\-−]?\d+)/),
     night: n(/(?:окрепнет до|посилиться до)\s+([+\-−]?\d+)/),
+    yesterday: n(/(?:днём было|вдень було|удень було)\s+([+\-−]?\d+)/),
+    evening: n(/(?:похолодает до|похолоднішає до)\s+([+\-−]?\d+)/),
   };
 };
 
