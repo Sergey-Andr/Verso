@@ -11,7 +11,7 @@ if (!runDir) {
 const here = dirname(import.meta.filename);
 const season = basename(runDir).split("-")[0];
 const MAX = 140;
-const BANNED = /[:—–]|\s-\s|зябк|мерзлякуват|слоями|шарами|колотун|перебежк|перебіжк|прихват/i;
+const BANNED = /[:—–]|\s-\s|зябк|мерзлякуват|слоями|шарами|колотун|перебежк|перебіжк|прихват|прихоп/i;
 
 let bad = 0;
 let variants = 0;
