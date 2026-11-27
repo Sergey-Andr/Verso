@@ -13,12 +13,13 @@ const { values } = parseArgs({
     kinds: { type: "string" },
     jobs: { type: "string", default: "12" },
     sessions: { type: "string", default: "2" },
+    template: { type: "string" },
   },
 });
 
 if (!values.season || !values.out) {
   console.error(
-    "node scripts/dayNote/batch.mjs --season winter|spring|summer|autumn --out <run dir> [--lang uk,ru] [--kinds k02,k17-c4] [--jobs 12] [--sessions 2]",
+    "node scripts/dayNote/batch.mjs --season winter|spring|summer|autumn --out <run dir> [--lang uk,ru] [--kinds k02,k17-c4] [--jobs 12] [--sessions 2] [--template answer-kin]",
   );
   process.exit(2);
 }
@@ -43,7 +44,8 @@ for (const lang of langs) {
   for (const cls of classes) {
     const dir = join(base, cls);
     const promptFile = join(dir, "prompt.txt");
-    const template = existsSync(promptFile) ? readFileSync(promptFile, "utf8").trim() : "answer";
+    const classTemplate = existsSync(promptFile) ? readFileSync(promptFile, "utf8").trim() : "answer";
+    const template = values.template ?? classTemplate;
     const questions = lines(join(dir, "questions.txt"));
     const days = readdirSync(dir)
       .filter((f) => /^d\d+\.txt$/.test(f))
