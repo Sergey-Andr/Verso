@@ -19,6 +19,9 @@ import { PREV_PATH } from "@/constants";
 import { usePathname } from "next/navigation";
 import dayjs from "@/utils/dayjs";
 import Select from "@/app/(pages)/Home/components/mobile/Settings/components/Select";
+import WeatherNotifications, {
+  BellIcon,
+} from "@/app/(components)/WeatherNotifications/WeatherNotifications";
 import CloudsTrackAnimation from "@/app/(pages)/Home/components/mobile/Settings/components/CloudsTrackAnimation";
 
 export const SHIFT_ANIMATION_THRESHOLD = 280;
@@ -224,6 +227,18 @@ const Settings = ({
                 i18nPath="time"
                 isMobile
               />
+              <hr className="relative z-50 my-4 -ml-[0.91rem] block h-0.5 w-[calc(100%+1.8rem)] border-none bg-white/60 mix-blend-overlay" />
+              <li className="relative h-fit w-full">
+                <div className="flex items-center">
+                  <span className="mr-2 text-white">
+                    <BellIcon size={16} />
+                  </span>
+                  <p className="w-full text-start font-bold tracking-wide">
+                    {t("notifications.title")}
+                  </p>
+                </div>
+                <WeatherNotifications variant="mobile" />
+              </li>
             </ul>
           </article>
 

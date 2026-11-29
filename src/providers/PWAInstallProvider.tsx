@@ -35,7 +35,7 @@ const isWorkerForcedOnLocalHost = () => {
   }
 };
 
-const shouldSkipWorker = () => isLocalHost() && !isWorkerForcedOnLocalHost();
+export const shouldSkipWorker = () => isLocalHost() && !isWorkerForcedOnLocalHost();
 
 const C = createContext<Ctx>({
   canInstall: false,
