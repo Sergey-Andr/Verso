@@ -26,6 +26,7 @@ type MainWeatherDisplayProps = {
   panelHeaderDisplay: MotionValue<string>;
   backgroundOverlayOpacity: MotionValue<number>;
   city: string;
+  place?: string;
   weather: WeatherForecastData;
   activeDay: string;
   currentHour: number;
@@ -42,6 +43,7 @@ const MainWeatherDisplay = ({
   panelHeaderDisplay,
   backgroundOverlayOpacity,
   city,
+  place,
   weather,
   activeDay,
   currentHour,
@@ -89,7 +91,15 @@ const MainWeatherDisplay = ({
           isMobile={true}
           ref={cityRef}
         />
-        <h2 className="vp:location w-fit">{city}</h2>
+        <h2 className="vp:location w-fit">
+          {city}
+          {place ? <span className="sr-only">, {place}</span> : null}
+        </h2>
+        {place ? (
+          <p aria-hidden className="w-fit text-center text-sm text-white/70">
+            {place}
+          </p>
+        ) : null}
         <h1 className="vp:temperature-main w-fit font-thin">
           {Math.floor(weather[activeDay].temperature[currentHour])}°
         </h1>

@@ -4,6 +4,7 @@ import type { WeatherForecastData } from "@/types/forecast";
 const fetchForecast = vi.fn();
 const cookieGet = vi.fn();
 const fetchCanonicalCityName = vi.fn();
+const fetchCityPlace = vi.fn();
 const notFound = vi.fn(() => {
   throw new Error("NEXT_NOT_FOUND");
 });
@@ -20,6 +21,11 @@ vi.mock("@/services/forecast", () => ({
 vi.mock("@/services/cityAddress", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/services/cityAddress")>()),
   fetchCanonicalCityName: (...args: unknown[]) => fetchCanonicalCityName(...args),
+}));
+
+vi.mock("@/services/cityPlace", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/services/cityPlace")>()),
+  fetchCityPlace: (...args: unknown[]) => fetchCityPlace(...args),
 }));
 
 vi.mock("next/navigation", () => ({
@@ -93,6 +99,8 @@ beforeEach(() => {
   cookieGet.mockReturnValue(undefined);
   fetchCanonicalCityName.mockReset();
   fetchCanonicalCityName.mockResolvedValue("Київ");
+  fetchCityPlace.mockReset();
+  fetchCityPlace.mockResolvedValue(null);
 });
 
 describe("страница города: метаданные", () => {
@@ -134,6 +142,73 @@ describe("страница города: метаданные", () => {
     const meta = await generateMetadata({ params });
 
     expect(meta.robots).toBe("noindex, follow");
+  });
+});
+
+describe("страница города: одноимённые места", () => {
+  const LT = { region: "Вільнюський повіт", country: "Литва" };
+  const UA = { region: "Одеська область", country: "Україна" };
+
+  it("заголовок, описание и Open Graph называют область и страну", async () => {
+    fetchForecast.mockResolvedValue(forecast());
+    fetchCityPlace.mockResolvedValue(LT);
+
+    const meta = await generateMetadata({
+      params: paramsOf("Odesa", "54.50491", "24.82078"),
+    });
+
+    const label = "Odesa (Вільнюський повіт, Литва)";
+    expect(meta.title).toBe(`Прогноз погоди для ${label}`);
+    expect(meta.description).toContain(label);
+    expect(meta.openGraph?.title).toBe(meta.title);
+    expect(fetchCityPlace).toHaveBeenCalledWith({
+      name: "Odesa",
+      lat: 54.50491,
+      lon: 24.82078,
+      lang: "uk",
+    });
+  });
+
+  it("два одноимённых места получают разные заголовки при прежнем адресе", async () => {
+    fetchForecast.mockResolvedValue(forecast());
+    fetchCityPlace.mockResolvedValueOnce(LT).mockResolvedValueOnce(UA);
+
+    const lt = await generateMetadata({
+      params: paramsOf("Odesa", "54.50491", "24.82078"),
+    });
+    const ua = await generateMetadata({
+      params: paramsOf("Одеса", "46.48572", "30.74383"),
+    });
+
+    expect(lt.title).not.toBe(ua.title);
+    expect(String(lt.alternates?.canonical)).toMatch(
+      /\/uk\/.+\/Odesa\/54\.50491\/24\.82078$/,
+    );
+  });
+
+  it("геокодер промолчал — заголовок прежний, без скобок", async () => {
+    fetchForecast.mockResolvedValue(forecast());
+
+    const meta = await generateMetadata({ params });
+
+    expect(meta.title).toBe("Прогноз погоди для Київ");
+  });
+
+  it("подпись места уходит в тело страницы на обеих разметках", async () => {
+    fetchForecast.mockResolvedValue(forecast());
+    fetchCityPlace.mockResolvedValue(LT);
+    fetchCanonicalCityName.mockResolvedValue("Odesa");
+
+    const desktop = await WeatherContent({
+      params: paramsOf("Odesa", "54.50491", "24.82078"),
+    });
+    cookieGet.mockReturnValue({ value: "mobile" });
+    const mobile = await WeatherContent({
+      params: paramsOf("Odesa", "54.50491", "24.82078"),
+    });
+
+    expect(desktop.props.place).toBe("Вільнюський повіт, Литва");
+    expect(mobile.props.place).toBe("Вільнюський повіт, Литва");
   });
 });
 

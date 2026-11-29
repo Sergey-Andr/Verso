@@ -30,6 +30,7 @@ function WeatherPage({
   lon,
   lat,
   city,
+  place,
   isFirstEnter = false,
   fetchedAt,
   isStale,
@@ -44,12 +45,13 @@ function WeatherPage({
       buildWeatherPageModel({
         weather,
         city,
+        place,
         lat,
         lon,
         t,
         language: i18n.language,
       }),
-    [weather, city, lat, lon, t, i18n.language],
+    [weather, city, place, lat, lon, t, i18n.language],
   );
 
   return (
@@ -67,6 +69,7 @@ function WeatherPage({
             <MainInfo
               forecast={weather}
               city={liveCity}
+              place={liveCity === city ? place : undefined}
               currentDay={currentDay}
               isFirstEnter={isFirstEnter}
               fetchedAt={fetchedAt}

@@ -5,7 +5,8 @@ import { TFunction } from "i18next";
 import { SITE_URL } from "@/constants";
 
 export function buildWeatherPageModel({
-  city,
+  city: cityName,
+  place,
   weather,
   lat,
   lon,
@@ -15,6 +16,14 @@ export function buildWeatherPageModel({
   t: TFunction<"translation", undefined>;
   language: string;
 }) {
+  const city = place
+    ? t("city.name_in_place", {
+        cityName,
+        place,
+        interpolation: { escapeValue: false },
+      })
+    : cityName;
+
   const { hour: currentHour, todayKey: currentDay } =
     getCityClockFromWeather(weather);
 
