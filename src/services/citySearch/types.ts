@@ -13,7 +13,6 @@ export type PlacePoint = { lat: number; lon: number };
 export type SearchSignals = {
   timeZone?: string;
   device?: PlacePoint | null;
-  ownPlaces?: PlacePoint[];
   savedPlaces?: PlacePoint[];
   latest?: PlacePoint | null;
 };

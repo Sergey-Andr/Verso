@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 import { countryAt, loadIndex, searchNames } from "@/app/api/cities/search/nameIndex";
 import { countryByIp, loadIpTable } from "@/app/api/cities/search/ipCountry";
 import { parseIp } from "@/app/api/cities/search/ipAddress";
-import { countryAffinity, languageRegions } from "@/app/api/cities/search/countryAffinity";
+import {
+  affinityBonus,
+  countryAffinity,
+  languageRegions,
+  savedWeight,
+} from "@/app/api/cities/search/countryAffinity";
 import timezoneCountries from "@/app/api/cities/search/timezoneCountries.json";
 
 const index = loadIndex();
@@ -76,17 +81,38 @@ describe("countryAffinity", () => {
   });
 
   it("maps old time zone names too", () => {
-    expect(countryAffinity({ ...base, signals: { timeZone: "Europe/Kiev" } })).toEqual({ UA: 1 });
+    expect(countryAffinity({ ...base, signals: { timeZone: "Europe/Kiev" } })).toEqual({ UA: affinityBonus(1) });
   });
 
-  it("adds independent signals and caps the sum", () => {
+  it("keeps a country with more evidence above one with less, however much both have", () => {
+    const evidence = [0.5, 1, 2.5, 3, 3.5, 4.5, 5];
+    const bonuses = evidence.map(affinityBonus);
+    for (let i = 1; i < bonuses.length; i += 1) expect(bonuses[i]).toBeGreaterThan(bonuses[i - 1]);
+    expect(affinityBonus(10)).toBeLessThan(2.5);
+  });
+
+  it("puts the country a person lives in above the country of their saved cities", () => {
     const affinity = countryAffinity({
       ...base,
       ipCountry: "LT",
-      signals: { timeZone: "Europe/Vilnius", ownPlaces: [{ lat: 0, lon: 0 }], savedPlaces: [{ lat: 1, lon: 1 }] },
+      acceptLanguage: "uk-UA,uk;q=0.9",
+      signals: {
+        timeZone: "Europe/Vilnius",
+        device: { lat: 0, lon: 0 },
+        savedPlaces: [{ lat: 1, lon: 1 }, { lat: 1, lon: 2 }, { lat: 1, lon: 3 }],
+        latest: { lat: 1, lon: 1 },
+      },
       countryAt: (p) => (p.lat === 0 ? "LT" : "UA"),
     });
-    expect(affinity).toEqual({ LT: 2.5, UA: 0.5 });
+    expect(affinity.LT).toBeGreaterThan(affinity.UA);
+    expect(affinity.UA).toBeGreaterThan(0);
+  });
+
+  it("raises a country more for more saved cities in it, without a step", () => {
+    expect(savedWeight(0)).toBe(0);
+    expect(savedWeight(2)).toBeGreaterThan(savedWeight(1));
+    expect(savedWeight(5)).toBeGreaterThan(savedWeight(2));
+    expect(savedWeight(50)).toBeLessThan(1);
   });
 
   it("does not let saved cities alone decide the country", () => {
@@ -110,7 +136,7 @@ describe("POST /api/cities/search", () => {
       body: JSON.stringify({ q: "Хесрон", signals: { timeZone: "Europe/Kiev" } }),
     });
     const body = await (await POST(req)).json();
-    expect(body.affinity.UA).toBe(2.5);
+    expect(body.affinity.UA).toBeCloseTo(affinityBonus(2.5));
     expect(body.candidates[0].id).toBe(706448);
   });
 
