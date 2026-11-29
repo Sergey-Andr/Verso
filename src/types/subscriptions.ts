@@ -5,7 +5,8 @@ import {
   CITY_LABEL,
   CHOSEN_METRIC,
 } from "@/app/(pages)/Home/constants/shared";
-import { REQUESTED_CITIES } from "@/constants";
+import { MY_CITIES, REQUESTED_CITIES } from "@/constants";
+import { StoredCity } from "@/app/(components)/MyCities/types";
 import { MetricSelection } from "@/metrics/registry";
 
 export type SubscriptionKeys =
@@ -14,7 +15,8 @@ export type SubscriptionKeys =
   | typeof TIMESTAMP
   | typeof REQUESTED_CITIES
   | typeof CITY_LABEL
-  | typeof CHOSEN_METRIC;
+  | typeof CHOSEN_METRIC
+  | typeof MY_CITIES;
 
 export type SearchingCityStates = { status: "error" | "success" | "pending" };
 
@@ -25,6 +27,7 @@ export const payloadSchema = {
   [REQUESTED_CITIES]: {} as { status: "error" | "success" | "pending" },
   [CITY_LABEL]: {} as string,
   [CHOSEN_METRIC]: {} as MetricSelection,
+  [MY_CITIES]: {} as StoredCity[],
 } as const;
 
 export type PayloadByKey = {

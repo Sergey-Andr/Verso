@@ -50,6 +50,20 @@ export const readLatestCity = (): StoredCity | null => {
   };
 };
 
+export const storeCity = (city: StoredCity): boolean => {
+  const stored = readStoredCities(getStoredData(MY_CITIES));
+  if (stored.some((entry) => sameCity(entry, city))) return false;
+  const next = withHomeMark([...stored, city]);
+  setStoredData(MY_CITIES, next);
+  publish(MY_CITIES, next);
+  return true;
+};
+
+export const isCityStored = (city: StoredCity): boolean =>
+  readStoredCities(getStoredData(MY_CITIES)).some((entry) =>
+    sameCity(entry, city),
+  );
+
 export const useMyCities = () => {
   const pathname = usePathname();
   const [cities, setCities] = useState<StoredCity[]>([]);
@@ -68,6 +82,10 @@ export const useMyCities = () => {
   }, [pathname]);
 
   useSubscription(CITY_LABEL, () => setCurrent(readLatestCity()));
+
+  useSubscription(MY_CITIES, () =>
+    setCities(readStoredCities(getStoredData(MY_CITIES))),
+  );
 
   useEffect(() => {
     const pending = cities.filter(
@@ -114,6 +132,7 @@ export const useMyCities = () => {
     const normalized = withHomeMark(next);
     setCities(normalized);
     setStoredData(MY_CITIES, normalized);
+    publish(MY_CITIES, normalized);
   }, []);
 
   const addCurrent = useCallback(() => {
