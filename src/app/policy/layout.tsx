@@ -10,17 +10,27 @@ import {
   PRIVACY_LAST_UPDATED,
   SERVICE_NAME,
   WEATHER_DATA_PROVIDER,
-} from "@/app/privacy/constants";
+} from "@/app/policy/constants";
 import { cookies, headers } from "next/headers";
 import Link from "next/link";
 import Image from "next/image";
 import { PREV_PATH, USER_AGENT } from "@/constants";
+import { LANG_HEADER, LANGUAGES, toLanguage } from "@/constants/i18n";
+import { isPolicyPath, policyPath } from "@/middleware/localePath";
 import cx from "clsx";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await useTranslation();
+  const lang = toLanguage((await headers()).get(LANG_HEADER));
 
   return {
+    alternates: {
+      canonical: policyPath(lang),
+      languages: {
+        ...Object.fromEntries(LANGUAGES.map((code) => [code, policyPath(code)])),
+        "x-default": policyPath(),
+      },
+    },
     title: t("privacy.meta.title", { service_name: SERVICE_NAME }),
     description: t("privacy.meta.description", { service_name: SERVICE_NAME }),
     icons: {
@@ -54,7 +64,7 @@ export default async function PrivacyLayout({
 
   const prevPath = cookie.get(PREV_PATH)?.value;
   const redirectTo =
-    refererPath === "/privacy"
+    isPolicyPath(refererPath)
       ? (prevPath ?? "/")
       : (refererPath ?? prevPath ?? "/");
 

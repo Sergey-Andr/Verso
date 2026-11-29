@@ -11,7 +11,8 @@ import cx from "clsx";
 import { useTranslation } from "react-i18next";
 import Image from "next/image";
 import Link from "next/link";
-import { DEFAULT_LANG_STORE_NAME } from "@/constants/i18n";
+import { DEFAULT_LANG_STORE_NAME, toLanguage } from "@/constants/i18n";
+import { policyPath } from "@/middleware/localePath";
 import { TIMESTAMP } from "@/app/(pages)/Home/constants/shared";
 import { usePWAInstall } from "@/providers/PWAInstallProvider";
 import { setCookie } from "@/utils/store";
@@ -309,7 +310,7 @@ const Settings = ({
                     setCookie(PREV_PATH, pathnane);
                     handleLinkClick();
                   }}
-                  href="/privacy"
+                  href={policyPath(toLanguage(i18n.language))}
                   className="flex items-center"
                 >
                   <Image

@@ -15,7 +15,7 @@ import { useSubscription } from "@/providers/WebSocketProvider";
 import { getStoredData, setCookie, setStoredData } from "@/utils/store";
 import { TIMESTAMP } from "@/app/(pages)/Home/constants/shared";
 import { subscription } from "@/services/subscription";
-import { swapLanguageInPath } from "@/middleware/localePath";
+import { policyPath, swapLanguageInPath } from "@/middleware/localePath";
 import Link from "next/link";
 import { PREV_PATH } from "@/constants";
 import { usePathname, useRouter } from "next/navigation";
@@ -454,7 +454,7 @@ const SettingsDesktop = () => {
                     setCookie(PREV_PATH, pathnane);
                     handleSettingsBtn(false);
                   }}
-                  href="/privacy"
+                  href={policyPath(toLanguage(i18n.language))}
                   className={linkChip}
                 >
                   {t("header.settings.privacy_policy_btn")}
