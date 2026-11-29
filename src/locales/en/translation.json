@@ -734,5 +734,33 @@
     "updated": "data from {{time}}",
     "updated_full": "data from {{date}}, {{time}}",
     "stale_title": "Data is not updating"
+  },
+  "notifications": {
+    "title": "Weather notifications",
+    "sub": "What to wear — daily at the time you pick",
+    "city": "City",
+    "hour": "Time",
+    "enable": "Turn on",
+    "disable": "Turn off",
+    "send_now": "Send now",
+    "sent": "Sent",
+    "enabled_at": "{{city}} · daily at {{time}}",
+    "no_cities": "Open or save a city first",
+    "unsupported": "This browser cannot show notifications",
+    "ios_install": "On iPhone and iPad notifications work only in the installed app: Share → Add to Home Screen",
+    "denied": "Notifications are blocked in the browser settings",
+    "worker_off": "Notifications are off in development mode",
+    "error": "That did not work, please try again",
+    "server_off": "Notifications are not set up on the server yet",
+    "push": {
+      "title": "{{city}} — next few hours",
+      "thunder": "A thunderstorm is possible — better wait it out indoors.",
+      "snow": "Snow is falling — wear shoes with good grip, it is slippery.",
+      "rain": "Rain is coming — take an umbrella and shoes that keep water out.",
+      "frost": "Hard frost — hat, gloves and a warm layer under your coat.",
+      "heat": "It is hot — light clothes, bring water, stay in the shade at midday.",
+      "wind": "It is windy — put on a scarf or something windproof, or the wind will go right through you.",
+      "calm": "Calm weather — dress as usual."
+    }
   }
 }
