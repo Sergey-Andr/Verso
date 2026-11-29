@@ -1,5 +1,5 @@
 "use client";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import cx from "clsx";
 import { useTranslation } from "react-i18next";
 import { toLanguage } from "@/constants/i18n";
@@ -7,27 +7,15 @@ import BodyPortal from "@/app/(components)/BodyPortal";
 import CategoryIcon from "@/app/(components)/MyCities/CategoryIcon";
 import { StoredCity } from "@/app/(components)/MyCities/types";
 import { cityKey } from "@/app/(components)/MyCities/utils/sameCity";
-import ComparePanel, {
-  PanelWeather,
-} from "@/app/(components)/Compare/ComparePanel";
+import ComparePair, {
+  COMPARE_SKIN,
+} from "@/app/(components)/Compare/ComparePair";
+import { useComparePair } from "@/app/(components)/Compare/useComparePair";
 import {
   compareImageUrl,
   useCompareImage,
 } from "@/app/(components)/Compare/useCompareImage";
-import {
-  COMPARE_GAP_PX,
-  resolveBackdrop,
-  sharesOneSky,
-} from "@/app/(components)/Compare/backdrop";
-import {
-  temperatureDelta,
-  SideFacts,
-} from "@/app/(components)/Compare/utils/compareModel";
-import {
-  clampCaption,
-  compareVerdict,
-} from "@/app/(components)/Compare/utils/compareText";
-import { PointWeather } from "@/app/(components)/Compare/useCompareImage";
+import { clampCaption } from "@/app/(components)/Compare/utils/compareText";
 
 type CompareDialogProps = {
   open: boolean;
@@ -39,61 +27,7 @@ type CompareDialogProps = {
   variant?: "desktop" | "mobile";
 };
 
-type SideState = {
-  weather: (PanelWeather & PointWeather) | null;
-  failed: boolean;
-};
-
-const loadSide = async (city: StoredCity): Promise<PointWeather> => {
-  const response = await fetch(
-    `/api/compare/summary?lat=${city.lat}&lon=${city.lon}&city=${encodeURIComponent(
-      city.cityLabel,
-    )}`,
-  );
-  if (!response.ok) throw new Error(String(response.status));
-  return (await response.json()) as PointWeather;
-};
-
 const CLOSE_MS = 300;
-const EMPTY_SIDE: SideState = { weather: null, failed: false };
-
-const SKIN = {
-  desktop: {
-    panel:
-      "border-[rgba(179,151,253,.3)] bg-[linear-gradient(180deg,#1b1548f0,#110d2df8)]",
-    surface: "border-[rgba(179,151,253,.2)] bg-[rgba(10,8,29,.55)]",
-    chip: "border-[rgba(179,151,253,.22)] bg-[rgba(10,8,29,.5)]",
-  },
-  mobile: {
-    panel: "bg-dark-indigo border-transparent",
-    surface: "border-white/25 bg-white/5",
-    chip: "border-white/25 bg-white/5",
-  },
-} as const;
-
-const facts = (
-  side: SideState,
-  city: { lat: number | string } | null,
-): SideFacts | null =>
-  side.weather
-    ? {
-        weatherCode: side.weather.weatherCode,
-        temperature: side.weather.temperature,
-        windSpeed: side.weather.windSpeed,
-        isNight: side.weather.isNight,
-        windNow: side.weather.windNow,
-        apparentTemperature: side.weather.apparentTemperature,
-        humidity: side.weather.humidity,
-        uvIndexMax: side.weather.uvIndexMax,
-        tempMin: side.weather.tempMin,
-        tempMax: side.weather.tempMax,
-        precipitation: side.weather.precipitation,
-        gusts: side.weather.gusts,
-        snowDepth: side.weather.snowDepth,
-        utcOffset: side.weather.utcOffset,
-        latitude: city ? Number(city.lat) : null,
-      }
-    : null;
 
 const CompareDialog = ({
   open,
@@ -105,14 +39,10 @@ const CompareDialog = ({
   variant = "desktop",
 }: CompareDialogProps) => {
   const { t, i18n } = useTranslation();
-  const skin = SKIN[variant];
+  const skin = COMPARE_SKIN[variant];
   const compact = variant === "mobile";
   const [mounted, setMounted] = useState(false);
   const [shown, setShown] = useState(false);
-  const [sides, setSides] = useState<{ left: SideState; right: SideState }>({
-    left: EMPTY_SIDE,
-    right: EMPTY_SIDE,
-  });
 
   useEffect(() => {
     if (open) {
@@ -148,36 +78,8 @@ const CompareDialog = ({
     return () => document.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
-  useEffect(() => {
-    if (!open || !here || !selected) return;
-
-    let cancelled = false;
-    setSides({ left: EMPTY_SIDE, right: EMPTY_SIDE });
-
-    const load = async (city: StoredCity, key: "left" | "right") => {
-      try {
-        const weather = await loadSide(city);
-        if (cancelled) return;
-        setSides((prev) => ({
-          ...prev,
-          [key]: { failed: false, weather },
-        }));
-      } catch {
-        if (cancelled) return;
-        setSides((prev) => ({
-          ...prev,
-          [key]: { weather: null, failed: true },
-        }));
-      }
-    };
-
-    load(here, "left");
-    load(selected, "right");
-
-    return () => {
-      cancelled = true;
-    };
-  }, [open, here, selected]);
+  const pair = useComparePair(here, selected, open, compact);
+  const { sides } = pair;
 
   const captionOf = (city: StoredCity): string =>
     clampCaption(
@@ -202,36 +104,6 @@ const CompareDialog = ({
 
   const exportUrl = points ? compareImageUrl(points) : null;
   const image = useCompareImage(exportUrl, prefersShare);
-
-  const oneSky = useMemo(() => {
-    const left = sides.left.weather;
-    const right = sides.right.weather;
-    if (compact || !left || !right) return false;
-    return sharesOneSky(
-      resolveBackdrop(left.weatherCode, left.isNight),
-      resolveBackdrop(right.weatherCode, right.isNight),
-    );
-  }, [sides, compact]);
-
-  const delta = useMemo(() => {
-    const left = facts(sides.left, here);
-    const right = facts(sides.right, selected);
-    return left && right ? temperatureDelta(left, right) : null;
-  }, [sides, here, selected]);
-
-  const verdict = useMemo(() => {
-    const left = facts(sides.left, here);
-    const right = facts(sides.right, selected);
-    if (!left || !right || !here || !selected) return "";
-
-    return compareVerdict(left, right, {
-      left: here.cityLabel,
-      right: selected.cityLabel,
-    })
-      .map((part) => t(part.key, part.vars))
-      .filter(Boolean)
-      .join(" ");
-  }, [sides, here, selected, t]);
 
   if (!mounted) return null;
 
@@ -280,69 +152,15 @@ const CompareDialog = ({
             </p>
           ) : (
             <>
-              <div
-                aria-label={t("compare.aria_scene")}
-                className={cx(
-                  "relative grid",
-                  compact ? "grid-cols-1" : "grid-cols-2",
-                )}
-                style={{ gap: COMPARE_GAP_PX }}
-              >
-                <ComparePanel
-                  city={here}
-                  caption={t("compare.me")}
-                  weather={sides.left.weather}
-                  failed={sides.left.failed}
-                  mirrored={false}
-                  compact={compact}
-                  span={oneSky ? "left" : null}
-                />
-                <ComparePanel
-                  city={selected}
-                  caption={captionOf(selected)}
-                  weather={sides.right.weather}
-                  failed={sides.right.failed}
-                  mirrored={!compact}
-                  compact={compact}
-                  span={oneSky ? "right" : null}
-                />
-
-                {delta && (
-                  <span
-                    aria-hidden
-                    className={cx(
-                      "absolute top-1/2 left-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center rounded-full border-2 border-white/25 bg-[#0d0a22] px-3 py-1 text-sm font-bold",
-                      delta.warm === "right"
-                        ? "text-[#f7b56b]"
-                        : delta.warm === "left"
-                          ? "text-[#7cc5f5]"
-                          : "text-white/70",
-                    )}
-                  >
-                    {delta.warm
-                      ? `${delta.warm === "left" ? "←" : ""}${delta.degrees}°${delta.warm === "right" ? "→" : ""}`
-                      : "="}
-                  </span>
-                )}
-              </div>
-
-              <div
-                className={cx(
-                  "mt-3 flex min-h-14 items-center justify-center rounded-2xl border px-4 py-3 text-center",
-                  skin.surface,
-                )}
-              >
-                {verdict ? (
-                  <p className="text-sm font-medium text-white/85 sm:text-base">
-                    {verdict}
-                  </p>
-                ) : (
-                  <span
-                    aria-hidden
-                    className="h-3 w-2/3 max-w-80 animate-pulse rounded-full bg-white/12"
-                  />
-                )}
-              </div>
+              <ComparePair
+                left={here}
+                right={selected}
+                leftCaption={t("compare.me")}
+                rightCaption={captionOf(selected)}
+                pair={pair}
+                compact={compact}
+                surface={skin.surface}
+              />
 
               <button
                 type="button"
