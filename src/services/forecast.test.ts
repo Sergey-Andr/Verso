@@ -1,28 +1,32 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const HOURS = 8 * 24;
+const DAYS = 14;
+const HOURS = DAYS * 24;
 
 const series = (value: number) => Array.from({ length: HOURS }, () => value);
 
 const days = (count: number) =>
-  Array.from({ length: count }, (_, i) => `2026-06-${String(20 + i).padStart(2, "0")}`);
+  Array.from({ length: count }, (_, i) => `2026-06-${String(14 + i).padStart(2, "0")}`);
 
-const forecastBody = () => ({
+const dayTemperatures = (perDay: number[]) =>
+  perDay.flatMap((value) => Array.from({ length: 24 }, () => value));
+
+const forecastBody = (temperature: number[] = series(18)) => ({
   latitude: 50.45,
   longitude: 30.52,
   timezone: "Europe/Kyiv",
   utc_offset_seconds: 10800,
   daily: {
-    time: days(8),
-    weather_code: days(8).map(() => 3),
-    precipitation_probability_mean: days(8).map(() => 10),
-    precipitation_sum: days(8).map(() => 0),
-    precipitation_hours: days(8).map(() => 0),
-    sunshine_duration: days(8).map(() => 3600),
-    daylight_duration: days(8).map(() => 7200),
+    time: days(DAYS),
+    weather_code: days(DAYS).map(() => 3),
+    precipitation_probability_mean: days(DAYS).map(() => 10),
+    precipitation_sum: days(DAYS).map(() => 0),
+    precipitation_hours: days(DAYS).map(() => 0),
+    sunshine_duration: days(DAYS).map(() => 3600),
+    daylight_duration: days(DAYS).map(() => 7200),
   },
   hourly: {
-    temperature_2m: series(18),
+    temperature_2m: temperature,
     apparent_temperature: series(17),
     wind_speed_10m: series(3),
     wind_direction_10m: series(180),
@@ -141,5 +145,50 @@ describe("свежесть прогноза", () => {
 
     await expect(load.fetchForecast({ lat: 10, lon: 10 })).rejects.toThrow();
     expect(load.readForecastFreshness({ lat: 10, lon: 10 })).toBeNull();
+  });
+});
+
+describe("неделя истории в запросе прогноза", () => {
+  const stubWith = (temperature: number[]) =>
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) =>
+        String(url).includes("air-quality")
+          ? ok(airBody())
+          : ok(forecastBody(temperature)),
+      ),
+    );
+
+  it("просит у провайдера семь прошедших дней в обоих запросах", async () => {
+    const fetchMock = vi.fn(async (url: string) =>
+      String(url).includes("air-quality") ? ok(airBody()) : ok(forecastBody()),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await load.fetchForecast(COORDS);
+
+    const urls = fetchMock.mock.calls.map(([url]) => new URL(String(url)));
+    expect(urls).toHaveLength(2);
+    urls.forEach((url) => expect(url.searchParams.get("past_days")).toBe("7"));
+  });
+
+  it("начинает прогноз с сегодняшнего дня города, а не с прошедших", async () => {
+    stubWith(series(18));
+
+    const data = await load.fetchForecast(COORDS);
+
+    expect(Object.keys(data)[0]).toBe("2026-06-21");
+    expect(Object.keys(data)).toHaveLength(7);
+  });
+
+  it("сравнивает сегодня со вчерашним днём, а не с самым старым", async () => {
+    const perDay = Array.from({ length: DAYS }, (_, i) => i);
+    stubWith(dayTemperatures(perDay));
+
+    const data = await load.fetchForecast(COORDS);
+    const today = data["2026-06-21"];
+
+    expect(today.vsYesterday?.temperature).toBe(1);
+    expect(today.tempVsPrev).toBe(1);
   });
 });
