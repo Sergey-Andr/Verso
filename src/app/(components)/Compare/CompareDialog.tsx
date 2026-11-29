@@ -1,5 +1,5 @@
 "use client";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import cx from "clsx";
 import { useTranslation } from "react-i18next";
 import { toLanguage } from "@/constants/i18n";
@@ -16,6 +16,11 @@ import {
   useCompareImage,
 } from "@/app/(components)/Compare/useCompareImage";
 import { clampCaption } from "@/app/(components)/Compare/utils/compareText";
+import {
+  buildInvite,
+  invitePath,
+} from "@/app/(components)/Invite/inviteLink";
+import { useInviteLink } from "@/app/(components)/Invite/useInviteLink";
 
 type CompareDialogProps = {
   open: boolean;
@@ -102,8 +107,19 @@ const CompareDialog = ({
         }
       : null;
 
+  const language = toLanguage(i18n.language);
+  const selectedCaption = selected ? captionOf(selected) : "";
+  const inviteUrl = useMemo(() => {
+    if (!here || !selected || typeof window === "undefined") return null;
+    const invite = buildInvite(here, selected, selectedCaption);
+    return invite
+      ? `${window.location.origin}${invitePath(invite, language)}`
+      : null;
+  }, [here, selected, selectedCaption, language]);
+
   const exportUrl = points ? compareImageUrl(points) : null;
-  const image = useCompareImage(exportUrl, prefersShare);
+  const image = useCompareImage(exportUrl, prefersShare, inviteUrl);
+  const link = useInviteLink(inviteUrl, prefersShare);
 
   if (!mounted) return null;
 
@@ -181,6 +197,27 @@ const CompareDialog = ({
                     : prefersShare
                       ? t("compare.share")
                       : t("compare.copy")}
+              </button>
+
+              <button
+                type="button"
+                onClick={link.takeAway}
+                disabled={!inviteUrl || link.state === "busy"}
+                className={cx(
+                  "mt-2 w-full cursor-pointer rounded-2xl border px-4 py-2.5 text-[13px] text-white/75 [transition:var(--tr)]",
+                  skin.chip,
+                  !inviteUrl || link.state === "busy"
+                    ? "cursor-default opacity-50"
+                    : "hover:border-white/50 hover:text-white",
+                )}
+              >
+                {link.state === "copied"
+                  ? t("compare.link_copied")
+                  : link.state === "failed"
+                    ? t("compare.link_failed")
+                    : prefersShare
+                      ? t("compare.share_link")
+                      : t("compare.copy_link")}
               </button>
             </>
           )}
