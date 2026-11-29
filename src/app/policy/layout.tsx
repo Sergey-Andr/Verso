@@ -18,6 +18,9 @@ import { PREV_PATH, USER_AGENT } from "@/constants";
 import { LANG_HEADER, LANGUAGES, toLanguage } from "@/constants/i18n";
 import { isPolicyPath, policyPath } from "@/middleware/localePath";
 import cx from "clsx";
+import DeleteMyData from "@/app/policy/DeleteMyData";
+
+const DELETION_SCOPES = ["consent", "device", "server", "providers"] as const;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await useTranslation();
@@ -191,24 +194,18 @@ export default async function PrivacyLayout({
             </ul>
           </section>
 
-          <section className="mb-10" aria-labelledby="">
-            <h2 id="" className="mb-3 text-2xl font-semibold">
+          <section className="mb-10" aria-labelledby="device-storage">
+            <h2 id="device-storage" className="mb-3 text-2xl font-semibold">
               {t("privacy.cookies.title")}
             </h2>
-            <ul className="space-y-2">
-              <li>
-                <strong>{t("privacy.cookies.functional_only")}</strong>
-              </li>
-              <li>
-                <strong>{t("privacy.cookies.examples")}</strong>
-              </li>
-              <li>
-                <strong>{t("privacy.cookies.local")}</strong>
-              </li>
-              <li>
-                <strong>{t("privacy.cookies.no_marketing")}</strong>
-              </li>
+            <p className="mb-3">{t("privacy.cookies.intro")}</p>
+            <ul className="mb-3 list-disc space-y-2 pl-6">
+              <li>{t("privacy.cookies.cookies")}</li>
+              <li>{t("privacy.cookies.local")}</li>
+              <li>{t("privacy.cookies.caches")}</li>
             </ul>
+            <p className="mb-2">{t("privacy.cookies.sent")}</p>
+            <p>{t("privacy.cookies.no_marketing")}</p>
           </section>
 
           <section className="mb-10" aria-labelledby="sharing">
@@ -230,6 +227,7 @@ export default async function PrivacyLayout({
                   })}
                 </strong>
               </li>
+              <li>{t("privacy.sharing.translation_text")}</li>
             </ul>
             <p className="mb-2">{t("privacy.sharing.scope_note")}</p>
             <p>{t("privacy.sharing.no_sale")}</p>
@@ -255,6 +253,34 @@ export default async function PrivacyLayout({
               <li>{t("privacy.retention.geo")}</li>
               <li>{t("privacy.retention.device")}</li>
             </ul>
+          </section>
+
+          <section className="mb-10" aria-labelledby="deletion">
+            <h2 id="deletion" className="mb-3 text-2xl font-semibold">
+              {t("privacy.deletion.title")}
+            </h2>
+            <p className="mb-4">{t("privacy.deletion.intro")}</p>
+            {DELETION_SCOPES.map((scope) => (
+              <div key={scope} className="mb-4">
+                <h3 className="mb-2 text-xl font-semibold">
+                  {t(`privacy.deletion.${scope}_title`)}
+                </h3>
+                <p>
+                  {t(`privacy.deletion.${scope}_text`, {
+                    logs_retention_days: LOGS_RETENTION_DAYS,
+                    contact_email: CONTACT_EMAIL,
+                  })}
+                </p>
+                {scope === "device" ? (
+                  <>
+                    <DeleteMyData />
+                    <p className="mt-3 text-white/70">
+                      {t("privacy.deletion.device_after")}
+                    </p>
+                  </>
+                ) : null}
+              </div>
+            ))}
           </section>
 
           <section className="mb-10" aria-labelledby="rights">
