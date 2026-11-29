@@ -18,6 +18,7 @@ import { useTranslation } from "react-i18next";
 import { ACTIVE_DAY, CITY_LABEL } from "@/app/(pages)/Home/constants/shared";
 import { buildWeatherPageModel } from "@/app/(pages)/Home/utils/buildWeatherPageModel";
 import dynamic from "next/dynamic";
+import DataAttribution from "@/app/(components)/DataAttribution";
 import MainWeatherDisplay from "@/app/(pages)/Home/components/mobile/MainWeatherDisplay";
 
 const DayHighchartsMetrics = dynamic(
@@ -298,6 +299,7 @@ const WeatherPageMobile = ({
                 currentDay={activeDay}
                 isMobile={true}
               />
+              <DataAttribution className="relative z-50 mt-4 text-center" />
             </motion.div>
           </motion.section>
         ) : null}

@@ -8,6 +8,7 @@ import { useSubscription } from "@/providers/WebSocketProvider";
 import { CITY_LABEL } from "@/app/(pages)/Home/constants/shared";
 import { buildWeatherPageModel } from "@/app/(pages)/Home/utils/buildWeatherPageModel";
 import dynamic from "next/dynamic";
+import DataAttribution from "@/app/(components)/DataAttribution";
 
 const DayHighchartsMetrics = dynamic(
   () => import("@/app/(pages)/Home/components/shared/Highcharts"),
@@ -92,6 +93,7 @@ function WeatherPage({
           </section>
         </div>
       </main>
+      <DataAttribution className="mt-6 self-start" />
     </div>
   );
 }

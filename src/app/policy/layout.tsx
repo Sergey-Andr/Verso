@@ -6,10 +6,13 @@ import {
   DATA_CONTROLLER_NAME,
   GEOCODING_PROVIDER,
   HOSTING_PROVIDER,
+  LOCATION_DATA_URL,
   LOGS_RETENTION_DAYS,
   PRIVACY_LAST_UPDATED,
   SERVICE_NAME,
+  WEATHER_DATA_LICENSE_URL,
   WEATHER_DATA_PROVIDER,
+  WEATHER_DATA_URL,
 } from "@/app/policy/constants";
 import { cookies, headers } from "next/headers";
 import Link from "next/link";
@@ -21,6 +24,8 @@ import cx from "clsx";
 import DeleteMyData from "@/app/policy/DeleteMyData";
 
 const DELETION_SCOPES = ["consent", "device", "server", "providers"] as const;
+
+const sourceLink = "underline decoration-white/40 underline-offset-2";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await useTranslation();
@@ -298,6 +303,35 @@ export default async function PrivacyLayout({
             <p>
               {t("privacy.rights.contact", { contact_email: CONTACT_EMAIL })}
             </p>
+          </section>
+
+          <section className="mb-10" aria-labelledby="data-sources">
+            <h2 id="data-sources" className="mb-3 text-2xl font-semibold">
+              {t("privacy.sources.title")}
+            </h2>
+            <ul className="mb-2 list-disc space-y-2 pl-6">
+              <li>
+                {t("privacy.sources.weather")}{" "}
+                <a href={WEATHER_DATA_URL} className={sourceLink}>
+                  {t("privacy.sources.source_link")}
+                </a>
+                {" · "}
+                <a
+                  href={WEATHER_DATA_LICENSE_URL}
+                  rel="license"
+                  className={sourceLink}
+                >
+                  {t("privacy.sources.license_link")}
+                </a>
+              </li>
+              <li>
+                {t("privacy.sources.location")}{" "}
+                <a href={LOCATION_DATA_URL} className={sourceLink}>
+                  {t("privacy.sources.source_link")}
+                </a>
+              </li>
+            </ul>
+            <p>{t("privacy.sources.changes")}</p>
           </section>
 
           <section className="mb-2" aria-labelledby="security">

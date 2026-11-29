@@ -717,12 +717,20 @@
       "r5": "withdraw consent (for geolocation — disable the permission in your browser/device).",
       "contact": "To exercise these rights, write to us at {{contact_email}}. If you are located in the EEA, you may also file a complaint with your local data protection authority."
     },
+    "sources": {
+      "title": "11. Data sources and licences",
+      "weather": "Weather forecast and air quality — Open-Meteo, under the Creative Commons Attribution 4.0 International licence (CC BY 4.0).",
+      "changes": "What we change: we round values, map WMO weather codes to our own icon set, compare the forecasts of two cities, and build labels and texts from that. Open-Meteo does not review or endorse these changes.",
+      "location": "City names and coordinates in search and in the city catalogue — GeoNames, under the CC BY 4.0 licence (through Open-Meteo city search and the GeoNames data dump).",
+      "source_link": "Source",
+      "license_link": "Licence text"
+    },
     "security": {
-      "title": "11. Security",
+      "title": "12. Security",
       "text": "We apply organizational and technical measures (data minimization, limited log retention periods, need-based access) to protect data from unauthorized access, loss, and alteration."
     },
     "changes": {
-      "title": "12. Changes to this policy",
+      "title": "13. Changes to this policy",
       "text": "We may periodically update this policy. The new version takes effect upon publication at /policy. The date of the current version is indicated at the beginning of the document."
     }
   },
@@ -756,5 +764,8 @@
     "updated": "data from {{time}}",
     "updated_full": "data from {{date}}, {{time}}",
     "stale_title": "Data is not updating"
+  },
+  "attribution": {
+    "weather": "Weather data by <0>Open-Meteo.com</0>, licensed under <1>CC BY 4.0</1>, <2>processed</2> by Verso."
   }
 }
