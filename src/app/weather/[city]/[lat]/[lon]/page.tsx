@@ -36,6 +36,7 @@ export async function generateMetadata({ params }): Promise<Metadata> {
 
   const { t, i18n } = await useTranslation();
   const lang = toLanguage(i18n.language);
+  const plain = { interpolation: { escapeValue: false } };
   const canonical = `${SITE_URL}${cityPagePath(cityName, lat, lon, lang)}`;
   const languages = Object.fromEntries(
     LANGUAGES.map((code) => [
@@ -60,15 +61,17 @@ export async function generateMetadata({ params }): Promise<Metadata> {
 
   if (!today) {
     return {
-      title: t("city.title", { cityName }),
+      title: t("city.title", { cityName, ...plain }),
       robots: "noindex, follow",
       alternates,
     };
   }
 
   return {
-    title: t("city.title", { cityName }),
+    title: t("city.title", { cityName, ...plain }),
     description: t("city.description", {
+      ...plain,
+      cityName,
       maxTemperature: today.maxTemperature,
       minTemperature: today.minTemperature,
       feelsLike: today.feelsLike[currentHour],
@@ -76,8 +79,10 @@ export async function generateMetadata({ params }): Promise<Metadata> {
     }),
     robots: "index, follow",
     openGraph: {
-      title: t("city.title", { cityName }),
+      title: t("city.title", { cityName, ...plain }),
       description: t("city.description", {
+        ...plain,
+        cityName,
         maxTemperature: today.maxTemperature,
         minTemperature: today.minTemperature,
         feelsLike: today.feelsLike[currentHour],

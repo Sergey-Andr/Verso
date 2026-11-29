@@ -32,12 +32,19 @@ vi.mock("next/headers", () => ({
   headers: async () => new Headers(),
 }));
 
-vi.mock("../../../../../../i18n.server", () => ({
-  useTranslation: async () => ({
-    t: (key: string) => key,
-    i18n: { language: "uk" },
-  }),
-}));
+vi.mock("../../../../../../i18n.server", async () => {
+  const { createInstance } = await import("i18next");
+  const { default: uk } = await import("@/locales/uk/translation.json");
+  const i18n = createInstance();
+  await i18n.init({
+    lng: "uk",
+    initImmediate: false,
+    resources: { uk: { translation: uk } },
+  });
+  return {
+    useTranslation: async () => ({ t: i18n.getFixedT("uk"), i18n }),
+  };
+});
 
 const DesktopPage = () => null;
 const MobilePage = () => null;
@@ -97,6 +104,19 @@ describe("страница города: метаданные", () => {
     expect(meta.robots).toBe("index, follow");
     expect(meta.alternates?.canonical).toContain("50.45");
     expect(meta.openGraph?.title).toBeTruthy();
+  });
+
+  it("название подставлено в описание как есть, без экранирования и без пустых мест", async () => {
+    fetchForecast.mockResolvedValue(forecast());
+
+    const meta = await generateMetadata({
+      params: paramsOf("Кам'янець-Подільський"),
+    });
+
+    expect(meta.title).toContain("Кам'янець-Подільський");
+    expect(meta.description).toContain("Кам'янець-Подільський");
+    expect(String(meta.description)).not.toContain("{{");
+    expect(String(meta.title)).not.toContain("&#39;");
   });
 
   it("при отказе провайдера не падает, а закрывает страницу от индексации", async () => {
