@@ -72,7 +72,7 @@ jobs:
 
   deploy:
     needs: refresh
-    if: needs.refresh.outputs.committed == 'true' && github.ref == 'refs/heads/master'
+    if: needs.refresh.outputs.committed == 'true' && github.ref == 'refs/heads/master' && vars.AUTO_DEPLOY == 'true'
     uses: ./.github/workflows/deploy.yml
     with:
       ref: ${{ needs.refresh.outputs.sha }}
