@@ -5,12 +5,15 @@ const SEARCH_COUNT = 10;
 
 export type CityPlace = { region: string | null; country: string | null };
 
-type GeocoderResult = {
-  name?: string;
+type GeocoderPlace = {
+  name?: string | null;
+  admin1?: string | null;
+  country?: string | null;
+};
+
+type GeocoderResult = GeocoderPlace & {
   latitude?: number;
   longitude?: number;
-  admin1?: string;
-  country?: string;
 };
 
 const distanceKm = (
@@ -27,6 +30,35 @@ const clean = (value?: string | null) => (value ?? "").trim() || null;
 
 const normalizeRegion = (region: string | null) =>
   region ? region.replace(/ (Область|Район)$/u, (m) => m.toLowerCase()) : null;
+
+const fold = (value: string) =>
+  value
+    .toLocaleLowerCase()
+    .replace(/ё/g, "е")
+    .replace(/['’ʼ`]/g, "")
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .split(/[\s\-–—,.()]+/)
+    .filter(Boolean);
+
+const regionRepeatsCity = (region: string, city: string) => {
+  const cityWords = fold(city);
+  if (!cityWords.length) return false;
+  const regionWords = fold(region);
+  return regionWords.some((_, i) =>
+    cityWords.every((word, j) => regionWords[i + j] === word),
+  );
+};
+
+export const placeOf = (result: GeocoderPlace): CityPlace | null => {
+  const name = clean(result.name);
+  const admin1 = normalizeRegion(clean(result.admin1));
+  const region =
+    admin1 && name && regionRepeatsCity(admin1, name) ? null : admin1;
+  const country = clean(result.country);
+  if (!region && !country) return null;
+  return { region, country };
+};
 
 export const pickNearestPlace = (
   results: GeocoderResult[],
@@ -48,31 +80,7 @@ export const pickNearestPlace = (
     if (km > PLACE_MATCH_KM) continue;
     if (!best || km < best.km) best = { km, result };
   }
-  if (!best) return null;
-
-  const region = normalizeRegion(clean(best.result.admin1));
-  const country = clean(best.result.country);
-  if (!region && !country) return null;
-  return { region, country };
-};
-
-const fold = (value: string) =>
-  value
-    .toLocaleLowerCase()
-    .replace(/ё/g, "е")
-    .replace(/['’ʼ`]/g, "")
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .split(/[\s\-–—,.()]+/)
-    .filter(Boolean);
-
-const regionRepeatsCity = (region: string, city: string) => {
-  const cityWords = fold(city);
-  if (!cityWords.length) return false;
-  const regionWords = fold(region);
-  return regionWords.some((_, i) =>
-    cityWords.every((word, j) => regionWords[i + j] === word),
-  );
+  return best ? placeOf(best.result) : null;
 };
 
 export const placeLabel = (
@@ -87,6 +95,14 @@ export const placeLabel = (
     place.country,
   ].filter((part): part is string => Boolean(part));
   return parts.length ? parts.join(", ") : null;
+};
+
+export const cityWithPlace = (
+  city: string,
+  place: CityPlace | null | undefined,
+): string => {
+  const label = placeLabel(city, place);
+  return label ? `${city}, ${label}` : city;
 };
 
 export const fetchCityPlace = async ({

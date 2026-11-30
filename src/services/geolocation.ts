@@ -102,8 +102,6 @@ export const findCitiesByName = async (
     .map((city) => {
       const needTranslate =
         shouldTranslate(city.name, lang) ||
-        shouldTranslate(city.admin1, lang) ||
-        shouldTranslate(city.admin2, lang) ||
         shouldTranslate(city.country, lang);
       return { ...city, needTranslate };
     });

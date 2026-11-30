@@ -46,4 +46,28 @@ describe("findCitiesByName", () => {
     const found = await findCitiesByName("Klaipėda", "uk");
     expect(found.map((c) => c.id)).toEqual([598098]);
   });
+
+  it("does not wait for the translator because of an untranslated region", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) =>
+        String(url).includes("/v1/search")
+          ? Response.json({
+              results: [
+                {
+                  ...klaipeda,
+                  name: "Одеса",
+                  country: "Україна",
+                  country_code: "UA",
+                  admin1: "Одеська Область",
+                  admin2: "Odeskyi Raion",
+                },
+              ],
+            })
+          : new Response("", { status: 500 }),
+      ),
+    );
+    const [odesa] = await findCitiesByName("Одеса", "uk");
+    expect(odesa.needTranslate).toBe(false);
+  });
 });

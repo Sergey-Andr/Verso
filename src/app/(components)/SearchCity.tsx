@@ -17,6 +17,7 @@ import {
   translateCityInBackground,
 } from "@/services/cityLabel";
 import { fetchDetailedSummary } from "@/services/forecast";
+import { cityWithPlace, placeOf } from "@/services/cityPlace";
 
 type SearchState =
   | { kind: "idle" }
@@ -108,7 +109,7 @@ const SearchCity = ({
         const base: PreparedCities = geoData.map((g) => ({
           city: g.name ?? "",
           country: g.country ?? "",
-          admin: g.admin2 ?? g.admin1 ?? "",
+          admin: placeOf(g)?.region ?? "",
           lat: g.latitude,
           lon: g.longitude,
           needTranslate: g.needTranslate,
@@ -187,7 +188,6 @@ const SearchCity = ({
                     ...x,
                     city: tr.city || x.city,
                     country: tr.country || x.country,
-                    admin: tr.admin || x.admin,
                     lat: x.lat,
                     lon: x.lon,
                   }
@@ -357,9 +357,10 @@ const SearchCity = ({
                   city.needTranslate ? "text-white/60" : "",
                 )}
               >
-                {city.city}
-                {city.country ? `, ${city.country}` : ""}
-                {city.admin ? `, ${city.admin}` : ""}
+                {cityWithPlace(city.city, {
+                  region: city.admin,
+                  country: city.country,
+                })}
                 <div
                   className={cx(
                     "absolute top-1/2 right-4 z-50 h-4 w-4 -translate-y-1/2 rounded-full border-2 border-white/35 border-t-white",
