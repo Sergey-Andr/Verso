@@ -14,3 +14,4 @@ env.yaml
 next-env.d.ts
 /public/sitemap.xml
 /public/sitemap-*.xml
+data/first-city

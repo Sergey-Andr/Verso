@@ -10,10 +10,17 @@ Shell, при запущенном Docker Desktop, из папки проект�
 ```
 set IMAGE=europe-west4-docker.pkg.dev/verso-966099662/verso/verso:latest
 
-docker build -t %IMAGE% .
+docker build --secret id=maxmind_account_id,env=MAXMIND_ACCOUNT_ID --secret id=maxmind_license_key,env=MAXMIND_LICENSE_KEY -t %IMAGE% .
 docker push %IMAGE%
 gcloud run deploy verso --image=%IMAGE% --region=europe-west4 --quiet
 ```
+
+Секреты MaxMind нужны таблице города первого захода: сборка образа скачивает GeoLite2 City и
+DB-IP Lite и сводит их в `data/first-city/ip-city.bin.br`, см. [[Implementation Details/First City]].
+Переменные `MAXMIND_ACCOUNT_ID` и `MAXMIND_LICENSE_KEY` задаются в окружении машины, с которой идёт
+сборка; в образ они не попадают. Пока учётной записи MaxMind нет, `docker build` запускается без
+двух `--secret`: образ соберётся из одной DB-IP, точность города ниже.
+Образ с GeoLite2 нужно пересобирать и выкладывать не реже раза в месяц — этого требует её лицензия.
 
 Образ собирается локально, кладётся в Artifact Registry, оттуда Cloud Run поднимает сервис `verso`
 в регионе `europe-west4`. Тег всегда `latest`, отдельных версий образа не заводится.
