@@ -55,6 +55,8 @@ const cacheInit = (fresh?: boolean): RequestInit =>
     ? ({ cache: "no-store" } as RequestInit)
     : ({ next: { revalidate: 900 } } as RequestInit);
 
+const PAST_DAYS = 7;
+
 const weatherFnGeneral = (
   { lon, lat }: ForecastProps,
   init?: RequestInit,
@@ -68,7 +70,7 @@ const weatherFnGeneral = (
     hourly:
       "temperature_2m,cloud_cover_low,cloud_cover_mid,cloud_cover_high,apparent_temperature,dew_point_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility,uv_index,cloud_cover,is_day,weather_code",
     timezone: "auto",
-    past_days: "1",
+    past_days: String(PAST_DAYS),
   });
   return fetch(`https://api.open-meteo.com/v1/forecast?${p.toString()}`, {
     method: "GET",
@@ -89,7 +91,7 @@ const weatherFnAir = (
       "european_aqi,pm2_5,pm10,ozone,nitrogen_dioxide,alder_pollen,birch_pollen,grass_pollen,mugwort_pollen,ragweed_pollen",
     timezone: "auto",
     forecast_days: "7",
-    past_days: "1",
+    past_days: String(PAST_DAYS),
   });
   return fetch(
     `https://air-quality-api.open-meteo.com/v1/air-quality?${p.toString()}`,
@@ -157,6 +159,13 @@ const loadForecast = async (
   const gridLat = Number(forecastData.latitude);
   const gridLon = Number(forecastData.longitude);
   let hourlyIndex = 0;
+  const dailyTime: string[] = Array.isArray(forecastData.daily?.time)
+    ? forecastData.daily.time
+    : [];
+  const cityToday = getCityClock(utcOffsetSeconds).todayKey;
+  const todayIndex = dailyTime.includes(cityToday)
+    ? dailyTime.indexOf(cityToday)
+    : PAST_DAYS;
   let yesterdayAverages: Partial<
     Record<
       | "temperature"
@@ -173,7 +182,7 @@ const loadForecast = async (
   let prevDayTempAvg: number | null = null;
 
   try {
-    for (let dayIndex = 0; dayIndex < 8; dayIndex++) {
+    for (let dayIndex = 0; dayIndex < dailyTime.length; dayIndex++) {
       if (!forecastData.daily?.time?.[dayIndex]) break;
       const temperature: number[] = [];
       const feelsLike: number[] = [];
@@ -233,7 +242,7 @@ const loadForecast = async (
         hourlyWeatherCode.push(forecastData.hourly.weather_code?.[hourlyIndex]);
       }
 
-      if (dayIndex === 0) {
+      if (dayIndex < todayIndex) {
         yesterdayAverages = {
           temperature: avgOf(temperature),
           feelsLike: avgOf(feelsLike),
@@ -300,7 +309,7 @@ const loadForecast = async (
         daylightDuration: forecastData.daily.daylight_duration?.[dayIndex],
       };
 
-      if (dayIndex === 1) todayKey = currentDay;
+      if (dayIndex === todayIndex) todayKey = currentDay;
       prevDayTempAvg = thisTempAvg ?? prevDayTempAvg;
     }
 
