@@ -18,8 +18,11 @@ gcloud run deploy verso --image=%IMAGE% --region=europe-west4 --quiet
 Секреты MaxMind нужны таблице города первого захода: сборка образа скачивает GeoLite2 City и
 DB-IP Lite и сводит их в `data/first-city/ip-city.bin.br`, см. [[Implementation Details/First City]].
 Переменные `MAXMIND_ACCOUNT_ID` и `MAXMIND_LICENSE_KEY` задаются в окружении машины, с которой идёт
-сборка; в образ они не попадают. Пока учётной записи MaxMind нет, `docker build` запускается без
-двух `--secret`: образ соберётся из одной DB-IP, точность города ниже.
+сборка; в образ они не попадают. Учётная запись GeoLite заведена 30 ноября 2026 на qukviktv@gmail.com
+(номер 1459536), ключ «verso first city». Обе переменные записаны в окружение пользователя Windows
+(`setx`), их видят окна терминала, открытые после этой даты; копия для WSL — `~/.config/verso/maxmind.env`.
+Без переменных `docker build` запускается без двух `--secret`, и образ собирается из одной DB-IP, с
+точностью города ниже.
 Образ с GeoLite2 нужно пересобирать и выкладывать не реже раза в месяц — этого требует её лицензия.
 
 Образ собирается локально, кладётся в Artifact Registry, оттуда Cloud Run поднимает сервис `verso`
