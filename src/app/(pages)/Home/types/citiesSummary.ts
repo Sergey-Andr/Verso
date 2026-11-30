@@ -1,5 +1,4 @@
 export type CitiesSummary = {
-  id?: number;
   city: string;
   lat: number;
   lon: number;
@@ -10,4 +9,5 @@ export type CitiesSummary = {
   tempMax: number;
   temperature: number;
   country: string;
+  geonameId?: number;
 }[];

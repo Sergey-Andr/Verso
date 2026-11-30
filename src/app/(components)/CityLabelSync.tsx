@@ -8,9 +8,11 @@ import { CITY_LABEL } from "@/app/(pages)/Home/constants/shared";
 import { toLanguage } from "@/constants/i18n";
 import { forgetMachineNamesInBrowser } from "@/services/machineNames";
 import { localizePlace } from "@/services/placeNames";
+import { readGeonameId } from "@/app/(components)/MyCities/utils/sameCity";
+import { coarsenPoint } from "@/utils/coordinates";
 
 type Geo = {
-  id?: number;
+  geonameId?: number;
   lat: number;
   lon: number;
   cityEn?: string;
@@ -41,7 +43,7 @@ export default function CityLabelSync({
     const ac = new AbortController();
 
     const apply = (next: Geo) => {
-      setCookie(key, JSON.stringify(next));
+      setCookie(key, JSON.stringify(coarsenPoint(next)));
       const nextLabel = labelOf(next);
       if (nextLabel && nextLabel !== shown)
         subscription({ key: CITY_LABEL, value: nextLabel });
@@ -56,7 +58,7 @@ export default function CityLabelSync({
       try {
         const found = await localizePlace(
           {
-            id: Number.isInteger(stored.id) ? stored.id : undefined,
+            id: readGeonameId(stored.geonameId),
             label,
             lat: +stored.lat,
             lon: +stored.lon,
@@ -68,7 +70,7 @@ export default function CityLabelSync({
         if (ac.signal.aborted) return;
         apply(
           found
-            ? { ...stored, id: found.id, cityLabel: found.name, labelLang: lang }
+            ? { ...stored, geonameId: found.id, cityLabel: found.name, labelLang: lang }
             : { ...stored, labelLang: lang },
         );
       } catch (e: any) {

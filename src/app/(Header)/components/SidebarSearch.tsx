@@ -6,11 +6,11 @@ import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { toLanguage } from "@/constants/i18n";
 import { cityPagePath } from "@/constants";
+import { rememberLatestCity } from "@/app/(components)/MyCities/utils/latestCity";
 import { PreparedCities } from "@/types/citySearch";
 import { findCitiesByName, warmCitySearch } from "@/services/geolocation";
 import { publish } from "@/providers/WebSocketProvider";
 import { CITY_LABEL } from "@/app/(pages)/Home/constants/shared";
-import { rememberLatestCity } from "@/services/latestCity";
 
 type SearchState =
   | { kind: "idle" }
@@ -91,12 +91,12 @@ const SidebarSearch = ({ onActiveChange }: Props) => {
         }
 
         const base: PreparedCities = geoData.map((g) => ({
-          id: g.id,
           city: g.name ?? "",
           country: g.country ?? "",
           admin: g.admin2 ?? g.admin1 ?? "",
           lat: g.latitude,
           lon: g.longitude,
+          geonameId: g.id,
         }));
         setState({ kind: "ok", items: base });
         setHighlighted(0);
@@ -117,11 +117,11 @@ const SidebarSearch = ({ onActiveChange }: Props) => {
   const submitCity = (city: PreparedCity | undefined) => {
     if (!city) return;
     rememberLatestCity({
-      id: city.id,
       cityLabel: city.city,
       country: city.country,
       lat: city.lat,
       lon: city.lon,
+      geonameId: city.geonameId,
       labelLang: toLanguage(i18n.language),
     });
     publish(CITY_LABEL, city.city);

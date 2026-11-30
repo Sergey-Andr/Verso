@@ -70,9 +70,37 @@ gcloud run deploy verso --image=%IMAGE% --region=europe-west4 --quiet
 ключ называется «verso first city». Обе переменные записаны в окружение пользователя Windows
 (`setx`), копия для WSL лежит в `~/.config/verso/maxmind.env`.
 
-Без ключа сборка не падает: таблица собирается из одной DB-IP, и город определяется менее точно. На
-30 ноября 2026 так собирают оба пути выкладки, потому что ни `deploy.yml`, ни `cloudbuild.yaml` не
-передают секреты MaxMind в `docker build`. Это открытая задача доски.
+Оба пути выкладки передают ключ в сборку с 30 ноября 2026. Сам ключ хранится в двух местах, и при
+смене ключа в MaxMind его надо заменить в обоих.
+
+- **GitHub Actions.** Секреты репозитория `MAXMIND_ACCOUNT_ID` и `MAXMIND_LICENSE_KEY` (Settings →
+  Secrets and variables → Actions → Secrets). `deploy.yml` отдаёт их в `docker/build-push-action`
+  параметром `secrets`. Когда выкладку вызывает `refresh-city-search-data.yml`, секреты передаются
+  ему явно в блоке `secrets` вызова: вызванный workflow чужих секретов сам не видит, и без этого
+  блока автоматическая выкладка собирала бы таблицу без GeoLite2.
+- **Cloud Build.** Секреты Secret Manager `MAXMIND_ACCOUNT_ID` и `MAXMIND_LICENSE_KEY` в проекте
+  `verso-966099662`. `cloudbuild.yaml` подставляет их в окружение шага (`availableSecrets` и
+  `secretEnv`), а `docker buildx build --secret id=...,env=...` отдаёт их сборке. Читать их может
+  только сервисный аккаунт, от которого идёт Cloud Build, — `159419904879-compute@developer.gserviceaccount.com`,
+  право `roles/secretmanager.secretAccessor` выдано на каждый из двух секретов, а не на проект.
+  Сменить ключ: `gcloud secrets versions add MAXMIND_LICENSE_KEY --data-file=-` с ключом на входе.
+  Проверено сборкой `3fe058b7` 30 ноября 2026: в таблицу вошли 75 282 города GeoLite2, сборка
+  вместе с отправкой образа заняла 5 минут 43 секунды.
+
+> ⚠️ **Кеш слоёв в `deploy.yml` для стадии `builder` выключен (`no-cache-filters: builder`).**
+> Значение секрета в ключ кеша BuildKit не входит (`docs.docker.com/build/cache/invalidation`,
+> раздел «Build secrets»). `ci.yml` собирает тот же коммит без секретов и кладёт слои в тот же кеш
+> GitHub Actions, и выкладка этого коммита взяла бы оттуда готовую таблицу из одной DB-IP. Кроме
+> того, слой из кеша мог бы нести GeoLite2 старше месяца, что запрещает её лицензия. Цена — стадия
+> `builder` (таблица и `npm run build`) на выкладке каждый раз собирается заново; установка
+> зависимостей из кеша берётся по-прежнему. В Cloud Build кеша между сборками нет вовсе.
+
+`ci.yml` секретов не получает намеренно: проверке на пуше точность таблицы не важна, а pull request
+из чужих форков секретов не видит всё равно. Без ключа сборка не падает: таблица собирается из одной
+DB-IP, и город определяется менее точно. Поэтому если ключ протух или секрет пропал, выкладка пройдёт
+молча. Увидеть это можно в логе сборки: строка `[ip-city] GeoLite2: городов …` значит, что база
+вошла, а `[ip-city] нет MAXMIND_ACCOUNT_ID/MAXMIND_LICENSE_KEY` или `[ip-city] GeoLite2 не
+загрузился` — что нет.
 
 Образ с GeoLite2 нужно пересобирать и выкладывать не реже раза в месяц, этого требует её лицензия.
 

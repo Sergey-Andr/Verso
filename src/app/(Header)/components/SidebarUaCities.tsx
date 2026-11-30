@@ -9,9 +9,9 @@ import { fetchCitiesSummary } from "@/app/(pages)/Home/services/fetchCitiesSumma
 import { CitiesSummary } from "@/app/(pages)/Home/types/citiesSummary";
 import { getDetailedIconName } from "@/utils/getWeatherIcon";
 import { resolveIsNight } from "@/utils/dayNight";
-import { rememberLatestCity } from "@/services/latestCity";
 import { publish } from "@/providers/WebSocketProvider";
 import { cityPagePath } from "@/constants";
+import { rememberLatestCity } from "@/app/(components)/MyCities/utils/latestCity";
 import { CITY_LABEL } from "@/app/(pages)/Home/constants/shared";
 import {
   ASYNC_PANEL,
@@ -68,6 +68,7 @@ const SidebarUaCities = () => {
                     country: city.country,
                     lat: city.lat,
                     lon: city.lon,
+                    geonameId: city.geonameId,
                     labelLang: toLanguage(i18n.language),
                   });
                   publish(CITY_LABEL, city.city);

@@ -9,7 +9,8 @@
 ## Что хранится
 
 Сохранённый город лежит в `localStorage` под ключом `my-cities` (`MY_CITIES` в
-`src/constants/index.ts`) и, кроме названия, страны и координат, несёт два новых поля:
+`src/constants/index.ts`) и, кроме названия, страны, координат и номера места GeoNames
+(`geonameId`, когда он известен, — [[Implementation Details/Favorite Cities]]), несёт два поля роли:
 
 ```ts
 role?: { category: "mine" | "family" | "friends" | "places"; caption?: string };

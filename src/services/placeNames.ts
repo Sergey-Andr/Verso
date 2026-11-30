@@ -1,8 +1,8 @@
 import { LANGUAGES, type Language } from "@/constants/i18n";
+import { SAME_NAME_KM } from "@/app/(components)/MyCities/utils/sameCity";
 
 const GEOCODER = "https://geocoding-api.open-meteo.com/v1";
 const SEARCH_COUNT = 10;
-const PLACE_MATCH_KM = 30;
 const KM_PER_DEGREE = 111;
 
 export type PlaceRef = {
@@ -51,7 +51,7 @@ export const pickPlace = (
     )
       continue;
     const km = distanceKm({ lat, lon }, { lat: result.latitude, lon: result.longitude });
-    if (km > PLACE_MATCH_KM) continue;
+    if (km > SAME_NAME_KM) continue;
     const settlement = isSettlement(result);
     const better =
       !best ||

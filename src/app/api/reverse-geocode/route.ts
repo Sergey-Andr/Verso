@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { countryName } from "@/constants/countries";
+import { coarsenPoint } from "@/utils/coordinates";
 
 const route = "/api/reverse-geocode";
 const TIMEOUT_MS = 3000;
@@ -50,8 +51,9 @@ export async function GET(req: NextRequest) {
   }
 
   const url = new URL("https://api.openweathermap.org/geo/1.0/reverse");
-  url.searchParams.set("lat", String(latNum));
-  url.searchParams.set("lon", String(lonNum));
+  const point = coarsenPoint({ lat: latNum, lon: lonNum });
+  url.searchParams.set("lat", String(point.lat));
+  url.searchParams.set("lon", String(point.lon));
   url.searchParams.set("limit", "1");
   url.searchParams.set("appid", key);
 

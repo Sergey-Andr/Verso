@@ -90,7 +90,7 @@ const revertEntry = <T extends Record<string, any>>(
   if (!source) return null;
   const next: Record<string, any> = { ...entry, [labelKey]: source.city };
   if (source.country && entry.country) next.country = source.country;
-  delete next.id;
+  delete next.geonameId;
   delete next.labelLang;
   return next as T;
 };

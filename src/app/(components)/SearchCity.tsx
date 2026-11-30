@@ -8,10 +8,10 @@ import cx from "clsx";
 import { subscription } from "@/services/subscription";
 import { setStoredData } from "@/utils/store";
 import { REQUESTED_CITIES, cityPagePath } from "@/constants";
+import { rememberLatestCity } from "@/app/(components)/MyCities/utils/latestCity";
 import { PreparedCities } from "@/types/citySearch";
 import { toLanguage } from "@/constants/i18n";
 import { findCitiesByName, warmCitySearch } from "@/services/geolocation";
-import { rememberLatestCity } from "@/services/latestCity";
 import { fetchDetailedSummary } from "@/services/forecast";
 
 type SearchState =
@@ -92,12 +92,12 @@ const SearchCity = ({
         }
 
         const base: PreparedCities = geoData.map((g) => ({
-          id: g.id,
           city: g.name ?? "",
           country: g.country ?? "",
           admin: g.admin2 ?? g.admin1 ?? "",
           lat: g.latitude,
           lon: g.longitude,
+          geonameId: g.id,
         }));
 
         const withSummary: PreparedCities = [];
@@ -125,9 +125,9 @@ const SearchCity = ({
               }
               withSummary.push({
                 ...res.value,
-                id: slice[j].id,
                 country: slice[j].country,
                 admin: slice[j].admin,
+                geonameId: slice[j].geonameId,
               } as PreparedCity);
             });
           }
@@ -171,7 +171,7 @@ const SearchCity = ({
     if (!city) return;
 
     rememberLatestCity({
-      id: city.id,
+      geonameId: city.geonameId,
       cityLabel: city.city,
       country: city.country,
       lat: city.lat,

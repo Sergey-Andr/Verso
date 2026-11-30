@@ -8,11 +8,11 @@ export type CityRole = {
 };
 
 export type StoredCity = {
-  id?: number;
   cityLabel: string;
   country?: string;
   lat: number;
   lon: number;
+  geonameId?: number;
   role?: CityRole;
   isHome?: boolean;
 };

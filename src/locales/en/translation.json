@@ -649,7 +649,7 @@
       "title": "2. What data we process",
       "intro": "Only three categories:",
       "ip": "IP address — automatically captured in the server/hosting technical logs. On your first visit the server derives an approximate city from it to show that city's weather right away: the city is looked up in our own copy of the DB-IP and GeoLite2 databases on our server and is written only to a cookie in your browser. When you search for a city, the server derives your country from it using its own copy of the DB-IP database, to list cities of your country first. For this the address is neither shared with anyone nor stored.",
-      "geolocation": "Precise geolocation — only with your permission via the browser API. We receive coordinates to show the weather for your location. The coordinates are kept only in your browser; when you search for a city they are sent to the server together with the coordinates of your saved cities and your device time zone to order the results, and are not stored there. Without permission we only know the approximate city derived from your IP address on your first visit.",
+      "geolocation": "Geolocation — only with your permission via the browser API. The site immediately rounds the point the browser returns to two decimal places (about one kilometre) and uses only the rounded point from then on: the server uses it to look up the city name with the geocoding provider, it appears in the address of the city page, it is kept in the latest-city cookie and in localStorage (device-place, my-cities), and when you search for a city it is sent to the server together with the coordinates of your saved cities and your device time zone to order the results. The precise point is never stored and never sent to the server. Without permission we only know the approximate city derived from your IP address on your first visit.",
       "device": "Device information (e.g., screen type/width or mobile/desktop indicators) — used to adapt the interface.",
       "no_marketing": "We do not collect registration data, do not maintain a marketing profile, and do not use third-party advertising networks."
     },
@@ -669,7 +669,7 @@
       "title": "5. What is stored on your device",
       "intro": "The Service sets no advertising or analytics cookies. Your device keeps only what the features you use cannot work without.",
       "cookies": "Cookies: interface language (i18nextLng); phone or desktop layout (device-type, plus device-force for one day if you chose the layout manually); the approximate city of your first visit, determined from your IP address (first-enter); the last opened city with its coordinates (latest-city); the page from which you opened this policy (prev-path); a declined geolocation prompt (isRejected). Most of them last for years until you delete them.",
-      "local": "Browser storage (localStorage): the cities you saved and their roles (my-cities, my-cities-role-intro), recent search results (requested-cities), time format (timestamp), and language (i18nextLng).",
+      "local": "Browser storage (localStorage): the cities you saved and their roles (my-cities, my-cities-role-intro), your geolocated place rounded to about one kilometre (device-place), recent search results (requested-cities), time format (timestamp), and language (i18nextLng).",
       "caches": "Offline cache: pages you opened and forecast responses are kept by the browser so the last known data can be shown without a connection.",
       "sent": "The browser sends cookies to our server with every page request; the server uses them to pick the language, layout and city to show. The contents of localStorage are not sent to the server by themselves, but to show the weather for saved cities the browser passes their coordinates to the server; the server replies with the forecast and does not store the coordinates.",
       "no_marketing": "We do not use marketing cookies and do not create advertising profiles."
@@ -691,7 +691,7 @@
     "retention": {
       "title": "8. Retention periods",
       "ip": "IP address in logs: up to {{logs_retention_days}} days (typical period for diagnostics and security), after which logs are automatically deleted or anonymized.",
-      "geo": "Geolocation: used to calculate the forecast and not stored by us beyond the session (we do not create a long-term history of movements).",
+      "geo": "Geolocation: we never store the precise point. The point rounded to about one kilometre appears in the city page address and, with it, in the hosting's technical logs, which are deleted after {{logs_retention_days}} days; we keep no history of your movements.",
       "device": "Device data: used on the fly to adapt the interface; we do not store it separately."
     },
     "deletion": {

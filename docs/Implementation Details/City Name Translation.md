@@ -2,8 +2,8 @@
 переводит модель и что происходит, когда названия на нужном языке у места нет.
 
 **Источник:** задача 64, ветка `fix/64-city-name-translation`, 30 ноября 2026. Код —
-`src/services/placeNames.ts`, `src/services/machineNames.ts`, `src/services/latestCity.ts`,
-`src/app/(components)/CityLabelSync.tsx`. Замеры покрытия ниже сделаны в тот же день по дампам
+`src/services/placeNames.ts`, `src/services/machineNames.ts`,
+`src/app/(components)/MyCities/utils/latestCity.ts`, `src/app/(components)/CityLabelSync.tsx`. Замеры покрытия ниже сделаны в тот же день по дампам
 GeoNames `cities1000` и `alternateNamesV2` и по Wikidata через QLever. Почему решение такое и что
 отклонено — [[History/City Names]].
 
@@ -25,9 +25,11 @@ GeoNames `cities1000` и `alternateNamesV2` и по Wikidata через QLever. 
 ## Как теперь
 
 **Место узнаётся по номеру GeoNames, а не по названию.** У каждого результата поиска есть `id`
-геокодера Open-Meteo, это `geonameid`. Он теперь сохраняется вместе с местом: в cookie
-`latest-city` (все записи идут через `rememberLatestCity`), в сохранённых городах `my-cities`
-(поле `id` у `StoredCity`) и в результатах мобильного поиска.
+геокодера Open-Meteo, это `geonameid`. Вместе с местом он хранится в поле `geonameId`: в cookie
+`latest-city` (все записи идут через `rememberLatestCity` в `MyCities/utils/latestCity.ts`, рядом с
+номером пишется `labelLang`, язык подписи), в сохранённых городах `my-cities` и в результатах
+поиска. Поле завела задача 66 для сличения сохранённых городов
+([[Implementation Details/Favorite Cities]]); здесь тот же номер служит ключом названия.
 
 **Название на языке интерфейса — это название самого места из GeoNames.** Поиск и так спрашивает
 геокодер с `language=<язык интерфейса>`, и тот отдаёт альтернативное название места на этом языке,
@@ -44,7 +46,10 @@ GeoNames `cities1000` и `alternateNamesV2` и по Wikidata через QLever. 
 захода (английское название из таблицы IP, `first-enter`), город из геолокации (название от
 обратного геокодера OpenWeatherMap) и всё, что сохранено до этой правки. `localizePlace` ищет
 название в геокодере сначала на языке, на котором оно записано (`labelLang`), потом на остальных,
-и берёт ближайший результат не дальше 30 км, населённый пункт впереди аэропорта и района. Поиск
+и берёт ближайший результат не дальше 30 км, населённый пункт впереди аэропорта и района. Это то
+же правило 30 км (`SAME_NAME_KM`), по которому сохранённые города сличаются и получают номер; как
+два источника номера сведены в одно правило — [[Implementation Details/Favorite Cities]], раздел
+«Записи без номера». Поиск
 по названию нужен потому, что у Open-Meteo нет обратного геокодирования, а координаты IP и
 геолокации — не координаты места из GeoNames. Найдено — у записи появляется номер, и дальше она
 переводится по нему.

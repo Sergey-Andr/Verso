@@ -9,7 +9,7 @@ import { getDetailedIconName } from "@/utils/getWeatherIcon";
 import { resolveIsNight } from "@/utils/dayNight";
 import { SearchedCities } from "@/app/(pages)/Home/components/mobile/SearchCity";
 import { CitiesSummary } from "@/app/(pages)/Home/types/citiesSummary";
-import { rememberLatestCity } from "@/services/latestCity";
+import { rememberLatestCity } from "@/app/(components)/MyCities/utils/latestCity";
 import { toLanguage } from "@/constants/i18n";
 
 type CityCardProps = {
@@ -78,7 +78,7 @@ const CityCard = ({ city, t, i, handleCitySearchBtn }: CityCardProps) => {
       <Link
         onClick={() => {
           rememberLatestCity({
-            id: city.id,
+            geonameId: city.geonameId,
             cityLabel: city.city,
             country: city.country,
             lat: city.lat,

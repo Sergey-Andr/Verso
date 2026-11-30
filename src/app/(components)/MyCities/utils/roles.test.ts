@@ -190,14 +190,31 @@ describe("readStoredCities", () => {
     expect(cities[1].role?.caption).toHaveLength(CAPTION_MAX_LENGTH);
   });
 
-  it("сохраняет номер места GeoNames, по которому берётся название", () => {
-    const [withId, withoutId] = readStoredCities([
-      { id: 703448, cityLabel: "Київ", lat: 50.45, lon: 30.52 },
-      { id: "703448", cityLabel: "Київ", lat: 50.45, lon: 30.52 },
+  it("точку GPS из старых записей отдаёт огрублённой, город из поиска — как есть", () => {
+    const cities = readStoredCities([
+      { cityLabel: "Дім", lat: 55.7176832, lon: 21.1349215 },
+      { cityLabel: "Chamonix", lat: 45.92375, lon: 6.86933 },
     ]);
 
-    expect(withId.id).toBe(703448);
-    expect(withoutId.id).toBeUndefined();
+    expect(cities.map(({ lat, lon }) => [lat, lon])).toEqual([
+      [55.72, 21.13],
+      [45.92375, 6.86933],
+    ]);
+  });
+
+  it("сохраняет номер GeoNames и отбрасывает испорченный", () => {
+    const cities = readStoredCities([
+      { cityLabel: "Клайпеда", lat: 55.72, lon: 21.12, geonameId: 598098 },
+      { cityLabel: "Київ", lat: 50.45, lon: 30.52, geonameId: "мусор" },
+      { cityLabel: "Львів", lat: 49.84, lon: 24.03 },
+    ]);
+
+    expect(cities.map((city) => city.geonameId)).toEqual([
+      598098,
+      undefined,
+      undefined,
+    ]);
+    expect(cities[1]).not.toHaveProperty("geonameId");
   });
 
   it("не падает на мусоре вместо списка и на записи без координат", () => {

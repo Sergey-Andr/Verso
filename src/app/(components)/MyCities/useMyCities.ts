@@ -15,7 +15,6 @@ import {
   safeJsonParse,
   setStoredData,
 } from "@/utils/store";
-import { rememberLatestCity } from "@/services/latestCity";
 import { forgetMachineNamesInBrowser } from "@/services/machineNames";
 import { localizePlace } from "@/services/placeNames";
 import { fetchDetailedSummary } from "@/services/forecast";
@@ -26,7 +25,15 @@ import {
   CityWeather,
   StoredCity,
 } from "@/app/(components)/MyCities/types";
-import { cityKey, sameCity } from "@/app/(components)/MyCities/utils/sameCity";
+import {
+  adoptGeonameId,
+  cityKey,
+  sameCity,
+} from "@/app/(components)/MyCities/utils/sameCity";
+import {
+  parseLatestCity,
+  rememberLatestCity,
+} from "@/app/(components)/MyCities/utils/latestCity";
 import { cityWeatherFromSummary } from "@/app/(components)/MyCities/utils/cityWeather";
 import {
   moveHome,
@@ -41,52 +48,56 @@ export type OpenDialog = {
   city: StoredCity;
 };
 
-export const readLatestCity = (): StoredCity | null => {
-  const parsed =
+export const readLatestCity = (): StoredCity | null =>
+  parseLatestCity(
     safeJsonParse<any>(getCookie(LATEST_CITY)) ??
-    safeJsonParse<any>(getCookie(FIRST_CITY));
-  if (!parsed?.lat || !parsed?.lon) return null;
-  return {
-    ...(Number.isInteger(parsed.id) ? { id: parsed.id } : {}),
-    cityLabel: parsed.cityLabel || parsed.cityEn || "",
-    country: parsed.country,
-    lat: +parsed.lat,
-    lon: +parsed.lon,
-  };
+      safeJsonParse<any>(getCookie(FIRST_CITY)),
+  );
+
+const saveStoredCities = (cities: StoredCity[]): StoredCity[] => {
+  const normalized = withHomeMark(cities);
+  setStoredData(MY_CITIES, normalized);
+  publish(MY_CITIES, normalized);
+  return normalized;
 };
 
 const nameRevertedCities = async (keys: string[], lang: string) => {
   const reverted = readStoredCities(getStoredData(MY_CITIES)).filter(
-    (city) => keys.includes(cityKey(city)) && city.id === undefined,
+    (city) => keys.includes(cityKey(city)) && !city.geonameId,
   );
-  const named = new Map<string, { id: number; name: string }>();
+  const found: StoredCity[] = [];
   for (const city of reverted) {
     try {
-      const found = await localizePlace(
+      const place = await localizePlace(
         { label: city.cityLabel, lat: city.lat, lon: city.lon },
         toLanguage(lang),
       );
-      if (found) named.set(cityKey(city), found);
+      if (place) found.push({ ...city, geonameId: place.id, cityLabel: place.name });
     } catch {}
   }
-  if (!named.size) return;
+  if (!found.length) return;
 
-  const next = readStoredCities(getStoredData(MY_CITIES)).map((city) => {
-    const found = named.get(cityKey(city));
-    return found && city.id === undefined
-      ? { ...city, id: found.id, cityLabel: found.name }
-      : city;
-  });
-  setStoredData(MY_CITIES, next);
-  publish(MY_CITIES, next);
+  let next = readStoredCities(getStoredData(MY_CITIES));
+  for (const place of found) {
+    const adopted = adoptGeonameId(next, place);
+    if (adopted === next) continue;
+    next = adopted.map((city) =>
+      city.geonameId === place.geonameId
+        ? { ...city, cityLabel: place.cityLabel }
+        : city,
+    );
+  }
+  saveStoredCities(next);
 };
 
 export const storeCity = (city: StoredCity): boolean => {
   const stored = readStoredCities(getStoredData(MY_CITIES));
-  if (stored.some((entry) => sameCity(entry, city))) return false;
-  const next = withHomeMark([...stored, city]);
-  setStoredData(MY_CITIES, next);
-  publish(MY_CITIES, next);
+  if (stored.some((entry) => sameCity(entry, city))) {
+    const adopted = adoptGeonameId(stored, city);
+    if (adopted !== stored) saveStoredCities(adopted);
+    return false;
+  }
+  saveStoredCities([...stored, city]);
   return true;
 };
 
@@ -165,16 +176,23 @@ export const useMyCities = () => {
   }, [cities]);
 
   const persist = useCallback((next: StoredCity[]) => {
-    const normalized = withHomeMark(next);
-    setCities(normalized);
-    setStoredData(MY_CITIES, normalized);
-    publish(MY_CITIES, normalized);
+    setCities(saveStoredCities(next));
   }, []);
+
+  useEffect(() => {
+    if (!current?.geonameId) return;
+    const adopted = adoptGeonameId(cities, current);
+    if (adopted !== cities) persist(adopted);
+  }, [cities, current, persist]);
 
   const addCurrent = useCallback(() => {
     const latest = readLatestCity();
     if (!latest?.cityLabel) return;
-    if (cities.some((city) => sameCity(city, latest))) return;
+    if (cities.some((city) => sameCity(city, latest))) {
+      const adopted = adoptGeonameId(cities, latest);
+      if (adopted !== cities) persist(adopted);
+      return;
+    }
 
     if (getStoredData(MY_CITIES_ROLE_INTRO) === true) {
       persist([...cities, latest]);
@@ -213,13 +231,7 @@ export const useMyCities = () => {
   );
 
   const rememberCity = useCallback((city: StoredCity) => {
-    rememberLatestCity({
-      id: city.id,
-      cityLabel: city.cityLabel,
-      country: city.country,
-      lat: city.lat,
-      lon: city.lon,
-    });
+    rememberLatestCity(city);
     publish(CITY_LABEL, city.cityLabel);
   }, []);
 
