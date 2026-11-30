@@ -1,5 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("@/services/providerCooldown", () => ({
+  isProviderBlocked: async () => false,
+  blockProvider: async () => {},
+}));
+
 const HOURS = 8 * 24;
 
 const series = (value: number) => Array.from({ length: HOURS }, () => value);
