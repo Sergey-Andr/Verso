@@ -16,6 +16,7 @@ type Geo = {
   cityEn: string;
   cityLabel?: string;
   country: string;
+  geonameId?: number;
 };
 
 const parseGeo = (raw?: string): Geo | null => {

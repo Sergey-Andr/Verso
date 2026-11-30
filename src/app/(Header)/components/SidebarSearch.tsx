@@ -12,7 +12,11 @@ import { findCitiesByName, warmCitySearch } from "@/services/geolocation";
 import { publish } from "@/providers/WebSocketProvider";
 import { CITY_LABEL } from "@/app/(pages)/Home/constants/shared";
 import { placeLabel, placeOf } from "@/services/cityPlace";
-import { translateBatch } from "@/services/aiTranslate";
+import {
+  placeQueryOf,
+  translatePlaceNames,
+  withPlaceName,
+} from "@/services/aiTranslate";
 
 type SearchState =
   | { kind: "idle" }
@@ -99,6 +103,9 @@ const SidebarSearch = ({ onActiveChange }: Props) => {
           lat: g.latitude,
           lon: g.longitude,
           geonameId: g.id,
+          countryCode: g.country_code,
+          featureCode: g.feature_code,
+          population: g.population,
           needTranslate: g.needTranslate,
         }));
         setState({ kind: "ok", items: base });
@@ -106,27 +113,19 @@ const SidebarSearch = ({ onActiveChange }: Props) => {
 
         const targets = base.filter((x) => x.needTranslate);
         if (targets.length) {
-          const pack = targets.map((x) => `${x.city}|${x.country}|${x.admin}`);
-          const map = await translateBatch(pack, i18n.language, {
-            signal: ac.signal,
-          });
+          const names = await translatePlaceNames(
+            targets.map(placeQueryOf),
+            i18n.language,
+            { signal: ac.signal },
+          );
           if (ac.signal.aborted) return;
           setState({
             kind: "ok",
-            items: base.map((x) => {
-              if (!x.needTranslate) return x;
-              const key = `${x.city}|${x.country}|${x.admin}`;
-              const tr = map[key];
-              return tr
-                ? {
-                    ...x,
-                    city: tr.city || x.city,
-                    country: tr.country || x.country,
-                    admin: tr.admin || x.admin,
-                    needTranslate: false,
-                  }
-                : { ...x, needTranslate: false };
-            }),
+            items: base.map((x) =>
+              x.needTranslate
+                ? { ...withPlaceName(x, names), needTranslate: false }
+                : x,
+            ),
           });
         }
       } catch {

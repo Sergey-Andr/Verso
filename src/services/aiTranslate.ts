@@ -1,341 +1,141 @@
-import { safeJsonParse, setStoredData } from "@/utils/store";
+import { safeJsonParse } from "@/utils/store";
 
-type Triple = { city?: string; country?: string; admin?: string };
-type BatchMap = Record<string, Triple>;
+export type PlaceQuery = {
+  name: string;
+  lat: number;
+  lon: number;
+  geonameId?: number;
+  countryCode?: string;
+  country?: string;
+  admin?: string;
+  featureCode?: string;
+  population?: number;
+};
 
-type DictEntry = Triple & { ts: number };
-type Dict = Record<string, DictEntry>;
+type Entry = { v: string | null; ts: number };
+type Dict = Record<string, Entry>;
 
-type StrEntry = { v: string; ts: number };
-type StrDict = Record<string, StrEntry>;
-
-const PREFIX_BATCH = "ai_tr_v2:";
-const PREFIX_SINGLE = "ai_tr_single_v1:";
-const KEY_BATCH = (loc: string) => `${PREFIX_BATCH}${loc}`;
-const KEY_SINGLE = (loc: string) => `${PREFIX_SINGLE}${loc}`;
-
-const memBatch = new Map<
-  string,
-  { data: Dict; loaded: boolean; dirty: boolean; flushTimer: any }
->();
-const memSingle = new Map<
-  string,
-  { data: StrDict; loaded: boolean; dirty: boolean; flushTimer: any }
->();
-
+const PREFIX = "place_names_v1:";
+const LEGACY_PREFIXES = ["ai_tr_v2:", "ai_tr_single_v1:"];
 const MAX_ENTRIES = 2000;
-const FLUSH_DELAY = 250;
+const MAX_PER_REQUEST = 20;
 
-const isBrowser = () =>
-  typeof window !== "undefined" && typeof localStorage !== "undefined";
-const now = () => Date.now();
+const storageKey = (locale: string) => `${PREFIX}${locale}`;
 
-function logStorageError(ctx: string, e: unknown) {
+export const placeKey = (place: PlaceQuery): string =>
+  place.geonameId ? `g${place.geonameId}` : `${place.name}|${place.countryCode ?? place.country ?? ""}`;
+
+const hasStorage = () => typeof window !== "undefined" && typeof localStorage !== "undefined";
+
+let legacyCleared = false;
+const clearLegacy = () => {
+  if (legacyCleared || !hasStorage()) return;
+  legacyCleared = true;
   try {
-    console.error(
-      `[storage:${ctx}]`,
-      (e as any)?.name || "Error",
-      (e as any)?.message || e,
-    );
-  } catch {}
-}
-function removeOldestEntries<T extends { ts?: number }>(
-  dict: Record<string, T>,
-  count: number,
-) {
-  const entries = Object.entries(dict).sort(
-    (a, b) => (a[1].ts || 0) - (b[1].ts || 0),
-  );
-  for (let i = 0; i < count && i < entries.length; i++)
-    delete dict[entries[i][0]];
-}
-const isQuotaExceededError = (e: unknown) =>
-  e instanceof DOMException &&
-  (e.name === "QuotaExceededError" || e.name === "NS_ERROR_DOM_QUOTA_REACHED");
-
-let bootstrapped = false;
-function ensureBootstrapped() {
-  if (bootstrapped || !isBrowser()) return;
-  try {
-    for (let i = 0; i < localStorage.length; i++) {
+    const stale: string[] = [];
+    for (let i = 0; i < localStorage.length; i += 1) {
       const key = localStorage.key(i);
-      if (!key) continue;
-      if (key.startsWith(PREFIX_BATCH)) {
-        const loc = key.slice(PREFIX_BATCH.length);
-        const dict = safeJsonParse<Dict>(localStorage.getItem(key)) ?? {};
-        memBatch.set(loc, {
-          data: dict,
-          loaded: true,
-          dirty: false,
-          flushTimer: null,
-        });
-      } else if (key.startsWith(PREFIX_SINGLE)) {
-        const loc = key.slice(PREFIX_SINGLE.length);
-        const dict = safeJsonParse<StrDict>(localStorage.getItem(key)) ?? {};
-        memSingle.set(loc, {
-          data: dict,
-          loaded: true,
-          dirty: false,
-          flushTimer: null,
-        });
-      }
+      if (key && LEGACY_PREFIXES.some((p) => key.startsWith(p))) stale.push(key);
     }
-  } catch (e) {
-    logStorageError("bootstrap", e);
-    try {
-      memBatch.clear();
-      memSingle.clear();
-    } catch {}
-  } finally {
-    bootstrapped = true;
-  }
-}
+    stale.forEach((key) => localStorage.removeItem(key));
+  } catch {}
+};
 
-function readBatchFromMem(loc: string): Dict {
-  ensureBootstrapped();
-  const s = memBatch.get(loc);
-  if (s?.loaded) return s.data;
-  const blank: Dict = {};
-  memBatch.set(loc, {
-    data: blank,
-    loaded: true,
-    dirty: false,
-    flushTimer: null,
-  });
-  return blank;
-}
-function readSingleFromMem(loc: string): StrDict {
-  ensureBootstrapped();
-  const s = memSingle.get(loc);
-  if (s?.loaded) return s.data;
-  const blank: StrDict = {};
-  memSingle.set(loc, {
-    data: blank,
-    loaded: true,
-    dirty: false,
-    flushTimer: null,
-  });
-  return blank;
-}
-
-function writeNowBatch(loc: string, dict: Dict) {
+const readDict = (locale: string): Dict => {
+  if (!hasStorage()) return {};
   try {
-    setStoredData(KEY_BATCH(loc), dict);
-  } catch (e) {
-    if (isQuotaExceededError(e)) {
-      try {
-        removeOldestEntries(
-          dict,
-          Math.max(1, Math.ceil(Object.keys(dict).length * 0.1)),
-        );
-        setStoredData(KEY_BATCH(loc), dict);
-        return;
-      } catch (e2) {
-        logStorageError(`batch:quota:retry:${loc}`, e2);
-      }
-    }
-    logStorageError(`batch:${loc}`, e);
+    return safeJsonParse<Dict>(localStorage.getItem(storageKey(locale))) ?? {};
+  } catch {
+    return {};
   }
-}
-function writeNowSingle(loc: string, dict: StrDict) {
+};
+
+const writeDict = (locale: string, dict: Dict) => {
+  if (!hasStorage()) return;
+  const entries = Object.entries(dict);
+  const kept =
+    entries.length > MAX_ENTRIES
+      ? Object.fromEntries(entries.sort((a, b) => b[1].ts - a[1].ts).slice(0, MAX_ENTRIES))
+      : dict;
   try {
-    setStoredData(KEY_SINGLE(loc), dict);
-  } catch (e) {
-    if (isQuotaExceededError(e)) {
-      try {
-        removeOldestEntries(
-          dict,
-          Math.max(1, Math.ceil(Object.keys(dict).length * 0.1)),
-        );
-        setStoredData(KEY_SINGLE(loc), dict);
-        return;
-      } catch (e2) {
-        logStorageError(`single:quota:retry:${loc}`, e2);
-      }
-    }
-    logStorageError(`single:${loc}`, e);
-  }
-}
-function scheduleFlushBatch(loc: string) {
-  const s = memBatch.get(loc);
-  if (!s) return;
-  s.dirty = true;
-  if (s.flushTimer) return;
-  s.flushTimer = setTimeout(() => {
-    s.flushTimer = null;
-    s.dirty = false;
-    writeNowBatch(loc, s.data);
-  }, FLUSH_DELAY);
-}
-function scheduleFlushSingle(loc: string) {
-  const s = memSingle.get(loc);
-  if (!s) return;
-  s.dirty = true;
-  if (s.flushTimer) return;
-  s.flushTimer = setTimeout(() => {
-    s.flushTimer = null;
-    s.dirty = false;
-    writeNowSingle(loc, s.data);
-  }, FLUSH_DELAY);
-}
-function pruneBatch(d: Dict) {
-  const k = Object.keys(d);
-  if (k.length > MAX_ENTRIES) removeOldestEntries(d, k.length - MAX_ENTRIES);
-}
-function pruneSingle(d: StrDict) {
-  const k = Object.keys(d);
-  if (k.length > MAX_ENTRIES) removeOldestEntries(d, k.length - MAX_ENTRIES);
-}
+    localStorage.setItem(storageKey(locale), JSON.stringify(kept));
+  } catch {}
+};
 
-function getFromBatchCache(loc: string, raw: string): Triple | null {
-  const d = readBatchFromMem(loc);
-  const e = d[raw];
-  return e ? { city: e.city, country: e.country, admin: e.admin } : null;
-}
-function setToBatchCache(loc: string, raw: string, triple: Triple) {
-  ensureBootstrapped();
-  const s = memBatch.get(loc) ?? {
-    data: {},
-    loaded: true,
-    dirty: false,
-    flushTimer: null,
-  };
-  s.data[raw] = { ...triple, ts: now() };
-  pruneBatch(s.data);
-  memBatch.set(loc, s);
-  scheduleFlushBatch(loc);
-}
-function getFromSingleCache(loc: string, raw: string): string | null {
-  const d = readSingleFromMem(loc);
-  const e = d[raw];
-  return e ? e.v : null;
-}
-function setToSingleCache(loc: string, raw: string, v: string) {
-  ensureBootstrapped();
-  const s = memSingle.get(loc) ?? {
-    data: {},
-    loaded: true,
-    dirty: false,
-    flushTimer: null,
-  };
-  s.data[raw] = { v, ts: now() };
-  pruneSingle(s.data);
-  memSingle.set(loc, s);
-  scheduleFlushSingle(loc);
-}
+export type TranslatableItem = {
+  city: string;
+  lat: number;
+  lon: number;
+  geonameId?: number;
+  countryCode?: string;
+  country?: string;
+  admin?: string;
+  featureCode?: string;
+  population?: number;
+};
 
-if (isBrowser()) {
-  window.addEventListener("storage", (e) => {
-    if (!e.key) return;
-    if (e.key.startsWith(PREFIX_BATCH)) {
-      const loc = e.key.slice(PREFIX_BATCH.length);
-      const s = memBatch.get(loc) ?? {
-        data: {},
-        loaded: true,
-        dirty: false,
-        flushTimer: null,
-      };
-      if (e.newValue === null) {
-        s.data = {};
-        memBatch.set(loc, s);
-        return;
-      }
-      const incoming = safeJsonParse<Dict>(e.newValue) ?? {};
-      const merged: Dict = { ...s.data };
-      for (const [k, v] of Object.entries(incoming)) {
-        const cur = merged[k];
-        if (!cur || (v.ts || 0) > (cur.ts || 0)) merged[k] = v;
-      }
-      s.data = merged;
-      memBatch.set(loc, s);
-    } else if (e.key.startsWith(PREFIX_SINGLE)) {
-      const loc = e.key.slice(PREFIX_SINGLE.length);
-      const s = memSingle.get(loc) ?? {
-        data: {},
-        loaded: true,
-        dirty: false,
-        flushTimer: null,
-      };
-      if (e.newValue === null) {
-        s.data = {};
-        memSingle.set(loc, s);
-        return;
-      }
-      const incoming = safeJsonParse<StrDict>(e.newValue) ?? {};
-      const merged: StrDict = { ...s.data };
-      for (const [k, v] of Object.entries(incoming)) {
-        const cur = merged[k];
-        if (!cur || (v.ts || 0) > (cur.ts || 0)) merged[k] = v;
-      }
-      s.data = merged;
-      memSingle.set(loc, s);
-    }
-  });
-}
+export const placeQueryOf = (item: TranslatableItem): PlaceQuery => ({
+  name: item.city,
+  lat: item.lat,
+  lon: item.lon,
+  geonameId: item.geonameId,
+  countryCode: item.countryCode,
+  country: item.country,
+  admin: item.admin,
+  featureCode: item.featureCode,
+  population: item.population,
+});
 
-export async function translateBatch(
-  rawTriples: string[],
+export const withPlaceName = <T extends TranslatableItem>(
+  item: T,
+  names: Map<string, string>,
+): T => {
+  const name = names.get(placeKey(placeQueryOf(item)));
+  return name ? { ...item, city: name } : item;
+};
+
+export async function translatePlaceNames(
+  places: PlaceQuery[],
   locale: string,
   { signal }: { signal?: AbortSignal } = {},
-): Promise<BatchMap> {
-  ensureBootstrapped();
+): Promise<Map<string, string>> {
+  clearLegacy();
+  const result = new Map<string, string>();
+  if (locale !== "uk" && locale !== "ru") return result;
 
-  const unique = Array.from(new Set(rawTriples));
-  const result: BatchMap = {};
-  const miss: string[] = [];
-
-  for (const raw of unique) {
-    const hit = getFromBatchCache(locale, raw);
-    if (hit) result[raw] = hit;
-    else miss.push(raw);
+  const dict = readDict(locale);
+  const missing: PlaceQuery[] = [];
+  const seen = new Set<string>();
+  for (const place of places) {
+    const key = placeKey(place);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const hit = dict[key];
+    if (hit) {
+      if (hit.v) result.set(key, hit.v);
+    } else missing.push(place);
   }
-  if (miss.length === 0) return result;
+  if (!missing.length) return result;
 
-  const items = miss.map((raw, i) => ({ id: `i${now()}_${i}`, raw }));
-  const res = await fetch("/api/translate/bunch", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ locale, items }),
-    signal,
-  });
-  if (!res.ok) throw new Error(`translate ${res.status}`);
-
-  const map = (await res.json()) as BatchMap;
-  for (const raw of miss) {
-    const triple = map[raw] ?? { city: "", country: "", admin: "" };
-    result[raw] = triple;
-    if (triple.city || triple.country || triple.admin)
-      setToBatchCache(locale, raw, triple);
-  }
-  return result;
-}
-
-export async function translateSingle(
-  single: string,
-  lang: "ru" | "uk" | string,
-  { signal }: { signal?: AbortSignal } = {},
-): Promise<string | null> {
-  ensureBootstrapped();
-
-  const cached = getFromSingleCache(lang, single);
-  if (cached) return cached;
-
-  try {
-    const res = await fetch("/api/translate/single", {
+  for (let i = 0; i < missing.length; i += MAX_PER_REQUEST) {
+    const chunk = missing.slice(i, i + MAX_PER_REQUEST);
+    const res = await fetch("/api/translate/place", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ single, lang }),
+      body: JSON.stringify({
+        locale,
+        places: chunk.map((place) => ({ ...place, key: placeKey(place) })),
+      }),
       signal,
     });
-
     if (!res.ok) throw new Error(`translate ${res.status}`);
-    const { translation } = (await res.json()) as { translation: string };
-    const v = (translation ?? "").trim();
-    if (!v) return null;
-
-    setToSingleCache(lang, single, v);
-    return v;
-  } catch (e) {
-    return null;
+    const { names } = (await res.json()) as { names?: Record<string, string | null> };
+    const now = Date.now();
+    for (const [key, value] of Object.entries(names ?? {})) {
+      dict[key] = { v: value, ts: now };
+      if (value) result.set(key, value);
+    }
   }
+  writeDict(locale, dict);
+  return result;
 }

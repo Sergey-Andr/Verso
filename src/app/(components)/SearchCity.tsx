@@ -12,7 +12,11 @@ import { rememberLatestCity } from "@/app/(components)/MyCities/utils/latestCity
 import { PreparedCities } from "@/types/citySearch";
 import { toLanguage } from "@/constants/i18n";
 import { findCitiesByName, warmCitySearch } from "@/services/geolocation";
-import { translateBatch } from "@/services/aiTranslate";
+import {
+  placeQueryOf,
+  translatePlaceNames,
+  withPlaceName,
+} from "@/services/aiTranslate";
 import {
   announceTranslatedCity,
   translateCityInBackground,
@@ -114,6 +118,9 @@ const SearchCity = ({
           lat: g.latitude,
           lon: g.longitude,
           geonameId: g.id,
+          countryCode: g.country_code,
+          featureCode: g.feature_code,
+          population: g.population,
           needTranslate: g.needTranslate,
         }));
 
@@ -145,6 +152,9 @@ const SearchCity = ({
                 country: slice[j].country,
                 admin: slice[j].admin,
                 geonameId: slice[j].geonameId,
+                countryCode: slice[j].countryCode,
+                featureCode: slice[j].featureCode,
+                population: slice[j].population,
                 needTranslate: slice[j].needTranslate,
               } as PreparedCity);
             });
@@ -174,29 +184,15 @@ const SearchCity = ({
           (x) => x.needTranslate,
         );
         if (targets.length) {
-          const pack = targets.map((x) => `${x.city}|${x.country}|${x.admin}`);
-
-          const map = await translateBatch(pack, i18n.language, {
-            signal: ac.signal,
-          });
+          const names = await translatePlaceNames(
+            targets.map(placeQueryOf),
+            i18n.language,
+            { signal: ac.signal },
+          );
           if (ac.signal.aborted) return;
 
           const improved: PreparedCities = (isMobile ? withSummary : base).map(
-            (x) => {
-              if (!x.needTranslate) return x;
-              const key = `${x.city}|${x.country}|${x.admin}`;
-              const tr = map[key];
-              return tr
-                ? {
-                    ...x,
-                    city: tr.city || x.city,
-                    country: tr.country || x.country,
-                    admin: tr.admin || x.admin,
-                    lat: x.lat,
-                    lon: x.lon,
-                  }
-                : x;
-            },
+            (x) => (x.needTranslate ? withPlaceName(x, names) : x),
           );
 
           if (isMobile) {

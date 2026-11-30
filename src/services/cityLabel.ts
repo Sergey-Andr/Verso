@@ -1,13 +1,15 @@
-import { translateBatch } from "@/services/aiTranslate";
+import {
+  placeQueryOf,
+  translatePlaceNames,
+  withPlaceName,
+  type TranslatableItem,
+} from "@/services/aiTranslate";
 import { publish } from "@/providers/WebSocketProvider";
 import { CITY_LABEL } from "@/app/(pages)/Home/constants/shared";
 import { cityPagePath } from "@/constants";
 import { Language } from "@/constants/i18n";
 
-export type TranslatableCity = {
-  city: string;
-  country?: string;
-  admin?: string;
+export type TranslatableCity = TranslatableItem & {
   needTranslate?: boolean;
 };
 
@@ -17,20 +19,11 @@ export const resolveTranslatedCity = async <T extends TranslatableCity>(
 ): Promise<T> => {
   if (!city.needTranslate) return city;
 
-  const key = `${city.city}|${city.country ?? ""}|${city.admin ?? ""}`;
-
   try {
-    const map = await translateBatch([key], locale);
-    const translated = map[key];
-    if (!translated) return city;
-
-    return {
-      ...city,
-      city: translated.city || city.city,
-      country: translated.country || city.country,
-      admin: translated.admin || city.admin,
-      needTranslate: false,
-    };
+    const names = await translatePlaceNames([placeQueryOf(city)], locale);
+    const translated = withPlaceName(city, names);
+    if (translated === city) return city;
+    return { ...translated, needTranslate: false };
   } catch {
     return city;
   }

@@ -100,11 +100,7 @@ export const findCitiesByName = async (
     .filter((city): city is LocationResult => !!city)
     .filter((city) => !EXCLUDED_COUNTRIES.includes(city.country_code))
     .map((city) => {
-      const needTranslate =
-        shouldTranslate(city.name, lang) ||
-        shouldTranslate(city.admin1, lang) ||
-        shouldTranslate(city.admin2, lang) ||
-        shouldTranslate(city.country, lang);
+      const needTranslate = shouldTranslate(city.name, lang);
       return { ...city, needTranslate };
     });
 };
