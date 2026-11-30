@@ -202,6 +202,21 @@ describe("readStoredCities", () => {
     ]);
   });
 
+  it("сохраняет номер GeoNames и отбрасывает испорченный", () => {
+    const cities = readStoredCities([
+      { cityLabel: "Клайпеда", lat: 55.72, lon: 21.12, geonameId: 598098 },
+      { cityLabel: "Київ", lat: 50.45, lon: 30.52, geonameId: "мусор" },
+      { cityLabel: "Львів", lat: 49.84, lon: 24.03 },
+    ]);
+
+    expect(cities.map((city) => city.geonameId)).toEqual([
+      598098,
+      undefined,
+      undefined,
+    ]);
+    expect(cities[1]).not.toHaveProperty("geonameId");
+  });
+
   it("не падает на мусоре вместо списка и на записи без координат", () => {
     expect(readStoredCities(null)).toEqual([]);
     expect(readStoredCities("сломано")).toEqual([]);

@@ -13,8 +13,7 @@ import { getDetailedIconName } from "@/utils/getWeatherIcon";
 import { resolveIsNight } from "@/utils/dayNight";
 import { SearchedCities } from "@/app/(pages)/Home/components/mobile/SearchCity";
 import { CitiesSummary } from "@/app/(pages)/Home/types/citiesSummary";
-import { setCookie } from "@/utils/store";
-import { LATEST_CITY } from "@/constants";
+import { rememberLatestCity } from "@/app/(components)/MyCities/utils/latestCity";
 import { toLanguage } from "@/constants/i18n";
 
 type CityCardProps = {
@@ -35,15 +34,13 @@ const CityCard = ({ city, t, i, handleCitySearchBtn }: CityCardProps) => {
   const icon = getDetailedIconName(city.weatherCode, isNight);
 
   const rememberCity = (target: typeof city) =>
-    setCookie(
-      LATEST_CITY,
-      JSON.stringify({
-        cityLabel: target.city,
-        country: target.country,
-        lat: target.lat,
-        lon: target.lon,
-      }),
-    );
+    rememberLatestCity({
+      cityLabel: target.city,
+      country: target.country,
+      lat: target.lat,
+      lon: target.lon,
+      geonameId: target.geonameId,
+    });
 
   return (
     <li className="relative mb-4 flex h-52 w-full flex-col p-4">

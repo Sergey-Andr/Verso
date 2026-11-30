@@ -20,7 +20,16 @@ export async function POST(req) {
           });
 
           const country = await countryName(city.iso2, language);
-          return { ...details, country, city: t(`cities.${city.id}`) };
+          const geonameId =
+            Number.isSafeInteger(city.geonameId) && city.geonameId > 0
+              ? { geonameId: city.geonameId }
+              : {};
+          return {
+            ...details,
+            ...geonameId,
+            country,
+            city: t(`cities.${city.id}`),
+          };
         } catch (error) {
           console.error(error);
           return { city: city.id, error: true };

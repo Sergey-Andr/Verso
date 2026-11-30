@@ -5,8 +5,8 @@ import cx from "clsx";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { toLanguage } from "@/constants/i18n";
-import { setCookie } from "@/utils/store";
-import { LATEST_CITY, cityPagePath } from "@/constants";
+import { cityPagePath } from "@/constants";
+import { rememberLatestCity } from "@/app/(components)/MyCities/utils/latestCity";
 import { PreparedCities } from "@/types/citySearch";
 import { findCitiesByName, warmCitySearch } from "@/services/geolocation";
 import { publish } from "@/providers/WebSocketProvider";
@@ -97,6 +97,7 @@ const SidebarSearch = ({ onActiveChange }: Props) => {
           admin: g.admin2 ?? g.admin1 ?? "",
           lat: g.latitude,
           lon: g.longitude,
+          geonameId: g.id,
           needTranslate: g.needTranslate,
         }));
         setState({ kind: "ok", items: base });
@@ -143,15 +144,13 @@ const SidebarSearch = ({ onActiveChange }: Props) => {
 
   const submitCity = (city: PreparedCity | undefined) => {
     if (!city) return;
-    setCookie(
-      LATEST_CITY,
-      JSON.stringify({
-        cityLabel: city.city,
-        country: city.country,
-        lat: city.lat,
-        lon: city.lon,
-      }),
-    );
+    rememberLatestCity({
+      cityLabel: city.city,
+      country: city.country,
+      lat: city.lat,
+      lon: city.lon,
+      geonameId: city.geonameId,
+    });
     publish(CITY_LABEL, city.city);
     router.push(cityPagePath(city.city, city.lat, city.lon, toLanguage(i18n.language)));
     router.refresh();
