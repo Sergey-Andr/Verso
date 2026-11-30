@@ -1,5 +1,4 @@
 import { LocationResult } from "@/types/geolocation";
-import { shouldTranslate } from "@/app/(components)/SearchCity";
 import { mergeCandidates } from "@/services/citySearch/merge";
 import { readSearchSignals } from "@/services/citySearch/clientSignals";
 import { EXCLUDED_COUNTRIES } from "@/services/citySearch/countries";
@@ -98,13 +97,7 @@ export const findCitiesByName = async (
 
   return places
     .filter((city): city is LocationResult => !!city)
-    .filter((city) => !EXCLUDED_COUNTRIES.includes(city.country_code))
-    .map((city) => {
-      const needTranslate =
-        shouldTranslate(city.name, lang) ||
-        shouldTranslate(city.country, lang);
-      return { ...city, needTranslate };
-    });
+    .filter((city) => !EXCLUDED_COUNTRIES.includes(city.country_code));
 };
 
 export const fetchCityByCords = async ({

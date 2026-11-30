@@ -3,6 +3,7 @@ import { db } from "@/db/client";
 import { pushSubscriptions, PushSubscriptionRow } from "@/db/schema";
 import { isLanguage, Language } from "@/constants/i18n";
 import { isValidTimeZone } from "@/services/push/due";
+import { coarsenPoint } from "@/utils/coordinates";
 
 export type SubscriptionInput = {
   endpoint: string;
@@ -54,13 +55,14 @@ export const parseSubscriptionInput = (body: any): SubscriptionInput | null => {
     return null;
   if (!isLanguage(body?.lang)) return null;
 
+  const point = coarsenPoint({ lat, lon });
   return {
     endpoint,
     p256dh,
     auth,
     cityLabel,
-    lat,
-    lon,
+    lat: point.lat,
+    lon: point.lon,
     hour,
     timeZone,
     lang: body.lang,

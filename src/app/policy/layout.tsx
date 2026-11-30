@@ -233,7 +233,6 @@ export default async function PrivacyLayout({
                   })}
                 </strong>
               </li>
-              <li>{t("privacy.sharing.translation_text")}</li>
             </ul>
             <p className="mb-2">{t("privacy.sharing.scope_note")}</p>
             <p>{t("privacy.sharing.no_sale")}</p>
@@ -277,7 +276,11 @@ export default async function PrivacyLayout({
                   logs_retention_days: LOGS_RETENTION_DAYS,
                 })}
               </li>
-              <li>{t("privacy.retention.geo")}</li>
+              <li>
+                {t("privacy.retention.geo", {
+                  logs_retention_days: LOGS_RETENTION_DAYS,
+                })}
+              </li>
               <li>{t("privacy.retention.device")}</li>
             </ul>
           </section>

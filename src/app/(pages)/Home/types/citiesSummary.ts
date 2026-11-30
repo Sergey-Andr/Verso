@@ -9,5 +9,5 @@ export type CitiesSummary = {
   tempMax: number;
   temperature: number;
   country: string;
-  needTranslate: boolean;
+  geonameId?: number;
 }[];

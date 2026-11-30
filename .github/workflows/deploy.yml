@@ -7,6 +7,11 @@ on:
       ref:
         type: string
         required: true
+    secrets:
+      MAXMIND_ACCOUNT_ID:
+        required: false
+      MAXMIND_LICENSE_KEY:
+        required: false
 
 permissions:
   contents: read
@@ -60,6 +65,10 @@ jobs:
             ${{ env.IMAGE }}:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
+          no-cache-filters: builder
+          secrets: |
+            maxmind_account_id=${{ secrets.MAXMIND_ACCOUNT_ID }}
+            maxmind_license_key=${{ secrets.MAXMIND_LICENSE_KEY }}
 
       - uses: google-github-actions/setup-gcloud@v2
 
