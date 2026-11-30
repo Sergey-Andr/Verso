@@ -10,7 +10,7 @@ import { setCookie, setStoredData } from "@/utils/store";
 import { LATEST_CITY, REQUESTED_CITIES, cityPagePath } from "@/constants";
 import { PreparedCities } from "@/types/citySearch";
 import { toLanguage } from "@/constants/i18n";
-import { findCitiesByName } from "@/services/geolocation";
+import { findCitiesByName, warmCitySearch } from "@/services/geolocation";
 import { translateBatch } from "@/services/aiTranslate";
 import {
   announceTranslatedCity,
@@ -79,7 +79,10 @@ const SearchCity = ({
           return;
         }
 
-        if (q.length <= 3) return;
+        if (q.length <= 3) {
+          warmCitySearch();
+          return;
+        }
 
         setState({ kind: "pending" });
         if (isMobile) {

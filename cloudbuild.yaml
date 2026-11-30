@@ -1,0 +1,11 @@
+steps:
+  - name: docker:27.5.1-cli
+    entrypoint: docker
+    env:
+      - DOCKER_BUILDKIT=1
+    args: ["buildx", "build", "--load", "-t", "$_IMAGE", "."]
+images:
+  - $_IMAGE
+options:
+  logging: CLOUD_LOGGING_ONLY
+timeout: 3600s

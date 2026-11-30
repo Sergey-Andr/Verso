@@ -16,6 +16,7 @@ export const cityPagePath = (
 export const MOMENT_FORMAT = "YYYY-MM-DD";
 export const LATEST_CITY = "latest-city";
 export const FIRST_CITY = "first-enter";
+export const DEVICE_PLACE = "device-place" as const;
 export const HUNDRED_YEARS_STORE = 100 * 365 * 24 * 60 * 60 * 1000;
 export const REQUESTED_CITIES = "requested-cities" as const;
 export const MY_CITIES = "my-cities" as const;

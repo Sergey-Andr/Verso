@@ -236,6 +236,16 @@ export default async function PrivacyLayout({
             </ul>
             <p className="mb-2">{t("privacy.sharing.scope_note")}</p>
             <p>{t("privacy.sharing.no_sale")}</p>
+            <p className="mt-2">
+              {t("privacy.sharing.data_sources")}{" "}
+              <a href="https://www.geonames.org" className="underline">
+                geonames.org
+              </a>
+              {" · "}
+              <a href="https://db-ip.com" className="underline">
+                db-ip.com
+              </a>
+            </p>
           </section>
 
           <section className="mb-10" aria-labelledby="intl_transfers">
