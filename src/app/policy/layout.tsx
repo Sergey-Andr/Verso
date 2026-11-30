@@ -6,6 +6,7 @@ import {
   DATA_CONTROLLER_NAME,
   GEOCODING_PROVIDER,
   HOSTING_PROVIDER,
+  IP_CITY_DATA_SOURCES,
   LOCATION_DATA_URL,
   LOGS_RETENTION_DAYS,
   PRIVACY_LAST_UPDATED,
@@ -245,6 +246,17 @@ export default async function PrivacyLayout({
               <a href="https://db-ip.com" className="underline">
                 db-ip.com
               </a>
+            </p>
+            <p className="mt-2">
+              {t("privacy.sharing.ip_city_sources")}{" "}
+              {IP_CITY_DATA_SOURCES.map((source, i) => (
+                <React.Fragment key={source.url}>
+                  {i > 0 && " · "}
+                  <a href={source.url} className="underline">
+                    {source.name}
+                  </a>
+                </React.Fragment>
+              ))}
             </p>
           </section>
 

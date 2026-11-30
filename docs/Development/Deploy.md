@@ -60,6 +60,22 @@ gcloud run deploy verso --image=%IMAGE% --region=europe-west4 --quiet
 
 Этот путь выкладывает то, что лежит в папке, включая незакоммиченное.
 
+### Таблица города первого захода и ключ MaxMind
+
+Сборка образа запускает `npm run firstcity:ip`: скрипт скачивает GeoLite2 City и DB-IP Lite и сводит
+их в `data/first-city/ip-city.bin.br`, см. [[Implementation Details/First City]]. Ключ MaxMind шаг
+`RUN` в `Dockerfile` читает из секретов сборки `maxmind_account_id` и `maxmind_license_key`, а при
+локальном запуске скрипта — из переменных `MAXMIND_ACCOUNT_ID` и `MAXMIND_LICENSE_KEY`. В образ ключ
+не попадает. Учётная запись GeoLite заведена 30 ноября 2026 на qukviktv@gmail.com (номер 1459536),
+ключ называется «verso first city». Обе переменные записаны в окружение пользователя Windows
+(`setx`), копия для WSL лежит в `~/.config/verso/maxmind.env`.
+
+Без ключа сборка не падает: таблица собирается из одной DB-IP, и город определяется менее точно. На
+30 ноября 2026 так собирают оба пути выкладки, потому что ни `deploy.yml`, ни `cloudbuild.yaml` не
+передают секреты MaxMind в `docker build`. Это открытая задача доски.
+
+Образ с GeoLite2 нужно пересобирать и выкладывать не реже раза в месяц, этого требует её лицензия.
+
 ### Что из этого следует
 
 **Переменные окружения командой не передаются.** Ни workflow, ни ручная команда не задают

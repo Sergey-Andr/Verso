@@ -52,3 +52,6 @@ next-env.d.ts
 /.design-sync/
 /.ds-sync/
 /ds-bundle/
+
+# first city IP table, built by npm run firstcity:ip
+/data/first-city/

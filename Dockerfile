@@ -10,6 +10,8 @@ WORKDIR /app
 ENV CI=true
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+RUN --mount=type=secret,id=maxmind_account_id --mount=type=secret,id=maxmind_license_key \
+    npm run firstcity:ip
 RUN npm run build
 
 FROM node:22.17.0-slim AS prod-deps

@@ -15,6 +15,7 @@
     "search:names": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/citySearch/buildNameIndex.ts",
     "search:ip": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/citySearch/buildIpCountry.ts",
     "search:timezones": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/citySearch/buildTimezones.ts",
+    "firstcity:ip": "node --max-old-space-size=4096 --experimental-strip-types --import ./scripts/register-alias.mjs scripts/firstCity/buildIpCity.ts",
     "db:generate": "dotenv -e .env.development.local -- drizzle-kit generate",
     "db:migrate": "dotenv -e .env.development.local -- drizzle-kit migrate",
     "push:keys": "node scripts/push/generateVapidKeys.mjs",
