@@ -20,6 +20,14 @@ describe("cookie последнего города", () => {
     });
   });
 
+  it("язык подписи пишется рядом с номером, чтобы не спрашивать название повторно", () => {
+    const raw = JSON.parse(
+      latestCityValue({ ...klaipeda, geonameId: 598098, labelLang: "ru" }),
+    );
+    expect(raw).toMatchObject({ geonameId: 598098, labelLang: "ru" });
+    expect(JSON.parse(latestCityValue(klaipeda))).not.toHaveProperty("labelLang");
+  });
+
   it("место без номера пишется без поля", () => {
     expect(JSON.parse(latestCityValue(klaipeda))).not.toHaveProperty(
       "geonameId",

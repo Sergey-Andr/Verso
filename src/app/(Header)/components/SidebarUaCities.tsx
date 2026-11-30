@@ -69,6 +69,7 @@ const SidebarUaCities = () => {
                     lat: city.lat,
                     lon: city.lon,
                     geonameId: city.geonameId,
+                    labelLang: toLanguage(i18n.language),
                   });
                   publish(CITY_LABEL, city.city);
                 }}

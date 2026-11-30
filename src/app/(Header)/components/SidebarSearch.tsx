@@ -11,7 +11,6 @@ import { PreparedCities } from "@/types/citySearch";
 import { findCitiesByName, warmCitySearch } from "@/services/geolocation";
 import { publish } from "@/providers/WebSocketProvider";
 import { CITY_LABEL } from "@/app/(pages)/Home/constants/shared";
-import { translateBatch } from "@/services/aiTranslate";
 
 type SearchState =
   | { kind: "idle" }
@@ -98,36 +97,9 @@ const SidebarSearch = ({ onActiveChange }: Props) => {
           lat: g.latitude,
           lon: g.longitude,
           geonameId: g.id,
-          needTranslate: g.needTranslate,
         }));
         setState({ kind: "ok", items: base });
         setHighlighted(0);
-
-        const targets = base.filter((x) => x.needTranslate);
-        if (targets.length) {
-          const pack = targets.map((x) => `${x.city}|${x.country}|${x.admin}`);
-          const map = await translateBatch(pack, i18n.language, {
-            signal: ac.signal,
-          });
-          if (ac.signal.aborted) return;
-          setState({
-            kind: "ok",
-            items: base.map((x) => {
-              if (!x.needTranslate) return x;
-              const key = `${x.city}|${x.country}|${x.admin}`;
-              const tr = map[key];
-              return tr
-                ? {
-                    ...x,
-                    city: tr.city || x.city,
-                    country: tr.country || x.country,
-                    admin: tr.admin || x.admin,
-                    needTranslate: false,
-                  }
-                : { ...x, needTranslate: false };
-            }),
-          });
-        }
       } catch {
         if (!ac.signal.aborted) setState({ kind: "ok", items: [] });
       }
@@ -150,6 +122,7 @@ const SidebarSearch = ({ onActiveChange }: Props) => {
       lat: city.lat,
       lon: city.lon,
       geonameId: city.geonameId,
+      labelLang: toLanguage(i18n.language),
     });
     publish(CITY_LABEL, city.city);
     router.push(cityPagePath(city.city, city.lat, city.lon, toLanguage(i18n.language)));
@@ -259,7 +232,6 @@ const SidebarSearch = ({ onActiveChange }: Props) => {
                     className={cx(
                       "relative flex w-full cursor-pointer items-center gap-2.5 rounded-xl border border-transparent px-2.5 py-2 text-left duration-150",
                       highlighted === idx ? "v-row-active" : "hover:bg-white/5",
-                      city.needTranslate && "text-white/60",
                     )}
                   >
                     <span className="min-w-0 flex-1">
@@ -270,12 +242,6 @@ const SidebarSearch = ({ onActiveChange }: Props) => {
                         {[city.country, city.admin].filter(Boolean).join(" · ")}
                       </span>
                     </span>
-                    <span
-                      className={cx(
-                        "h-4 w-4 shrink-0 rounded-full border-2 border-white/35 border-t-white",
-                        city.needTranslate ? "block animate-spin" : "hidden",
-                      )}
-                    />
                   </button>
                 </li>
               ))}

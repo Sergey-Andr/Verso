@@ -1,7 +1,7 @@
 import { StoredCity } from "@/app/(components)/MyCities/types";
 
 const SAME_POINT_KM = 1.5;
-const SAME_NAME_KM = 30;
+export const SAME_NAME_KM = 30;
 const KM_PER_DEGREE = 111;
 
 type Comparable = Pick<

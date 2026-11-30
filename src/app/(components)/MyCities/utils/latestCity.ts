@@ -7,7 +7,7 @@ import { coarsenPoint } from "@/utils/coordinates";
 export type LatestCity = Pick<
   StoredCity,
   "cityLabel" | "country" | "lat" | "lon" | "geonameId"
->;
+> & { labelLang?: string };
 
 export const latestCityValue = (city: LatestCity): string => {
   const geonameId = readGeonameId(city.geonameId);
@@ -17,6 +17,7 @@ export const latestCityValue = (city: LatestCity): string => {
     lat: city.lat,
     lon: city.lon,
     ...(geonameId ? { geonameId } : {}),
+    ...(city.labelLang ? { labelLang: city.labelLang } : {}),
   });
 };
 

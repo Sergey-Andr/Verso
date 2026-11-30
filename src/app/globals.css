@@ -184,15 +184,6 @@ html[data-display-fx] body {
     }
 }
 
-@keyframes shine {
-    from {
-        mask-position: 200% 0;
-    }
-    to {
-        mask-position: -100% 0;
-    }
-}
-
 @keyframes rowMarquee {
     0%, 12% {
         translate: 0 0;

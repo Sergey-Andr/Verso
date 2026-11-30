@@ -7,8 +7,9 @@ import {toLanguage} from "@/constants/i18n";
 import {useRouter} from "next/navigation";
 import {fetchCityByCords} from "@/services/geolocation";
 import {getCookie, setCookie, setStoredData} from "@/utils/store";
-import {cityPagePath, DEVICE_PLACE, LATEST_CITY} from "@/constants";
+import {cityPagePath, DEVICE_PLACE} from "@/constants";
 import {roundCoordinate} from "@/utils/coordinates";
+import {rememberLatestCity} from "@/app/(components)/MyCities/utils/latestCity";
 
 type UserAgentInfo = {
   isPC: boolean;
@@ -207,10 +208,13 @@ export default function AllowGeolocationPanel({
         if (!resp.ok) throw new Error(`reverse-geocode ${resp.status}`);
         const { name, country } = await resp.json();
 
-        setCookie(
-          LATEST_CITY,
-          JSON.stringify({ lat, lon, cityLabel: name, country }),
-        );
+        rememberLatestCity({
+          cityLabel: name,
+          country,
+          lat,
+          lon,
+          labelLang: toLanguage(i18n.language),
+        });
 
         router.push(cityPagePath(name, lat, lon, toLanguage(i18n.language)));
       } catch (err) {
