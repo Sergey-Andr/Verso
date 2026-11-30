@@ -8,10 +8,9 @@ import {
   CAPTION_MAX_LENGTH,
   CITY_MAX_LENGTH,
 } from "@/app/(components)/Compare/utils/compareText";
+import { COORDINATE_DIGITS, roundCoordinate } from "@/utils/coordinates";
 
 export const INVITE_PATH = "invite";
-
-export const INVITE_COORDINATE_DIGITS = 2;
 
 export type InvitePlace = {
   cityLabel: string;
@@ -37,11 +36,6 @@ export const cleanText = (value: unknown, max: number): string =>
   typeof value === "string"
     ? value.replace(INVISIBLE, "").replace(/\s+/g, " ").trim().slice(0, max)
     : "";
-
-const scale = 10 ** INVITE_COORDINATE_DIGITS;
-
-export const roundCoordinate = (value: number): number =>
-  Math.round(value * scale) / scale;
 
 const coordinate = (value: unknown, limit: number): number | null => {
   if (typeof value !== "string" && typeof value !== "number") return null;
@@ -110,8 +104,8 @@ const placeParams = (
   withRole: boolean,
 ) => {
   query.set(`city${index}`, place.cityLabel);
-  query.set(`lat${index}`, place.lat.toFixed(INVITE_COORDINATE_DIGITS));
-  query.set(`lon${index}`, place.lon.toFixed(INVITE_COORDINATE_DIGITS));
+  query.set(`lat${index}`, place.lat.toFixed(COORDINATE_DIGITS));
+  query.set(`lon${index}`, place.lon.toFixed(COORDINATE_DIGITS));
   if (!withRole) return;
   if (place.caption) query.set(`cap${index}`, place.caption);
   if (place.category) query.set(`cat${index}`, place.category);

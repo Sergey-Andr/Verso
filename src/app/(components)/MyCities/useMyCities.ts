@@ -15,6 +15,7 @@ import {
   setStoredData,
 } from "@/utils/store";
 import { fetchDetailedSummary } from "@/services/forecast";
+import { coarsenPoint } from "@/utils/coordinates";
 import { publish, useSubscription } from "@/providers/WebSocketProvider";
 import { CITY_LABEL } from "@/app/(pages)/Home/constants/shared";
 import {
@@ -42,12 +43,12 @@ export const readLatestCity = (): StoredCity | null => {
     safeJsonParse<any>(getCookie(LATEST_CITY)) ??
     safeJsonParse<any>(getCookie(FIRST_CITY));
   if (!parsed?.lat || !parsed?.lon) return null;
-  return {
+  return coarsenPoint({
     cityLabel: parsed.cityLabel || parsed.cityEn || "",
     country: parsed.country,
     lat: +parsed.lat,
     lon: +parsed.lon,
-  };
+  });
 };
 
 export const storeCity = (city: StoredCity): boolean => {
