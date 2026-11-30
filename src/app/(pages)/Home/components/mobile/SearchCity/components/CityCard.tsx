@@ -13,7 +13,6 @@ import { getDetailedIconName } from "@/utils/getWeatherIcon";
 import { resolveIsNight } from "@/utils/dayNight";
 import { SearchedCities } from "@/app/(pages)/Home/components/mobile/SearchCity";
 import { CitiesSummary } from "@/app/(pages)/Home/types/citiesSummary";
-import cx from "clsx";
 import { setCookie } from "@/utils/store";
 import { LATEST_CITY } from "@/constants";
 import { toLanguage } from "@/constants/i18n";
@@ -49,10 +48,31 @@ const CityCard = ({ city, t, i, handleCitySearchBtn }: CityCardProps) => {
   return (
     <li className="relative mb-4 flex h-52 w-full flex-col p-4">
       <div className="items-top flex h-full w-full px-4">
-        <div className="mt-4 flex h-full w-full flex-col items-start">
+        <div className="mt-4 flex h-full w-full min-w-0 flex-col items-start">
           <h3 className="mb-2 text-6xl">{Math.floor(city.temperature)}°</h3>
-          <h4 className="mb-2 text-xl text-nowrap text-white/60">
-            В:{Math.floor(city.tempMax)}° Н:{Math.floor(city.tempMin)}°
+          <h4 className="relative mb-2 max-w-full text-xl/tight">
+            <span className="line-clamp-2 text-white/60">
+              {city.city}
+              {city.country ? `, ${city.country}` : ""}
+              {"admin" in city && city.admin ? `, ${city.admin}` : ""}
+            </span>
+
+            <span
+              aria-hidden="true"
+              className={[
+                "pointer-events-none absolute inset-0 w-full",
+                "line-clamp-2 text-white",
+                "[mask-image:linear-gradient(75deg,transparent_35%,white_50%,transparent_65%)]",
+                "[mask-size:300%_100%]",
+                "[mask-repeat:no-repeat]",
+                "animate-[shine_3s_linear_infinite]",
+                city.needTranslate ? "" : "opacity-0",
+              ].join(" ")}
+            >
+              {city.city}
+              {city.country ? `, ${city.country}` : ""}
+              {"admin" in city && city.admin ? `, ${city.admin}` : ""}
+            </span>
           </h4>
         </div>
         <div className="relative -top-4 left-4 h-fit shrink-0">
@@ -76,37 +96,7 @@ const CityCard = ({ city, t, i, handleCitySearchBtn }: CityCardProps) => {
           )}
         </div>
       </div>
-      <div className="absolute bottom-8 z-50 flex w-full items-center justify-between gap-2 px-4 pr-12">
-        <h5 className="relative min-w-0 flex-1 text-xl">
-          <span
-            className={cx(
-              "block w-full overflow-hidden text-ellipsis whitespace-nowrap",
-              city.needTranslate ? "text-white/60" : "text-white",
-            )}
-          >
-            {city.city}
-            {city.country ? `, ${city.country}` : ""}
-            {"admin" in city && city.admin ? `, ${city.admin}` : ""}
-          </span>
-
-          <span
-            aria-hidden="true"
-            className={[
-              "pointer-events-none absolute inset-0 block w-full",
-              "overflow-hidden text-ellipsis whitespace-nowrap text-white",
-              "[mask-image:linear-gradient(75deg,transparent_35%,white_50%,transparent_65%)]",
-              "[mask-size:300%_100%]",
-              "[mask-repeat:no-repeat]",
-              "animate-[shine_3s_linear_infinite]",
-              city.needTranslate ? "" : "opacity-0",
-            ].join(" ")}
-          >
-            {city.city}
-            {city.country ? `, ${city.country}` : ""}
-            {"admin" in city && city.admin ? `, ${city.admin}` : ""}
-          </span>
-        </h5>
-
+      <div className="absolute bottom-8 z-50 flex w-full items-center justify-end gap-2 px-4 pr-12">
         <h5 className="shrink-0 pl-3 text-right text-xl whitespace-nowrap">
           {t(`weather.${city.weatherCode}.description`)}
         </h5>
