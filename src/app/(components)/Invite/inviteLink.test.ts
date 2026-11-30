@@ -157,3 +157,14 @@ describe("своё место получателя из cookie", () => {
     expect(readOwnPlace(JSON.stringify({ lat: "x", lon: 1, cityEn: "A" }), undefined)).toBe(null);
   });
 });
+
+describe("readOwnPlace", () => {
+  it("точку GPS из старой cookie отдаёт огрублённой", async () => {
+    const { readOwnPlace } = await import("@/app/(components)/Invite/ownPlace");
+    const own = readOwnPlace(
+      JSON.stringify({ cityLabel: "Клайпеда", lat: 55.7176832, lon: 21.1349215 }),
+      undefined,
+    );
+    expect(own).toMatchObject({ lat: 55.72, lon: 21.13 });
+  });
+});

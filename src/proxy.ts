@@ -6,7 +6,8 @@ import {
   resolveUserAgentCookie,
   withRequestCookie,
 } from "@/middleware/resolveUserAgentCookie";
-import { FIRST_CITY } from "@/constants";
+import { FIRST_CITY, HUNDRED_YEARS_STORE, LATEST_CITY } from "@/constants";
+import { coarsenedLatestCity } from "@/middleware/coarsenLatestCity";
 import { DEFAULT_LANG_STORE_NAME, LANG_HEADER } from "@/constants/i18n";
 
 export async function proxy(req: NextRequest) {
@@ -79,6 +80,18 @@ export async function proxy(req: NextRequest) {
     res.cookies.set(FIRST_CITY, fc, {
       maxAge: 365 * 24 * 60 * 60,
       path: "/",
+    });
+  }
+
+  const latest = coarsenedLatestCity(req.cookies.get(LATEST_CITY)?.value);
+  if (latest) {
+    res.cookies.set(LATEST_CITY, latest, {
+      maxAge: HUNDRED_YEARS_STORE / 1000,
+      path: "/",
+      sameSite: "lax",
+      secure: (
+        req.headers.get("x-forwarded-proto") ?? req.nextUrl.protocol
+      ).startsWith("https"),
     });
   }
 

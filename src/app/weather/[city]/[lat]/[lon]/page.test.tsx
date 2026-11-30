@@ -312,3 +312,34 @@ describe("страница города: тело", () => {
     expect(el.type).toBe(Unavailable);
   });
 });
+
+describe("страница города: точка GPS в адресе", () => {
+  it("адрес с точкой датчика уводит на огрублённый, не спрашивая геокодер", async () => {
+    fetchForecast.mockResolvedValue(forecast());
+
+    await expect(
+      WeatherContent({ params: paramsOf("Київ", "50.4471234", "30.5238123") }),
+    ).rejects.toThrow("NEXT_REDIRECT:");
+
+    expect(redirect).toHaveBeenCalledWith(
+      expect.stringMatching(/\/50\.45\/30\.52$/),
+    );
+    expect(fetchCanonicalCityName).not.toHaveBeenCalled();
+    expect(fetchForecast).not.toHaveBeenCalled();
+  });
+
+  it("метаданные адреса с точкой датчика тоже уводят, а не запрашивают прогноз", async () => {
+    await expect(
+      generateMetadata({ params: paramsOf("Київ", "50.4471234", "30.5238123") }),
+    ).rejects.toThrow("NEXT_REDIRECT:");
+    expect(fetchForecast).not.toHaveBeenCalled();
+  });
+
+  it("точка города из каталога остаётся в адресе как есть", async () => {
+    fetchForecast.mockResolvedValue(forecast());
+
+    await generateMetadata({ params: paramsOf("Київ", "50.45466", "30.5238") });
+
+    expect(redirect).not.toHaveBeenCalled();
+  });
+});

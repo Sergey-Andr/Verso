@@ -8,6 +8,7 @@ import {useRouter} from "next/navigation";
 import {fetchCityByCords} from "@/services/geolocation";
 import {getCookie, setCookie, setStoredData} from "@/utils/store";
 import {cityPagePath, DEVICE_PLACE, LATEST_CITY} from "@/constants";
+import {roundCoordinate} from "@/utils/coordinates";
 
 type UserAgentInfo = {
   isPC: boolean;
@@ -198,8 +199,8 @@ export default function AllowGeolocationPanel({
 
     const onSuccess = async (position: GeolocationPosition) => {
       try {
-        const lat = position.coords.latitude;
-        const lon = position.coords.longitude;
+        const lat = roundCoordinate(position.coords.latitude);
+        const lon = roundCoordinate(position.coords.longitude);
         setStoredData(DEVICE_PLACE, { lat, lon });
 
         const resp = await fetchCityByCords({ lat, lon, lang: i18n.language });
