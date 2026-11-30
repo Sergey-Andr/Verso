@@ -4,6 +4,7 @@ import { resolveAddress } from "@/middleware/getRewriteUrl";
 import {
   resolveForceDeviceCookie,
   resolveUserAgentCookie,
+  withRequestCookie,
 } from "@/middleware/resolveUserAgentCookie";
 import { FIRST_CITY } from "@/constants";
 import { DEFAULT_LANG_STORE_NAME, LANG_HEADER } from "@/constants/i18n";
@@ -15,10 +16,13 @@ export async function proxy(req: NextRequest) {
   const uaCookie = resolveUserAgentCookie(req);
 
   if (uaCookie) {
-    const existing = requestHeaders.get("cookie") ?? "";
     requestHeaders.set(
       "cookie",
-      `${existing}${existing ? "; " : ""}${uaCookie.name}=${uaCookie.value}`,
+      withRequestCookie(
+        requestHeaders.get("cookie"),
+        uaCookie.name,
+        uaCookie.value,
+      ),
     );
   }
 
