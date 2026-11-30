@@ -85,7 +85,7 @@ gcloud run deploy verso --image=%IMAGE% --region=europe-west4 --quiet
   право `roles/secretmanager.secretAccessor` выдано на каждый из двух секретов, а не на проект.
   Сменить ключ: `gcloud secrets versions add MAXMIND_LICENSE_KEY --data-file=-` с ключом на входе.
   Проверено сборкой `3fe058b7` 30 ноября 2026: в таблицу вошли 75 282 города GeoLite2, сборка
-  заняла 5 минут 43 секунды против трёх без ключа.
+  вместе с отправкой образа заняла 5 минут 43 секунды.
 
 > ⚠️ **Кеш слоёв в `deploy.yml` для стадии `builder` выключен (`no-cache-filters: builder`).**
 > Значение секрета в ключ кеша BuildKit не входит (`docs.docker.com/build/cache/invalidation`,
