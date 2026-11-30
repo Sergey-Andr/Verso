@@ -14,6 +14,7 @@
     "geonames:build": "node scripts/geonames/build.mjs",
     "db:generate": "dotenv -e .env.development.local -- drizzle-kit generate",
     "db:migrate": "dotenv -e .env.development.local -- drizzle-kit migrate",
+    "push:keys": "node scripts/push/generateVapidKeys.mjs",
     "preview:compare": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/compareChainPreview.ts",
     "audit:compare": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/compareDictionaryAudit.ts",
     "variety:compare": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/compareVariety.ts",

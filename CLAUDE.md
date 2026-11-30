@@ -97,8 +97,8 @@ npm test        # vitest, один прогон
 
 Состояние делится на два места. У посетителя — `localStorage` (список городов под ключом
 `my-cities`, настройки) и куки (текущий город, язык). На сервере — Postgres в Neon через
-`drizzle-orm` и `@neondatabase/serverless`: сейчас там одна таблица `provider_state` (момент
-остывания провайдера прогноза), миграции в `drizzle/`, команды `npm run db:generate` и
+`drizzle-orm` и `@neondatabase/serverless`: таблицы `provider_state` (момент остывания провайдера
+прогноза) и `push_subscriptions` (подписки на уведомления о погоде), миграции в `drizzle/`, команды `npm run db:generate` и
 `npm run db:migrate`; статья [[Development/Database]].
 
 ## Про git

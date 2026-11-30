@@ -190,3 +190,72 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(handleData(request));
   }
 });
+
+const NOTIFICATION_ICON = "/web-app-manifest-192x192.png";
+
+const readPush = (event) => {
+  try {
+    return event.data ? event.data.json() : null;
+  } catch {
+    return null;
+  }
+};
+
+self.addEventListener("push", (event) => {
+  const message = readPush(event) ?? {};
+  event.waitUntil(
+    self.registration.showNotification(message.title || "Verso", {
+      body: message.body || "",
+      icon: NOTIFICATION_ICON,
+      badge: NOTIFICATION_ICON,
+      tag: message.tag || "verso-weather",
+      renotify: true,
+      data: { url: message.url || "/" },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = new URL(
+    event.notification.data?.url || "/",
+    self.location.origin,
+  ).href;
+
+  event.waitUntil(
+    self.clients
+      .matchAll({ type: "window", includeUncontrolled: true })
+      .then((windows) => {
+        const same = windows.find((client) => client.url === target);
+        if (same) return same.focus();
+        const any = windows.find((client) => "navigate" in client);
+        if (!any) return self.clients.openWindow(target);
+        return any
+          .navigate(target)
+          .then((client) => client?.focus())
+          .catch(() => self.clients.openWindow(target));
+      }),
+  );
+});
+
+self.addEventListener("pushsubscriptionchange", (event) => {
+  const previous = event.oldSubscription;
+  event.waitUntil(
+    (event.newSubscription
+      ? Promise.resolve(event.newSubscription)
+      : previous
+        ? self.registration.pushManager.subscribe(previous.options)
+        : Promise.resolve(null)
+    ).then((next) => {
+      if (!next || !previous) return undefined;
+      return fetch("/api/push/subscription", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          oldEndpoint: previous.endpoint,
+          subscription: next.toJSON(),
+        }),
+      }).catch(() => undefined);
+    }),
+  );
+});
