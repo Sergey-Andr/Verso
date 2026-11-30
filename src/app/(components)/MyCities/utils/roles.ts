@@ -86,6 +86,7 @@ export const readStoredCities = (raw: unknown): StoredCity[] => {
         lon: item.lon,
       };
 
+      if (Number.isInteger(item.id)) city.id = item.id;
       if (typeof item.country === "string") city.country = item.country;
 
       const role = readRole(item.role);

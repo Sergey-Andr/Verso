@@ -6,16 +6,12 @@ import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import cx from "clsx";
 import { subscription } from "@/services/subscription";
-import { setCookie, setStoredData } from "@/utils/store";
-import { LATEST_CITY, REQUESTED_CITIES, cityPagePath } from "@/constants";
+import { setStoredData } from "@/utils/store";
+import { REQUESTED_CITIES, cityPagePath } from "@/constants";
 import { PreparedCities } from "@/types/citySearch";
 import { toLanguage } from "@/constants/i18n";
 import { findCitiesByName, warmCitySearch } from "@/services/geolocation";
-import { translateBatch } from "@/services/aiTranslate";
-import {
-  announceTranslatedCity,
-  translateCityInBackground,
-} from "@/services/cityLabel";
+import { rememberLatestCity } from "@/services/latestCity";
 import { fetchDetailedSummary } from "@/services/forecast";
 
 type SearchState =
@@ -25,16 +21,6 @@ type SearchState =
   | { kind: "ok"; items: PreparedCities };
 
 type PreparedCity = PreparedCities[number];
-
-export const shouldTranslate = (s: string | undefined, target: string) => {
-  if (!s) return false;
-  const latin = /[A-Za-z]/.test(s);
-  const hasUk = /[іїєґ]/i.test(s);
-  const hasRuOnly = /[ёъыэ]/i.test(s);
-  if (target.startsWith("uk")) return latin || hasRuOnly;
-  if (target.startsWith("ru")) return latin || hasUk;
-  return latin;
-};
 
 const SearchCity = ({
   isMobile = false,
@@ -106,12 +92,12 @@ const SearchCity = ({
         }
 
         const base: PreparedCities = geoData.map((g) => ({
+          id: g.id,
           city: g.name ?? "",
           country: g.country ?? "",
           admin: g.admin2 ?? g.admin1 ?? "",
           lat: g.latitude,
           lon: g.longitude,
-          needTranslate: g.needTranslate,
         }));
 
         const withSummary: PreparedCities = [];
@@ -139,9 +125,9 @@ const SearchCity = ({
               }
               withSummary.push({
                 ...res.value,
+                id: slice[j].id,
                 country: slice[j].country,
                 admin: slice[j].admin,
-                needTranslate: slice[j].needTranslate,
               } as PreparedCity);
             });
           }
@@ -165,52 +151,6 @@ const SearchCity = ({
           setState({ kind: "ok", items: base });
           setHighlighted(0);
         }
-
-        const targets = (isMobile ? withSummary : base).filter(
-          (x) => x.needTranslate,
-        );
-        if (targets.length) {
-          const pack = targets.map((x) => `${x.city}|${x.country}|${x.admin}`);
-
-          const map = await translateBatch(pack, i18n.language, {
-            signal: ac.signal,
-          });
-          if (ac.signal.aborted) return;
-
-          const improved: PreparedCities = (isMobile ? withSummary : base).map(
-            (x) => {
-              if (!x.needTranslate) return x;
-              const key = `${x.city}|${x.country}|${x.admin}`;
-              const tr = map[key];
-              return tr
-                ? {
-                    ...x,
-                    city: tr.city || x.city,
-                    country: tr.country || x.country,
-                    admin: tr.admin || x.admin,
-                    lat: x.lat,
-                    lon: x.lon,
-                  }
-                : x;
-            },
-          );
-
-          if (isMobile) {
-            setStoredData(
-              REQUESTED_CITIES,
-              improved.map((i) => ({ ...i, needTranslate: false })),
-            );
-            subscription({
-              key: REQUESTED_CITIES,
-              value: { status: "success" },
-            });
-          } else {
-            setState({
-              kind: "ok",
-              items: improved.map((i) => ({ ...i, needTranslate: false })),
-            });
-          }
-        }
       } catch (e) {
         if (isMobile) {
           setStoredData(REQUESTED_CITIES, []);
@@ -227,24 +167,16 @@ const SearchCity = ({
     return () => ac.abort();
   }, [debounced, isMobile, i18n.language, t]);
 
-  const rememberCity = (city: PreparedCity) =>
-    setCookie(
-      LATEST_CITY,
-      JSON.stringify({
-        cityLabel: city.city,
-        country: city.country,
-        lat: city.lat,
-        lon: city.lon,
-      }),
-    );
-
   const submitCity = (city: PreparedCity | undefined) => {
     if (!city) return;
 
-    rememberCity(city);
-    translateCityInBackground(city, i18n.language, (translated) => {
-      rememberCity(translated);
-      announceTranslatedCity(translated, toLanguage(i18n.language));
+    rememberLatestCity({
+      id: city.id,
+      cityLabel: city.city,
+      country: city.country,
+      lat: city.lat,
+      lon: city.lon,
+      labelLang: toLanguage(i18n.language),
     });
 
     router.push(cityPagePath(city.city, city.lat, city.lon, toLanguage(i18n.language)));
@@ -354,18 +286,11 @@ const SearchCity = ({
                 className={cx(
                   "hover:bg-violet/40 relative z-100 cursor-pointer p-2 duration-300 first:rounded-t-xl first:pt-4 last:rounded-b-xl last:pb-4",
                   highlighted === idx ? "bg-violet/30" : "",
-                  city.needTranslate ? "text-white/60" : "",
                 )}
               >
                 {city.city}
                 {city.country ? `, ${city.country}` : ""}
                 {city.admin ? `, ${city.admin}` : ""}
-                <div
-                  className={cx(
-                    "absolute top-1/2 right-4 z-50 h-4 w-4 -translate-y-1/2 rounded-full border-2 border-white/35 border-t-white",
-                    city.needTranslate ? "block animate-spin" : "hidden",
-                  )}
-                />
               </li>
             ))}
           </ul>

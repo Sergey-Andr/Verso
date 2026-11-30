@@ -1,19 +1,23 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
+import { useTranslation } from "react-i18next";
 import {
   FIRST_CITY,
   LATEST_CITY,
   MY_CITIES,
   MY_CITIES_ROLE_INTRO,
 } from "@/constants";
+import { toLanguage } from "@/constants/i18n";
 import {
   getCookie,
   getStoredData,
   safeJsonParse,
-  setCookie,
   setStoredData,
 } from "@/utils/store";
+import { rememberLatestCity } from "@/services/latestCity";
+import { forgetMachineNamesInBrowser } from "@/services/machineNames";
+import { localizePlace } from "@/services/placeNames";
 import { fetchDetailedSummary } from "@/services/forecast";
 import { publish, useSubscription } from "@/providers/WebSocketProvider";
 import { CITY_LABEL } from "@/app/(pages)/Home/constants/shared";
@@ -43,11 +47,38 @@ export const readLatestCity = (): StoredCity | null => {
     safeJsonParse<any>(getCookie(FIRST_CITY));
   if (!parsed?.lat || !parsed?.lon) return null;
   return {
+    ...(Number.isInteger(parsed.id) ? { id: parsed.id } : {}),
     cityLabel: parsed.cityLabel || parsed.cityEn || "",
     country: parsed.country,
     lat: +parsed.lat,
     lon: +parsed.lon,
   };
+};
+
+const nameRevertedCities = async (keys: string[], lang: string) => {
+  const reverted = readStoredCities(getStoredData(MY_CITIES)).filter(
+    (city) => keys.includes(cityKey(city)) && city.id === undefined,
+  );
+  const named = new Map<string, { id: number; name: string }>();
+  for (const city of reverted) {
+    try {
+      const found = await localizePlace(
+        { label: city.cityLabel, lat: city.lat, lon: city.lon },
+        toLanguage(lang),
+      );
+      if (found) named.set(cityKey(city), found);
+    } catch {}
+  }
+  if (!named.size) return;
+
+  const next = readStoredCities(getStoredData(MY_CITIES)).map((city) => {
+    const found = named.get(cityKey(city));
+    return found && city.id === undefined
+      ? { ...city, id: found.id, cityLabel: found.name }
+      : city;
+  });
+  setStoredData(MY_CITIES, next);
+  publish(MY_CITIES, next);
 };
 
 export const storeCity = (city: StoredCity): boolean => {
@@ -66,6 +97,7 @@ export const isCityStored = (city: StoredCity): boolean =>
 
 export const useMyCities = () => {
   const pathname = usePathname();
+  const { i18n } = useTranslation();
   const [cities, setCities] = useState<StoredCity[]>([]);
   const [weather, setWeather] = useState<Record<string, CityWeather>>({});
   const [current, setCurrent] = useState<StoredCity | null>(null);
@@ -74,7 +106,11 @@ export const useMyCities = () => {
   const [comparing, setComparing] = useState(false);
 
   useEffect(() => {
+    const report = forgetMachineNamesInBrowser();
     setCities(readStoredCities(getStoredData(MY_CITIES)));
+    if (report?.myCities.length)
+      void nameRevertedCities(report.myCities, i18n.language);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -177,15 +213,13 @@ export const useMyCities = () => {
   );
 
   const rememberCity = useCallback((city: StoredCity) => {
-    setCookie(
-      LATEST_CITY,
-      JSON.stringify({
-        cityLabel: city.cityLabel,
-        country: city.country,
-        lat: city.lat,
-        lon: city.lon,
-      }),
-    );
+    rememberLatestCity({
+      id: city.id,
+      cityLabel: city.cityLabel,
+      country: city.country,
+      lat: city.lat,
+      lon: city.lon,
+    });
     publish(CITY_LABEL, city.cityLabel);
   }, []);
 

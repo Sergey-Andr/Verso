@@ -9,9 +9,9 @@ import { fetchCitiesSummary } from "@/app/(pages)/Home/services/fetchCitiesSumma
 import { CitiesSummary } from "@/app/(pages)/Home/types/citiesSummary";
 import { getDetailedIconName } from "@/utils/getWeatherIcon";
 import { resolveIsNight } from "@/utils/dayNight";
-import { setCookie } from "@/utils/store";
+import { rememberLatestCity } from "@/services/latestCity";
 import { publish } from "@/providers/WebSocketProvider";
-import { LATEST_CITY, cityPagePath } from "@/constants";
+import { cityPagePath } from "@/constants";
 import { CITY_LABEL } from "@/app/(pages)/Home/constants/shared";
 import {
   ASYNC_PANEL,
@@ -63,15 +63,13 @@ const SidebarUaCities = () => {
               <Link
                 href={cityPagePath(city.city, city.lat, city.lon, toLanguage(i18n.language))}
                 onClick={() => {
-                  setCookie(
-                    LATEST_CITY,
-                    JSON.stringify({
-                      cityLabel: city.city,
-                      country: city.country,
-                      lat: city.lat,
-                      lon: city.lon,
-                    }),
-                  );
+                  rememberLatestCity({
+                    cityLabel: city.city,
+                    country: city.country,
+                    lat: city.lat,
+                    lon: city.lon,
+                    labelLang: toLanguage(i18n.language),
+                  });
                   publish(CITY_LABEL, city.city);
                 }}
                 className="flex cursor-pointer items-center gap-2.5 rounded-2xl px-2.5 py-2 duration-200 hover:bg-white/5"

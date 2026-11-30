@@ -3,18 +3,13 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
-import {
-  announceTranslatedCity,
-  translateCityInBackground,
-} from "@/services/cityLabel";
 import { TFunction } from "i18next";
 import { HandleCitySearchBtn } from "@/app/(pages)/Home/types/handlers";
 import { getDetailedIconName } from "@/utils/getWeatherIcon";
 import { resolveIsNight } from "@/utils/dayNight";
 import { SearchedCities } from "@/app/(pages)/Home/components/mobile/SearchCity";
 import { CitiesSummary } from "@/app/(pages)/Home/types/citiesSummary";
-import { setCookie } from "@/utils/store";
-import { LATEST_CITY } from "@/constants";
+import { rememberLatestCity } from "@/services/latestCity";
 import { toLanguage } from "@/constants/i18n";
 
 type CityCardProps = {
@@ -34,17 +29,6 @@ const CityCard = ({ city, t, i, handleCitySearchBtn }: CityCardProps) => {
   });
   const icon = getDetailedIconName(city.weatherCode, isNight);
 
-  const rememberCity = (target: typeof city) =>
-    setCookie(
-      LATEST_CITY,
-      JSON.stringify({
-        cityLabel: target.city,
-        country: target.country,
-        lat: target.lat,
-        lon: target.lon,
-      }),
-    );
-
   return (
     <li className="relative mb-4 flex h-52 w-full flex-col p-4">
       <div className="items-top flex h-full w-full px-4">
@@ -52,23 +36,6 @@ const CityCard = ({ city, t, i, handleCitySearchBtn }: CityCardProps) => {
           <h3 className="mb-2 text-6xl">{Math.floor(city.temperature)}°</h3>
           <h4 className="relative mb-2 max-w-full text-xl/tight">
             <span className="line-clamp-2 text-white/60">
-              {city.city}
-              {city.country ? `, ${city.country}` : ""}
-              {"admin" in city && city.admin ? `, ${city.admin}` : ""}
-            </span>
-
-            <span
-              aria-hidden="true"
-              className={[
-                "pointer-events-none absolute inset-0 w-full",
-                "line-clamp-2 text-white",
-                "[mask-image:linear-gradient(75deg,transparent_35%,white_50%,transparent_65%)]",
-                "[mask-size:300%_100%]",
-                "[mask-repeat:no-repeat]",
-                "animate-[shine_3s_linear_infinite]",
-                city.needTranslate ? "" : "opacity-0",
-              ].join(" ")}
-            >
               {city.city}
               {city.country ? `, ${city.country}` : ""}
               {"admin" in city && city.admin ? `, ${city.admin}` : ""}
@@ -110,10 +77,13 @@ const CityCard = ({ city, t, i, handleCitySearchBtn }: CityCardProps) => {
       />
       <Link
         onClick={() => {
-          rememberCity(city);
-          translateCityInBackground(city, i18n.language, (translated) => {
-            rememberCity(translated);
-            announceTranslatedCity(translated, toLanguage(i18n.language));
+          rememberLatestCity({
+            id: city.id,
+            cityLabel: city.city,
+            country: city.country,
+            lat: city.lat,
+            lon: city.lon,
+            labelLang: toLanguage(i18n.language),
           });
           handleCitySearchBtn(false);
         }}

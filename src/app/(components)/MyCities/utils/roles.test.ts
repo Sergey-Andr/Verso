@@ -190,6 +190,16 @@ describe("readStoredCities", () => {
     expect(cities[1].role?.caption).toHaveLength(CAPTION_MAX_LENGTH);
   });
 
+  it("сохраняет номер места GeoNames, по которому берётся название", () => {
+    const [withId, withoutId] = readStoredCities([
+      { id: 703448, cityLabel: "Київ", lat: 50.45, lon: 30.52 },
+      { id: "703448", cityLabel: "Київ", lat: 50.45, lon: 30.52 },
+    ]);
+
+    expect(withId.id).toBe(703448);
+    expect(withoutId.id).toBeUndefined();
+  });
+
   it("не падает на мусоре вместо списка и на записи без координат", () => {
     expect(readStoredCities(null)).toEqual([]);
     expect(readStoredCities("сломано")).toEqual([]);
