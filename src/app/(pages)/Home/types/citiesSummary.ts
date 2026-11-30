@@ -10,4 +10,5 @@ export type CitiesSummary = {
   temperature: number;
   country: string;
   geonameId?: number;
+  needTranslate: boolean;
 }[];

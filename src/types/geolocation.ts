@@ -14,4 +14,5 @@ export type LocationResult = {
   country: string;
   admin1: string;
   admin2: string;
+  needTranslate: boolean;
 };
