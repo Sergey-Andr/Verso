@@ -8,6 +8,7 @@ import {
 import {
   internalPathFor,
   languageFromAcceptHeader,
+  movedPathFor,
   splitLocalePath,
 } from "@/middleware/localePath";
 
@@ -36,6 +37,13 @@ export const resolveAddress = (req: NextRequest): AddressResolution => {
   const localized = splitLocalePath(pathname);
 
   if (localized) {
+    const moved = movedPathFor(localized.rest);
+    if (moved) {
+      const url = req.nextUrl.clone();
+      url.pathname = `/${localized.lang}${moved}`;
+      return { kind: "redirect", url, lang: localized.lang };
+    }
+
     const internal = internalPathFor(localized);
     if (!internal) return { kind: "pass" };
 
@@ -60,6 +68,6 @@ export const resolveAddress = (req: NextRequest): AddressResolution => {
     return { kind: "redirect", url, lang };
   }
 
-  url.pathname = `/${lang}${pathname}`;
+  url.pathname = `/${lang}${movedPathFor(pathname) ?? pathname}`;
   return { kind: "redirect", url, lang };
 };

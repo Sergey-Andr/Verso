@@ -20,6 +20,7 @@ const config = {
   siteUrl,
   generateRobotsTxt: true,
   autoLastmod: false,
+  exclude: ["/policy"],
 
   additionalPaths: async () => {
     const filePath = path.join(process.cwd(), "public", "cities.json");
