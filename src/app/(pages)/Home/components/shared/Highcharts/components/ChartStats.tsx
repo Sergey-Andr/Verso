@@ -12,6 +12,11 @@ import {
 } from "@/metrics/registry";
 import { getSeriesSafe } from "@/app/(pages)/Home/components/shared/Highcharts/utils/getSeriesSafe";
 import { getCityClockFromDay } from "@/utils/cityTime";
+import {
+  dayHourMoment,
+  dayMoment,
+  type TemperatureMoment,
+} from "@/utils/displayTemperature";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -43,13 +48,28 @@ const ChartStats = ({ day, metric }: Props) => {
     });
     const avg = sum / values.length;
 
-    const fmt = (v: number) => formatChartValue(metric, v, t);
+    const fmt = (v: number, moment?: TemperatureMoment) =>
+      formatChartValue(metric, v, t, moment);
+    const dayHalf = (isNight: boolean): TemperatureMoment => ({
+      latitude: day.lat,
+      at: dayMoment(day.date),
+      isNight,
+    });
+    const atHour = dayHourMoment(day, hourIndex);
     const atTime = (i: number) =>
       t("insights.at_time", { time: `${pad(i)}:00` });
 
     const cells: { k: string; v: string; s: string }[] = [
-      { k: t("insights.day_max"), v: fmt(values[maxI]), s: atTime(maxI) },
-      { k: t("insights.day_min"), v: fmt(values[minI]), s: atTime(minI) },
+      {
+        k: t("insights.day_max"),
+        v: fmt(values[maxI], dayHalf(false)),
+        s: atTime(maxI),
+      },
+      {
+        k: t("insights.day_min"),
+        v: fmt(values[minI], dayHalf(true)),
+        s: atTime(minI),
+      },
       { k: t("insights.day_avg"), v: fmt(avg), s: "" },
     ];
 
@@ -61,13 +81,16 @@ const ChartStats = ({ day, metric }: Props) => {
     if (overlay && overlayValues.length) {
       cells.push({
         k: t(overlay.labelKey),
-        v: fmt(overlayValues[Math.min(hourIndex, overlayValues.length - 1)]),
+        v: fmt(
+          overlayValues[Math.min(hourIndex, overlayValues.length - 1)],
+          atHour,
+        ),
         s: isToday ? t("insights.now") : atTime(hourIndex),
       });
     } else {
       cells.push({
         k: isToday ? t("insights.now") : t("insights.peak"),
-        v: fmt(values[hourIndex]),
+        v: fmt(values[hourIndex], atHour),
         s: isToday ? "" : atTime(hourIndex),
       });
     }

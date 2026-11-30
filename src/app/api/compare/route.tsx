@@ -8,6 +8,7 @@ import {
   getWeatherIconName,
 } from "@/utils/getWeatherIcon";
 import {
+  shownSideTemperature,
   temperatureDelta,
   SideFacts,
 } from "@/app/(components)/Compare/utils/compareModel";
@@ -242,7 +243,7 @@ export async function GET(request: Request) {
           point.caption ||
           (index === 0 ? translate(dictionary, "compare.me") : ""),
         captionIcon: point.captionIcon,
-        temperature: fact.temperature,
+        temperature: shownSideTemperature(fact),
         state: translate(dictionary, `weather.${fact.weatherCode}.description`),
         icon: iconAsset.src,
         iconRatio: iconAsset.ratio,

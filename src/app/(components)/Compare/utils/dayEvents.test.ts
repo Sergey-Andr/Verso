@@ -9,10 +9,8 @@ import {
   parseEvents,
   serializeEvents,
 } from "@/app/(components)/Compare/utils/dayEvents";
-import {
-  classifySide,
-  Season,
-} from "@/app/(components)/Compare/utils/sideMode";
+import { classifySide } from "@/app/(components)/Compare/utils/sideMode";
+import type { Season } from "@/utils/season";
 
 const side = (patch: Partial<SideFacts>): SideFacts => ({
   weatherCode: 0,

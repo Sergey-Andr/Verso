@@ -1,6 +1,7 @@
 import { toH24 } from "@/app/(pages)/Home/components/shared/Highcharts/utils/toH24";
 import { TFunction } from "i18next";
 import { ChartMetricId, formatChartValue } from "@/metrics/registry";
+import type { TemperatureMoment } from "@/utils/displayTemperature";
 
 export type HighchartsOptionsProps = {
   customCategories: string[];
@@ -19,6 +20,7 @@ export type HighchartsOptionsProps = {
   } | null;
   highlightRange?: { from: number; to: number } | null;
   categoryHours: number[];
+  temperatureMomentAt?: (hour: number) => TemperatureMoment | undefined;
 };
 
 export const options = ({
@@ -32,6 +34,7 @@ export const options = ({
   overlaySeries,
   highlightRange,
   categoryHours,
+  temperatureMomentAt,
 }: HighchartsOptionsProps) => {
   const valuesOnly = seriesData.map((p: any) =>
     typeof p === "number" ? p : (p?.y ?? 0),
@@ -159,15 +162,21 @@ export const options = ({
       formatter: function (this: any) {
         const hour = parseInt(this.category, 10);
         const hourStr = `${String(Number.isFinite(hour) ? hour : 0).padStart(2, "0")}:00`;
-        const valueString = formatChartValue(chosenMetric, this.y, t);
         const idx = this.point?.index ?? this.index ?? -1;
+        const pointHour = Number.isFinite(categoryHours[idx])
+          ? categoryHours[idx]
+          : hour;
+        const moment = Number.isFinite(pointHour)
+          ? temperatureMomentAt?.(pointHour)
+          : undefined;
+        const valueString = formatChartValue(chosenMetric, this.y, t, moment);
         let overlay = "";
         if (
           overlaySeries &&
           idx >= 0 &&
           Number.isFinite(overlaySeries.data[idx])
         ) {
-          overlay = ` · ${overlaySeries.shortName ?? overlaySeries.name} ${formatChartValue(chosenMetric, overlaySeries.data[idx], t)}`;
+          overlay = ` · ${overlaySeries.shortName ?? overlaySeries.name} ${formatChartValue(chosenMetric, overlaySeries.data[idx], t, moment)}`;
         }
         if (isMobile)
           return `<span style="color:rgba(237,235,255,0.65)">${hourStr}</span> · <b>${valueString}</b>${overlay}`;

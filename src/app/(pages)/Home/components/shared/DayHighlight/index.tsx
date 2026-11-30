@@ -40,6 +40,7 @@ import {
   fadeSlide,
   gridVariants,
 } from "@/app/(pages)/Home/components/shared/DayHighlight/utils/motion";
+import { dayHourMoment } from "@/utils/displayTemperature";
 
 type Props = {
   forecast: WeatherForecastData;
@@ -169,7 +170,12 @@ const DayHighlight = ({
       const values = def.getHourly(day);
       if (values.length) {
         const current = values[Math.min(hourIndex, values.length - 1)];
-        currentValue = formatChartValue(selected, current, t);
+        currentValue = formatChartValue(
+          selected,
+          current,
+          t,
+          dayHourMoment(day, hourIndex),
+        );
       }
     }
 

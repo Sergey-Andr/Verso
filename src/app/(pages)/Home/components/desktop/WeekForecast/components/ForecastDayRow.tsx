@@ -9,6 +9,7 @@ import { ACTIVE_DAY } from "@/app/(pages)/Home/constants/shared";
 import { getDetailedIconName } from "@/utils/getWeatherIcon";
 import { getCityClockFromDay } from "@/utils/cityTime";
 import { isNightForDay } from "@/utils/dayNight";
+import { shownDayMax, shownDayMin } from "@/utils/displayTemperature";
 import { codeToGlyph, getDayDisplayCode, getSegmentCodeAtHour } from "@/utils/daySegments";
 
 type ForecastDayRowProps = {
@@ -105,10 +106,10 @@ const ForecastDayRow = ({ day, selectedDay, t, i18n }: ForecastDayRowProps) => {
 
         <span className="flex items-baseline justify-end gap-1.5 pr-1">
           <span className="text-xl leading-6 font-semibold">
-            {Math.floor(day.maxTemperature)}°
+            {shownDayMax(day.maxTemperature, day.lat, day.date)}°
           </span>
           <span className="text-sm text-white/50">
-            /{Math.floor(day.minTemperature)}°
+            /{shownDayMin(day.minTemperature, day.lat, day.date)}°
           </span>
         </span>
       </button>

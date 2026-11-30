@@ -3,6 +3,7 @@ import {
   pickActivity,
   pickHero,
   precipitationKind,
+  shownSideTemperature,
   temperatureDelta,
   SideFacts,
 } from "@/app/(components)/Compare/utils/compareModel";
@@ -34,6 +35,18 @@ describe("precipitationKind", () => {
 });
 
 describe("temperatureDelta", () => {
+  it("равна разности показанных цифр, даже когда стороны округляются в разные стороны", () => {
+    const july = new Date(Date.UTC(2026, 6, 15));
+    const klaipedaDay = side({ temperature: 20.2, latitude: 55.7, isNight: false });
+    const sydneyNight = side({ temperature: 15.8, latitude: -33.9, isNight: true });
+    expect(shownSideTemperature(klaipedaDay, july)).toBe(21);
+    expect(shownSideTemperature(sydneyNight, july)).toBe(15);
+    expect(temperatureDelta(klaipedaDay, sydneyNight, july)).toEqual({
+      warm: "left",
+      degrees: 6,
+    });
+  });
+
   it("считает по тем же округлённым числам, что стоят в сцене", () => {
     expect(
       temperatureDelta(
@@ -42,7 +55,7 @@ describe("temperatureDelta", () => {
       ),
     ).toEqual({
       warm: "right",
-      degrees: 8,
+      degrees: 7,
     });
   });
 
@@ -59,7 +72,7 @@ describe("temperatureDelta", () => {
     expect(
       temperatureDelta(
         side({ temperature: 22.4 }),
-        side({ temperature: 22.9 }),
+        side({ temperature: 21.6 }),
       ),
     ).toEqual({
       warm: null,

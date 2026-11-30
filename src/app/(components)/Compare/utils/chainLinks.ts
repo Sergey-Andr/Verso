@@ -1,9 +1,7 @@
 import type { DayEventId } from "@/app/(components)/Compare/utils/dayEvents";
 import type { PairEventId } from "@/app/(components)/Compare/utils/pairEvents";
-import type {
-  Season,
-  SideMode,
-} from "@/app/(components)/Compare/utils/sideMode";
+import type { SideMode } from "@/app/(components)/Compare/utils/sideMode";
+import type { Season } from "@/utils/season";
 
 export type LinkRole =
   | "gap"

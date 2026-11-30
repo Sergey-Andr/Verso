@@ -1,8 +1,6 @@
 import type { DayEventId } from "@/app/(components)/Compare/utils/dayEvents";
-import type {
-  Season,
-  SideMode,
-} from "@/app/(components)/Compare/utils/sideMode";
+import type { SideMode } from "@/app/(components)/Compare/utils/sideMode";
+import type { Season } from "@/utils/season";
 
 export type KindText = { uk: string; ru: string; en: string };
 

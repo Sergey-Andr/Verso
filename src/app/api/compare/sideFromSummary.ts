@@ -3,13 +3,11 @@ import {
   collectEvents,
   DayEvent,
 } from "@/app/(components)/Compare/utils/dayEvents";
-import {
-  classifySide,
-  seasonOf,
-} from "@/app/(components)/Compare/utils/sideMode";
+import { classifySide } from "@/app/(components)/Compare/utils/sideMode";
 import { numberOrNull } from "@/utils/numberOrNull";
 import { resolveIsNight } from "@/utils/dayNight";
 import { solarBounds } from "@/utils/solar";
+import { seasonOf } from "@/utils/season";
 
 type Summary = Awaited<
   ReturnType<typeof import("@/services/forecast").fetchDetailedSummary>

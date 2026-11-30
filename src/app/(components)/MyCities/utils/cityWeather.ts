@@ -3,6 +3,7 @@ import {
   StoredCity,
 } from "@/app/(components)/MyCities/types";
 import { resolveIsNight } from "@/utils/dayNight";
+import { shownTemperature } from "@/utils/displayTemperature";
 
 export type CitySummary = {
   weatherCode?: unknown;
@@ -37,3 +38,15 @@ export const cityWeatherFromSummary = (
     }),
   };
 };
+
+export const shownCityTemperature = (
+  city: Pick<StoredCity, "lat">,
+  ready: { temperature: number; isNight: boolean },
+  at: Date = new Date(),
+): number =>
+  shownTemperature(ready.temperature, {
+    latitude: city.lat,
+    at,
+    isNight: ready.isNight,
+  });
+

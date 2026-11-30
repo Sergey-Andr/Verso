@@ -19,6 +19,7 @@ import {
 } from "@/utils/getWeatherIcon";
 import { getPrecipitation } from "@/app/(pages)/Home/components/mobile/MainWeatherDisplay/features/getPrecipitation";
 import WeatherPrecipitation from "@/app/(pages)/Home/components/mobile/MainWeatherDisplay/components/WeatherPrecipitation";
+import { shownCityTemperature } from "@/app/(components)/MyCities/utils/cityWeather";
 
 export type PanelWeather = {
   temperature: number;
@@ -204,7 +205,7 @@ const ComparePanel = ({
                 compact ? "text-5xl" : "text-6xl",
               )}
             >
-              {Math.floor(weather.temperature)}°
+              {shownCityTemperature(city, weather)}°
             </p>
             <p className="mt-2 text-sm font-medium text-white/75">
               {t(`weather.${weather.weatherCode}.description`)}

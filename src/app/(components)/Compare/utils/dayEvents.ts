@@ -15,10 +15,8 @@ import {
   windBand,
   windBandOfSpeed,
 } from "@/app/(components)/Compare/utils/sideMode";
-import type {
-  Season,
-  SideMode,
-} from "@/app/(components)/Compare/utils/sideMode";
+import type { SideMode } from "@/app/(components)/Compare/utils/sideMode";
+import type { Season } from "@/utils/season";
 
 export type DayEventId =
   | "feels_hotter"

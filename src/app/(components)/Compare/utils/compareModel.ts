@@ -1,3 +1,5 @@
+import { shownTemperature } from "@/utils/displayTemperature";
+
 export type Side = "left" | "right";
 
 export type PrecipitationKind = "rain" | "snow" | "storm";
@@ -56,11 +58,23 @@ export const precipitationKind = (code: number): PrecipitationKind | null => {
   return null;
 };
 
+export const shownSideTemperature = (
+  facts: Pick<SideFacts, "temperature" | "latitude" | "isNight">,
+  at: Date = new Date(),
+): number =>
+  shownTemperature(facts.temperature, {
+    latitude: facts.latitude,
+    at,
+    isNight: facts.isNight,
+  });
+
 export const temperatureDelta = (
   left: SideFacts,
   right: SideFacts,
+  at: Date = new Date(),
 ): { warm: Side | null; degrees: number } => {
-  const degrees = Math.floor(right.temperature) - Math.floor(left.temperature);
+  const degrees =
+    shownSideTemperature(right, at) - shownSideTemperature(left, at);
 
   if (degrees === 0) return { warm: null, degrees: 0 };
 

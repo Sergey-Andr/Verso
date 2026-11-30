@@ -525,7 +525,7 @@ const Panel = ({
             lineHeight: 1,
           }}
         >
-          {`${Math.floor(side.temperature)}°`}
+          {`${side.temperature}°`}
         </div>
 
         <div

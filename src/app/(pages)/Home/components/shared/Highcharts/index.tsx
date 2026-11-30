@@ -29,6 +29,7 @@ import MetricChips from "@/app/(pages)/Home/components/shared/Highcharts/compone
 import ChartStats from "@/app/(pages)/Home/components/shared/Highcharts/components/ChartStats";
 import { useNowHour } from "@/app/(pages)/Home/components/shared/Highcharts/hooks/useNowHour";
 import { getCityClock, getCityUtcOffsetSeconds } from "@/utils/cityTime";
+import { dayHourMoment } from "@/utils/displayTemperature";
 
 const DayHighchartsMetrics = ({
   forecast,
@@ -136,6 +137,10 @@ const DayHighchartsMetrics = ({
       overlaySeries,
       highlightRange,
       categoryHours,
+      temperatureMomentAt: (hour: number) =>
+        forecast[selectedDay]
+          ? dayHourMoment(forecast[selectedDay], hour)
+          : undefined,
     } as HighchartsOptionsProps);
   }, [
     HighchartsInst,
@@ -147,6 +152,8 @@ const DayHighchartsMetrics = ({
     isMobile,
     overlaySeries,
     highlightRange,
+    forecast,
+    selectedDay,
   ]);
 
   const daySub = useMemo(() => {

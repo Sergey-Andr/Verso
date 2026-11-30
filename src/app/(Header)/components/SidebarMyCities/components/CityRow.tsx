@@ -1,5 +1,6 @@
 "use client";
 import React, { useCallback, useRef, useState } from "react";
+import { shownCityTemperature } from "@/app/(components)/MyCities/utils/cityWeather";
 import Image from "next/image";
 import cx from "clsx";
 import { useTranslation } from "react-i18next";
@@ -166,7 +167,7 @@ const CityRow = ({
         </span>
 
         <span className="pointer-events-none relative z-10 pr-1 text-base leading-none font-semibold whitespace-nowrap">
-          {ready ? `${Math.floor(ready.temperature)}°` : ""}
+          {ready ? `${shownCityTemperature(city, ready)}°` : ""}
         </span>
 
         {isActive && (
