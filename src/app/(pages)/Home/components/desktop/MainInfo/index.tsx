@@ -30,6 +30,7 @@ import OfflineNotice from "@/app/(components)/OfflineNotice";
 type MainInfoProps = {
   forecast: WeatherForecastData;
   city: string;
+  place?: string;
   currentDay: string;
   isFirstEnter: boolean;
   fetchedAt?: number;
@@ -41,6 +42,7 @@ dayjs.extend(customParseFormat);
 const MainInfo = ({
   forecast,
   city,
+  place,
   currentDay,
   fetchedAt,
   isStale,
@@ -112,6 +114,7 @@ const MainInfo = ({
               <Image src="/shared/point.svg" alt="" width={18} height={18} />
               <h1 className="max-w-56 truncate overflow-hidden text-[15px] font-semibold text-nowrap">
                 {city}
+                {place ? <span className="sr-only">, {place}</span> : null}
               </h1>
             </div>
             <div className="absolute top-full left-0 z-40 w-max">
@@ -121,6 +124,14 @@ const MainInfo = ({
               />
             </div>
           </div>
+          {place ? (
+            <span
+              aria-hidden
+              className="max-w-64 truncate text-[13px] text-white/70"
+            >
+              {place}
+            </span>
+          ) : null}
           <p className="flex min-w-0 flex-1 items-center gap-2 text-[13px] text-white/45 first-letter:uppercase">
             <span className="shrink-0 whitespace-nowrap">
               <span className="first-letter:uppercase">{dayOfWeek}</span>,{" "}

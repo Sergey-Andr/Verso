@@ -68,6 +68,7 @@ const WeatherPageMobile = ({
   lon,
   lat,
   city,
+  place,
   isFirstEnter = false,
   fetchedAt,
   isStale,
@@ -124,12 +125,13 @@ const WeatherPageMobile = ({
       buildWeatherPageModel({
         weather,
         city,
+        place,
         lat,
         lon,
         t,
         language: i18n.language,
       }).jsonLd,
-    [weather, city, lat, lon, t, i18n.language],
+    [weather, city, place, lat, lon, t, i18n.language],
   );
 
   useSubscription(ACTIVE_DAY, (value) => {
@@ -158,6 +160,7 @@ const WeatherPageMobile = ({
           panelHeaderDisplay={panelHeaderDisplay}
           backgroundOverlayOpacity={backgroundOverlayOpacity}
           city={liveCity}
+          place={liveCity === city ? place : undefined}
           weather={weather}
           activeDay={activeDay}
           currentHour={currentHour}

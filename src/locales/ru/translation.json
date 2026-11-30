@@ -218,6 +218,7 @@
   },
   "city": {
     "title": "Прогноз погоды для {{cityName}}",
+    "name_in_place": "{{cityName}} ({{place}})",
     "description": "Прогноз погоды для {{cityName}} на сегодня: температура от {{maxTemperature}}°C, до {{minTemperature}}°C, чувствуется как {{feelsLike}}°C. Ветер {{windSpeed}} м/с.",
     "open_city_search": "Открыть поиск города"
   },

@@ -218,6 +218,7 @@
   },
   "city": {
     "title": "Weather forecast for {{cityName}}",
+    "name_in_place": "{{cityName}} ({{place}})",
     "description": "Weather forecast for {{cityName}} today: temperature from {{maxTemperature}}°C to {{minTemperature}}°C, feels like {{feelsLike}}°C. Wind {{windSpeed}} m/s.",
     "open_city_search": "Open city search"
   },
