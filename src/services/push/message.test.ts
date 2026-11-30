@@ -109,14 +109,25 @@ describe("notification text", () => {
     const ukMessage = buildNotification({
       ...base,
       cityLabel: "Клайпеда",
+      placeId: 598098,
       lang: "uk",
     });
     expect(ukMessage).toEqual({
       title: "Клайпеда — найближчі години",
       body: uk.notifications.push.wind,
-      url: "/uk/%D0%BF%D0%BE%D0%B3%D0%BE%D0%B4%D0%B0/%D0%9A%D0%BB%D0%B0%D0%B9%D0%BF%D0%B5%D0%B4%D0%B0/55.7/21.13",
+      url: "/uk/%D0%BF%D0%BE%D0%B3%D0%BE%D0%B4%D0%B0/%D0%9A%D0%BB%D0%B0%D0%B9%D0%BF%D0%B5%D0%B4%D0%B0/598098",
       tag: "verso-weather",
     });
+
+    expect(
+      buildNotification({
+        ...base,
+        lat: 55.70681234,
+        lon: 21.13912345,
+        cityLabel: "Klaipėda",
+        lang: "en",
+      })?.url,
+    ).toBe("/en/weather/Klaip%C4%97da/55.71/21.14");
 
     expect(
       buildNotification({ ...base, cityLabel: "Клайпеда", lang: "ru" })?.body,

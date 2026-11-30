@@ -31,7 +31,7 @@ export const SITE_URL =
 
 - `src/app/layout.tsx` — `metadataBase: new URL(SITE_URL)`. Без него относительные пути в
   метаданных (`/logo.png`) не превращаются в абсолютные, а Open Graph работает только с абсолютными.
-- `src/app/weather/[city]/[lat]/[lon]/page.tsx` — `openGraph.url` и `alternates.canonical`.
+- `src/app/weather/[city]/[place]/page.tsx` — `openGraph.url` и `alternates.canonical`.
 - `src/app/(pages)/Home/utils/buildWeatherPageModel.ts` — `publisher.url` в JSON-LD.
 - `next-sitemap.config.js` — `siteUrl`, откуда генерируются `public/robots.txt` и `sitemap-*.xml`.
   Конфиг лежит вне `src/`, импортировать константу оттуда нельзя, поэтому в нём повторена та же
@@ -39,17 +39,15 @@ export const SITE_URL =
 
 ### Адрес страницы города
 
-Публичный адрес города — `/погода/<город>/<lat>/<lon>`, а не `/weather/...`. Второй существует
-только как цель перезаписи в `next.config.mjs`:
-
-```js
-{ source: "/погода/:city/:lat/:lon", destination: "/weather/:city/:lat/:lon" }
-```
+Публичный адрес города — `/<язык>/погода/<название>/<номер места>`, а не `/weather/...`. Второй
+существует только как цель переписывания в прокси (`src/middleware/getRewriteUrl.ts`); устройство
+адреса — [[Implementation Details/City Address]].
 
 Поэтому в canonical и Open Graph должен стоять первый: sitemap перечисляет именно его, и
 расхождение между canonical и sitemap поисковик читает как две разные страницы с одним содержимым.
 Собирает адрес хелпер `cityPagePath` из `src/constants/index.ts` — он же кодирует кириллицу, так
-что вручную склеивать этот путь больше негде.
+что вручную склеивать этот путь больше негде. Карта сайта повторяет ту же сборку в
+`next-sitemap.config.js`, потому что конфиг лежит вне `src/`.
 
 ### Картинка превью
 

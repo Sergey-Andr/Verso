@@ -4,6 +4,7 @@ import { fetchForecast } from "@/services/forecast";
 import { isDue } from "@/services/push/due";
 import { VapidKeys } from "@/services/push/keys";
 import { buildNotification } from "@/services/push/message";
+import { nearestPlaceId } from "@/services/placeLookup";
 import { PushOutcome, sendPush } from "@/services/push/send";
 import { WeatherForecastData } from "@/types/forecast";
 
@@ -47,6 +48,7 @@ export const deliver = async (
           cityLabel: row.cityLabel,
           lat: row.lat,
           lon: row.lon,
+          placeId: nearestPlaceId(row.lat, row.lon, row.cityLabel),
           lang: toLanguage(row.lang),
           now,
         })

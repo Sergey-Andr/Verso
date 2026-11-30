@@ -11,10 +11,10 @@ const siteUrl =
   process.env.SERVER_URL ??
   "https://esverso.com";
 
-const cityPath = (lang, name, lat, lon) =>
+const cityPath = (lang, name, id) =>
   `/${lang}/${encodeURIComponent(WEATHER_SEGMENT[lang])}/${encodeURIComponent(
     name,
-  )}/${lat}/${lon}`;
+  )}/${id}`;
 
 const config = {
   siteUrl,
@@ -26,21 +26,22 @@ const config = {
     const filePath = path.join(process.cwd(), "public", "cities.json");
     const { cities } = JSON.parse(await readFile(filePath, "utf-8"));
 
-    return cities.flatMap(({ name, lat, lon }) =>
-      LANGUAGES.map((lang) => ({
-        loc: cityPath(lang, name, lat, lon),
+    return cities.flatMap(({ name, nameRu, nameIntl, id }) => {
+      const nameIn = { uk: name, ru: nameRu || name, en: nameIntl || name };
+      return LANGUAGES.map((lang) => ({
+        loc: cityPath(lang, nameIn[lang], id),
         alternateRefs: [
           ...LANGUAGES.map((code) => ({
-            href: `${siteUrl}${cityPath(code, name, lat, lon)}`,
+            href: `${siteUrl}${cityPath(code, nameIn[code], id)}`,
             hreflang: code,
           })),
           {
-            href: `${siteUrl}${cityPath(DEFAULT_LANGUAGE, name, lat, lon)}`,
+            href: `${siteUrl}${cityPath(DEFAULT_LANGUAGE, nameIn[DEFAULT_LANGUAGE], id)}`,
             hreflang: "x-default",
           },
         ],
-      })),
-    );
+      }));
+    });
   },
 };
 

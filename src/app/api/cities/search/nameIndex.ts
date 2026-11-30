@@ -193,12 +193,12 @@ export const searchNames = (index: NameIndex, raw: string): LocalCandidate[] => 
     .slice(0, MAX_CANDIDATES);
 };
 
-export const countryAt = (
+export const nearestPosition = (
   index: NameIndex,
   lat: number,
   lon: number,
-): string | null => {
-  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+): number => {
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return -1;
   const cosLat = Math.cos((lat * Math.PI) / 180);
   let best = -1;
   let bestDistance = Infinity;
@@ -211,5 +211,14 @@ export const countryAt = (
       best = i;
     }
   }
+  return best;
+};
+
+export const countryAt = (
+  index: NameIndex,
+  lat: number,
+  lon: number,
+): string | null => {
+  const best = nearestPosition(index, lat, lon);
   return best < 0 ? null : index.countries[index.country[best]];
 };

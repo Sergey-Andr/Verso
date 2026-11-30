@@ -25,9 +25,9 @@ export const internalPathFor = ({ lang, rest }: LocalePath): string | null => {
 
   const parts = rest.split("/").filter(Boolean);
   if (WEATHER_SEGMENTS.has(parts[0])) {
-    const [, city, lat, lon] = parts;
-    if (!city || !lat || !lon) return null;
-    return `/weather/${city}/${lat}/${lon}`;
+    const tail = parts.slice(1);
+    if (!tail.length || tail.length > 3) return null;
+    return `/weather/${tail.join("/")}`;
   }
 
   return `/${parts.join("/")}` || "/";
@@ -52,15 +52,28 @@ export const policyPath = (lang: Language = DEFAULT_LANGUAGE): string =>
 export const isPolicyPath = (pathname: string | null | undefined): boolean =>
   Boolean(pathname) && splitLocalePath(pathname as string)?.rest === POLICY_PATH;
 
+const weatherPrefix = (lang: Language, city: string) =>
+  `/${lang}/${encodeURIComponent(WEATHER_SEGMENT[lang])}/${encodeURIComponent(
+    city,
+  )}`;
+
 export const localizedCityPath = (
+  city: string,
+  placeId: number,
+  lang: Language = DEFAULT_LANGUAGE,
+): string => `${weatherPrefix(lang, city)}/${placeId}`;
+
+export const ADDRESS_COORDINATE_DIGITS = 2;
+
+export const coordinateCityPath = (
   city: string,
   lat: string | number,
   lon: string | number,
   lang: Language = DEFAULT_LANGUAGE,
 ): string =>
-  `/${lang}/${encodeURIComponent(WEATHER_SEGMENT[lang])}/${encodeURIComponent(
-    city,
-  )}/${lat}/${lon}`;
+  `${weatherPrefix(lang, city)}/${Number(lat).toFixed(
+    ADDRESS_COORDINATE_DIGITS,
+  )}/${Number(lon).toFixed(ADDRESS_COORDINATE_DIGITS)}`;
 
 export const swapLanguageInPath = (
   pathname: string,

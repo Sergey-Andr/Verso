@@ -61,7 +61,15 @@ const SidebarUaCities = () => {
           return (
             <li key={`${city.city}-${city.lat}-${city.lon}`}>
               <Link
-                href={cityPagePath(city.city, city.lat, city.lon, toLanguage(i18n.language))}
+                href={cityPagePath(
+                  {
+                    name: city.city,
+                    geonameId: city.geonameId,
+                    lat: city.lat,
+                    lon: city.lon,
+                  },
+                  toLanguage(i18n.language),
+                )}
                 onClick={() => {
                   rememberLatestCity({
                     cityLabel: city.city,
