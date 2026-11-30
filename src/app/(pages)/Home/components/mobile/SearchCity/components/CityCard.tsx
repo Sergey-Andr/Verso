@@ -11,6 +11,7 @@ import { SearchedCities } from "@/app/(pages)/Home/components/mobile/SearchCity"
 import { CitiesSummary } from "@/app/(pages)/Home/types/citiesSummary";
 import { rememberLatestCity } from "@/app/(components)/MyCities/utils/latestCity";
 import { toLanguage } from "@/constants/i18n";
+import { cityWithPlace } from "@/services/cityPlace";
 
 type CityCardProps = {
   city: SearchedCities | CitiesSummary[number];
@@ -28,6 +29,10 @@ const CityCard = ({ city, t, i, handleCitySearchBtn }: CityCardProps) => {
     utcOffsetSeconds: city.utcOffsetSeconds,
   });
   const icon = getDetailedIconName(city.weatherCode, isNight);
+  const label = cityWithPlace(city.city, {
+    region: "admin" in city ? city.admin : null,
+    country: city.country ?? null,
+  });
 
   return (
     <li className="relative mb-4 flex h-52 w-full flex-col p-4">
@@ -36,9 +41,7 @@ const CityCard = ({ city, t, i, handleCitySearchBtn }: CityCardProps) => {
           <h3 className="mb-2 text-6xl">{Math.floor(city.temperature)}°</h3>
           <h4 className="relative mb-2 max-w-full text-xl/tight">
             <span className="line-clamp-2 text-white/60">
-              {city.city}
-              {city.country ? `, ${city.country}` : ""}
-              {"admin" in city && city.admin ? `, ${city.admin}` : ""}
+              {label}
             </span>
           </h4>
         </div>

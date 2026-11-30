@@ -13,6 +13,7 @@ import { PreparedCities } from "@/types/citySearch";
 import { toLanguage } from "@/constants/i18n";
 import { findCitiesByName, warmCitySearch } from "@/services/geolocation";
 import { fetchDetailedSummary } from "@/services/forecast";
+import { cityWithPlace, placeOf } from "@/services/cityPlace";
 
 type SearchState =
   | { kind: "idle" }
@@ -94,7 +95,7 @@ const SearchCity = ({
         const base: PreparedCities = geoData.map((g) => ({
           city: g.name ?? "",
           country: g.country ?? "",
-          admin: g.admin2 ?? g.admin1 ?? "",
+          admin: placeOf(g)?.region ?? "",
           lat: g.latitude,
           lon: g.longitude,
           geonameId: g.id,
@@ -288,9 +289,10 @@ const SearchCity = ({
                   highlighted === idx ? "bg-violet/30" : "",
                 )}
               >
-                {city.city}
-                {city.country ? `, ${city.country}` : ""}
-                {city.admin ? `, ${city.admin}` : ""}
+                {cityWithPlace(city.city, {
+                  region: city.admin,
+                  country: city.country,
+                })}
               </li>
             ))}
           </ul>
