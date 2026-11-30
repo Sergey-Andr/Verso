@@ -15,6 +15,7 @@ import {
   getPanelMetrics,
   PanelMetrics,
 } from "@/app/(pages)/Home/constants/mobile";
+import { usePanelTouchDrag } from "@/app/(pages)/Home/hooks/usePanelTouchDrag";
 
 let cachedSafeTop: number | null = null;
 const readSafeAreaTop = (): number => {
@@ -35,6 +36,7 @@ const PANEL_VISUALS = {
     mainWeatherDisplay: "none",
     panelHeaderDisplay: "flex",
     overflowY: "scroll",
+    touchAction: "pan-y",
     height: "48px",
     y: "16px",
     boxShadow: "inset 0px 5px 5px -4px #FFFFFF33",
@@ -43,6 +45,7 @@ const PANEL_VISUALS = {
     mainWeatherDisplay: "inline-flex",
     panelHeaderDisplay: "none",
     overflowY: "hidden",
+    touchAction: "none",
     height: "24px",
     y: "64px",
     boxShadow: "inset 0px 5px 5px -4px #ffffff",
@@ -102,6 +105,7 @@ const animationInitialization = ({
     PANEL_VISUALS.closed.panelHeaderDisplay,
   );
   const overflowY = useMotionValue<string>(PANEL_VISUALS.closed.overflowY);
+  const touchAction = useMotionValue<string>(PANEL_VISUALS.closed.touchAction);
   const borderRadius = useMotionValue<string>(isHorizontal ? "0px" : "32px");
   const height = useMotionValue<string>(PANEL_VISUALS.closed.height);
   const y = useMotionValue<string>(PANEL_VISUALS.closed.y);
@@ -116,6 +120,7 @@ const animationInitialization = ({
     panelHeaderDisplay,
     panelLagY,
     overflowY,
+    touchAction,
     borderRadius,
     height,
     y,
@@ -150,6 +155,7 @@ export const useWeatherPanelAnimation = () => {
     animationValues.mainWeatherDisplay.set(v.mainWeatherDisplay);
     animationValues.panelHeaderDisplay.set(v.panelHeaderDisplay);
     animationValues.overflowY.set(v.overflowY);
+    animationValues.touchAction.set(v.touchAction);
     animationValues.height.set(v.height);
     animationValues.y.set(v.y);
     animationValues.panelBoxShadow.set(v.boxShadow);
@@ -259,6 +265,18 @@ export const useWeatherPanelAnimation = () => {
       duration: 0.4,
     });
   };
+
+  usePanelTouchDrag({
+    panelRef,
+    scrollRef,
+    panelY,
+    openRef,
+    dragStartRef,
+    initialY,
+    pullUp,
+    disabled: isHorizontal,
+    onRelease: handleDragEnd,
+  });
 
   const togglePanel = () => {
     if (initialY == null) return;
