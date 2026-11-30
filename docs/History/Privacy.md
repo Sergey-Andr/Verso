@@ -71,8 +71,13 @@ cookie браузер отправляет с каждым запросом. Р�
 записи только целым журналом — «Deletes all the log entries in a log for the global _Default Log
 Bucket» (docs.cloud.google.com/logging/docs/reference/v2/rest/v2/projects.logs/delete). Срок журналов
 в политике — `LOGS_RETENTION_DAYS = 30` из `src/app/policy/constants.ts`; это срок по умолчанию для
-корзины `_Default` («the default is 30 days», docs.cloud.google.com/logging/docs/buckets). Что
-настройки срока в проекте Google Cloud не менялись, не проверено: доступа к проекту у проверки не было.
+корзины `_Default` («the default is 30 days», docs.cloud.google.com/logging/docs/buckets). В проекте
+`verso-966099662` срок не менялся: 30 ноября 2026 `gcloud logging buckets list` показал у `_Default`
+`retentionDays: 30`. Журналы запросов к Cloud Run, где лежит IP посетителя, попадают именно туда:
+`gcloud logging sinks list` показал только два стандартных маршрута. Второй ведёт в корзину
+`_Required`, она хранит 400 дней и не меняется, но берёт лишь журналы аудита — действия
+администратора и системные события проекта, а не запросы посетителей. Если когда-нибудь появится
+свой маршрут или новая корзина, срок в политике нужно сверить заново.
 
 **Слабое место.** После удаления сайт при следующем же запросе снова ставит `i18nextLng`, `device-type`
 и `first-enter`, а `first-enter` получается из IP-адреса. Политика это называет прямо, но «чистого»
