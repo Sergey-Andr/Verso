@@ -166,7 +166,11 @@
     "metric_wind": "Wind",
     "metric_day": "Day",
     "hero_beach_same": "Beach weather there, too.",
-    "hero_walk_same": "A good walk there, too."
+    "hero_walk_same": "A good walk there, too.",
+    "copy_link": "Copy link",
+    "share_link": "Share link",
+    "link_copied": "Link copied",
+    "link_failed": "The link could not be copied"
   },
   "header": {
     "search_city": {
@@ -768,5 +772,16 @@
   },
   "attribution": {
     "weather": "Weather data by <0>Open-Meteo.com</0>, licensed under <1>CC BY 4.0</1>, <2>processed</2> by Verso."
+  },
+  "invite": {
+    "title": "Your weather next to the weather of whoever sent the link",
+    "sender": "Sender",
+    "with_label": "Compare with my place",
+    "save": "Save this place to my cities",
+    "saved": "Already in your cities",
+    "open_home": "Open my weather",
+    "meta_title": "Weather: {{from}} and {{to}}",
+    "meta_title_single": "Weather: {{from}} and yours",
+    "meta_description": "Open the link and the weather where you are will stand next to it. No sign-up."
   }
 }
