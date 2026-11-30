@@ -6,8 +6,9 @@ import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import cx from "clsx";
 import { subscription } from "@/services/subscription";
-import { setCookie, setStoredData } from "@/utils/store";
-import { LATEST_CITY, REQUESTED_CITIES, cityPagePath } from "@/constants";
+import { setStoredData } from "@/utils/store";
+import { REQUESTED_CITIES, cityPagePath } from "@/constants";
+import { rememberLatestCity } from "@/app/(components)/MyCities/utils/latestCity";
 import { PreparedCities } from "@/types/citySearch";
 import { toLanguage } from "@/constants/i18n";
 import { findCitiesByName, warmCitySearch } from "@/services/geolocation";
@@ -111,6 +112,7 @@ const SearchCity = ({
           admin: g.admin2 ?? g.admin1 ?? "",
           lat: g.latitude,
           lon: g.longitude,
+          geonameId: g.id,
           needTranslate: g.needTranslate,
         }));
 
@@ -141,6 +143,7 @@ const SearchCity = ({
                 ...res.value,
                 country: slice[j].country,
                 admin: slice[j].admin,
+                geonameId: slice[j].geonameId,
                 needTranslate: slice[j].needTranslate,
               } as PreparedCity);
             });
@@ -228,15 +231,13 @@ const SearchCity = ({
   }, [debounced, isMobile, i18n.language, t]);
 
   const rememberCity = (city: PreparedCity) =>
-    setCookie(
-      LATEST_CITY,
-      JSON.stringify({
-        cityLabel: city.city,
-        country: city.country,
-        lat: city.lat,
-        lon: city.lon,
-      }),
-    );
+    rememberLatestCity({
+      cityLabel: city.city,
+      country: city.country,
+      lat: city.lat,
+      lon: city.lon,
+      geonameId: city.geonameId,
+    });
 
   const submitCity = (city: PreparedCity | undefined) => {
     if (!city) return;
