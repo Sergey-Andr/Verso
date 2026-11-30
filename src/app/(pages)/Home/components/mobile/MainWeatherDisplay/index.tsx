@@ -18,9 +18,7 @@ import { getDayDisplayCode, getSegmentCodeAtHour } from "@/utils/daySegments";
 import { getCityClockFromDay } from "@/utils/cityTime";
 import { isNightForDay } from "@/utils/dayNight";
 import {
-  dayHourMoment,
-  shownDayMax,
-  shownDayMin,
+  dayMoment,
   shownTemperature,
 } from "@/utils/displayTemperature";
 import OfflineNotice from "@/app/(components)/OfflineNotice";
@@ -68,7 +66,7 @@ const MainWeatherDisplay = ({
   const isNight = isNightForDay(day);
   const hourTemperature = shownTemperature(
     day.temperature[currentHour],
-    dayHourMoment(day, currentHour),
+    dayMoment(day),
   );
 
   const cloudRef = useRef<HTMLImageElement>(null);
@@ -119,10 +117,10 @@ const MainWeatherDisplay = ({
           </p>
 
           <span className="text-right">
-            В:&nbsp;{shownDayMax(day.maxTemperature, day.lat, day.date)}°
+            В:&nbsp;{shownTemperature(day.maxTemperature, dayMoment(day))}°
           </span>
           <span>
-            Н:&nbsp;{shownDayMin(day.minTemperature, day.lat, day.date)}°
+            Н:&nbsp;{shownTemperature(day.minTemperature, dayMoment(day))}°
           </span>
           <span className="col-span-2 flex justify-center">
             <OfflineNotice

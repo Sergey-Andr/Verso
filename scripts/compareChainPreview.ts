@@ -1,10 +1,12 @@
 import type { SideFacts } from "@/app/(components)/Compare/utils/compareModel";
 import { collectEvents } from "@/app/(components)/Compare/utils/dayEvents";
 import type { DayCurve } from "@/app/(components)/Compare/utils/dayEvents";
-import { classifySide } from "@/app/(components)/Compare/utils/sideMode";
+import {
+  classifySide,
+  seasonOf,
+} from "@/app/(components)/Compare/utils/sideMode";
 import { buildChain } from "@/app/(components)/Compare/utils/chainBuilder";
 import type { ChainSide } from "@/app/(components)/Compare/utils/chainBuilder";
-import { seasonOf } from "@/utils/season";
 
 const JULY = new Date(Date.UTC(2026, 6, 15));
 

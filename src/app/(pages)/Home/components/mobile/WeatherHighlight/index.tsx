@@ -6,7 +6,10 @@ import { WeatherForecastData } from "@/types/forecast";
 import { getDetailedIconName } from "@/utils/getWeatherIcon";
 import { getCityClockFromDay } from "@/utils/cityTime";
 import { isNightForDay } from "@/utils/dayNight";
-import { shownDayMax, shownDayMin } from "@/utils/displayTemperature";
+import {
+  dayMoment,
+  shownTemperature,
+} from "@/utils/displayTemperature";
 import { PRECIP_GLYPHS, codeToGlyph, getDayDisplayCode, getSegmentCodeAtHour } from "@/utils/daySegments";
 import cx from "clsx";
 
@@ -51,10 +54,10 @@ const WeatherHighlight = ({ weather, activeDay }: Props) => {
   const hours = Math.floor(Number(day.precipitationHours) || 0);
   const temps = toNums(day.temperature);
   const max = temps.length
-    ? shownDayMax(Math.max(...temps), day.lat, day.date)
+    ? shownTemperature(Math.max(...temps), dayMoment(day))
     : null;
   const min = temps.length
-    ? shownDayMin(Math.min(...temps), day.lat, day.date)
+    ? shownTemperature(Math.min(...temps), dayMoment(day))
     : null;
 
   const { sun, code: weatherCode } = getDetailedIconName(code, isNight);

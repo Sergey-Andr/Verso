@@ -4,7 +4,10 @@ import {
   collectEvents,
   EVENT_TOPIC,
 } from "@/app/(components)/Compare/utils/dayEvents";
-import { classifySide } from "@/app/(components)/Compare/utils/sideMode";
+import {
+  classifySide,
+  seasonOf,
+} from "@/app/(components)/Compare/utils/sideMode";
 import {
   buildChain,
   CHAIN_BUDGET,
@@ -26,7 +29,6 @@ import {
   SAME_PRIORITY,
 } from "@/app/(components)/Compare/utils/chainLinks";
 import type { LinkRole } from "@/app/(components)/Compare/utils/chainLinks";
-import { seasonOf } from "@/utils/season";
 
 const JULY = new Date(Date.UTC(2026, 6, 15));
 

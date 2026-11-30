@@ -21,7 +21,7 @@ import {
 import { useBuildForecastPanelModel } from "@/app/(pages)/Home/components/mobile/WeeklyForecastPanel/hooks/useBuildForecastPanelModel";
 import WeeklySlider from "@/app/(pages)/Home/components/mobile/WeeklyForecastPanel/components/WeeklySlider";
 import WeeklyForecastStatic from "@/app/(pages)/Home/components/mobile/WeeklyForecastPanel/components/WeeklyForecastStatic";
-import { dayHourMoment } from "@/utils/displayTemperature";
+import { dayMoment } from "@/utils/displayTemperature";
 
 type WeeklyForecastPanelProps = {
   weather: WeatherForecastData;
@@ -84,7 +84,7 @@ const WeeklyForecastPanel = ({
         headerMetric,
         current,
         t,
-        dayHourMoment(day, currentHour),
+        dayMoment(day),
       ),
       anchor: def.describe ? def.describe(current, t) : null,
     };

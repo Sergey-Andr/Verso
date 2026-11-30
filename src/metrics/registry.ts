@@ -2,10 +2,9 @@ import { TFunction } from "i18next";
 import { DailyWeatherForecastData } from "@/types/forecast";
 import { windDirectionFullKey } from "@/utils/windDirection";
 import {
-  dayHourMoment,
   dayMoment,
-  roundTemperature,
   shownTemperature,
+  roundTemperature,
   type TemperatureMoment,
 } from "@/utils/displayTemperature";
 
@@ -347,14 +346,8 @@ export const buildMetricInsights = (
   const def = METRICS_REGISTRY[id];
   const atTime = (i: number) => t("insights.at_time", { time: fmtHour(i) });
   const nowCaption = isToday ? t("insights.now") : atTime(hourIndex);
-  const fmt = (v: number, moment?: TemperatureMoment) =>
-    formatChartValue(id, v, t, moment);
-  const dayHalf = (isNight: boolean): TemperatureMoment => ({
-    latitude: day.lat,
-    at: dayMoment(day.date),
-    isNight,
-  });
-  const nowMoment = dayHourMoment(day, hourIndex);
+  const dayAt = dayMoment(day);
+  const fmt = (v: number) => formatChartValue(id, v, t, dayAt);
 
   if (id === "precipitation") {
     return [
@@ -391,13 +384,13 @@ export const buildMetricInsights = (
   const maxInsight: Insight = {
     key: "max",
     label: t("insights.day_max"),
-    value: fmt(stats.max, dayHalf(false)),
+    value: fmt(stats.max),
     caption: atTime(stats.maxIdx),
   };
   const minInsight: Insight = {
     key: "min",
     label: t("insights.day_min"),
-    value: fmt(stats.min, dayHalf(true)),
+    value: fmt(stats.min),
     caption: atTime(stats.minIdx),
   };
   const avgInsight: Insight = {
@@ -416,14 +409,14 @@ export const buildMetricInsights = (
         push({
           key: "feels",
           label: t("metrics.feels_like"),
-          value: formatSignedDegrees(feelsNow, nowMoment),
+          value: formatSignedDegrees(feelsNow, dayAt),
           caption: nowCaption,
         });
       }
       push({
         key: "range",
         label: t("insights.range"),
-        value: `${shownTemperature(stats.max, dayHalf(false)) - shownTemperature(stats.min, dayHalf(true))}°`,
+        value: `${shownTemperature(stats.max, dayAt) - shownTemperature(stats.min, dayAt)}°`,
       });
       break;
     }
@@ -438,8 +431,8 @@ export const buildMetricInsights = (
           key: "diff",
           label: t("insights.diff_actual"),
           value: formatSignedDegrees(
-            shownTemperature(current, nowMoment) -
-              shownTemperature(actualNow, nowMoment),
+            shownTemperature(current, dayAt) -
+              shownTemperature(actualNow, dayAt),
           ),
           caption: nowCaption,
         });

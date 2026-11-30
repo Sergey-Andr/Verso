@@ -17,6 +17,7 @@ export type PointWeather = {
   gusts: number | null;
   snowDepth: number | null;
   utcOffset: number | null;
+  countryCode: string | null;
   events: string;
   slot: number;
   signature: string | null;
@@ -68,6 +69,9 @@ const point = (index: 1 | 2, value: ComparePoint): string[] => {
     ...optional("tz", value.weather.utcOffset, 0),
     ...(value.weather.events
       ? [`ev${index}=${encodeURIComponent(value.weather.events)}`]
+      : []),
+    ...(value.weather.countryCode
+      ? [`cc${index}=${value.weather.countryCode}`]
       : []),
     `sl${index}=${value.weather.slot}`,
     `sg${index}=${value.weather.signature}`,

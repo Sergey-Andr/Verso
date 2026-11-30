@@ -1,6 +1,6 @@
 import type { SideFacts } from "@/app/(components)/Compare/utils/compareModel";
 import type { DayEvent } from "@/app/(components)/Compare/utils/dayEvents";
-import { seasonOf } from "@/utils/season";
+import { seasonOf } from "@/app/(components)/Compare/utils/sideMode";
 
 export type PairEventId =
   | "time_gap"

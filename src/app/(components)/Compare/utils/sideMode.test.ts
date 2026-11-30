@@ -4,6 +4,7 @@ import {
   classifySide,
   describeSide,
   modifiersOf,
+  seasonOf,
   windBand,
 } from "@/app/(components)/Compare/utils/sideMode";
 
@@ -18,6 +19,20 @@ const side = (patch: Partial<SideFacts>): SideFacts => ({
 const JULY = new Date(Date.UTC(2026, 6, 15));
 const APRIL = new Date(Date.UTC(2026, 3, 15));
 const JANUARY = new Date(Date.UTC(2026, 0, 15));
+
+describe("сезон стороны", () => {
+  it("считается по месяцу в северном полушарии", () => {
+    expect(seasonOf(50, JANUARY)).toBe("winter");
+    expect(seasonOf(50, APRIL)).toBe("warming");
+    expect(seasonOf(50, JULY)).toBe("summer");
+    expect(seasonOf(50, new Date(Date.UTC(2026, 9, 15)))).toBe("cooling");
+  });
+
+  it("переворачивается в южном полушарии", () => {
+    expect(seasonOf(-33, JULY)).toBe("winter");
+    expect(seasonOf(-33, JANUARY)).toBe("summer");
+  });
+});
 
 describe("режим стороны зависит от сезона", () => {
   it("одна и та же температура читается по-разному в апреле и в июле", () => {

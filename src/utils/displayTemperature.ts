@@ -1,13 +1,24 @@
-import { isNightForDayAtHour, type DayLocation } from "@/utils/dayNight";
-import { seasonOf } from "@/utils/season";
+import warmSeasonTable from "@/utils/warmSeason.json";
 
 export type TemperatureRounding = "up" | "down" | "nearest";
 
-export type TemperatureMoment = {
-  latitude: number | null | undefined;
-  at: Date;
-  isNight: boolean;
+export type TemperaturePlace = {
+  countryCode?: string | null;
+  timezone?: string | null;
+  latitude?: number | null;
 };
+
+export type TemperatureMoment = TemperaturePlace & { dateKey: string };
+
+export type WarmSeason = { always: true } | { from: string; to: string };
+
+type CountryEntry = { always?: boolean; from?: string; to?: string };
+
+const COUNTRIES = warmSeasonTable.countries as Record<string, CountryEntry>;
+const ZONES = warmSeasonTable.zones as Record<string, string>;
+
+const NORTHERN_EXAMPLE: WarmSeason = { from: "04-15", to: "09-30" };
+const SOUTHERN_EXAMPLE: WarmSeason = { from: "10-15", to: "03-31" };
 
 const ROUND: Record<TemperatureRounding, (value: number) => number> = {
   up: Math.ceil,
@@ -15,19 +26,31 @@ const ROUND: Record<TemperatureRounding, (value: number) => number> = {
   nearest: Math.round,
 };
 
-export const temperatureRounding = ({
-  latitude,
-  at,
-  isNight,
-}: TemperatureMoment): TemperatureRounding => {
-  if (typeof latitude !== "number" || !Number.isFinite(latitude)) {
-    return "nearest";
-  }
-  const season = seasonOf(latitude, at);
-  if (season === "summer" && !isNight) return "up";
-  if (season === "winter" && isNight) return "down";
-  return "nearest";
+export const countryOfTimezone = (
+  timezone: string | null | undefined,
+): string | null => (timezone ? (ZONES[timezone] ?? null) : null);
+
+export const warmSeasonOf = (place: TemperaturePlace): WarmSeason => {
+  const country = place.countryCode || countryOfTimezone(place.timezone);
+  const entry = country ? COUNTRIES[country.toUpperCase()] : undefined;
+  if (entry?.always) return { always: true };
+  if (entry?.from && entry?.to) return { from: entry.from, to: entry.to };
+  return typeof place.latitude === "number" && place.latitude < 0
+    ? SOUTHERN_EXAMPLE
+    : NORTHERN_EXAMPLE;
 };
+
+const isWithin = (monthDay: string, season: WarmSeason): boolean => {
+  if ("always" in season) return true;
+  return season.from <= season.to
+    ? monthDay >= season.from && monthDay <= season.to
+    : monthDay >= season.from || monthDay <= season.to;
+};
+
+export const temperatureRounding = (
+  moment: TemperatureMoment,
+): TemperatureRounding =>
+  isWithin(moment.dateKey.slice(5, 10), warmSeasonOf(moment)) ? "up" : "down";
 
 export const roundTemperature = (
   value: number,
@@ -42,28 +65,35 @@ export const shownTemperature = (
   moment: TemperatureMoment,
 ): number => roundTemperature(value, temperatureRounding(moment));
 
-export const dayMoment = (dateKey: string): Date =>
-  new Date(`${dateKey}T12:00:00Z`);
+export const dateKeyAt = (
+  at: Date,
+  utcOffsetSeconds?: number | null,
+): string =>
+  new Date(
+    at.getTime() +
+      (typeof utcOffsetSeconds === "number" && Number.isFinite(utcOffsetSeconds)
+        ? utcOffsetSeconds * 1000
+        : 0),
+  )
+    .toISOString()
+    .slice(0, 10);
 
-export const shownDayMax = (
-  value: number,
-  latitude: number | null | undefined,
-  dateKey: string,
-): number =>
-  shownTemperature(value, { latitude, at: dayMoment(dateKey), isNight: false });
-
-export const shownDayMin = (
-  value: number,
-  latitude: number | null | undefined,
-  dateKey: string,
-): number =>
-  shownTemperature(value, { latitude, at: dayMoment(dateKey), isNight: true });
-
-export const dayHourMoment = (
-  day: DayLocation,
-  hour: number,
-): TemperatureMoment => ({
+export const dayMoment = (day: {
+  date: string;
+  timezone?: string;
+  lat?: number;
+}): TemperatureMoment => ({
+  timezone: day.timezone,
   latitude: day.lat,
-  at: dayMoment(day.date),
-  isNight: isNightForDayAtHour(day, hour),
+  dateKey: day.date,
+});
+
+export const nowMoment = (
+  place: TemperaturePlace & { utcOffsetSeconds?: number | null },
+  at: Date = new Date(),
+): TemperatureMoment => ({
+  countryCode: place.countryCode,
+  timezone: place.timezone,
+  latitude: place.latitude,
+  dateKey: dateKeyAt(at, place.utcOffsetSeconds),
 });

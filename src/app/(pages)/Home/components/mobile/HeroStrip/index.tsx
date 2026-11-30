@@ -6,7 +6,10 @@ import { WeatherForecastData } from "@/types/forecast";
 import { PRECIP_GLYPHS, TimelineSegment, buildDaySegments } from "@/utils/daySegments";
 import { formatMetricDeltaAbs } from "@/metrics/registry";
 import { getCityClockFromDay } from "@/utils/cityTime";
-import { shownDayMax, shownDayMin } from "@/utils/displayTemperature";
+import {
+  dayMoment,
+  shownTemperature,
+} from "@/utils/displayTemperature";
 import cx from "clsx";
 
 type Props = {
@@ -56,7 +59,7 @@ const HeroStrip = ({
 
     const dayTemps = toNumbers(day.temperature);
     const dayMax = dayTemps.length
-      ? shownDayMax(Math.max(...dayTemps), day.lat, day.date)
+      ? shownTemperature(Math.max(...dayTemps), dayMoment(day))
       : null;
     const dayGusts = toNumbers(day.windGusts);
     const daySpeeds = toNumbers(day.windSpeed);
@@ -198,8 +201,8 @@ const HeroStrip = ({
       const temps = toNumbers(day.temperature);
       if (temps.length) {
         chip = t("hero.day_range", {
-          max: shownDayMax(Math.max(...temps), day.lat, day.date),
-          min: shownDayMin(Math.min(...temps), day.lat, day.date),
+          max: shownTemperature(Math.max(...temps), dayMoment(day)),
+          min: shownTemperature(Math.min(...temps), dayMoment(day)),
         });
       }
     }

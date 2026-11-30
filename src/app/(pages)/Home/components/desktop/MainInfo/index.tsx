@@ -25,9 +25,7 @@ import { getDayDisplayCode, getSegmentCodeAtHour } from "@/utils/daySegments";
 import { getCityClockFromDay } from "@/utils/cityTime";
 import { isNightForDay } from "@/utils/dayNight";
 import {
-  dayHourMoment,
-  shownDayMax,
-  shownDayMin,
+  dayMoment,
   shownTemperature,
 } from "@/utils/displayTemperature";
 import { windDirectionShortKey } from "@/utils/windDirection";
@@ -100,7 +98,7 @@ const MainInfo = ({
   const weatherIcon = getWeatherIcon(weatherCode);
   const { sun } = getDetailedIconName(weatherCode, isNight);
 
-  const moment = dayHourMoment(day, hourIndex);
+  const moment = dayMoment(day);
   const bigTemp = shownTemperature(
     isCurrentDay
       ? (day.temperature?.[currentHour] ?? day.maxTemperature)
@@ -179,8 +177,8 @@ const MainInfo = ({
           </p>
 
           <p className="mt-1.5 text-sm font-medium text-white/60">
-            {t("hero.max")} {shownDayMax(day.maxTemperature, day.lat, day.date)}° ·{" "}
-            {t("hero.min")} {shownDayMin(day.minTemperature, day.lat, day.date)}°
+            {t("hero.max")} {shownTemperature(day.maxTemperature, moment)}° ·{" "}
+            {t("hero.min")} {shownTemperature(day.minTemperature, moment)}°
             {precipSum > 0 && (
               <>
                 {" "}

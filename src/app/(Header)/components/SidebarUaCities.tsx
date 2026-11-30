@@ -9,7 +9,7 @@ import { fetchCitiesSummary } from "@/app/(pages)/Home/services/fetchCitiesSumma
 import { CitiesSummary } from "@/app/(pages)/Home/types/citiesSummary";
 import { getDetailedIconName } from "@/utils/getWeatherIcon";
 import { resolveIsNight } from "@/utils/dayNight";
-import { shownTemperature } from "@/utils/displayTemperature";
+import { nowMoment, shownTemperature } from "@/utils/displayTemperature";
 import { publish } from "@/providers/WebSocketProvider";
 import { cityPagePath } from "@/constants";
 import { rememberLatestCity } from "@/app/(components)/MyCities/utils/latestCity";
@@ -104,11 +104,14 @@ const SidebarUaCities = () => {
                   </span>
                 </span>
                 <span className="text-base leading-none font-semibold whitespace-nowrap">
-                  {shownTemperature(city.tempMax, {
-                    latitude: city.lat,
-                    at: new Date(),
-                    isNight: false,
-                  })}
+                  {shownTemperature(
+                    city.tempMax,
+                    nowMoment({
+                      timezone: city.timezone,
+                      latitude: city.lat,
+                      utcOffsetSeconds: city.utcOffsetSeconds,
+                    }),
+                  )}
                   °
                 </span>
               </Link>

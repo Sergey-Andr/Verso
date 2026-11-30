@@ -3,11 +3,14 @@ import {
   collectEvents,
   DayEvent,
 } from "@/app/(components)/Compare/utils/dayEvents";
-import { classifySide } from "@/app/(components)/Compare/utils/sideMode";
+import {
+  classifySide,
+  seasonOf,
+} from "@/app/(components)/Compare/utils/sideMode";
 import { numberOrNull } from "@/utils/numberOrNull";
 import { resolveIsNight } from "@/utils/dayNight";
 import { solarBounds } from "@/utils/solar";
-import { seasonOf } from "@/utils/season";
+import { countryOfTimezone } from "@/utils/displayTemperature";
 
 type Summary = Awaited<
   ReturnType<typeof import("@/services/forecast").fetchDetailedSummary>
@@ -70,6 +73,7 @@ export const sideFromSummary = (
     gusts: summary.gusts,
     snowDepth: summary.snowDepth,
     utcOffset: numberOrNull(summary.utcOffsetSeconds),
+    countryCode: countryOfTimezone(summary.timezone),
   };
 
   const season = seasonOf(lat);

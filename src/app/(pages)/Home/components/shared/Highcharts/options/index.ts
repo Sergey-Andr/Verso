@@ -1,7 +1,9 @@
 import { toH24 } from "@/app/(pages)/Home/components/shared/Highcharts/utils/toH24";
 import { TFunction } from "i18next";
 import { ChartMetricId, formatChartValue } from "@/metrics/registry";
-import type { TemperatureMoment } from "@/utils/displayTemperature";
+import {
+  type TemperatureMoment,
+} from "@/utils/displayTemperature";
 
 export type HighchartsOptionsProps = {
   customCategories: string[];
@@ -20,7 +22,7 @@ export type HighchartsOptionsProps = {
   } | null;
   highlightRange?: { from: number; to: number } | null;
   categoryHours: number[];
-  temperatureMomentAt?: (hour: number) => TemperatureMoment | undefined;
+  temperatureMoment?: TemperatureMoment;
 };
 
 export const options = ({
@@ -34,7 +36,7 @@ export const options = ({
   overlaySeries,
   highlightRange,
   categoryHours,
-  temperatureMomentAt,
+  temperatureMoment,
 }: HighchartsOptionsProps) => {
   const valuesOnly = seriesData.map((p: any) =>
     typeof p === "number" ? p : (p?.y ?? 0),
@@ -163,12 +165,7 @@ export const options = ({
         const hour = parseInt(this.category, 10);
         const hourStr = `${String(Number.isFinite(hour) ? hour : 0).padStart(2, "0")}:00`;
         const idx = this.point?.index ?? this.index ?? -1;
-        const pointHour = Number.isFinite(categoryHours[idx])
-          ? categoryHours[idx]
-          : hour;
-        const moment = Number.isFinite(pointHour)
-          ? temperatureMomentAt?.(pointHour)
-          : undefined;
+        const moment = temperatureMoment;
         const valueString = formatChartValue(chosenMetric, this.y, t, moment);
         let overlay = "";
         if (

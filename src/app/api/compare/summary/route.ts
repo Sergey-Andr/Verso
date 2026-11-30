@@ -61,7 +61,12 @@ export async function GET(request: Request) {
   const slot = currentSlot();
 
   return Response.json(
-    { ...weather, slot, signature: signWeather(lat, lon, weather, slot) },
+    {
+      ...weather,
+      countryCode: facts.countryCode ?? null,
+      slot,
+      signature: signWeather(lat, lon, weather, slot),
+    },
     {
       headers: {
         "Cache-Control":

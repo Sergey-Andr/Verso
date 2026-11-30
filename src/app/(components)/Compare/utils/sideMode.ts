@@ -1,7 +1,7 @@
 import { precipitationKind } from "@/app/(components)/Compare/utils/compareModel";
 import type { SideFacts } from "@/app/(components)/Compare/utils/compareModel";
-import { seasonOf } from "@/utils/season";
-import type { Season } from "@/utils/season";
+
+export type Season = "winter" | "warming" | "summer" | "cooling";
 
 export type SideMode =
   | "storm"
@@ -36,6 +36,21 @@ export type SideReading = {
   modifiers: SideModifiers;
 };
 
+const NORTHERN: Season[] = [
+  "winter",
+  "winter",
+  "warming",
+  "warming",
+  "warming",
+  "summer",
+  "summer",
+  "summer",
+  "cooling",
+  "cooling",
+  "cooling",
+  "winter",
+];
+
 export type Bands = { frost: number; walk: number; warm: number; scorch: number };
 
 export const BANDS: Record<Season, Bands> = {
@@ -64,6 +79,9 @@ const BEACH_DEGREES = 25;
 
 const known = (value: number | null | undefined): number | null =>
   typeof value === "number" && Number.isFinite(value) ? value : null;
+
+export const seasonOf = (latitude: number, at: Date = new Date()): Season =>
+  NORTHERN[latitude < 0 ? (at.getUTCMonth() + 6) % 12 : at.getUTCMonth()];
 
 export const feelsLike = (facts: SideFacts): number =>
   known(facts.apparentTemperature) ?? facts.temperature;

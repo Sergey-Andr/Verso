@@ -34,14 +34,16 @@ describe("precipitationKind", () => {
   });
 });
 
+const JANUARY = new Date(Date.UTC(2026, 0, 15));
+
 describe("temperatureDelta", () => {
   it("равна разности показанных цифр, даже когда стороны округляются в разные стороны", () => {
     const july = new Date(Date.UTC(2026, 6, 15));
-    const klaipedaDay = side({ temperature: 20.2, latitude: 55.7, isNight: false });
-    const sydneyNight = side({ temperature: 15.8, latitude: -33.9, isNight: true });
-    expect(shownSideTemperature(klaipedaDay, july)).toBe(21);
-    expect(shownSideTemperature(sydneyNight, july)).toBe(15);
-    expect(temperatureDelta(klaipedaDay, sydneyNight, july)).toEqual({
+    const klaipeda = side({ temperature: 20.2, latitude: 55.7, countryCode: "LT" });
+    const sydney = side({ temperature: 15.8, latitude: -33.9, countryCode: "AU" });
+    expect(shownSideTemperature(klaipeda, july)).toBe(21);
+    expect(shownSideTemperature(sydney, july)).toBe(15);
+    expect(temperatureDelta(klaipeda, sydney, july)).toEqual({
       warm: "left",
       degrees: 6,
     });
@@ -52,16 +54,21 @@ describe("temperatureDelta", () => {
       temperatureDelta(
         side({ temperature: 21.9 }),
         side({ temperature: 29.1 }),
+        JANUARY,
       ),
     ).toEqual({
       warm: "right",
-      degrees: 7,
+      degrees: 8,
     });
   });
 
   it("направление называет стороной, а не знаком", () => {
     expect(
-      temperatureDelta(side({ temperature: 30 }), side({ temperature: 22 })),
+      temperatureDelta(
+        side({ temperature: 30 }),
+        side({ temperature: 22 }),
+        JANUARY,
+      ),
     ).toEqual({
       warm: "left",
       degrees: 8,
@@ -72,7 +79,8 @@ describe("temperatureDelta", () => {
     expect(
       temperatureDelta(
         side({ temperature: 22.4 }),
-        side({ temperature: 21.6 }),
+        side({ temperature: 22.9 }),
+        JANUARY,
       ),
     ).toEqual({
       warm: null,
@@ -82,7 +90,11 @@ describe("temperatureDelta", () => {
 
   it("ниже нуля направление не путается", () => {
     expect(
-      temperatureDelta(side({ temperature: -5 }), side({ temperature: -12 })),
+      temperatureDelta(
+        side({ temperature: -5 }),
+        side({ temperature: -12 }),
+        JANUARY,
+      ),
     ).toEqual({
       warm: "left",
       degrees: 7,

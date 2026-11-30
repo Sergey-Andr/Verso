@@ -12,7 +12,10 @@ import { subscription } from "@/services/subscription";
 import { ACTIVE_DAY } from "@/app/(pages)/Home/constants/shared";
 import { getDetailedIconName } from "@/utils/getWeatherIcon";
 import { isNightForDay } from "@/utils/dayNight";
-import { dayHourMoment, shownTemperature } from "@/utils/displayTemperature";
+import {
+  dayMoment,
+  shownTemperature,
+} from "@/utils/displayTemperature";
 import { getDayDisplayCode, getSegmentCodeAtHour } from "@/utils/daySegments";
 import { getCityClockFromDay } from "@/utils/cityTime";
 import cx from "clsx";
@@ -92,7 +95,7 @@ const WeeklyCard = ({
       <span className="absolute bottom-4 z-50 text-xl">
         {shownTemperature(
           day.temperature[currentHour],
-          dayHourMoment(day, currentHour),
+          dayMoment(day),
         )}
       </span>
       <button

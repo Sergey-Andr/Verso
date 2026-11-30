@@ -11,7 +11,7 @@ import { TFunction } from "i18next";
 import { HandleCitySearchBtn } from "@/app/(pages)/Home/types/handlers";
 import { getDetailedIconName } from "@/utils/getWeatherIcon";
 import { resolveIsNight } from "@/utils/dayNight";
-import { shownTemperature } from "@/utils/displayTemperature";
+import { nowMoment, shownTemperature } from "@/utils/displayTemperature";
 import { SearchedCities } from "@/app/(pages)/Home/components/mobile/SearchCity";
 import { CitiesSummary } from "@/app/(pages)/Home/types/citiesSummary";
 import { rememberLatestCity } from "@/app/(components)/MyCities/utils/latestCity";
@@ -53,11 +53,14 @@ const CityCard = ({ city, t, i, handleCitySearchBtn }: CityCardProps) => {
       <div className="items-top flex h-full w-full px-4">
         <div className="mt-4 flex h-full w-full min-w-0 flex-col items-start">
           <h3 className="mb-2 text-6xl">
-            {shownTemperature(city.temperature, {
-              latitude: city.lat,
-              at: new Date(),
-              isNight,
-            })}
+            {shownTemperature(
+              city.temperature,
+              nowMoment({
+                timezone: city.timezone,
+                latitude: city.lat,
+                utcOffsetSeconds: city.utcOffsetSeconds,
+              }),
+            )}
             °
           </h3>
           <h4 className="relative mb-2 max-w-full text-xl/tight">

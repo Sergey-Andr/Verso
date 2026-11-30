@@ -8,6 +8,7 @@ import {
   HOSTING_PROVIDER,
   IP_CITY_DATA_SOURCES,
   LOCATION_DATA_URL,
+  CLIMATE_DATA_URL,
   LOGS_RETENTION_DAYS,
   PRIVACY_LAST_UPDATED,
   SERVICE_NAME,
@@ -350,6 +351,20 @@ export default async function PrivacyLayout({
                 {t("privacy.sources.location")}{" "}
                 <a href={LOCATION_DATA_URL} className={sourceLink}>
                   {t("privacy.sources.source_link")}
+                </a>
+              </li>
+              <li>
+                {t("privacy.sources.climate")}{" "}
+                <a href={CLIMATE_DATA_URL} className={sourceLink}>
+                  {t("privacy.sources.source_link")}
+                </a>
+                {" · "}
+                <a
+                  href={WEATHER_DATA_LICENSE_URL}
+                  rel="license"
+                  className={sourceLink}
+                >
+                  {t("privacy.sources.license_link")}
                 </a>
               </li>
             </ul>

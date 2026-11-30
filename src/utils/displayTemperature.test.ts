@@ -1,78 +1,116 @@
 import { describe, expect, it } from "vitest";
+import table from "@/utils/warmSeason.json";
 import {
+  countryOfTimezone,
+  dateKeyAt,
   roundTemperature,
-  shownDayMax,
-  shownDayMin,
   shownTemperature,
   temperatureRounding,
+  warmSeasonOf,
 } from "@/utils/displayTemperature";
 
-const JULY = new Date(Date.UTC(2026, 6, 15));
-const APRIL = new Date(Date.UTC(2026, 3, 15));
-const JANUARY = new Date(Date.UTC(2026, 0, 15));
-const OCTOBER = new Date(Date.UTC(2026, 9, 15));
-const KLAIPEDA = 55.7;
-const SYDNEY = -33.9;
+type Window = { from: string; to: string };
 
-describe("направление округления температуры", () => {
-  it("летним днём — вверх", () => {
-    expect(temperatureRounding({ latitude: KLAIPEDA, at: JULY, isNight: false })).toBe("up");
-  });
+const windowOf = (country: string): Window =>
+  (table.countries as unknown as Record<string, Window>)[country];
 
-  it("зимней ночью — вниз", () => {
-    expect(temperatureRounding({ latitude: KLAIPEDA, at: JANUARY, isNight: true })).toBe("down");
-  });
+const shiftDay = (monthDay: string, days: number): string => {
+  const date = new Date(`2026-${monthDay}T12:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(5, 10);
+};
 
-  it("летней ночью и зимним днём — до ближайшего", () => {
-    expect(temperatureRounding({ latitude: KLAIPEDA, at: JULY, isNight: true })).toBe("nearest");
-    expect(temperatureRounding({ latitude: KLAIPEDA, at: JANUARY, isNight: false })).toBe("nearest");
-  });
+const roundingOn = (place: object, monthDay: string) =>
+  temperatureRounding({ ...place, dateKey: `2026-${monthDay}` });
 
-  it("в переходные сезоны — до ближайшего в любое время суток", () => {
-    for (const at of [APRIL, OCTOBER]) {
-      expect(temperatureRounding({ latitude: KLAIPEDA, at, isNight: false })).toBe("nearest");
-      expect(temperatureRounding({ latitude: KLAIPEDA, at, isNight: true })).toBe("nearest");
+describe("тёплый сезон страны из таблицы", () => {
+  it("у Киева и Вильнюса лежит рядом с примером пользователя: середина весны — конец сентября", () => {
+    for (const country of ["UA", "LT"]) {
+      const { from, to } = windowOf(country);
+      expect(from >= "04-05" && from <= "04-30").toBe(true);
+      expect(to >= "09-25" && to <= "10-15").toBe(true);
     }
   });
 
-  it("в южном полушарии сезон переворачивается", () => {
-    expect(temperatureRounding({ latitude: SYDNEY, at: JANUARY, isNight: false })).toBe("up");
-    expect(temperatureRounding({ latitude: SYDNEY, at: JULY, isNight: true })).toBe("down");
+  it("Киев: накануне начала вниз, с первого дня вверх, после последнего снова вниз", () => {
+    const kyiv = { timezone: "Europe/Kyiv", latitude: 50.45 };
+    const { from, to } = windowOf("UA");
+    expect(roundingOn(kyiv, shiftDay(from, -1))).toBe("down");
+    expect(roundingOn(kyiv, from)).toBe("up");
+    expect(roundingOn(kyiv, to)).toBe("up");
+    expect(roundingOn(kyiv, shiftDay(to, 1))).toBe("down");
   });
 
-  it("без широты — до ближайшего", () => {
-    expect(temperatureRounding({ latitude: undefined, at: JULY, isNight: false })).toBe("nearest");
-    expect(temperatureRounding({ latitude: Number.NaN, at: JANUARY, isNight: true })).toBe("nearest");
+  it("Вильнюс: те же границы по своей строке таблицы", () => {
+    const vilnius = { timezone: "Europe/Vilnius", latitude: 54.69 };
+    const { from, to } = windowOf("LT");
+    expect(roundingOn(vilnius, shiftDay(from, -1))).toBe("down");
+    expect(roundingOn(vilnius, from)).toBe("up");
+    expect(roundingOn(vilnius, to)).toBe("up");
+    expect(roundingOn(vilnius, shiftDay(to, 1))).toBe("down");
+  });
+
+  it("южное полушарие: в Сиднее январь тёплый, июль холодный", () => {
+    const sydney = { timezone: "Australia/Sydney", latitude: -33.87 };
+    expect(roundingOn(sydney, "01-15")).toBe("up");
+    expect(roundingOn(sydney, "07-15")).toBe("down");
+  });
+
+  it("тропическая страна тёплая круглый год", () => {
+    const singapore = { timezone: "Asia/Singapore", latitude: 1.29 };
+    expect(warmSeasonOf(singapore)).toEqual({ always: true });
+    expect(roundingOn(singapore, "01-15")).toBe("up");
+    expect(roundingOn(singapore, "07-15")).toBe("up");
+  });
+
+  it("время суток не участвует: правило зависит только от даты и страны", () => {
+    const kyiv = { timezone: "Europe/Kyiv", latitude: 50.45 };
+    expect(roundingOn(kyiv, "07-15")).toBe("up");
+    expect(roundingOn(kyiv, "01-15")).toBe("down");
+  });
+});
+
+describe("страна без данных — пример пользователя по полушарию", () => {
+  it("Словакии нет в таблице: вверх с 15 апреля по 30 сентября", () => {
+    expect((table.countries as Record<string, unknown>).SK).toBeUndefined();
+    const bratislava = { countryCode: "SK", latitude: 48.15 };
+    expect(roundingOn(bratislava, "04-14")).toBe("down");
+    expect(roundingOn(bratislava, "04-15")).toBe("up");
+    expect(roundingOn(bratislava, "09-30")).toBe("up");
+    expect(roundingOn(bratislava, "10-01")).toBe("down");
+  });
+
+  it("неизвестное место южнее экватора — тот же пример со сдвигом на полгода", () => {
+    const somewhere = { latitude: -20 };
+    expect(roundingOn(somewhere, "10-14")).toBe("down");
+    expect(roundingOn(somewhere, "10-15")).toBe("up");
+    expect(roundingOn(somewhere, "03-31")).toBe("up");
+    expect(roundingOn(somewhere, "04-01")).toBe("down");
+  });
+});
+
+describe("страна по часовому поясу", () => {
+  it("знает и новое, и старое имя киевского пояса", () => {
+    expect(countryOfTimezone("Europe/Kyiv")).toBe("UA");
+    expect(countryOfTimezone("Europe/Kiev")).toBe("UA");
+    expect(countryOfTimezone(undefined)).toBeNull();
   });
 });
 
 describe("показанное число", () => {
-  it("летним днём 21,1 становится 22", () => {
-    expect(shownTemperature(21.1, { latitude: KLAIPEDA, at: JULY, isNight: false })).toBe(22);
-  });
-
-  it("зимней ночью −0,2 становится −1, а 0,9 — 0", () => {
-    const night = { latitude: KLAIPEDA, at: JANUARY, isNight: true };
-    expect(shownTemperature(-0.2, night)).toBe(-1);
-    expect(shownTemperature(0.9, night)).toBe(0);
-  });
-
-  it("до ближайшего: 21,4 → 21, 21,6 → 22, −3,6 → −4", () => {
-    const spring = { latitude: KLAIPEDA, at: APRIL, isNight: false };
-    expect(shownTemperature(21.4, spring)).toBe(21);
-    expect(shownTemperature(21.6, spring)).toBe(22);
-    expect(shownTemperature(-3.6, spring)).toBe(-4);
+  it("летом в Киеве 21,1 становится 22, зимой −0,2 становится −1", () => {
+    const kyiv = { timezone: "Europe/Kyiv", latitude: 50.45 };
+    expect(shownTemperature(21.1, { ...kyiv, dateKey: "2026-07-15" })).toBe(22);
+    expect(shownTemperature(-0.2, { ...kyiv, dateKey: "2026-01-15" })).toBe(-1);
   });
 
   it("никогда не показывает минус ноль", () => {
     expect(Object.is(roundTemperature(-0.4, "up"), 0)).toBe(true);
-    expect(Object.is(roundTemperature(-0.4, "nearest"), 0)).toBe(true);
   });
 
-  it("максимум дня считается дневным, минимум — ночным", () => {
-    expect(shownDayMax(24.2, KLAIPEDA, "2026-07-15")).toBe(25);
-    expect(shownDayMin(14.8, KLAIPEDA, "2026-07-15")).toBe(15);
-    expect(shownDayMax(-2.4, KLAIPEDA, "2026-01-15")).toBe(-2);
-    expect(shownDayMin(-7.2, KLAIPEDA, "2026-01-15")).toBe(-8);
+  it("дата берётся в городе, а не по UTC", () => {
+    const lateEvening = new Date(Date.UTC(2026, 3, 14, 22, 30));
+    expect(dateKeyAt(lateEvening, 3 * 3600)).toBe("2026-04-15");
+    expect(dateKeyAt(lateEvening, null)).toBe("2026-04-14");
   });
 });

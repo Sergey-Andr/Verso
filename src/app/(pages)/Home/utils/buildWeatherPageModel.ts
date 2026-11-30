@@ -4,9 +4,7 @@ import { getCityClockFromWeather } from "@/utils/cityTime";
 import { TFunction } from "i18next";
 import { SITE_URL } from "@/constants";
 import {
-  dayHourMoment,
-  shownDayMax,
-  shownDayMin,
+  dayMoment,
   shownTemperature,
 } from "@/utils/displayTemperature";
 
@@ -50,11 +48,11 @@ export function buildWeatherPageModel({
       ? t("jsonld.description.full", {
           city,
           daysCount: days.length - 1,
-          minTemp: shownDayMin(safe.minTemperature, safe.lat, safe.date),
-          maxTemp: shownDayMax(safe.maxTemperature, safe.lat, safe.date),
+          minTemp: shownTemperature(safe.minTemperature, dayMoment(safe)),
+          maxTemp: shownTemperature(safe.maxTemperature, dayMoment(safe)),
           feelsLike: shownTemperature(
             safe.feelsLike[currentHour],
-            dayHourMoment(safe, currentHour),
+            dayMoment(safe),
           ),
           windSpeed: safe.windSpeed[currentHour],
         })

@@ -729,6 +729,7 @@
       "weather": "Weather forecast and air quality — Open-Meteo, under the Creative Commons Attribution 4.0 International licence (CC BY 4.0).",
       "changes": "What we change: we round values, map WMO weather codes to our own icon set, compare the forecasts of two cities, and build labels and texts from that. Open-Meteo does not review or endorse these changes.",
       "location": "City names and coordinates in search and in the city catalogue — GeoNames, under the CC BY 4.0 licence (through Open-Meteo city search and the GeoNames data dump).",
+      "climate": "Climate normals — Meteostat and its data providers, under the CC BY 4.0 licence. From the monthly normals we calculate each country's warm season, which decides how temperatures are rounded.",
       "source_link": "Source",
       "license_link": "Licence text"
     },

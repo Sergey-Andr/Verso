@@ -12,6 +12,7 @@
     "test": "vitest run",
     "check:daynight": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/checkDayNight.ts",
     "geonames:build": "node scripts/geonames/build.mjs",
+    "warmseason:build": "node scripts/warmSeason/build.mjs",
     "search:names": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/citySearch/buildNameIndex.ts",
     "search:ip": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/citySearch/buildIpCountry.ts",
     "search:timezones": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/citySearch/buildTimezones.ts",

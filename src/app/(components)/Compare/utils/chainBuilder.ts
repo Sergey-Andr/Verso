@@ -35,10 +35,12 @@ import type {
 import {
   classifySide,
   feelsLike,
+  seasonOf,
 } from "@/app/(components)/Compare/utils/sideMode";
-import type { SideMode } from "@/app/(components)/Compare/utils/sideMode";
-import { seasonOf } from "@/utils/season";
-import type { Season } from "@/utils/season";
+import type {
+  Season,
+  SideMode,
+} from "@/app/(components)/Compare/utils/sideMode";
 
 export type ChainLanguage = "uk" | "ru" | "en";
 
