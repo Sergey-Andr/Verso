@@ -6,7 +6,6 @@ import { WeatherForecastData } from "@/types/forecast";
 import WeatherPageMobile from "@/app/(pages)/Home/page.mobile";
 import WeatherPage from "@/app/(pages)/Home/page.desktop";
 import CityLabelSync from "@/app/(components)/CityLabelSync";
-import { coarsenPoint } from "@/utils/coordinates";
 import WeatherUnavailable from "@/app/(components)/WeatherUnavailable";
 import { fetchCityPlace, placeLabel } from "@/services/cityPlace";
 import { useTranslation } from "@/../i18n.server";
@@ -22,7 +21,7 @@ type Geo = {
 const parseGeo = (raw?: string): Geo | null => {
   if (!raw) return null;
   try {
-    return coarsenPoint(JSON.parse(raw) as Geo);
+    return JSON.parse(raw) as Geo;
   } catch {
     return null;
   }

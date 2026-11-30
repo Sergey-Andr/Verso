@@ -18,19 +18,6 @@ import {
 } from "@/services/cityAddress";
 import { fetchCityPlace, placeLabel } from "@/services/cityPlace";
 import { DEFAULT_LANGUAGE, LANGUAGES, toLanguage } from "@/constants/i18n";
-import { coarsenPoint, isSensorPoint } from "@/utils/coordinates";
-
-const leaveSensorPoint = (
-  address: { city: string; lat: number; lon: number },
-  raw: { lat: string; lon: string },
-  language: string,
-) => {
-  if (!isSensorPoint(raw)) return;
-  const point = coarsenPoint(address);
-  redirect(
-    cityPagePath(address.city, point.lat, point.lon, toLanguage(language)),
-  );
-};
 
 export async function generateMetadata({ params }): Promise<Metadata> {
   const { city, lat, lon } = await params;
@@ -39,7 +26,6 @@ export async function generateMetadata({ params }): Promise<Metadata> {
   const cityName = address.city;
 
   const { t, i18n } = await useTranslation();
-  leaveSensorPoint(address, { lat, lon }, i18n.language);
   const lang = toLanguage(i18n.language);
   const plain = { interpolation: { escapeValue: false } };
 
@@ -133,7 +119,6 @@ export default async function WeatherContent({ params }) {
   if (!address) notFound();
 
   const { i18n } = await useTranslation();
-  leaveSensorPoint(address, { lat, lon }, i18n.language);
   const canonicalName = await fetchCanonicalCityName({
     lat: address.lat,
     lon: address.lon,

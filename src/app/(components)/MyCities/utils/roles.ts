@@ -8,7 +8,6 @@ import {
   cityKey,
   readGeonameId,
 } from "@/app/(components)/MyCities/utils/sameCity";
-import { coarsenPoint } from "@/utils/coordinates";
 
 export const CAPTION_MAX_LENGTH = 14;
 
@@ -84,11 +83,11 @@ export const readStoredCities = (raw: unknown): StoredCity[] => {
         isFiniteNumber(item?.lon),
     )
     .map((item) => {
-      const city: StoredCity = coarsenPoint({
+      const city: StoredCity = {
         cityLabel: item.cityLabel,
         lat: item.lat,
         lon: item.lon,
-      });
+      };
 
       if (typeof item.country === "string") city.country = item.country;
 

@@ -190,18 +190,6 @@ describe("readStoredCities", () => {
     expect(cities[1].role?.caption).toHaveLength(CAPTION_MAX_LENGTH);
   });
 
-  it("точку GPS из старых записей отдаёт огрублённой, город из поиска — как есть", () => {
-    const cities = readStoredCities([
-      { cityLabel: "Дім", lat: 55.7176832, lon: 21.1349215 },
-      { cityLabel: "Chamonix", lat: 45.92375, lon: 6.86933 },
-    ]);
-
-    expect(cities.map(({ lat, lon }) => [lat, lon])).toEqual([
-      [55.72, 21.13],
-      [45.92375, 6.86933],
-    ]);
-  });
-
   it("сохраняет номер GeoNames и отбрасывает испорченный", () => {
     const cities = readStoredCities([
       { cityLabel: "Клайпеда", lat: 55.72, lon: 21.12, geonameId: 598098 },

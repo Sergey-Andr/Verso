@@ -277,11 +277,7 @@ export default async function PrivacyLayout({
                   logs_retention_days: LOGS_RETENTION_DAYS,
                 })}
               </li>
-              <li>
-                {t("privacy.retention.geo", {
-                  logs_retention_days: LOGS_RETENTION_DAYS,
-                })}
-              </li>
+              <li>{t("privacy.retention.geo")}</li>
               <li>{t("privacy.retention.device")}</li>
             </ul>
           </section>
