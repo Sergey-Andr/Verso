@@ -67,7 +67,7 @@ describe("resolvePlaceId", () => {
 
   const ODESA_LT = { lat: 54.50491, lon: 24.82078 };
   const searchReturns = (results: unknown[]) => {
-    const fetchSpy = vi.fn(
+    const fetchSpy = vi.fn<(input: RequestInfo | URL) => Promise<Response>>(
       async () => new Response(JSON.stringify({ results }), { status: 200 }),
     );
     vi.stubGlobal("fetch", fetchSpy);
