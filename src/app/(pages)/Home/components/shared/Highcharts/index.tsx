@@ -29,7 +29,6 @@ import MetricChips from "@/app/(pages)/Home/components/shared/Highcharts/compone
 import ChartStats from "@/app/(pages)/Home/components/shared/Highcharts/components/ChartStats";
 import { useNowHour } from "@/app/(pages)/Home/components/shared/Highcharts/hooks/useNowHour";
 import { getCityClock, getCityUtcOffsetSeconds } from "@/utils/cityTime";
-import { dayMoment } from "@/utils/displayTemperature";
 
 const DayHighchartsMetrics = ({
   forecast,
@@ -137,9 +136,7 @@ const DayHighchartsMetrics = ({
       overlaySeries,
       highlightRange,
       categoryHours,
-      temperatureMoment: forecast[selectedDay]
-        ? dayMoment(forecast[selectedDay])
-        : undefined,
+      temperatureDate: forecast[selectedDay]?.date,
     } as HighchartsOptionsProps);
   }, [
     HighchartsInst,

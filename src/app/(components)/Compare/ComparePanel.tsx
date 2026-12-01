@@ -26,7 +26,6 @@ export type PanelWeather = {
   weatherCode: number;
   windSpeed: number;
   isNight: boolean;
-  countryCode?: string | null;
   utcOffset?: number | null;
 };
 
@@ -209,8 +208,6 @@ const ComparePanel = ({
             >
               {shownSideTemperature({
                 temperature: weather.temperature,
-                latitude: Number(city.lat),
-                countryCode: weather.countryCode,
                 utcOffset: weather.utcOffset,
               })}
               °

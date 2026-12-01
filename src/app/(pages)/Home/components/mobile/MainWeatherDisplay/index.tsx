@@ -17,10 +17,7 @@ import AllowGeolocationPanel from "@/app/(components)/AllowGeolocationPanel";
 import { getDayDisplayCode, getSegmentCodeAtHour } from "@/utils/daySegments";
 import { getCityClockFromDay } from "@/utils/cityTime";
 import { isNightForDay } from "@/utils/dayNight";
-import {
-  dayMoment,
-  shownTemperature,
-} from "@/utils/displayTemperature";
+import { shownTemperature } from "@/utils/displayTemperature";
 import OfflineNotice from "@/app/(components)/OfflineNotice";
 
 type MainWeatherDisplayProps = {
@@ -66,7 +63,7 @@ const MainWeatherDisplay = ({
   const isNight = isNightForDay(day);
   const hourTemperature = shownTemperature(
     day.temperature[currentHour],
-    dayMoment(day),
+    day.date,
   );
 
   const cloudRef = useRef<HTMLImageElement>(null);
@@ -117,11 +114,9 @@ const MainWeatherDisplay = ({
           </p>
 
           <span className="text-right">
-            В:&nbsp;{shownTemperature(day.maxTemperature, dayMoment(day))}°
+            В:&nbsp;{shownTemperature(day.maxTemperature, day.date)}°
           </span>
-          <span>
-            Н:&nbsp;{shownTemperature(day.minTemperature, dayMoment(day))}°
-          </span>
+          <span>Н:&nbsp;{shownTemperature(day.minTemperature, day.date)}°</span>
           <span className="col-span-2 flex justify-center">
             <OfflineNotice
               fetchedAt={fetchedAt}

@@ -101,9 +101,6 @@ const inRange = (
     : null;
 };
 
-const countryCodeParam = (value: string | null): string | null =>
-  value && /^[A-Z]{2}$/.test(value) ? value : null;
-
 const givenWeather = (
   params: URLSearchParams,
   suffix: "1" | "2",
@@ -141,7 +138,6 @@ const givenWeather = (
     gusts: inRange(params.get(`gu${suffix}`), 0, 400),
     snowDepth: inRange(params.get(`sd${suffix}`), 0, 20),
     utcOffset: inRange(params.get(`tz${suffix}`), -50400, 50400),
-    countryCode: countryCodeParam(params.get(`cc${suffix}`)),
     events: (params.get(`ev${suffix}`) ?? "").slice(0, EVENTS_MAX_LENGTH),
   };
 

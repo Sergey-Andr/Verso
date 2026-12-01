@@ -7,7 +7,6 @@ import { PRECIP_GLYPHS, TimelineSegment, buildDaySegments } from "@/utils/daySeg
 import { formatMetricDeltaAbs } from "@/metrics/registry";
 import { getCityClockFromDay } from "@/utils/cityTime";
 import {
-  dayMoment,
   shownTemperature,
 } from "@/utils/displayTemperature";
 import cx from "clsx";
@@ -59,7 +58,7 @@ const HeroStrip = ({
 
     const dayTemps = toNumbers(day.temperature);
     const dayMax = dayTemps.length
-      ? shownTemperature(Math.max(...dayTemps), dayMoment(day))
+      ? shownTemperature(Math.max(...dayTemps), day.date)
       : null;
     const dayGusts = toNumbers(day.windGusts);
     const daySpeeds = toNumbers(day.windSpeed);
@@ -201,8 +200,8 @@ const HeroStrip = ({
       const temps = toNumbers(day.temperature);
       if (temps.length) {
         chip = t("hero.day_range", {
-          max: shownTemperature(Math.max(...temps), dayMoment(day)),
-          min: shownTemperature(Math.min(...temps), dayMoment(day)),
+          max: shownTemperature(Math.max(...temps), day.date),
+          min: shownTemperature(Math.min(...temps), day.date),
         });
       }
     }

@@ -25,6 +25,5 @@ export type CityWeather =
       weatherCode: number;
       temperature: number;
       isNight: boolean;
-      timezone?: string;
       utcOffsetSeconds?: number;
     };

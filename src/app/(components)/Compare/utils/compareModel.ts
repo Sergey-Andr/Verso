@@ -20,7 +20,6 @@ export type SideFacts = {
   gusts?: number | null;
   snowDepth?: number | null;
   utcOffset?: number | null;
-  countryCode?: string | null;
 };
 
 export type Hero =
@@ -60,14 +59,10 @@ export const precipitationKind = (code: number): PrecipitationKind | null => {
 };
 
 export const shownSideTemperature = (
-  facts: Pick<SideFacts, "temperature" | "latitude" | "countryCode" | "utcOffset">,
+  facts: Pick<SideFacts, "temperature" | "utcOffset">,
   at: Date = new Date(),
 ): number =>
-  shownTemperature(facts.temperature, {
-    countryCode: facts.countryCode,
-    latitude: facts.latitude,
-    dateKey: dateKeyAt(at, facts.utcOffset),
-  });
+  shownTemperature(facts.temperature, dateKeyAt(at, facts.utcOffset));
 
 export const temperatureDelta = (
   left: SideFacts,

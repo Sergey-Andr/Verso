@@ -167,7 +167,7 @@ const CityRow = ({
         </span>
 
         <span className="pointer-events-none relative z-10 pr-1 text-base leading-none font-semibold whitespace-nowrap">
-          {ready ? `${shownCityTemperature(city, ready)}°` : ""}
+          {ready ? `${shownCityTemperature(ready)}°` : ""}
         </span>
 
         {isActive && (

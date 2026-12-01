@@ -12,7 +12,6 @@ import {
 } from "@/metrics/registry";
 import { getSeriesSafe } from "@/app/(pages)/Home/components/shared/Highcharts/utils/getSeriesSafe";
 import { getCityClockFromDay } from "@/utils/cityTime";
-import { dayMoment } from "@/utils/displayTemperature";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -44,8 +43,7 @@ const ChartStats = ({ day, metric }: Props) => {
     });
     const avg = sum / values.length;
 
-    const moment = dayMoment(day);
-    const fmt = (v: number) => formatChartValue(metric, v, t, moment);
+    const fmt = (v: number) => formatChartValue(metric, v, t, day.date);
     const atTime = (i: number) =>
       t("insights.at_time", { time: `${pad(i)}:00` });
 

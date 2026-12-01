@@ -10,7 +10,6 @@ import { getDetailedIconName } from "@/utils/getWeatherIcon";
 import { getCityClockFromDay } from "@/utils/cityTime";
 import { isNightForDay } from "@/utils/dayNight";
 import {
-  dayMoment,
   shownTemperature,
 } from "@/utils/displayTemperature";
 import { codeToGlyph, getDayDisplayCode, getSegmentCodeAtHour } from "@/utils/daySegments";
@@ -109,10 +108,10 @@ const ForecastDayRow = ({ day, selectedDay, t, i18n }: ForecastDayRowProps) => {
 
         <span className="flex items-baseline justify-end gap-1.5 pr-1">
           <span className="text-xl leading-6 font-semibold">
-            {shownTemperature(day.maxTemperature, dayMoment(day))}°
+            {shownTemperature(day.maxTemperature, day.date)}°
           </span>
           <span className="text-sm text-white/50">
-            /{shownTemperature(day.minTemperature, dayMoment(day))}°
+            /{shownTemperature(day.minTemperature, day.date)}°
           </span>
         </span>
       </button>

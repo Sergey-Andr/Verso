@@ -53,7 +53,6 @@ const facts = (
         gusts: side.weather.gusts,
         snowDepth: side.weather.snowDepth,
         utcOffset: side.weather.utcOffset,
-        countryCode: side.weather.countryCode,
         latitude: city ? Number(city.lat) : null,
       }
     : null;

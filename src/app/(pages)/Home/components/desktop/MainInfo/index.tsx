@@ -24,10 +24,7 @@ import HeroStrip, {
 import { getDayDisplayCode, getSegmentCodeAtHour } from "@/utils/daySegments";
 import { getCityClockFromDay } from "@/utils/cityTime";
 import { isNightForDay } from "@/utils/dayNight";
-import {
-  dayMoment,
-  shownTemperature,
-} from "@/utils/displayTemperature";
+import { shownTemperature } from "@/utils/displayTemperature";
 import { windDirectionShortKey } from "@/utils/windDirection";
 import OfflineNotice from "@/app/(components)/OfflineNotice";
 
@@ -98,14 +95,13 @@ const MainInfo = ({
   const weatherIcon = getWeatherIcon(weatherCode);
   const { sun } = getDetailedIconName(weatherCode, isNight);
 
-  const moment = dayMoment(day);
   const bigTemp = shownTemperature(
     isCurrentDay
       ? (day.temperature?.[currentHour] ?? day.maxTemperature)
       : day.maxTemperature,
-    moment,
+    day.date,
   );
-  const feels = shownTemperature(day.feelsLike[hourIndex], moment);
+  const feels = shownTemperature(day.feelsLike[hourIndex], day.date);
   const tempDiff = day.vsYesterday?.temperature;
   const windSpeed = Math.floor(day.windSpeed?.[hourIndex] ?? 0);
   const windDir = Math.floor(day.windDirection?.[hourIndex] ?? 0);
@@ -177,8 +173,8 @@ const MainInfo = ({
           </p>
 
           <p className="mt-1.5 text-sm font-medium text-white/60">
-            {t("hero.max")} {shownTemperature(day.maxTemperature, moment)}° ·{" "}
-            {t("hero.min")} {shownTemperature(day.minTemperature, moment)}°
+            {t("hero.max")} {shownTemperature(day.maxTemperature, day.date)}° ·{" "}
+            {t("hero.min")} {shownTemperature(day.minTemperature, day.date)}°
             {precipSum > 0 && (
               <>
                 {" "}

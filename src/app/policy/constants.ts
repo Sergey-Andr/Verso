@@ -21,4 +21,3 @@ export const WEATHER_DATA_URL = "https://open-meteo.com/";
 export const WEATHER_DATA_LICENSE_URL =
   "https://creativecommons.org/licenses/by/4.0/";
 export const LOCATION_DATA_URL = "https://www.geonames.org/";
-export const CLIMATE_DATA_URL = "https://meteostat.net/";

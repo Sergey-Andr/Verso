@@ -38,14 +38,14 @@ const JANUARY = new Date(Date.UTC(2026, 0, 15));
 
 describe("temperatureDelta", () => {
   it("равна разности показанных цифр, даже когда стороны округляются в разные стороны", () => {
-    const july = new Date(Date.UTC(2026, 6, 15));
-    const klaipeda = side({ temperature: 20.2, latitude: 55.7, countryCode: "LT" });
-    const sydney = side({ temperature: 15.8, latitude: -33.9, countryCode: "AU" });
-    expect(shownSideTemperature(klaipeda, july)).toBe(21);
-    expect(shownSideTemperature(sydney, july)).toBe(15);
-    expect(temperatureDelta(klaipeda, sydney, july)).toEqual({
+    const boundaryNight = new Date(Date.UTC(2026, 8, 30, 22, 30));
+    const kyiv = side({ temperature: 20.2, utcOffset: 3 * 3600 });
+    const lisbon = side({ temperature: 15.8, utcOffset: 3600 });
+    expect(shownSideTemperature(kyiv, boundaryNight)).toBe(20);
+    expect(shownSideTemperature(lisbon, boundaryNight)).toBe(16);
+    expect(temperatureDelta(kyiv, lisbon, boundaryNight)).toEqual({
       warm: "left",
-      degrees: 6,
+      degrees: 4,
     });
   });
 
