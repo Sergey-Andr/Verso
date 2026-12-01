@@ -3,14 +3,10 @@ import type { WeatherForecastData } from "@/types/forecast";
 
 const fetchForecast = vi.fn();
 const cookieGet = vi.fn();
-const fetchCanonicalCityName = vi.fn();
 const fetchPlaceById = vi.fn();
 const indexedPoint = vi.fn();
 const notFound = vi.fn(() => {
   throw new Error("NEXT_NOT_FOUND");
-});
-const redirect = vi.fn((url: string) => {
-  throw new Error(`NEXT_REDIRECT:${url}`);
 });
 
 vi.mock("@/services/forecast", () => ({
@@ -19,19 +15,14 @@ vi.mock("@/services/forecast", () => ({
   ForecastUnavailableError: class extends Error {},
 }));
 
-vi.mock("@/services/cityAddress", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/services/cityAddress")>()),
-  fetchCanonicalCityName: (...args: unknown[]) => fetchCanonicalCityName(...args),
-}));
-
-vi.mock("@/services/placeLookup", () => ({
+vi.mock("@/services/placeLookup", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/services/placeLookup")>()),
   fetchPlaceById: (...args: unknown[]) => fetchPlaceById(...args),
   indexedPoint: (...args: unknown[]) => indexedPoint(...args),
 }));
 
 vi.mock("next/navigation", () => ({
   notFound: () => notFound(),
-  redirect: (url: string) => redirect(url),
 }));
 
 vi.mock("next/headers", () => ({
@@ -39,7 +30,7 @@ vi.mock("next/headers", () => ({
   headers: async () => new Headers(),
 }));
 
-vi.mock("../../../../../../i18n.server", async () => {
+vi.mock("@/../i18n.server", async () => {
   const { createInstance } = await import("i18next");
   const { default: uk } = await import("@/locales/uk/translation.json");
   const i18n = createInstance();
@@ -104,15 +95,6 @@ const ODESA_UA = {
   admin1: "Одеська область",
   country: "Україна",
 };
-const KLAIPEDA = {
-  id: 598098,
-  name: "Klaipėda",
-  latitude: 55.7068,
-  longitude: 21.13912,
-  admin1: "Клайпедський повіт",
-  country: "Литва",
-};
-
 const found = (place: typeof KYIV) => ({ kind: "found", place });
 
 const paramsOf = (city: string, place = "703448") =>
@@ -126,10 +108,7 @@ beforeEach(() => {
   fetchForecast.mockReset();
   cookieGet.mockReset();
   notFound.mockClear();
-  redirect.mockClear();
   cookieGet.mockReturnValue(undefined);
-  fetchCanonicalCityName.mockReset();
-  fetchCanonicalCityName.mockResolvedValue(null);
   fetchPlaceById.mockReset();
   fetchPlaceById.mockResolvedValue(found(KYIV));
   indexedPoint.mockReset();
@@ -216,7 +195,6 @@ describe("страница города: место по номеру", () => {
   it("геокодер недоступен — точка берётся из каталога, страница открывается без подписи места", async () => {
     fetchPlaceById.mockResolvedValue({ kind: "unavailable" });
     indexedPoint.mockReturnValue({ latitude: 50.45, longitude: 30.52 });
-    fetchCanonicalCityName.mockResolvedValue("Київ");
     fetchForecast.mockResolvedValue(forecast());
 
     const el = await WeatherContent({ params });
@@ -295,57 +273,6 @@ describe("страница города: разбор адреса", () => {
     await expect(
       WeatherContent({ params: paramsOf("а".repeat(81)) }),
     ).rejects.toThrow("NEXT_NOT_FOUND");
-  });
-
-  it("название места по номеру на языке страницы — каноническое, чужое имя уводит на него", async () => {
-    await expect(
-      WeatherContent({ params: paramsOf("Kyiv") }),
-    ).rejects.toThrow(/NEXT_REDIRECT/);
-
-    expect(redirect).toHaveBeenCalledWith(
-      expect.stringMatching(new RegExp(`${encodeURIComponent("Київ")}/703448$`)),
-    );
-    expect(fetchCanonicalCityName).not.toHaveBeenCalled();
-  });
-
-  it("название места латиницей — каноническое имя спрашивается у обратного геокодирования по точке места", async () => {
-    fetchPlaceById.mockResolvedValue(found(KLAIPEDA));
-    fetchCanonicalCityName.mockResolvedValue("Клайпеда");
-
-    await expect(
-      WeatherContent({ params: paramsOf("Klaipeda", "598098") }),
-    ).rejects.toThrow(/NEXT_REDIRECT/);
-
-    expect(fetchCanonicalCityName).toHaveBeenCalledWith({
-      lat: 55.7068,
-      lon: 21.13912,
-      lang: "uk",
-    });
-    expect(redirect).toHaveBeenCalledWith(
-      expect.stringMatching(new RegExp(`${encodeURIComponent("Клайпеда")}/598098$`)),
-    );
-  });
-
-  it("разница в регистре и дефисах каноническим именем не считается", async () => {
-    fetchPlaceById.mockResolvedValue(
-      found({ ...KYIV, name: "Кам'янець-Подільський" }),
-    );
-    fetchForecast.mockResolvedValue(forecast());
-
-    const el = await WeatherContent({ params: paramsOf("камянець подільський") });
-
-    expect(redirect).not.toHaveBeenCalled();
-    expect(el.type).toBe(DesktopPage);
-  });
-
-  it("молчание обратного геокодирования оставляет страницу как есть", async () => {
-    fetchPlaceById.mockResolvedValue(found(KLAIPEDA));
-    fetchForecast.mockResolvedValue(forecast());
-
-    const el = await WeatherContent({ params: paramsOf("Клайпеда", "598098") });
-
-    expect(redirect).not.toHaveBeenCalled();
-    expect(el.type).toBe(DesktopPage);
   });
 });
 

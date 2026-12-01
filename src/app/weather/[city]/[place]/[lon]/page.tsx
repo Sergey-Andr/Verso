@@ -2,7 +2,10 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { cityPagePath } from "@/constants";
 import { toLanguage } from "@/constants/i18n";
 import { parseCityAddress } from "@/services/cityAddress";
-import { resolveCoordinateAddress } from "@/services/placeLookup";
+import {
+  canonicalNameById,
+  resolveCoordinateAddress,
+} from "@/services/placeLookup";
 import { useTranslation } from "../../../../../../i18n.server";
 
 export default async function CoordinateAddress({ params }) {
@@ -19,5 +22,6 @@ export default async function CoordinateAddress({ params }) {
     lang,
   );
   if (!placeId) notFound();
-  permanentRedirect(cityPagePath({ name: address.city, geonameId: placeId }, lang));
+  const name = (await canonicalNameById(placeId, lang)) ?? address.city;
+  permanentRedirect(cityPagePath({ name, geonameId: placeId }, lang));
 }

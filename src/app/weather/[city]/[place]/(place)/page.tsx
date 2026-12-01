@@ -4,84 +4,27 @@ import { getCityClockFromWeather } from "@/utils/cityTime";
 import { Metadata } from "next";
 import React from "react";
 import { fetchForecast, readForecastFreshness } from "@/services/forecast";
-import { useTranslation } from "../../../../../../i18n.server";
+import { useTranslation } from "@/../i18n.server";
 import WeatherPage from "@/app/(pages)/Home/page.desktop";
 import WeatherPageMobile from "@/app/(pages)/Home/page.mobile";
 import { cookies } from "next/headers";
-import { notFound, redirect } from "next/navigation";
 import { WeatherForecastData } from "@/types/forecast";
 import WeatherUnavailable from "@/app/(components)/WeatherUnavailable";
-import {
-  fetchCanonicalCityName,
-  isSameCityName,
-  parsePlaceAddress,
-} from "@/services/cityAddress";
 import { placeLabel, placeOf } from "@/services/cityPlace";
 import {
   DEFAULT_LANGUAGE,
   LANGUAGES,
   Language,
-  toLanguage,
 } from "@/constants/i18n";
-import {
-  GeonamesPlace,
-  fetchPlaceById,
-  indexedPoint,
-} from "@/services/placeLookup";
+import { fetchPlaceById, writtenInInterface } from "@/services/placeLookup";
+import { ResolvedPlace, resolvePlacePage } from "./placePage";
 
-type Resolved = {
-  city: string;
-  placeId: number;
-  lang: Language;
-  lat: number;
-  lon: number;
-  place: GeonamesPlace | null;
-};
-
-const CYRILLIC = /\p{Script=Cyrillic}/u;
-const LATIN = /\p{Script=Latin}/u;
-
-const writtenInInterface = (name: string, lang: Language) =>
-  lang === "en"
-    ? !CYRILLIC.test(name)
-    : CYRILLIC.test(name) && !LATIN.test(name);
-
-const resolve = async (params): Promise<Resolved | null> => {
+const resolve = async (params) => {
   const { city, place } = await params;
-  const address = parsePlaceAddress(city, place);
-  if (!address) notFound();
-
-  const { i18n } = await useTranslation();
-  const lang = toLanguage(i18n.language);
-  const lookup = await fetchPlaceById(address.placeId, lang);
-  if (lookup.kind === "missing") notFound();
-  if (lookup.kind === "found") {
-    return {
-      ...address,
-      lang,
-      lat: lookup.place.latitude,
-      lon: lookup.place.longitude,
-      place: lookup.place,
-    };
-  }
-
-  const point = indexedPoint(address.placeId);
-  if (!point) return null;
-  return {
-    ...address,
-    lang,
-    lat: point.latitude,
-    lon: point.longitude,
-    place: null,
-  };
+  return resolvePlacePage(city, place);
 };
 
-const canonicalNameOf = async ({ place, lat, lon, lang }: Resolved) => {
-  if (place && writtenInInterface(place.name, lang)) return place.name;
-  return fetchCanonicalCityName({ lat, lon, lang });
-};
-
-const placeTextOf = ({ city, place }: Resolved) =>
+const placeTextOf = ({ city, place }: ResolvedPlace) =>
   place
     ? placeLabel(
         city,
@@ -186,12 +129,7 @@ export default async function WeatherContent({ params }) {
     return <WeatherUnavailable city={decodeURIComponent(city)} />;
   }
 
-  const { city, placeId, lang, lat, lon } = resolved;
-  const canonicalName = await canonicalNameOf(resolved);
-  if (canonicalName && !isSameCityName(canonicalName, city)) {
-    redirect(cityPagePath({ name: canonicalName, geonameId: placeId }, lang));
-  }
-
+  const { city, lat, lon } = resolved;
   const deviceType = (await cookies()).get(USER_AGENT)?.value;
   const weather = await fetchForecast({ lat, lon }).catch((e) => {
     console.error("city page: forecast unavailable:", e);

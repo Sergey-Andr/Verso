@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const resolveNameAddress = vi.fn();
+const canonicalNameById = vi.fn();
 const notFound = vi.fn(() => {
   throw new Error("NEXT_NOT_FOUND");
 });
@@ -10,6 +11,7 @@ const redirect = vi.fn((url: string) => {
 
 vi.mock("@/services/placeLookup", () => ({
   resolveNameAddress: (...args: unknown[]) => resolveNameAddress(...args),
+  canonicalNameById: (...args: unknown[]) => canonicalNameById(...args),
 }));
 
 vi.mock("next/navigation", () => ({
@@ -32,6 +34,8 @@ const paramsOf = (city: string) => Promise.resolve({ city: encodeURIComponent(ci
 
 beforeEach(() => {
   resolveNameAddress.mockReset();
+  canonicalNameById.mockReset();
+  canonicalNameById.mockResolvedValue(null);
   notFound.mockClear();
   redirect.mockClear();
 });
@@ -50,6 +54,19 @@ describe("адрес из одного названия", () => {
     });
     expect(redirect).toHaveBeenCalledWith(
       `/uk/${encodeURIComponent("погода")}/Klaipeda/598098`,
+    );
+  });
+
+  it("ведёт сразу на каноническое название найденного места", async () => {
+    resolveNameAddress.mockResolvedValue(598098);
+    canonicalNameById.mockResolvedValue("Клайпеда");
+
+    await expect(NameAddress({ params: paramsOf("Klaipeda") })).rejects.toThrow(
+      /NEXT_REDIRECT/,
+    );
+
+    expect(redirect).toHaveBeenCalledWith(
+      `/uk/${encodeURIComponent("погода")}/${encodeURIComponent("Клайпеда")}/598098`,
     );
   });
 

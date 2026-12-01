@@ -10,6 +10,7 @@ import { clientIp } from "@/app/api/cities/search/ipAddress";
 import { countryAffinity } from "@/app/api/cities/search/countryAffinity";
 import timezoneCountries from "@/app/api/cities/search/timezoneCountries.json";
 import { rankResults } from "@/services/citySearch/rank";
+import { fetchCanonicalCityName } from "@/services/cityAddress";
 
 const GEOCODER = "https://geocoding-api.open-meteo.com/v1";
 const PLACE_TTL_SECONDS = 24 * 60 * 60;
@@ -77,6 +78,43 @@ export const fetchPlaceById = async (
       country: place.country ?? null,
     },
   };
+};
+
+const CYRILLIC = /\p{Script=Cyrillic}/u;
+const LATIN = /\p{Script=Latin}/u;
+
+export const writtenInInterface = (name: string, lang: string): boolean =>
+  lang === "en"
+    ? !CYRILLIC.test(name)
+    : CYRILLIC.test(name) && !LATIN.test(name);
+
+export const canonicalPlaceName = async ({
+  place,
+  lat,
+  lon,
+  lang,
+}: {
+  place: Pick<GeonamesPlace, "name"> | null;
+  lat: number;
+  lon: number;
+  lang: string;
+}): Promise<string | null> => {
+  if (place && writtenInInterface(place.name, lang)) return place.name;
+  return fetchCanonicalCityName({ lat, lon, lang });
+};
+
+export const canonicalNameById = async (
+  id: number,
+  lang: string,
+): Promise<string | null> => {
+  const lookup = await fetchPlaceById(id, lang);
+  if (lookup.kind !== "found") return null;
+  return canonicalPlaceName({
+    place: lookup.place,
+    lat: lookup.place.latitude,
+    lon: lookup.place.longitude,
+    lang,
+  });
 };
 
 let positions: Map<number, number> | null = null;

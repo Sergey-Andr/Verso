@@ -3,6 +3,7 @@ import { loadIndex } from "@/app/api/cities/search/nameIndex";
 import {
   fetchPlaceById,
   indexedPoint,
+  writtenInInterface,
   nearestPlaceIdIn,
   pickNearestHit,
   resolvePlaceId,
@@ -104,6 +105,16 @@ describe("resolvePlaceId", () => {
     expect(
       await resolvePlaceId({ lat: Number.NaN, lon: 1, names: ["Kyiv"], lang: "uk" }),
     ).toBeNull();
+  });
+});
+
+describe("writtenInInterface", () => {
+  it("кириллица без латиницы — для украинского и русского, без кириллицы — для английского", () => {
+    expect(writtenInInterface("Київ", "uk")).toBe(true);
+    expect(writtenInInterface("Klaipėda", "uk")).toBe(false);
+    expect(writtenInInterface("Клайпеда", "ru")).toBe(true);
+    expect(writtenInInterface("Kyiv", "en")).toBe(true);
+    expect(writtenInInterface("Київ", "en")).toBe(false);
   });
 });
 
