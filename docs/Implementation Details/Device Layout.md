@@ -10,7 +10,7 @@
 ## Кто читает раскладку
 
 Раскладку выбирает сервер, до отрисовки. `src/app/page.tsx`, страница города
-(`src/app/weather/[city]/[place]/page.tsx`), `src/app/invite/page.tsx`, `src/app/policy/layout.tsx`
+(`src/app/weather/[city]/[place]/(place)/page.tsx`), `src/app/invite/page.tsx`, `src/app/policy/layout.tsx`
 и `src/app/layout.tsx` читают cookie `device-type` и по значению `mobile` отдают мобильную страницу,
 по всему остальному — десктопную. Ширину экрана сервер не знает, поэтому значение выводится из
 `User-Agent`.

@@ -31,7 +31,7 @@ export const SITE_URL =
 
 - `src/app/layout.tsx` — `metadataBase: new URL(SITE_URL)`. Без него относительные пути в
   метаданных (`/logo.png`) не превращаются в абсолютные, а Open Graph работает только с абсолютными.
-- `src/app/weather/[city]/[place]/page.tsx` — `openGraph.url` и `alternates.canonical`.
+- `src/app/weather/[city]/[place]/(place)/page.tsx` — `openGraph.url` и `alternates.canonical`.
 - `src/app/(pages)/Home/utils/buildWeatherPageModel.ts` — `publisher.url` в JSON-LD.
 - `next-sitemap.config.js` — `siteUrl`, откуда генерируются `public/robots.txt` и `sitemap-*.xml`.
   Конфиг лежит вне `src/`, импортировать константу оттуда нельзя, поэтому в нём повторена та же
