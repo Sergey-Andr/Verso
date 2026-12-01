@@ -96,27 +96,34 @@ const distanceKm = (index: NameIndex, at: number, lat: number, lon: number) => {
   return Math.hypot(dLat, dLon);
 };
 
+const isPoint = (lat: number, lon: number) =>
+  Number.isFinite(lat) && Number.isFinite(lon);
+
+export const sameNamePlaceIdIn = (
+  index: NameIndex,
+  lat: number,
+  lon: number,
+  name: string,
+): number | null => {
+  if (!isPoint(lat, lon) || !name.trim()) return null;
+  let best: { km: number; id: number } | null = null;
+  for (const candidate of searchNames(index, name)) {
+    if (candidate.typos !== 0 || !candidate.whole) continue;
+    const at = positionOf(index, candidate.id);
+    if (at === undefined) continue;
+    const km = distanceKm(index, at, lat, lon);
+    if (km <= SAME_NAME_KM && (!best || km < best.km))
+      best = { km, id: candidate.id };
+  }
+  return best?.id ?? null;
+};
+
 export const nearestPlaceIdIn = (
   index: NameIndex,
   lat: number,
   lon: number,
-  name?: string | null,
 ): number | null => {
-  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
-
-  if (name?.trim()) {
-    let best: { km: number; id: number } | null = null;
-    for (const candidate of searchNames(index, name)) {
-      if (candidate.typos !== 0 || !candidate.whole) continue;
-      const at = positionOf(index, candidate.id);
-      if (at === undefined) continue;
-      const km = distanceKm(index, at, lat, lon);
-      if (km <= SAME_NAME_KM && (!best || km < best.km))
-        best = { km, id: candidate.id };
-    }
-    if (best) return best.id;
-  }
-
+  if (!isPoint(lat, lon)) return null;
   const at = nearestPosition(index, lat, lon);
   return at < 0 ? null : index.id[at];
 };
@@ -130,15 +137,6 @@ export const indexedPoint = (
   return at === undefined
     ? null
     : { latitude: index.lat[at], longitude: index.lon[at] };
-};
-
-export const nearestPlaceId = (
-  lat: number,
-  lon: number,
-  name?: string | null,
-): number | null => {
-  const index = loadIndex();
-  return index ? nearestPlaceIdIn(index, lat, lon, name) : null;
 };
 
 export const placeIdByName = (
@@ -161,7 +159,14 @@ export const placeIdByName = (
   return best?.id ?? null;
 };
 
-type SearchHit = { id?: number; latitude?: number; longitude?: number };
+type SearchHit = {
+  id?: number;
+  latitude?: number;
+  longitude?: number;
+  feature_code?: string;
+};
+
+const POPULATED_PLACE = /^PPL/;
 
 const searchOnline = async (name: string, lang: string): Promise<SearchHit[]> => {
   try {
@@ -195,7 +200,9 @@ export const pickNearestHit = (
     if (
       !isPlaceId(hit.id) ||
       typeof hit.latitude !== "number" ||
-      typeof hit.longitude !== "number"
+      typeof hit.longitude !== "number" ||
+      (hit.feature_code !== undefined &&
+        !POPULATED_PLACE.test(hit.feature_code))
     )
       continue;
     const km = kmBetween({ lat, lon }, { lat: hit.latitude, lon: hit.longitude });
@@ -204,14 +211,50 @@ export const pickNearestHit = (
   return best?.id ?? null;
 };
 
-export const resolveCoordinateAddress = async (
+export const resolvePlaceId = async ({
+  lat,
+  lon,
+  names,
+  lang,
+}: {
+  lat: number;
+  lon: number;
+  names: Array<string | null | undefined>;
+  lang: string;
+}): Promise<number | null> => {
+  if (!isPoint(lat, lon)) return null;
+  const wanted = [
+    ...new Set(
+      names.map((name) => name?.trim() ?? "").filter((name) => name !== ""),
+    ),
+  ];
+  const index = loadIndex();
+
+  if (index) {
+    for (const name of wanted) {
+      const id = sameNamePlaceIdIn(index, lat, lon, name);
+      if (id) return id;
+    }
+  }
+
+  const online = await Promise.all(
+    wanted.map(async (name) =>
+      pickNearestHit(await searchOnline(name, lang), lat, lon),
+    ),
+  );
+  const found = online.find(isPlaceId);
+  if (found) return found;
+
+  return index ? nearestPlaceIdIn(index, lat, lon) : null;
+};
+
+export const resolveCoordinateAddress = (
   name: string,
   lat: number,
   lon: number,
   lang: string,
 ): Promise<number | null> =>
-  nearestPlaceId(lat, lon, name) ??
-  pickNearestHit(await searchOnline(name, lang), lat, lon);
+  resolvePlaceId({ lat, lon, names: [name], lang });
 
 export const resolveNameAddress = async (
   name: string,

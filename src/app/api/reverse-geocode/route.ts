@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { countryName } from "@/constants/countries";
-import { nearestPlaceId } from "@/services/placeLookup";
+import { resolvePlaceId } from "@/services/placeLookup";
 
 const route = "/api/reverse-geocode";
 const TIMEOUT_MS = 3000;
@@ -97,7 +97,12 @@ export async function GET(req: NextRequest) {
     const city = localNames[lang] ?? place.name ?? localNames.en ?? "";
     const country = await countryName(place.country, lang);
 
-    const geonameId = nearestPlaceId(latNum, lonNum, place.name ?? city);
+    const geonameId = await resolvePlaceId({
+      lat: latNum,
+      lon: lonNum,
+      names: [place.name, city],
+      lang,
+    });
 
     return NextResponse.json({ name: city, country, geonameId });
   } catch (e: any) {

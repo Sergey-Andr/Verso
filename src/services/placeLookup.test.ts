@@ -5,6 +5,8 @@ import {
   indexedPoint,
   nearestPlaceIdIn,
   pickNearestHit,
+  resolvePlaceId,
+  sameNamePlaceIdIn,
 } from "@/services/placeLookup";
 
 const index = loadIndex()!;
@@ -15,17 +17,20 @@ describe("nearestPlaceIdIn", () => {
     expect(nearestPlaceIdIn(index, 50.45466, 30.5238)).toBe(703448);
   });
 
-  it("одноимённое место в пределах 30 км важнее просто ближайшего", () => {
-    expect(nearestPlaceIdIn(index, 46.43, 30.7, "Одеса")).toBe(698740);
-    expect(nearestPlaceIdIn(index, 46.43, 30.7, "Odesa")).toBe(698740);
-  });
-
-  it("название, которого рядом нет, не мешает найти ближайшее место", () => {
-    expect(nearestPlaceIdIn(index, 55.7068, 21.13912, "Нью-Йорк")).toBe(598098);
-  });
-
   it("точка вне чисел места не даёт", () => {
     expect(nearestPlaceIdIn(index, Number.NaN, 21)).toBeNull();
+  });
+});
+
+describe("sameNamePlaceIdIn", () => {
+  it("одноимённое место в пределах 30 км находится на любом языке каталога", () => {
+    expect(sameNamePlaceIdIn(index, 46.43, 30.7, "Одеса")).toBe(698740);
+    expect(sameNamePlaceIdIn(index, 46.43, 30.7, "Odesa")).toBe(698740);
+  });
+
+  it("одноимённого места рядом нет — номера нет, а не ближайший город", () => {
+    expect(sameNamePlaceIdIn(index, 55.7068, 21.13912, "Нью-Йорк")).toBeNull();
+    expect(sameNamePlaceIdIn(index, 54.50491, 24.82078, "Odesa")).toBeNull();
   });
 });
 
@@ -46,6 +51,59 @@ describe("pickNearestHit", () => {
     ];
     expect(pickNearestHit(hits, 54.50491, 24.82078)).toBe(2);
     expect(pickNearestHit(hits, 0, 0)).toBeNull();
+  });
+
+  it("не населённый пункт из выдачи не берётся, даже если он ближе", () => {
+    const hits = [
+      { id: 6300968, latitude: 46.42677, longitude: 30.67646, feature_code: "AIRP" },
+      { id: 698740, latitude: 46.48572, longitude: 30.74383, feature_code: "PPLA" },
+    ];
+    expect(pickNearestHit(hits, 46.427, 30.677)).toBe(698740);
+  });
+});
+
+describe("resolvePlaceId", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const ODESA_LT = { lat: 54.50491, lon: 24.82078 };
+  const searchReturns = (results: unknown[]) => {
+    const fetchSpy = vi.fn(
+      async () => new Response(JSON.stringify({ results }), { status: 200 }),
+    );
+    vi.stubGlobal("fetch", fetchSpy);
+    return fetchSpy;
+  };
+
+  it("одноимённое место из каталога находится без запроса наружу", async () => {
+    const fetchSpy = searchReturns([]);
+    expect(
+      await resolvePlaceId({ lat: 55.7, lon: 21.13, names: ["Klaipėda"], lang: "uk" }),
+    ).toBe(598098);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it("деревню, которой нет в каталоге, находит поиск геокодера, а не соседний город", async () => {
+    const fetchSpy = searchReturns([
+      { id: 698740, latitude: 46.48572, longitude: 30.74383, feature_code: "PPLA" },
+      { id: 11300817, latitude: 54.50491, longitude: 24.82078, feature_code: "PPL" },
+    ]);
+    expect(
+      await resolvePlaceId({ ...ODESA_LT, names: ["Odesa"], lang: "uk" }),
+    ).toBe(11300817);
+    expect(String(fetchSpy.mock.calls[0][0])).toContain("/search?name=Odesa");
+  });
+
+  it("ни каталог, ни поиск одноимённого не нашли — ближайшее место каталога", async () => {
+    searchReturns([]);
+    expect(
+      await resolvePlaceId({ ...ODESA_LT, names: ["Odesa"], lang: "uk" }),
+    ).toBe(nearestPlaceIdIn(index, ODESA_LT.lat, ODESA_LT.lon));
+  });
+
+  it("точка без чисел номера не даёт", async () => {
+    expect(
+      await resolvePlaceId({ lat: Number.NaN, lon: 1, names: ["Kyiv"], lang: "uk" }),
+    ).toBeNull();
   });
 });
 
