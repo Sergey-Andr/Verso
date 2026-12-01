@@ -39,7 +39,7 @@ vi.mock("next/headers", () => ({
   headers: async () => new Headers(),
 }));
 
-vi.mock("../../../../../i18n.server", async () => {
+vi.mock("../../../../../../i18n.server", async () => {
   const { createInstance } = await import("i18next");
   const { default: uk } = await import("@/locales/uk/translation.json");
   const i18n = createInstance();

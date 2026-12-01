@@ -4,7 +4,7 @@ import { getCityClockFromWeather } from "@/utils/cityTime";
 import { Metadata } from "next";
 import React from "react";
 import { fetchForecast, readForecastFreshness } from "@/services/forecast";
-import { useTranslation } from "../../../../../i18n.server";
+import { useTranslation } from "../../../../../../i18n.server";
 import WeatherPage from "@/app/(pages)/Home/page.desktop";
 import WeatherPageMobile from "@/app/(pages)/Home/page.mobile";
 import { cookies } from "next/headers";
