@@ -185,6 +185,57 @@ describe("страница города: место по номеру", () => {
     expect(fetchForecast).toHaveBeenCalledWith({ lat: 50.45466, lon: 30.5238 });
   });
 
+  const latestCity = (value: object, encode = true) =>
+    cookieGet.mockImplementation((name: string) =>
+      name === "latest-city"
+        ? {
+            value: encode
+              ? encodeURIComponent(JSON.stringify(value))
+              : JSON.stringify(value),
+          }
+        : undefined,
+    );
+
+  it("своё место по cookie: прогноз по своей точке, подпись — по месту", async () => {
+    fetchForecast.mockResolvedValue(forecast());
+    latestCity({ geonameId: 703448, lat: 50.4012345, lon: 30.6101234 });
+
+    const el = await WeatherContent({ params });
+    await generateMetadata({ params });
+
+    expect(fetchForecast).toHaveBeenCalledWith({ lat: 50.4012345, lon: 30.6101234 });
+    expect(fetchForecast).not.toHaveBeenCalledWith({ lat: 50.45466, lon: 30.5238 });
+    expect(el.props.lat).toBe(50.4012345);
+    expect(el.props.place).toBe("Україна");
+  });
+
+  it("cookie без кодирования читается так же", async () => {
+    fetchForecast.mockResolvedValue(forecast());
+    latestCity({ geonameId: 703448, lat: 50.4, lon: 30.61 }, false);
+
+    await WeatherContent({ params });
+
+    expect(fetchForecast).toHaveBeenCalledWith({ lat: 50.4, lon: 30.61 });
+  });
+
+  it("в cookie другое место — прогноз по месту GeoNames, как у получателя ссылки", async () => {
+    fetchForecast.mockResolvedValue(forecast());
+    latestCity({ geonameId: 698740, lat: 46.48, lon: 30.73 });
+
+    await WeatherContent({ params });
+
+    expect(fetchForecast).toHaveBeenCalledWith({ lat: 50.45466, lon: 30.5238 });
+  });
+
+  it("номер совпал, но точка дальше 30 км от места — прогноз по месту", async () => {
+    fetchForecast.mockResolvedValue(forecast());
+    latestCity({ geonameId: 703448, lat: 49.0, lon: 30.5 });
+
+    await WeatherContent({ params });
+
+    expect(fetchForecast).toHaveBeenCalledWith({ lat: 50.45466, lon: 30.5238 });
+  });
+
   it("несуществующий номер даёт 404 без запроса прогноза", async () => {
     fetchPlaceById.mockResolvedValue({ kind: "missing" });
 

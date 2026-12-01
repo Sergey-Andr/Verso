@@ -17,7 +17,11 @@ import {
   Language,
 } from "@/constants/i18n";
 import { fetchPlaceById, writtenInInterface } from "@/services/placeLookup";
-import { ResolvedPlace, resolvePlacePage } from "./placePage";
+import {
+  ResolvedPlace,
+  forecastPointOf,
+  resolvePlacePage,
+} from "./placePage";
 
 const resolve = async (params) => {
   const { city, place } = await params;
@@ -40,8 +44,9 @@ export async function generateMetadata({ params }): Promise<Metadata> {
     return { robots: "noindex, follow" };
   }
 
-  const { city: cityName, placeId, lang, lat, lon } = resolved;
-  const weather = await fetchForecast({ lat, lon }).catch((e) => {
+  const { city: cityName, placeId, lang } = resolved;
+  const point = await forecastPointOf(resolved);
+  const weather = await fetchForecast(point).catch((e) => {
     console.error("city metadata: forecast unavailable:", e);
     return null as WeatherForecastData | null;
   });
@@ -129,7 +134,8 @@ export default async function WeatherContent({ params }) {
     return <WeatherUnavailable city={decodeURIComponent(city)} />;
   }
 
-  const { city, lat, lon } = resolved;
+  const { city } = resolved;
+  const { lat, lon } = await forecastPointOf(resolved);
   const deviceType = (await cookies()).get(USER_AGENT)?.value;
   const weather = await fetchForecast({ lat, lon }).catch((e) => {
     console.error("city page: forecast unavailable:", e);
