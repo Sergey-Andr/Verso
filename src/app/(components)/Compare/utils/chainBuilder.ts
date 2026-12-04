@@ -1,4 +1,5 @@
 import type { SideFacts } from "@/app/(components)/Compare/utils/compareModel";
+import { shownSideTemperature } from "@/app/(components)/Compare/utils/compareModel";
 import { EVENT_TOPIC } from "@/app/(components)/Compare/utils/dayEvents";
 import type {
   DayEvent,
@@ -188,15 +189,13 @@ const rank = (input: ChainInput): Ranked | null => {
 
   const leftRank = OUTDOOR_RANK[leftMode];
   const rightRank = OUTDOOR_RANK[rightMode];
-  const degrees = Math.abs(
-    Math.round(input.left.facts.temperature) -
-      Math.round(input.right.facts.temperature),
-  );
+  const leftShown = shownSideTemperature(input.left.facts, at);
+  const rightShown = shownSideTemperature(input.right.facts, at);
+  const degrees = Math.abs(leftShown - rightShown);
   const leftLoses = nightSplit
     ? leftMode === "night"
     : leftRank === rightRank
-      ? Math.round(input.left.facts.temperature) <=
-        Math.round(input.right.facts.temperature)
+      ? leftShown <= rightShown
       : leftRank < rightRank;
   const loser = leftLoses ? input.left : input.right;
   const winner = leftLoses ? input.right : input.left;
@@ -213,8 +212,8 @@ const rank = (input: ChainInput): Ranked | null => {
     season,
     gap: degrees,
     loserWarmer:
-      Math.round(loser.facts.temperature) >
-      Math.round(winner.facts.temperature),
+      shownSideTemperature(loser.facts, at) >
+      shownSideTemperature(winner.facts, at),
     pair: pairEvents(input.left, input.right, at),
     alike: !nightSplit && leftRank === rightRank && degrees < ALIKE_GAP,
     at,

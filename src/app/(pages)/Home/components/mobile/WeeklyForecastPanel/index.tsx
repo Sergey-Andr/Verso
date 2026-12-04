@@ -79,7 +79,7 @@ const WeeklyForecastPanel = ({
     if (!Number.isFinite(current)) return null;
     return {
       label: getMetricLabel(headerMetric, t, { short: true }),
-      value: formatChartValue(headerMetric, current, t),
+      value: formatChartValue(headerMetric, current, t, day.date),
       anchor: def.describe ? def.describe(current, t) : null,
     };
   }, [headerMetric, weather, activeDay, currentHour, t]);
