@@ -1,0 +1,8296 @@
+[
+ {
+  "id": 592778,
+  "name": "Žiežmariai",
+  "ascii": "Ziezmariai",
+  "lat": 54.80725,
+  "lon": 24.44073,
+  "fcode": "PPL",
+  "cc": "LT",
+  "admin1": "Kaunas",
+  "pop": 3268,
+  "wkdt": "Q4178675",
+  "alts": {
+   "en": [
+    "Žiežmariai"
+   ],
+   "ru": [
+    "Жежмаряй"
+   ]
+  },
+  "truth": {
+   "uk": "Жежмаряй",
+   "ru": "Жежмаряй"
+  },
+  "country_uk": "Литва"
+ },
+ {
+  "id": 594488,
+  "name": "Skuodas",
+  "ascii": "Skuodas",
+  "lat": 56.27057,
+  "lon": 21.53208,
+  "fcode": "PPLA2",
+  "cc": "LT",
+  "admin1": "Klaipėda County",
+  "pop": 5508,
+  "wkdt": "Q1004290",
+  "alts": {
+   "pl": [
+    "Szkudy"
+   ],
+   "en": [
+    "Skuodas"
+   ],
+   "lt": [
+    "Skuodas"
+   ],
+   "lv": [
+    "Skoda"
+   ],
+   "ru": [
+    "Скуодас"
+   ]
+  },
+  "truth": {
+   "uk": "Скуодас",
+   "ru": "Скуодас"
+  },
+  "country_uk": "Литва"
+ },
+ {
+  "id": 595997,
+  "name": "Pasvalys",
+  "ascii": "Pasvalys",
+  "lat": 56.06251,
+  "lon": 24.39965,
+  "fcode": "PPLA2",
+  "cc": "LT",
+  "admin1": "Panevėžys",
+  "pop": 6361,
+  "wkdt": "Q945484",
+  "alts": {
+   "en": [
+    "Pasvalys"
+   ],
+   "ru": [
+    "Пасвалис"
+   ]
+  },
+  "truth": {
+   "uk": "Пасваліс",
+   "ru": "Пасвалис"
+  },
+  "country_uk": "Литва"
+ },
+ {
+  "id": 598854,
+  "name": "Jieznas",
+  "ascii": "Jieznas",
+  "lat": 54.59937,
+  "lon": 24.17593,
+  "fcode": "PPL",
+  "cc": "LT",
+  "admin1": "Kaunas",
+  "pop": 1032,
+  "wkdt": "Q47068",
+  "alts": {
+   "en": [
+    "Jieznas"
+   ],
+   "ru": [
+    "Езнас"
+   ]
+  },
+  "truth": {
+   "uk": "Єзнас",
+   "ru": "Езнас"
+  },
+  "country_uk": "Литва"
+ },
+ {
+  "id": 594693,
+  "name": "Šilalė",
+  "ascii": "Silale",
+  "lat": 55.4898,
+  "lon": 22.18692,
+  "fcode": "PPLA2",
+  "cc": "LT",
+  "admin1": "Tauragė County",
+  "pop": 4640,
+  "wkdt": "Q391582",
+  "alts": {
+   "en": [
+    "Šilalė"
+   ],
+   "ru": [
+    "Шилале"
+   ]
+  },
+  "truth": {
+   "uk": "Шилале",
+   "ru": "Шилале"
+  },
+  "country_uk": "Литва"
+ },
+ {
+  "id": 600443,
+  "name": "Birštonas",
+  "ascii": "Birstonas",
+  "lat": 54.608,
+  "lon": 24.034,
+  "fcode": "PPL",
+  "cc": "LT",
+  "admin1": "Kaunas",
+  "pop": 2331,
+  "wkdt": "Q185555",
+  "alts": {
+   "en": [
+    "Birštonas"
+   ],
+   "pl": [
+    "Birštonas"
+   ],
+   "de": [
+    "Birštonas"
+   ],
+   "lt": [
+    "Birštonas"
+   ],
+   "ru": [
+    "Бирштонас"
+   ]
+  },
+  "truth": {
+   "uk": "Бірштонас",
+   "ru": "Бирштонас"
+  },
+  "country_uk": "Литва"
+ },
+ {
+  "id": 598257,
+  "name": "Kelmė",
+  "ascii": "Kelme",
+  "lat": 55.63009,
+  "lon": 22.9349,
+  "fcode": "PPLA2",
+  "cc": "LT",
+  "admin1": "Siauliai",
+  "pop": 8245,
+  "wkdt": "Q658230",
+  "alts": {
+   "en": [
+    "Kelmė"
+   ],
+   "pl": [
+    "Kielmy"
+   ],
+   "de": [
+    "Kelmė"
+   ],
+   "lt": [
+    "Kelmė"
+   ],
+   "lv": [
+    "Kelme"
+   ],
+   "ru": [
+    "Кельме"
+   ]
+  },
+  "truth": {
+   "uk": "Кельме",
+   "ru": "Кельме"
+  },
+  "country_uk": "Литва"
+ },
+ {
+  "id": 595284,
+  "name": "Rietavas",
+  "ascii": "Rietavas",
+  "lat": 55.72708,
+  "lon": 21.92343,
+  "fcode": "PPLA2",
+  "cc": "LT",
+  "admin1": "Telsiai",
+  "pop": 3234,
+  "wkdt": "Q3657",
+  "alts": {
+   "en": [
+    "Rietavas"
+   ],
+   "ru": [
+    "Ретавас"
+   ]
+  },
+  "truth": {
+   "uk": "Ретавас",
+   "ru": "Ретавас"
+  },
+  "country_uk": "Литва"
+ },
+ {
+  "id": 592891,
+  "name": "Zarasai",
+  "ascii": "Zarasai",
+  "lat": 55.73225,
+  "lon": 26.25115,
+  "fcode": "PPLA2",
+  "cc": "LT",
+  "admin1": "Utena",
+  "pop": 6051,
+  "wkdt": "Q147750",
+  "alts": {
+   "en": [
+    "Zarasai"
+   ],
+   "ru": [
+    "Зарасай"
+   ]
+  },
+  "truth": {
+   "uk": "Зарасай",
+   "ru": "Зарасай"
+  },
+  "country_uk": "Литва"
+ },
+ {
+  "id": 595213,
+  "name": "Rokiškis",
+  "ascii": "Rokiskis",
+  "lat": 55.95867,
+  "lon": 25.59466,
+  "fcode": "PPLA2",
+  "cc": "LT",
+  "admin1": "Panevėžys",
+  "pop": 11765,
+  "wkdt": "Q1693963",
+  "alts": {
+   "de": [
+    "Rakischki",
+    "Rokiškis"
+   ],
+   "en": [
+    "Rokiškis"
+   ],
+   "pl": [
+    "Rakiszki"
+   ],
+   "lt": [
+    "Rokiškis"
+   ],
+   "lv": [
+    "Rokišķi"
+   ],
+   "ru": [
+    "Рокишкис"
+   ]
+  },
+  "truth": {
+   "uk": "Рокишкіс",
+   "ru": "Рокишкис"
+  },
+  "country_uk": "Литва"
+ },
+ {
+  "id": 597596,
+  "name": "Lazdijai",
+  "ascii": "Lazdijai",
+  "lat": 54.23326,
+  "lon": 23.51466,
+  "fcode": "PPLA2",
+  "cc": "LT",
+  "admin1": "Alytus",
+  "pop": 3629,
+  "wkdt": "Q923643",
+  "alts": {
+   "en": [
+    "Lazdijai"
+   ],
+   "de": [
+    "Lazdijai"
+   ],
+   "lt": [
+    "Lazdijai"
+   ],
+   "lv": [
+    "Lazdiji"
+   ],
+   "ru": [
+    "Лаздияй"
+   ],
+   "pl": [
+    "Łoździeje"
+   ]
+  },
+  "truth": {
+   "uk": "Лаздияй",
+   "ru": "Лаздияй"
+  },
+  "country_uk": "Литва"
+ },
+ {
+  "id": 597568,
+  "name": "Leipalingis",
+  "ascii": "Leipalingis",
+  "lat": 54.09091,
+  "lon": 23.8587,
+  "fcode": "PPL",
+  "cc": "LT",
+  "admin1": "Alytus",
+  "pop": 1552,
+  "wkdt": "Q2436073",
+  "alts": {
+   "en": [
+    "Leipalingis"
+   ],
+   "ru": [
+    "Лейпалингис"
+   ]
+  },
+  "truth": {
+   "uk": "Лейпалінгіс",
+   "ru": "Лейпалингис"
+  },
+  "country_uk": "Литва"
+ },
+ {
+  "id": 597989,
+  "name": "Kretinga",
+  "ascii": "Kretinga",
+  "lat": 55.8888,
+  "lon": 21.24448,
+  "fcode": "PPLA2",
+  "cc": "LT",
+  "admin1": "Klaipėda County",
+  "pop": 17249,
+  "wkdt": "Q1788115",
+  "alts": {
+   "pl": [
+    "Kretynga"
+   ],
+   "de": [
+    "Kretinga"
+   ],
+   "en": [
+    "Kretinga"
+   ],
+   "lt": [
+    "Kretinga"
+   ],
+   "lv": [
+    "Kretinga"
+   ],
+   "ru": [
+    "Кретинга"
+   ]
+  },
+  "truth": {
+   "uk": "Кретинга",
+   "ru": "Кретинга"
+  },
+  "country_uk": "Литва"
+ },
+ {
+  "id": 600765,
+  "name": "Baisogala",
+  "ascii": "Baisogala",
+  "lat": 55.64,
+  "lon": 23.733,
+  "fcode": "PPL",
+  "cc": "LT",
+  "admin1": "Siauliai",
+  "pop": 1694,
+  "wkdt": "Q2317525",
+  "alts": {
+   "en": [
+    "Baisogala"
+   ],
+   "ru": [
+    "Байсогала"
+   ]
+  },
+  "truth": {
+   "uk": "Байсогала",
+   "ru": "Байсогала"
+  },
+  "country_uk": "Литва"
+ },
+ {
+  "id": 596102,
+  "name": "Papilė",
+  "ascii": "Papile",
+  "lat": 56.15091,
+  "lon": 22.79502,
+  "fcode": "PPL",
+  "cc": "LT",
+  "admin1": "Siauliai",
+  "pop": 1007,
+  "wkdt": "Q3500094",
+  "alts": {
+   "de": [
+    "Papilė"
+   ],
+   "lt": [
+    "Papilė"
+   ],
+   "lv": [
+    "Papile"
+   ],
+   "en": [
+    "Papilė"
+   ],
+   "it": [
+    "Papilė"
+   ],
+   "es": [
+    "Papilė"
+   ],
+   "ru": [
+    "Папиле"
+   ],
+   "fr": [
+    "Papilė"
+   ],
+   "pl": [
+    "Popielany"
+   ]
+  },
+  "truth": {
+   "uk": "Папілє",
+   "ru": "Папиле"
+  },
+  "country_uk": "Литва"
+ },
+ {
+  "id": 593144,
+  "name": "Vilkija",
+  "ascii": "Vilkija",
+  "lat": 55.04609,
+  "lon": 23.58552,
+  "fcode": "PPL",
+  "cc": "LT",
+  "admin1": "Kaunas",
+  "pop": 2289,
+  "wkdt": "Q1994818",
+  "alts": {
+   "ru": [
+    "Вилькия"
+   ]
+  },
+  "truth": {
+   "uk": "Вількія",
+   "ru": "Вилькия"
+  },
+  "country_uk": "Литва"
+ },
+ {
+  "id": 595160,
+  "name": "Rūdiškės",
+  "ascii": "Rudiskes",
+  "lat": 54.51609,
+  "lon": 24.83084,
+  "fcode": "PPL",
+  "cc": "LT",
+  "admin1": "Vilnius",
+  "pop": 2300,
+  "wkdt": "Q58790",
+  "alts": {
+   "en": [
+    "Rūdiškės"
+   ],
+   "ru": [
+    "Рудишкес"
+   ]
+  },
+  "truth": {
+   "uk": "Рудішкес",
+   "ru": "Рудишкес"
+  },
+  "country_uk": "Литва"
+ },
+ {
+  "id": 595016,
+  "name": "Šalčininkai",
+  "ascii": "Salcininkai",
+  "lat": 54.30864,
+  "lon": 25.38677,
+  "fcode": "PPLA2",
+  "cc": "LT",
+  "admin1": "Vilnius",
+  "pop": 6891,
+  "wkdt": "Q391011",
+  "alts": {
+   "en": [
+    "Šalčininkai"
+   ],
+   "ru": [
+    "Шальчининкай"
+   ]
+  },
+  "truth": {
+   "uk": "Шальчинінкай",
+   "ru": "Шальчининкай"
+  },
+  "country_uk": "Литва"
+ },
+ {
+  "id": 593871,
+  "name": "Trakai",
+  "ascii": "Trakai",
+  "lat": 54.63783,
+  "lon": 24.93433,
+  "fcode": "PPL",
+  "cc": "LT",
+  "admin1": "Vilnius",
+  "pop": 5530,
+  "wkdt": "Q191015",
+  "alts": {
+   "en": [
+    "Trakai"
+   ],
+   "de": [
+    "Trakai"
+   ],
+   "pl": [
+    "Troki"
+   ],
+   "fr": [
+    "Trakai"
+   ],
+   "lt": [
+    "Trakai"
+   ],
+   "ru": [
+    "Тракай"
+   ]
+  },
+  "truth": {
+   "uk": "Тракай",
+   "ru": "Тракай"
+  },
+  "country_uk": "Литва"
+ },
+ {
+  "id": 598796,
+  "name": "Joniškis",
+  "ascii": "Joniskis",
+  "lat": 56.23939,
+  "lon": 23.61541,
+  "fcode": "PPLA2",
+  "cc": "LT",
+  "admin1": "Siauliai",
+  "pop": 11113,
+  "wkdt": "Q847715",
+  "alts": {
+   "pl": [
+    "Janiszki"
+   ],
+   "en": [
+    "Joniškis"
+   ],
+   "de": [
+    "Joniškis"
+   ],
+   "lt": [
+    "Joniškis"
+   ],
+   "lv": [
+    "Jonišķi"
+   ],
+   "ru": [
+    "Йонишкис"
+   ]
+  },
+  "truth": {
+   "uk": "Йонішкіс",
+   "ru": "Ионишкис"
+  },
+  "country_uk": "Литва"
+ },
+ {
+  "id": 592942,
+  "name": "Žagarė",
+  "ascii": "Zagare",
+  "lat": 56.36149,
+  "lon": 23.25094,
+  "fcode": "PPL",
+  "cc": "LT",
+  "admin1": "Siauliai",
+  "pop": 1309,
+  "wkdt": "Q393332",
+  "alts": {
+   "fr": [
+    "Zagare"
+   ],
+   "lv": [
+    "Žagare"
+   ],
+   "pl": [
+    "Żagory"
+   ],
+   "ru": [
+    "Жагаре"
+   ]
+  },
+  "truth": {
+   "uk": "Жагаре",
+   "ru": "Жагаре"
+  },
+  "country_uk": "Литва"
+ },
+ {
+  "id": 594064,
+  "name": "Švenčionys",
+  "ascii": "Svencionys",
+  "lat": 55.135,
+  "lon": 26.159,
+  "fcode": "PPL",
+  "cc": "LT",
+  "admin1": "Vilnius",
+  "pop": 5538,
+  "wkdt": "Q137863",
+  "alts": {
+   "en": [
+    "Švenčionys"
+   ],
+   "ru": [
+    "Швенченис"
+   ]
+  },
+  "truth": {
+   "uk": "Швянченіс",
+   "ru": "Швенчёнис"
+  },
+  "country_uk": "Литва"
+ },
+ {
+  "id": 595726,
+  "name": "Plateliai",
+  "ascii": "Plateliai",
+  "lat": 56.04657,
+  "lon": 21.81615,
+  "fcode": "PPL",
+  "cc": "LT",
+  "admin1": "Telsiai",
+  "pop": 1100,
+  "wkdt": "Q1028246",
+  "alts": {
+   "ru": [
+    "Плателяй"
+   ]
+  },
+  "truth": {
+   "uk": "Плателяй",
+   "ru": "Плателяй"
+  },
+  "country_uk": "Литва"
+ },
+ {
+  "id": 598655,
+  "name": "Jurbarkas",
+  "ascii": "Jurbarkas",
+  "lat": 55.07556,
+  "lon": 22.76416,
+  "fcode": "PPLA2",
+  "cc": "LT",
+  "admin1": "Tauragė County",
+  "pop": 10186,
+  "wkdt": "Q835838",
+  "alts": {
+   "pl": [
+    "Jurbork"
+   ],
+   "en": [
+    "Jurbarkas"
+   ],
+   "de": [
+    "Jurbarkas"
+   ],
+   "lt": [
+    "Jurbarkas"
+   ],
+   "lv": [
+    "Jurbarka"
+   ],
+   "ru": [
+    "Юрбаркас"
+   ]
+  },
+  "truth": {
+   "uk": "Юрбаркас",
+   "ru": "Юрбаркас"
+  },
+  "country_uk": "Литва"
+ },
+ {
+  "id": 595044,
+  "name": "Šakiai",
+  "ascii": "Sakiai",
+  "lat": 54.95339,
+  "lon": 23.04779,
+  "fcode": "PPLA2",
+  "cc": "LT",
+  "admin1": "Marijampolė County",
+  "pop": 4998,
+  "wkdt": "Q390969",
+  "alts": {
+   "en": [
+    "Šakiai"
+   ],
+   "ru": [
+    "Шакяй"
+   ]
+  },
+  "truth": {
+   "uk": "Шакяй",
+   "ru": "Шакяй"
+  },
+  "country_uk": "Литва"
+ },
+ {
+  "id": 764343,
+  "name": "Moszczenica",
+  "ascii": "Moszczenica",
+  "lat": 49.73668,
+  "lon": 21.09238,
+  "fcode": "PPL",
+  "cc": "PL",
+  "admin1": "Lesser Poland",
+  "pop": 3302,
+  "wkdt": "Q35734400",
+  "alts": {},
+  "truth": {
+   "uk": "Мощениця",
+   "ru": "Мощеница"
+  },
+  "country_uk": "Польща"
+ },
+ {
+  "id": 3093389,
+  "name": "Liniewo",
+  "ascii": "Liniewo",
+  "lat": 54.07661,
+  "lon": 18.22675,
+  "fcode": "PPL",
+  "cc": "PL",
+  "admin1": "Pomerania",
+  "pop": 1052,
+  "wkdt": "Q35717394",
+  "alts": {},
+  "truth": {
+   "uk": "Лінево",
+   "ru": "Линево"
+  },
+  "country_uk": "Польща"
+ },
+ {
+  "id": 3102058,
+  "name": "Bulowice",
+  "ascii": "Bulowice",
+  "lat": 49.8765,
+  "lon": 19.28873,
+  "fcode": "PPL",
+  "cc": "PL",
+  "admin1": "Lesser Poland",
+  "pop": 4700,
+  "wkdt": "Q34784413",
+  "alts": {},
+  "truth": {
+   "uk": "Бульовиці"
+  },
+  "country_uk": "Польща"
+ },
+ {
+  "id": 3085999,
+  "name": "Sieniawa Żarska",
+  "ascii": "Sieniawa Zarska",
+  "lat": 51.64007,
+  "lon": 15.06045,
+  "fcode": "PPL",
+  "cc": "PL",
+  "admin1": "Lubusz",
+  "pop": 1090,
+  "wkdt": "Q33486012",
+  "alts": {},
+  "truth": {
+   "uk": "Сенява-Жарська"
+  },
+  "country_uk": "Польща"
+ },
+ {
+  "id": 755572,
+  "name": "Wiśniowa",
+  "ascii": "Wisniowa",
+  "lat": 49.7878,
+  "lon": 20.11502,
+  "fcode": "PPL",
+  "cc": "PL",
+  "admin1": "Lesser Poland",
+  "pop": 1900,
+  "wkdt": "Q33518242",
+  "alts": {},
+  "truth": {
+   "uk": "Вісньова",
+   "ru": "Виснёва"
+  },
+  "country_uk": "Польща"
+ },
+ {
+  "id": 773797,
+  "name": "Czermin",
+  "ascii": "Czermin",
+  "lat": 50.33911,
+  "lon": 21.33356,
+  "fcode": "PPL",
+  "cc": "PL",
+  "admin1": "Subcarpathia",
+  "pop": 1557,
+  "wkdt": "Q34798995",
+  "alts": {},
+  "truth": {
+   "uk": "Чермін",
+   "ru": "Чермин"
+  },
+  "country_uk": "Польща"
+ },
+ {
+  "id": 756302,
+  "name": "Uście Gorlickie",
+  "ascii": "Uscie Gorlickie",
+  "lat": 49.52192,
+  "lon": 21.13821,
+  "fcode": "PPL",
+  "cc": "PL",
+  "admin1": "Lesser Poland",
+  "pop": 1172,
+  "wkdt": "Q33510999",
+  "alts": {},
+  "truth": {
+   "uk": "Устя-Руське",
+   "ru": "Усце-Горлицке"
+  },
+  "country_uk": "Польща"
+ },
+ {
+  "id": 756106,
+  "name": "Wąsosz",
+  "ascii": "Wasosz",
+  "lat": 53.52209,
+  "lon": 22.31915,
+  "fcode": "PPL",
+  "cc": "PL",
+  "admin1": "Podlasie",
+  "pop": 1600,
+  "wkdt": "Q33522286",
+  "alts": {},
+  "truth": {
+   "uk": "Вонсош",
+   "ru": "Вонсош"
+  },
+  "country_uk": "Польща"
+ },
+ {
+  "id": 3080083,
+  "name": "Złotniki Kujawskie",
+  "ascii": "Zlotniki Kujawskie",
+  "lat": 52.89943,
+  "lon": 18.14564,
+  "fcode": "PPL",
+  "cc": "PL",
+  "admin1": "Kujawsko-Pomorskie",
+  "pop": 2400,
+  "wkdt": "Q33529327",
+  "alts": {
+   "en": [
+    "Złotniki Kujawskie"
+   ],
+   "ru": [
+    "Злотники-Куявске"
+   ]
+  },
+  "truth": {
+   "uk": "Злотники-Куявські",
+   "ru": "Злотники-Куявске"
+  },
+  "country_uk": "Польща"
+ },
+ {
+  "id": 766899,
+  "name": "Łabowa",
+  "ascii": "Labowa",
+  "lat": 49.52766,
+  "lon": 20.85497,
+  "fcode": "PPL",
+  "cc": "PL",
+  "admin1": "Lesser Poland",
+  "pop": 1100,
+  "wkdt": "Q33529635",
+  "alts": {},
+  "truth": {
+   "uk": "Лабова",
+   "ru": "Лабова"
+  },
+  "country_uk": "Польща"
+ },
+ {
+  "id": 7535672,
+  "name": "Łętownia",
+  "ascii": "Letownia",
+  "lat": 49.69745,
+  "lon": 19.87109,
+  "fcode": "PPL",
+  "cc": "PL",
+  "admin1": "Lesser Poland",
+  "pop": 2800,
+  "wkdt": "Q33531750",
+  "alts": {},
+  "truth": {
+   "uk": "Лентовня",
+   "ru": "Лентовня"
+  },
+  "country_uk": "Польща"
+ },
+ {
+  "id": 768210,
+  "name": "Konstantynów",
+  "ascii": "Konstantynow",
+  "lat": 52.20746,
+  "lon": 23.0853,
+  "fcode": "PPL",
+  "cc": "PL",
+  "admin1": "Lublin",
+  "pop": 1437,
+  "wkdt": "Q35699501",
+  "alts": {
+   "en": [
+    "Konstantynów"
+   ],
+   "ru": [
+    "Константынув"
+   ]
+  },
+  "truth": {
+   "uk": "Константинів",
+   "ru": "Константынув (Люблинское воеводство)"
+  },
+  "country_uk": "Польща"
+ },
+ {
+  "id": 766927,
+  "name": "Kuźnica",
+  "ascii": "Kuznica",
+  "lat": 53.51094,
+  "lon": 23.64953,
+  "fcode": "PPL",
+  "cc": "PL",
+  "admin1": "Podlasie",
+  "pop": 1740,
+  "wkdt": "Q35706029",
+  "alts": {
+   "ru": [
+    "Кузница"
+   ]
+  },
+  "truth": {
+   "uk": "Кузьниця",
+   "ru": "Кузница"
+  },
+  "country_uk": "Польща"
+ },
+ {
+  "id": 3101330,
+  "name": "Cieszków",
+  "ascii": "Cieszkow",
+  "lat": 51.63104,
+  "lon": 17.35726,
+  "fcode": "PPL",
+  "cc": "PL",
+  "admin1": "Lower Silesia",
+  "pop": 1800,
+  "wkdt": "Q34795211",
+  "alts": {},
+  "truth": {
+   "uk": "Цешкув",
+   "ru": "Цешкув"
+  },
+  "country_uk": "Польща"
+ },
+ {
+  "id": 3083453,
+  "name": "Tarnówka",
+  "ascii": "Tarnowka",
+  "lat": 53.34174,
+  "lon": 16.85273,
+  "fcode": "PPL",
+  "cc": "PL",
+  "admin1": "Greater Poland",
+  "pop": 1300,
+  "wkdt": "Q33505619",
+  "alts": {},
+  "truth": {
+   "uk": "Тарнувка",
+   "ru": "Тарнувка"
+  },
+  "country_uk": "Польща"
+ },
+ {
+  "id": 3101587,
+  "name": "Chrościna",
+  "ascii": "Chroscina",
+  "lat": 50.66578,
+  "lon": 17.81759,
+  "fcode": "PPL",
+  "cc": "PL",
+  "admin1": "Opole Voivodeship",
+  "pop": 1585,
+  "wkdt": "Q34793847",
+  "alts": {},
+  "truth": {
+   "uk": "Хрусцина"
+  },
+  "country_uk": "Польща"
+ },
+ {
+  "id": 3082130,
+  "name": "Wierzchlas",
+  "ascii": "Wierzchlas",
+  "lat": 51.20457,
+  "lon": 18.66543,
+  "fcode": "PPL",
+  "cc": "PL",
+  "admin1": "Łódź Voivodeship",
+  "pop": 2000,
+  "wkdt": "Q33516631",
+  "alts": {},
+  "truth": {
+   "uk": "Вежхляс",
+   "ru": "Вежхляс"
+  },
+  "country_uk": "Польща"
+ },
+ {
+  "id": 3097257,
+  "name": "Jelenia Góra",
+  "ascii": "Jelenia Gora",
+  "lat": 50.89973,
+  "lon": 15.72899,
+  "fcode": "PPL",
+  "cc": "PL",
+  "admin1": "Lower Silesia",
+  "pop": 77366,
+  "wkdt": "Q147934",
+  "alts": {
+   "en": [
+    "Jelenia Góra"
+   ],
+   "fr": [
+    "Jelenia Góra"
+   ],
+   "lv": [
+    "Jeleņa Gura"
+   ],
+   "pl": [
+    "Jelenia Góra"
+   ],
+   "ru": [
+    "Йеленя Гура"
+   ]
+  },
+  "truth": {
+   "uk": "Єленя-Гура",
+   "ru": "Еленя-Гура"
+  },
+  "country_uk": "Польща"
+ },
+ {
+  "id": 3084876,
+  "name": "Stare Kurowo",
+  "ascii": "Stare Kurowo",
+  "lat": 52.85669,
+  "lon": 15.67749,
+  "fcode": "PPLA3",
+  "cc": "PL",
+  "admin1": "Lubusz",
+  "pop": 2100,
+  "wkdt": "Q1861063",
+  "alts": {
+   "de": [
+    "Alt Karbe"
+   ]
+  },
+  "truth": {
+   "uk": "Старе Курово",
+   "ru": "Старе-Курово"
+  },
+  "country_uk": "Польща"
+ },
+ {
+  "id": 3092024,
+  "name": "Miechów Charsznica",
+  "ascii": "Miechow Charsznica",
+  "lat": 50.39599,
+  "lon": 19.95031,
+  "fcode": "PPL",
+  "cc": "PL",
+  "admin1": "Lesser Poland",
+  "pop": 1942,
+  "wkdt": "Q35729026",
+  "alts": {},
+  "truth": {
+   "uk": "Мехув-Харшниця",
+   "ru": "Мехув-Харшница"
+  },
+  "country_uk": "Польща"
+ },
+ {
+  "id": 766686,
+  "name": "Laszki",
+  "ascii": "Laszki",
+  "lat": 50.0202,
+  "lon": 22.89997,
+  "fcode": "PPL",
+  "cc": "PL",
+  "admin1": "Subcarpathia",
+  "pop": 1827,
+  "wkdt": "Q35712581",
+  "alts": {},
+  "truth": {
+   "uk": "Ляшки",
+   "ru": "Ляшки"
+  },
+  "country_uk": "Польща"
+ },
+ {
+  "id": 3080380,
+  "name": "Zębowice",
+  "ascii": "Zebowice",
+  "lat": 50.7629,
+  "lon": 18.34434,
+  "fcode": "PPL",
+  "cc": "PL",
+  "admin1": "Opole Voivodeship",
+  "pop": 1500,
+  "wkdt": "Q33529129",
+  "alts": {},
+  "truth": {
+   "uk": "Зембовіце",
+   "ru": "Зембовице"
+  },
+  "country_uk": "Польща"
+ },
+ {
+  "id": 3080345,
+  "name": "Żelazków",
+  "ascii": "Zelazkow",
+  "lat": 51.85418,
+  "lon": 18.1743,
+  "fcode": "PPL",
+  "cc": "PL",
+  "admin1": "Greater Poland",
+  "pop": 1250,
+  "wkdt": "Q33533281",
+  "alts": {},
+  "truth": {
+   "uk": "Желязкув",
+   "ru": "Желязкув"
+  },
+  "country_uk": "Польща"
+ },
+ {
+  "id": 769285,
+  "name": "Kępie Żaleszańskie",
+  "ascii": "Kepie Zaleszanskie",
+  "lat": 50.63983,
+  "lon": 21.88133,
+  "fcode": "PPL",
+  "cc": "PL",
+  "admin1": "Subcarpathia",
+  "pop": 1334,
+  "wkdt": "Q35706899",
+  "alts": {},
+  "truth": {
+   "uk": "Кемпе-Залешанські"
+  },
+  "country_uk": "Польща"
+ },
+ {
+  "id": 3090082,
+  "name": "Olza",
+  "ascii": "Olza",
+  "lat": 49.95393,
+  "lon": 18.3391,
+  "fcode": "PPL",
+  "cc": "PL",
+  "admin1": "Silesia",
+  "pop": 1699,
+  "wkdt": "Q49359012",
+  "alts": {},
+  "truth": {
+   "uk": "Ольза"
+  },
+  "country_uk": "Польща"
+ },
+ {
+  "id": 3094849,
+  "name": "Koźminek",
+  "ascii": "Kozminek",
+  "lat": 51.79874,
+  "lon": 18.33893,
+  "fcode": "PPL",
+  "cc": "PL",
+  "admin1": "Greater Poland",
+  "pop": 1800,
+  "wkdt": "Q35701924",
+  "alts": {},
+  "truth": {
+   "uk": "Козьмінек",
+   "ru": "Козминек"
+  },
+  "country_uk": "Польща"
+ },
+ {
+  "id": 3092964,
+  "name": "Lubień",
+  "ascii": "Lubien",
+  "lat": 49.71921,
+  "lon": 19.97847,
+  "fcode": "PPL",
+  "cc": "PL",
+  "admin1": "Lesser Poland",
+  "pop": 3200,
+  "wkdt": "Q35720225",
+  "alts": {},
+  "truth": {
+   "uk": "Любень",
+   "ru": "Любень"
+  },
+  "country_uk": "Польща"
+ },
+ {
+  "id": 3091780,
+  "name": "Miłkowice",
+  "ascii": "Milkowice",
+  "lat": 51.25601,
+  "lon": 16.07231,
+  "fcode": "PPL",
+  "cc": "PL",
+  "admin1": "Lower Silesia",
+  "pop": 2000,
+  "wkdt": "Q35731107",
+  "alts": {},
+  "truth": {
+   "uk": "Мілковіце",
+   "ru": "Милковице"
+  },
+  "country_uk": "Польща"
+ },
+ {
+  "id": 3094003,
+  "name": "Łagiewniki",
+  "ascii": "Lagiewniki",
+  "lat": 50.79088,
+  "lon": 16.84457,
+  "fcode": "PPL",
+  "cc": "PL",
+  "admin1": "Lower Silesia",
+  "pop": 2900,
+  "wkdt": "Q33529735",
+  "alts": {},
+  "truth": {
+   "uk": "Лагевники",
+   "ru": "Лагевники"
+  },
+  "country_uk": "Польща"
+ },
+ {
+  "id": 3083015,
+  "name": "Tułowice",
+  "ascii": "Tulowice",
+  "lat": 50.59577,
+  "lon": 17.65323,
+  "fcode": "PPL",
+  "cc": "PL",
+  "admin1": "Opole Voivodeship",
+  "pop": 4290,
+  "wkdt": "Q33509061",
+  "alts": {},
+  "truth": {
+   "uk": "Туловиці (місто)",
+   "ru": "Туловице"
+  },
+  "country_uk": "Польща"
+ },
+ {
+  "id": 2843965,
+  "name": "Rotherbaum",
+  "ascii": "Rotherbaum",
+  "lat": 53.56707,
+  "lon": 9.98097,
+  "fcode": "PPLX",
+  "cc": "DE",
+  "admin1": "Hamburg",
+  "pop": 17114,
+  "wkdt": "Q1619",
+  "alts": {
+   "de": [
+    "Hamburg-Rotherbaum",
+    "Rotherbaum"
+   ],
+   "ru": [
+    "Ротербаум"
+   ]
+  },
+  "truth": {
+   "uk": "Гамбург-Ротербаум",
+   "ru": "Ротербаум"
+  },
+  "country_uk": "Німеччина"
+ },
+ {
+  "id": 11669492,
+  "name": "Altona-Altstadt",
+  "ascii": "Altona-Altstadt",
+  "lat": 53.55018,
+  "lon": 9.94653,
+  "fcode": "PPLX",
+  "cc": "DE",
+  "admin1": "Hamburg",
+  "pop": 29455,
+  "wkdt": "Q1591",
+  "alts": {},
+  "truth": {
+   "uk": "Гамбург-Альтона-Альтштад",
+   "ru": "Альтона-Альтшадт"
+  },
+  "country_uk": "Німеччина"
+ },
+ {
+  "id": 2909972,
+  "name": "Harvestehude",
+  "ascii": "Harvestehude",
+  "lat": 53.57825,
+  "lon": 9.98893,
+  "fcode": "PPLX",
+  "cc": "DE",
+  "admin1": "Hamburg",
+  "pop": 17666,
+  "wkdt": "Q1613",
+  "alts": {
+   "de": [
+    "Harvestehude"
+   ]
+  },
+  "truth": {
+   "uk": "Гамбург-Гарвестегуде",
+   "ru": "Харвестехуде"
+  },
+  "country_uk": "Німеччина"
+ },
+ {
+  "id": 2941496,
+  "name": "Burg auf Fehmarn",
+  "ascii": "Burg auf Fehmarn",
+  "lat": 54.43333,
+  "lon": 11.2,
+  "fcode": "PPLX",
+  "cc": "DE",
+  "admin1": "Schleswig-Holstein",
+  "pop": 6000,
+  "wkdt": "Q896928",
+  "alts": {
+   "ru": [
+    "Бург"
+   ]
+  },
+  "truth": {
+   "uk": "Бург-ауф-Фемарн",
+   "ru": "Бург-ауф-Фемарн"
+  },
+  "country_uk": "Німеччина"
+ },
+ {
+  "id": 2943795,
+  "name": "Brome",
+  "ascii": "Brome",
+  "lat": 52.5999,
+  "lon": 10.93586,
+  "fcode": "PPLA4",
+  "cc": "DE",
+  "admin1": "Lower Saxony",
+  "pop": 3428,
+  "wkdt": "Q31922371",
+  "alts": {
+   "ru": [
+    "Броме"
+   ],
+   "de": [
+    "Brome Flecken"
+   ]
+  },
+  "truth": {
+   "uk": "Броме",
+   "ru": "Броме"
+  },
+  "country_uk": "Німеччина"
+ },
+ {
+  "id": 2843603,
+  "name": "Rövershagen",
+  "ascii": "Roevershagen",
+  "lat": 54.17668,
+  "lon": 12.24276,
+  "fcode": "PPL",
+  "cc": "DE",
+  "admin1": "Mecklenburg-Vorpommern",
+  "pop": 2483,
+  "wkdt": "Q33477191",
+  "alts": {
+   "de": [
+    "Rövershagen"
+   ],
+   "ru": [
+    "Рёверсхаген"
+   ]
+  },
+  "truth": {
+   "uk": "Реверсгаген"
+  },
+  "country_uk": "Німеччина"
+ },
+ {
+  "id": 2924599,
+  "name": "Friedrichsfelde",
+  "ascii": "Friedrichsfelde",
+  "lat": 52.50575,
+  "lon": 13.50812,
+  "fcode": "PPLX",
+  "cc": "DE",
+  "admin1": "State of Berlin",
+  "pop": 55423,
+  "wkdt": "Q563588",
+  "alts": {},
+  "truth": {
+   "uk": "Фрідріхсфельде",
+   "ru": "Фридрихсфельде"
+  },
+  "country_uk": "Німеччина"
+ },
+ {
+  "id": 3073789,
+  "name": "Karviná",
+  "ascii": "Karvina",
+  "lat": 49.854,
+  "lon": 18.54169,
+  "fcode": "PPLA2",
+  "cc": "CZ",
+  "admin1": "Moravian-Silesian Region",
+  "pop": 48637,
+  "wkdt": "Q3502481",
+  "alts": {
+   "ru": [
+    "Карвина"
+   ],
+   "de": [
+    "Fryštát"
+   ],
+   "en": [
+    "Fryštát"
+   ],
+   "fr": [
+    "Fryštát"
+   ],
+   "cs": [
+    "Fryštát"
+   ],
+   "pl": [
+    "Frysztat"
+   ]
+  },
+  "truth": {
+   "uk": "Фриштат"
+  },
+  "country_uk": "Чехія"
+ },
+ {
+  "id": 460885,
+  "name": "Bolderaja",
+  "ascii": "Bolderaja",
+  "lat": 57.03132,
+  "lon": 24.05571,
+  "fcode": "PPLX",
+  "cc": "LV",
+  "admin1": "Riga",
+  "pop": 14771,
+  "wkdt": "Q2385722",
+  "alts": {
+   "ru": [
+    "Болдерай",
+    "Болдерая",
+    "Больдераа"
+   ],
+   "de": [
+    "Bolderaa"
+   ],
+   "lv": [
+    "Bolderāja"
+   ]
+  },
+  "truth": {
+   "uk": "Болдерая",
+   "ru": "Болдерая"
+  },
+  "country_uk": "Латвія"
+ },
+ {
+  "id": 457388,
+  "name": "Mežaparks",
+  "ascii": "Mezaparks",
+  "lat": 57.00008,
+  "lon": 24.15997,
+  "fcode": "PPLX",
+  "cc": "LV",
+  "admin1": "Riga",
+  "pop": 4457,
+  "wkdt": "Q1926523",
+  "alts": {
+   "de": [
+    "Kaiserwald"
+   ],
+   "ru": [
+    "Межапаркс"
+   ]
+  },
+  "truth": {
+   "uk": "Межапаркс",
+   "ru": "Межапарк"
+  },
+  "country_uk": "Латвія"
+ },
+ {
+  "id": 460416,
+  "name": "Daugavgrīva",
+  "ascii": "Daugavgriva",
+  "lat": 57.04315,
+  "lon": 24.03613,
+  "fcode": "PPLX",
+  "cc": "LV",
+  "admin1": "Riga",
+  "pop": 9952,
+  "wkdt": "Q1172924",
+  "alts": {
+   "ru": [
+    "Усть-Двинск",
+    "Динамюнде",
+    "Даугавгрива"
+   ],
+   "de": [
+    "Dünamünde"
+   ],
+   "lv": [
+    "Daugavgrīva"
+   ],
+   "pl": [
+    "Dynemunt"
+   ]
+  },
+  "truth": {
+   "uk": "Даугавгріва",
+   "ru": "Даугавгрива"
+  },
+  "country_uk": "Латвія"
+ },
+ {
+  "id": 461064,
+  "name": "Berģi",
+  "ascii": "Bergi",
+  "lat": 56.98639,
+  "lon": 24.29917,
+  "fcode": "PPLA",
+  "cc": "LV",
+  "admin1": "Riga",
+  "pop": 2950,
+  "wkdt": "Q4084015",
+  "alts": {
+   "en": [
+    "Bergi"
+   ],
+   "ru": [
+    "Берги"
+   ],
+   "es": [
+    "Bergi"
+   ],
+   "fr": [
+    "Bergi"
+   ],
+   "de": [
+    "Bergi"
+   ]
+  },
+  "truth": {
+   "uk": "Берґі",
+   "ru": "Берги"
+  },
+  "country_uk": "Латвія"
+ },
+ {
+  "id": 455937,
+  "name": "Sabile",
+  "ascii": "Sabile",
+  "lat": 57.04577,
+  "lon": 22.57261,
+  "fcode": "PPL",
+  "cc": "LV",
+  "admin1": "Talsu novads",
+  "pop": 1369,
+  "wkdt": "Q33477650",
+  "alts": {
+   "ru": [
+    "Сабиле"
+   ]
+  },
+  "truth": {
+   "uk": "Сабіле",
+   "ru": "Сабиле"
+  },
+  "country_uk": "Латвія"
+ },
+ {
+  "id": 455786,
+  "name": "Seda",
+  "ascii": "Seda",
+  "lat": 57.65042,
+  "lon": 25.75089,
+  "fcode": "PPL",
+  "cc": "LV",
+  "admin1": "Valmiera",
+  "pop": 1092,
+  "wkdt": "Q33483252",
+  "alts": {
+   "en": [
+    "Seda"
+   ],
+   "ru": [
+    "Седа"
+   ]
+  },
+  "truth": {
+   "uk": "Седа",
+   "ru": "Седа"
+  },
+  "country_uk": "Латвія"
+ },
+ {
+  "id": 618275,
+  "name": "Ghindești",
+  "ascii": "Ghindesti",
+  "lat": 47.85482,
+  "lon": 28.37679,
+  "fcode": "PPL",
+  "cc": "MD",
+  "admin1": "Floreşti",
+  "pop": 2100,
+  "wkdt": "Q2628898",
+  "alts": {
+   "ru": [
+    "Гиндешты"
+   ]
+  },
+  "truth": {
+   "uk": "Гіндешти",
+   "ru": "Гиндешты"
+  },
+  "country_uk": "Молдова"
+ },
+ {
+  "id": 618261,
+  "name": "Glodeni",
+  "ascii": "Glodeni",
+  "lat": 47.77467,
+  "lon": 27.51753,
+  "fcode": "PPLA",
+  "cc": "MD",
+  "admin1": "Glodeni",
+  "pop": 10146,
+  "wkdt": "Q2292609",
+  "alts": {
+   "ru": [
+    "Глодяны"
+   ],
+   "en": [
+    "Glodeni"
+   ],
+   "es": [
+    "Glodeni"
+   ],
+   "fr": [
+    "Glodeni"
+   ],
+   "de": [
+    "Glodeni"
+   ]
+  },
+  "truth": {
+   "uk": "Глодяни",
+   "ru": "Глодяны"
+  },
+  "country_uk": "Молдова"
+ },
+ {
+  "id": 618452,
+  "name": "Cantemir",
+  "ascii": "Cantemir",
+  "lat": 46.27749,
+  "lon": 28.20052,
+  "fcode": "PPLA",
+  "cc": "MD",
+  "admin1": "Cantemir",
+  "pop": 3829,
+  "wkdt": "Q2250055",
+  "alts": {
+   "ru": [
+    "Кантемир"
+   ],
+   "en": [
+    "Cantemir"
+   ],
+   "es": [
+    "Cantemir"
+   ],
+   "fr": [
+    "Cantemir"
+   ],
+   "de": [
+    "Kantemir"
+   ]
+  },
+  "truth": {
+   "uk": "Кантемір",
+   "ru": "Кантемир"
+  },
+  "country_uk": "Молдова"
+ },
+ {
+  "id": 618403,
+  "name": "Criuleni",
+  "ascii": "Criuleni",
+  "lat": 47.2134,
+  "lon": 29.15847,
+  "fcode": "PPLA",
+  "cc": "MD",
+  "admin1": "Criuleni",
+  "pop": 6932,
+  "wkdt": "Q997029",
+  "alts": {
+   "ru": [
+    "Криуляны"
+   ],
+   "en": [
+    "Criuleni"
+   ],
+   "es": [
+    "Criuleni"
+   ],
+   "fr": [
+    "Criuleni"
+   ],
+   "de": [
+    "Criuleni"
+   ]
+  },
+  "truth": {
+   "uk": "Криуляни",
+   "ru": "Криулень"
+  },
+  "country_uk": "Молдова"
+ },
+ {
+  "id": 617904,
+  "name": "Leova",
+  "ascii": "Leova",
+  "lat": 46.48195,
+  "lon": 28.25298,
+  "fcode": "PPLA",
+  "cc": "MD",
+  "admin1": "Leova",
+  "pop": 14301,
+  "wkdt": "Q2199004",
+  "alts": {
+   "ru": [
+    "Леово"
+   ],
+   "en": [
+    "Leova"
+   ],
+   "es": [
+    "Leova"
+   ],
+   "fr": [
+    "Leova"
+   ],
+   "de": [
+    "Leova"
+   ]
+  },
+  "truth": {
+   "uk": "Леова",
+   "ru": "Леова"
+  },
+  "country_uk": "Молдова"
+ },
+ {
+  "id": 617502,
+  "name": "Rezina",
+  "ascii": "Rezina",
+  "lat": 47.74857,
+  "lon": 28.96769,
+  "fcode": "PPLA",
+  "cc": "MD",
+  "admin1": "Rezina",
+  "pop": 9806,
+  "wkdt": "Q2281181",
+  "alts": {
+   "ru": [
+    "Резина"
+   ],
+   "en": [
+    "Rezina"
+   ],
+   "es": [
+    "Rezina"
+   ],
+   "fr": [
+    "Rezina"
+   ],
+   "de": [
+    "Rezina"
+   ]
+  },
+  "truth": {
+   "uk": "Резина",
+   "ru": "Резина"
+  },
+  "country_uk": "Молдова"
+ },
+ {
+  "id": 618605,
+  "name": "Bălţi",
+  "ascii": "Balti",
+  "lat": 47.76291,
+  "lon": 27.92854,
+  "fcode": "PPLA",
+  "cc": "MD",
+  "admin1": "Bălţi",
+  "pop": 125000,
+  "wkdt": "Q37801",
+  "alts": {
+   "de": [
+    "Bălţi"
+   ],
+   "en": [
+    "Bălţi"
+   ],
+   "fr": [
+    "Municipalité de Bălţi",
+    "Bălţi"
+   ],
+   "lt": [
+    "Belcai"
+   ],
+   "ro": [
+    "Bălţi",
+    "Bălți"
+   ],
+   "pl": [
+    "Bielce"
+   ],
+   "ru": [
+    "Бельцы"
+   ],
+   "lv": [
+    "Belci"
+   ],
+   "es": [
+    "Balti"
+   ]
+  },
+  "truth": {
+   "uk": "Бєльці",
+   "ru": "Бельцы"
+  },
+  "country_uk": "Молдова"
+ },
+ {
+  "id": 618370,
+  "name": "Drochia",
+  "ascii": "Drochia",
+  "lat": 48.03686,
+  "lon": 27.81242,
+  "fcode": "PPLA",
+  "cc": "MD",
+  "admin1": "Drochia",
+  "pop": 16080,
+  "wkdt": "Q2006112",
+  "alts": {
+   "ru": [
+    "Дрокия"
+   ],
+   "en": [
+    "Drochia"
+   ],
+   "es": [
+    "Drochia"
+   ],
+   "fr": [
+    "Drochia"
+   ],
+   "de": [
+    "Drochia"
+   ]
+  },
+  "truth": {
+   "uk": "Дрокія",
+   "ru": "Дрокия"
+  },
+  "country_uk": "Молдова"
+ },
+ {
+  "id": 617753,
+  "name": "Nisporeni",
+  "ascii": "Nisporeni",
+  "lat": 47.08025,
+  "lon": 28.17098,
+  "fcode": "PPLA",
+  "cc": "MD",
+  "admin1": "Nisporeni",
+  "pop": 11718,
+  "wkdt": "Q2089107",
+  "alts": {
+   "ru": [
+    "Ниспорены"
+   ],
+   "en": [
+    "Nisporeni"
+   ],
+   "es": [
+    "Nisporeni"
+   ],
+   "fr": [
+    "Nisporeni"
+   ],
+   "de": [
+    "Nisporeni"
+   ]
+  },
+  "truth": {
+   "uk": "Ніспорени",
+   "ru": "Ниспорены"
+  },
+  "country_uk": "Молдова"
+ },
+ {
+  "id": 617187,
+  "name": "Tvardița",
+  "ascii": "Tvardita",
+  "lat": 46.14826,
+  "lon": 28.96491,
+  "fcode": "PPL",
+  "cc": "MD",
+  "admin1": "Taraclia",
+  "pop": 5800,
+  "wkdt": "Q2631126",
+  "alts": {
+   "ru": [
+    "Твардица"
+   ],
+   "en": [
+    "Tvardița"
+   ],
+   "ro": [
+    "Tvardița"
+   ]
+  },
+  "truth": {
+   "uk": "Твардіца",
+   "ru": "Твардица"
+  },
+  "country_uk": "Молдова"
+ },
+ {
+  "id": 617973,
+  "name": "Crasnoe",
+  "ascii": "Crasnoe",
+  "lat": 46.643,
+  "lon": 29.823,
+  "fcode": "PPL",
+  "cc": "MD",
+  "admin1": "Transnistria",
+  "pop": 4200,
+  "wkdt": "Q2708419",
+  "alts": {
+   "ru": [
+    "Красное"
+   ]
+  },
+  "truth": {
+   "uk": "Красне",
+   "ru": "Красное"
+  },
+  "country_uk": "Молдова"
+ },
+ {
+  "id": 617270,
+  "name": "Taraclia",
+  "ascii": "Taraclia",
+  "lat": 45.90321,
+  "lon": 28.66628,
+  "fcode": "PPLA",
+  "cc": "MD",
+  "admin1": "Taraclia",
+  "pop": 13512,
+  "wkdt": "Q2006121",
+  "alts": {
+   "ru": [
+    "Тараклия"
+   ],
+   "en": [
+    "Taraclia"
+   ],
+   "es": [
+    "Taraclia"
+   ],
+   "fr": [
+    "Tarakliya"
+   ],
+   "de": [
+    "Tarakliya"
+   ]
+  },
+  "truth": {
+   "uk": "Тараклія",
+   "ru": "Тараклия"
+  },
+  "country_uk": "Молдова"
+ },
+ {
+  "id": 618196,
+  "name": "Ialoveni",
+  "ascii": "Ialoveni",
+  "lat": 46.94357,
+  "lon": 28.78153,
+  "fcode": "PPLA",
+  "cc": "MD",
+  "admin1": "Ialoveni",
+  "pop": 14915,
+  "wkdt": "Q597086",
+  "alts": {
+   "ru": [
+    "Яловены",
+    "Кутузов"
+   ],
+   "en": [
+    "Ialoveni"
+   ],
+   "es": [
+    "Ialoveni"
+   ],
+   "fr": [
+    "Ialoveni"
+   ],
+   "de": [
+    "Ialoveni"
+   ]
+  },
+  "truth": {
+   "uk": "Яловени",
+   "ru": "Яловены"
+  },
+  "country_uk": "Молдова"
+ },
+ {
+  "id": 617702,
+  "name": "Anenii Noi",
+  "ascii": "Anenii Noi",
+  "lat": 46.87795,
+  "lon": 29.23503,
+  "fcode": "PPLA",
+  "cc": "MD",
+  "admin1": "Anenii Noi",
+  "pop": 8250,
+  "wkdt": "Q529282",
+  "alts": {
+   "ru": [
+    "Новые Анены"
+   ],
+   "en": [
+    "Anenii Noi"
+   ],
+   "es": [
+    "Anenii Noi"
+   ],
+   "fr": [
+    "Anenii Noi"
+   ],
+   "de": [
+    "Anenii Noi"
+   ]
+  },
+  "truth": {
+   "uk": "Аненій-Ной",
+   "ru": "Анений-Ной"
+  },
+  "country_uk": "Молдова"
+ },
+ {
+  "id": 618631,
+  "name": "Otaci",
+  "ascii": "Otaci",
+  "lat": 48.44,
+  "lon": 27.79,
+  "fcode": "PPL",
+  "cc": "MD",
+  "admin1": "Raionul Ocniţa",
+  "pop": 8400,
+  "wkdt": "Q2608576",
+  "alts": {
+   "ru": [
+    "Атаки"
+   ]
+  },
+  "truth": {
+   "uk": "Атаки",
+   "ru": "Отачь"
+  },
+  "country_uk": "Молдова"
+ },
+ {
+  "id": 617914,
+  "name": "Sîngerei",
+  "ascii": "Singerei",
+  "lat": 47.63694,
+  "lon": 28.1407,
+  "fcode": "PPLA",
+  "cc": "MD",
+  "admin1": "Sîngerei",
+  "pop": 14600,
+  "wkdt": "Q2249997",
+  "alts": {
+   "ru": [
+    "Сынжерея",
+    "Лазовск"
+   ],
+   "en": [
+    "Singerei"
+   ],
+   "es": [
+    "Singerei"
+   ],
+   "fr": [
+    "Sîngerei"
+   ],
+   "de": [
+    "Sîngerei"
+   ]
+  },
+  "truth": {
+   "uk": "Синжерея",
+   "ru": "Сынжерея"
+  },
+  "country_uk": "Молдова"
+ },
+ {
+  "id": 663252,
+  "name": "Vălenii Șomcutei",
+  "ascii": "Valenii Somcutei",
+  "lat": 47.47291,
+  "lon": 23.45138,
+  "fcode": "PPL",
+  "cc": "RO",
+  "admin1": "Maramureş",
+  "pop": 1007,
+  "wkdt": "Q268472",
+  "alts": {},
+  "truth": {
+   "uk": "Веленій-Шомкутей"
+  },
+  "country_uk": "Румунія"
+ },
+ {
+  "id": 664845,
+  "name": "Tohanu Nou",
+  "ascii": "Tohanu Nou",
+  "lat": 45.55208,
+  "lon": 25.38622,
+  "fcode": "PPL",
+  "cc": "RO",
+  "admin1": "Brașov County",
+  "pop": 1393,
+  "wkdt": "Q268804",
+  "alts": {},
+  "truth": {
+   "uk": "Тохану-Ноу"
+  },
+  "country_uk": "Румунія"
+ },
+ {
+  "id": 668681,
+  "name": "Rona de Sus",
+  "ascii": "Rona de Sus",
+  "lat": 47.9,
+  "lon": 24.05,
+  "fcode": "PPLA2",
+  "cc": "RO",
+  "admin1": "Maramureş",
+  "pop": 4630,
+  "wkdt": "Q999458",
+  "alts": {
+   "ro": [
+    "Rona de Sus"
+   ]
+  },
+  "truth": {
+   "uk": "Вишня Рівня"
+  },
+  "country_uk": "Румунія"
+ },
+ {
+  "id": 662561,
+  "name": "Vlașca",
+  "ascii": "Vlasca",
+  "lat": 44.39664,
+  "lon": 27.84865,
+  "fcode": "PPLX",
+  "cc": "RO",
+  "admin1": "Ialomița County",
+  "pop": 1996,
+  "wkdt": "Q12089879",
+  "alts": {},
+  "truth": {
+   "uk": "Влашка"
+  },
+  "country_uk": "Румунія"
+ },
+ {
+  "id": 686589,
+  "name": "Aiudul de Sus",
+  "ascii": "Aiudul de Sus",
+  "lat": 46.31653,
+  "lon": 23.69053,
+  "fcode": "PPL",
+  "cc": "RO",
+  "admin1": "Alba County",
+  "pop": 2276,
+  "wkdt": "Q678022",
+  "alts": {},
+  "truth": {
+   "uk": "Аюдул-де-Сус"
+  },
+  "country_uk": "Румунія"
+ },
+ {
+  "id": 684632,
+  "name": "Bivolărie",
+  "ascii": "Bivolarie",
+  "lat": 47.91464,
+  "lon": 25.65525,
+  "fcode": "PPL",
+  "cc": "RO",
+  "admin1": "Suceava",
+  "pop": 2852,
+  "wkdt": "Q12086403",
+  "alts": {},
+  "truth": {
+   "uk": "Біволеріє",
+   "ru": "Биволэрие"
+  },
+  "country_uk": "Румунія"
+ },
+ {
+  "id": 682798,
+  "name": "Caporal Alexa",
+  "ascii": "Caporal Alexa",
+  "lat": 46.33793,
+  "lon": 21.58316,
+  "fcode": "PPL",
+  "cc": "RO",
+  "admin1": "Arad County",
+  "pop": 1248,
+  "wkdt": "Q755594",
+  "alts": {},
+  "truth": {
+   "uk": "Капорал-Алекса"
+  },
+  "country_uk": "Румунія"
+ },
+ {
+  "id": 674446,
+  "name": "Lunca",
+  "ascii": "Lunca",
+  "lat": 47.28144,
+  "lon": 26.73708,
+  "fcode": "PPLX",
+  "cc": "RO",
+  "admin1": "Iași County",
+  "pop": 2452,
+  "wkdt": "Q12118843",
+  "alts": {},
+  "truth": {
+   "uk": "Лунка (Пашкань, Ясси)"
+  },
+  "country_uk": "Румунія"
+ },
+ {
+  "id": 670466,
+  "name": "Plopeni",
+  "ascii": "Plopeni",
+  "lat": 47.65874,
+  "lon": 26.33913,
+  "fcode": "PPL",
+  "cc": "RO",
+  "admin1": "Suceava",
+  "pop": 2691,
+  "wkdt": "Q225102",
+  "alts": {
+   "ru": [
+    "Плопени"
+   ]
+  },
+  "truth": {
+   "uk": "Плопень"
+  },
+  "country_uk": "Румунія"
+ },
+ {
+  "id": 685767,
+  "name": "Băița",
+  "ascii": "Baita",
+  "lat": 47.70614,
+  "lon": 23.49326,
+  "fcode": "PPL",
+  "cc": "RO",
+  "admin1": "Maramureş",
+  "pop": 1870,
+  "wkdt": "Q520624",
+  "alts": {},
+  "truth": {
+   "uk": "Бейца"
+  },
+  "country_uk": "Румунія"
+ },
+ {
+  "id": 676470,
+  "name": "Gura Văii",
+  "ascii": "Gura Vaii",
+  "lat": 44.66732,
+  "lon": 22.55646,
+  "fcode": "PPL",
+  "cc": "RO",
+  "admin1": "Mehedinți County",
+  "pop": 1613,
+  "wkdt": "Q12098462",
+  "alts": {},
+  "truth": {
+   "uk": "Гура-Веїй"
+  },
+  "country_uk": "Румунія"
+ },
+ {
+  "id": 664543,
+  "name": "Tufeni",
+  "ascii": "Tufeni",
+  "lat": 45.0579,
+  "lon": 25.83976,
+  "fcode": "PPLX",
+  "cc": "RO",
+  "admin1": "Prahova",
+  "pop": 1277,
+  "wkdt": "Q12163058",
+  "alts": {
+   "ru": [
+    "Туфени"
+   ]
+  },
+  "truth": {
+   "uk": "Туфень"
+  },
+  "country_uk": "Румунія"
+ },
+ {
+  "id": 662742,
+  "name": "Vârteju",
+  "ascii": "Varteju",
+  "lat": 44.35606,
+  "lon": 25.99183,
+  "fcode": "PPL",
+  "cc": "RO",
+  "admin1": "Ilfov",
+  "pop": 1818,
+  "wkdt": "Q12089527",
+  "alts": {
+   "ro": [
+    "Vârteju Măgurele"
+   ]
+  },
+  "truth": {
+   "uk": "Виртежу"
+  },
+  "country_uk": "Румунія"
+ },
+ {
+  "id": 666569,
+  "name": "Sodomeni",
+  "ascii": "Sodomeni",
+  "lat": 47.22233,
+  "lon": 26.68805,
+  "fcode": "PPLX",
+  "cc": "RO",
+  "admin1": "Iași County",
+  "pop": 1263,
+  "wkdt": "Q12154216",
+  "alts": {
+   "ru": [
+    "Содомени"
+   ]
+  },
+  "truth": {
+   "uk": "Содомень"
+  },
+  "country_uk": "Румунія"
+ },
+ {
+  "id": 675725,
+  "name": "Iernuțeni",
+  "ascii": "Iernuteni",
+  "lat": 46.76387,
+  "lon": 24.71919,
+  "fcode": "PPLX",
+  "cc": "RO",
+  "admin1": "Mureș County",
+  "pop": 1373,
+  "wkdt": "Q716014",
+  "alts": {},
+  "truth": {
+   "uk": "Єрнуцень"
+  },
+  "country_uk": "Румунія"
+ },
+ {
+  "id": 663892,
+  "name": "Valea Borcutului",
+  "ascii": "Valea Borcutului",
+  "lat": 47.37483,
+  "lon": 24.65293,
+  "fcode": "PPL",
+  "cc": "RO",
+  "admin1": "Bistrița-Năsăud County",
+  "pop": 1304,
+  "wkdt": "Q12087411",
+  "alts": {},
+  "truth": {
+   "uk": "Валя-Боркутулуй"
+  },
+  "country_uk": "Румунія"
+ },
+ {
+  "id": 675196,
+  "name": "Jiu-Paroșeni",
+  "ascii": "Jiu-Paroseni",
+  "lat": 45.36175,
+  "lon": 23.26044,
+  "fcode": "PPLX",
+  "cc": "RO",
+  "admin1": "Hunedoara County",
+  "pop": 2153,
+  "wkdt": "Q572420",
+  "alts": {},
+  "truth": {
+   "uk": "Жіу-Парошень"
+  },
+  "country_uk": "Румунія"
+ },
+ {
+  "id": 683760,
+  "name": "Breaza",
+  "ascii": "Breaza",
+  "lat": 45.18333,
+  "lon": 25.66667,
+  "fcode": "PPLA2",
+  "cc": "RO",
+  "admin1": "Prahova",
+  "pop": 17949,
+  "wkdt": "Q568376",
+  "alts": {},
+  "truth": {
+   "uk": "Бряза",
+   "ru": "Бряза"
+  },
+  "country_uk": "Румунія"
+ },
+ {
+  "id": 668988,
+  "name": "Remetea",
+  "ascii": "Remetea",
+  "lat": 46.57432,
+  "lon": 24.51359,
+  "fcode": "PPL",
+  "cc": "RO",
+  "admin1": "Mureș County",
+  "pop": 4201,
+  "wkdt": "Q1248285",
+  "alts": {},
+  "truth": {
+   "uk": "Реметя"
+  },
+  "country_uk": "Румунія"
+ },
+ {
+  "id": 663267,
+  "name": "Văleni",
+  "ascii": "Valeni",
+  "lat": 46.90291,
+  "lon": 26.38945,
+  "fcode": "PPLX",
+  "cc": "RO",
+  "admin1": "Neamț County",
+  "pop": 1259,
+  "wkdt": "Q12088214",
+  "alts": {},
+  "truth": {
+   "uk": "Велень (П'ятра-Нямц, Нямц)"
+  },
+  "country_uk": "Румунія"
+ },
+ {
+  "id": 678262,
+  "name": "Filiaș",
+  "ascii": "Filias",
+  "lat": 46.27075,
+  "lon": 25.0212,
+  "fcode": "PPL",
+  "cc": "RO",
+  "admin1": "Harghita County",
+  "pop": 1111,
+  "wkdt": "Q713446",
+  "alts": {},
+  "truth": {
+   "uk": "Філіаш"
+  },
+  "country_uk": "Румунія"
+ },
+ {
+  "id": 683314,
+  "name": "Buliga",
+  "ascii": "Buliga",
+  "lat": 44.35731,
+  "lon": 27.79225,
+  "fcode": "PPLX",
+  "cc": "RO",
+  "admin1": "Ialomița County",
+  "pop": 1168,
+  "wkdt": "Q12085623",
+  "alts": {},
+  "truth": {
+   "uk": "Буліга"
+  },
+  "country_uk": "Румунія"
+ },
+ {
+  "id": 667487,
+  "name": "Seciu",
+  "ascii": "Seciu",
+  "lat": 45.03275,
+  "lon": 26.06474,
+  "fcode": "PPL",
+  "cc": "RO",
+  "admin1": "Prahova",
+  "pop": 1130,
+  "wkdt": "Q12152511",
+  "alts": {},
+  "truth": {
+   "uk": "Сечу"
+  },
+  "country_uk": "Румунія"
+ },
+ {
+  "id": 665383,
+  "name": "Tăuții de Sus",
+  "ascii": "Tautii de Sus",
+  "lat": 47.65665,
+  "lon": 23.65841,
+  "fcode": "PPLX",
+  "cc": "RO",
+  "admin1": "Maramureş",
+  "pop": 2583,
+  "wkdt": "Q724260",
+  "alts": {},
+  "truth": {
+   "uk": "Теуцій-де-Сус"
+  },
+  "country_uk": "Румунія"
+ },
+ {
+  "id": 611230,
+  "name": "Vale",
+  "ascii": "Vale",
+  "lat": 41.61608,
+  "lon": 42.88112,
+  "fcode": "PPL",
+  "cc": "GE",
+  "admin1": "Samtskhe-Javakheti",
+  "pop": 4982,
+  "wkdt": "Q783749",
+  "alts": {
+   "en": [
+    "Vale"
+   ],
+   "ru": [
+    "Вале"
+   ],
+   "ka": [
+    "ვალე"
+   ]
+  },
+  "truth": {
+   "uk": "Вале",
+   "ru": "Вале"
+  },
+  "country_uk": "Грузія"
+ },
+ {
+  "id": 611694,
+  "name": "Telavi",
+  "ascii": "Telavi",
+  "lat": 41.91957,
+  "lon": 45.47002,
+  "fcode": "PPLA",
+  "cc": "GE",
+  "admin1": "Kakheti",
+  "pop": 19875,
+  "wkdt": "Q209009",
+  "alts": {
+   "en": [
+    "T'elavi",
+    "Telavi"
+   ],
+   "de": [
+    "Telawi"
+   ],
+   "ka": [
+    "თელავი",
+    "Telavi"
+   ],
+   "lt": [
+    "Telavis"
+   ],
+   "ru": [
+    "Телави"
+   ]
+  },
+  "truth": {
+   "uk": "Телаві",
+   "ru": "Телави"
+  },
+  "country_uk": "Грузія"
+ },
+ {
+  "id": 612691,
+  "name": "Ninotsminda",
+  "ascii": "Ninotsminda",
+  "lat": 41.26697,
+  "lon": 43.58959,
+  "fcode": "PPLA2",
+  "cc": "GE",
+  "admin1": "Samtskhe-Javakheti",
+  "pop": 3844,
+  "wkdt": "Q10600995",
+  "alts": {
+   "en": [
+    "Ninotsminda"
+   ],
+   "ru": [
+    "Ниноцминда"
+   ],
+   "ka": [
+    "ეიეოწმინდა",
+    "ნინოწმინდა"
+   ]
+  },
+  "truth": {
+   "uk": "Ніноцмінда",
+   "ru": "Ниноцминда"
+  },
+  "country_uk": "Грузія"
+ },
+ {
+  "id": 611566,
+  "name": "Tsageri",
+  "ascii": "Tsageri",
+  "lat": 42.64534,
+  "lon": 42.76911,
+  "fcode": "PPLA2",
+  "cc": "GE",
+  "admin1": "Racha-Lechkhumi and Kvemo Svaneti",
+  "pop": 1014,
+  "wkdt": "Q140314",
+  "alts": {
+   "en": [
+    "Ts'ageri"
+   ],
+   "ka": [
+    "ცაგერი",
+    "Tsageri"
+   ],
+   "ru": [
+    "Цагери"
+   ]
+  },
+  "truth": {
+   "uk": "Цаґері",
+   "ru": "Цагери"
+  },
+  "country_uk": "Грузія"
+ },
+ {
+  "id": 611998,
+  "name": "Shemokmedi",
+  "ascii": "Shemokmedi",
+  "lat": 41.9096,
+  "lon": 42.06693,
+  "fcode": "PPL",
+  "cc": "GE",
+  "admin1": "Guria",
+  "pop": 1322,
+  "wkdt": "Q2233189",
+  "alts": {
+   "en": [
+    "Shemok'medi"
+   ],
+   "ru": [
+    "Шемокмеди"
+   ],
+   "ka": [
+    "Shemokmedi",
+    "შემოქმედი"
+   ]
+  },
+  "truth": {
+   "uk": "Шемокмеді",
+   "ru": "Шемокмеди"
+  },
+  "country_uk": "Грузія"
+ },
+ {
+  "id": 615583,
+  "name": "Bakuriani",
+  "ascii": "Bakuriani",
+  "lat": 41.75303,
+  "lon": 43.52907,
+  "fcode": "PPL",
+  "cc": "GE",
+  "admin1": "Samtskhe-Javakheti",
+  "pop": 1817,
+  "wkdt": "Q789104",
+  "alts": {
+   "en": [
+    "Bakuriani"
+   ],
+   "ru": [
+    "Бакуриани"
+   ],
+   "ka": [
+    "ბაკურიანი",
+    "Bak’uriani"
+   ]
+  },
+  "truth": {
+   "uk": "Бакуріані",
+   "ru": "Бакуриани"
+  },
+  "country_uk": "Грузія"
+ },
+ {
+  "id": 611682,
+  "name": "Terjola",
+  "ascii": "Terjola",
+  "lat": 42.18058,
+  "lon": 42.9776,
+  "fcode": "PPLA2",
+  "cc": "GE",
+  "admin1": "Imereti",
+  "pop": 4888,
+  "wkdt": "Q1976231",
+  "alts": {
+   "en": [
+    "T'erjola"
+   ],
+   "ru": [
+    "Тержола"
+   ],
+   "ka": [
+    "Terjola",
+    "თერჯოლა"
+   ]
+  },
+  "truth": {
+   "uk": "Тержола",
+   "ru": "Тержола"
+  },
+  "country_uk": "Грузія"
+ },
+ {
+  "id": 615973,
+  "name": "Adigeni",
+  "ascii": "Adigeni",
+  "lat": 41.67555,
+  "lon": 42.70291,
+  "fcode": "PPLA2",
+  "cc": "GE",
+  "admin1": "Samtskhe-Javakheti",
+  "pop": 1068,
+  "wkdt": "Q2033493",
+  "alts": {
+   "en": [
+    "Adigeni"
+   ],
+   "ru": [
+    "Адигени"
+   ],
+   "ka": [
+    "ადიგენი"
+   ]
+  },
+  "truth": {
+   "uk": "Адіґені",
+   "ru": "Адигени"
+  },
+  "country_uk": "Грузія"
+ },
+ {
+  "id": 612053,
+  "name": "Senaki",
+  "ascii": "Senaki",
+  "lat": 42.27077,
+  "lon": 42.06334,
+  "fcode": "PPLA2",
+  "cc": "GE",
+  "admin1": "Samegrelo and Zemo Svaneti",
+  "pop": 14991,
+  "wkdt": "Q320519",
+  "alts": {
+   "en": [
+    "Senaki"
+   ],
+   "ru": [
+    "Сенаки"
+   ],
+   "ka": [
+    "Senak’i",
+    "სენაკი"
+   ]
+  },
+  "truth": {
+   "uk": "Сенакі",
+   "ru": "Сенаки"
+  },
+  "country_uk": "Грузія"
+ },
+ {
+  "id": 614087,
+  "name": "Stepantsminda",
+  "ascii": "Stepantsminda",
+  "lat": 42.65691,
+  "lon": 44.64311,
+  "fcode": "PPLA2",
+  "cc": "GE",
+  "admin1": "Mtskheta-Mtianeti",
+  "pop": 1552,
+  "wkdt": "Q1025823",
+  "alts": {
+   "ka": [
+    "Step’antsminda",
+    "სტეფანწმინდა",
+    "St’epants’minda"
+   ],
+   "en": [
+    "Stepantsminda"
+   ],
+   "ru": [
+    "Степанцминда"
+   ]
+  },
+  "truth": {
+   "uk": "Степанцмінда",
+   "ru": "Степанцминда"
+  },
+  "country_uk": "Грузія"
+ },
+ {
+  "id": 615660,
+  "name": "Aspindza",
+  "ascii": "Aspindza",
+  "lat": 41.57314,
+  "lon": 43.24842,
+  "fcode": "PPLA2",
+  "cc": "GE",
+  "admin1": "Samtskhe-Javakheti",
+  "pop": 2425,
+  "wkdt": "Q2344454",
+  "alts": {
+   "en": [
+    "Aspindza"
+   ],
+   "ru": [
+    "Аспиндза"
+   ],
+   "ka": [
+    "ასპინძა",
+    "Asp’indza"
+   ]
+  },
+  "truth": {
+   "uk": "Аспіндза",
+   "ru": "Аспиндза"
+  },
+  "country_uk": "Грузія"
+ },
+ {
+  "id": 614351,
+  "name": "Gurjaani",
+  "ascii": "Gurjaani",
+  "lat": 41.74384,
+  "lon": 45.80246,
+  "fcode": "PPLA2",
+  "cc": "GE",
+  "admin1": "Kakheti",
+  "pop": 7217,
+  "wkdt": "Q1011047",
+  "alts": {
+   "en": [
+    "Gurjaani"
+   ],
+   "ka": [
+    "გურჯაანი",
+    "Gurjaani",
+    "Gurdjaani"
+   ],
+   "ru": [
+    "Гурджаани"
+   ]
+  },
+  "truth": {
+   "uk": "Гурджаані",
+   "ru": "Гурджаани"
+  },
+  "country_uk": "Грузія"
+ },
+ {
+  "id": 824613,
+  "name": "Bak’urianis Andezit’i",
+  "ascii": "Bak'urianis Andezit'i",
+  "lat": 41.73371,
+  "lon": 43.47242,
+  "fcode": "PPL",
+  "cc": "GE",
+  "admin1": "Samtskhe-Javakheti",
+  "pop": 1085,
+  "wkdt": "Q24688058",
+  "alts": {
+   "en": [
+    "Bakurianis Andeziti"
+   ],
+   "ru": [
+    "Бакурианский Андезит"
+   ],
+   "ka": [
+    "ბაკურიანის ანდეზიტი",
+    "Bak’urianis Andezit’i"
+   ]
+  },
+  "truth": {
+   "uk": "Бакуріаніс-Андезіті",
+   "ru": "Бакурианский Андезит"
+  },
+  "country_uk": "Грузія"
+ },
+ {
+  "id": 7669163,
+  "name": "Kareli",
+  "ascii": "Kareli",
+  "lat": 42.0215,
+  "lon": 43.89553,
+  "fcode": "PPLA2",
+  "cc": "GE",
+  "admin1": "Shida Kartli",
+  "pop": 6746,
+  "wkdt": "Q1987828",
+  "alts": {},
+  "truth": {
+   "uk": "Карелі",
+   "ru": "Карели"
+  },
+  "country_uk": "Грузія"
+ },
+ {
+  "id": 613195,
+  "name": "Lidzava",
+  "ascii": "Lidzava",
+  "lat": 43.17806,
+  "lon": 40.36156,
+  "fcode": "PPL",
+  "cc": "GE",
+  "admin1": "Abkhazia",
+  "pop": 1506,
+  "wkdt": "Q3734503",
+  "alts": {
+   "en": [
+    "Lidzava"
+   ],
+   "ru": [
+    "Лидзава"
+   ],
+   "ka": [
+    "Lidzava",
+    "ლიძავა"
+   ],
+   "pl": [
+    "Lidzawa"
+   ],
+   "es": [
+    "Lidzava"
+   ]
+  },
+  "truth": {
+   "uk": "Лідзава",
+   "ru": "Лидзава"
+  },
+  "country_uk": "Грузія"
+ },
+ {
+  "id": 612251,
+  "name": "Sadakhlo",
+  "ascii": "Sadakhlo",
+  "lat": 41.2402,
+  "lon": 44.7891,
+  "fcode": "PPL",
+  "cc": "GE",
+  "admin1": "Kvemo Kartli",
+  "pop": 7337,
+  "wkdt": "Q1977288",
+  "alts": {
+   "en": [
+    "Sadakhlo"
+   ],
+   "ru": [
+    "Садахло"
+   ],
+   "ka": [
+    "სადახლო"
+   ],
+   "es": [
+    "Sadajlo"
+   ],
+   "pl": [
+    "Sadachlo"
+   ]
+  },
+  "truth": {
+   "uk": "Садахло",
+   "ru": "Садахло"
+  },
+  "country_uk": "Грузія"
+ },
+ {
+  "id": 824288,
+  "name": "Tsqaltubo",
+  "ascii": "Tsqaltubo",
+  "lat": 42.32858,
+  "lon": 42.59808,
+  "fcode": "PPLA2",
+  "cc": "GE",
+  "admin1": "Imereti",
+  "pop": 7104,
+  "wkdt": "Q227156",
+  "alts": {
+   "en": [
+    "Tsqaltubo"
+   ],
+   "ru": [
+    "Цхалтубо"
+   ],
+   "ka": [
+    "Ts’q’alt’ubo",
+    "წყალტუბო"
+   ]
+  },
+  "truth": {
+   "uk": "Цхалтубо",
+   "ru": "Цхалтубо"
+  },
+  "country_uk": "Грузія"
+ },
+ {
+  "id": 613060,
+  "name": "Mat’ani",
+  "ascii": "Mat'ani",
+  "lat": 42.07804,
+  "lon": 45.19562,
+  "fcode": "PPL",
+  "cc": "GE",
+  "admin1": "Kakheti",
+  "pop": 4451,
+  "wkdt": "Q642530",
+  "alts": {
+   "en": [
+    "Matani"
+   ],
+   "ru": [
+    "Матани"
+   ],
+   "ka": [
+    "Mat’ani",
+    "მატანი"
+   ]
+  },
+  "truth": {
+   "uk": "Матані",
+   "ru": "Матани"
+  },
+  "country_uk": "Грузія"
+ },
+ {
+  "id": 614891,
+  "name": "Dmanisi",
+  "ascii": "Dmanisi",
+  "lat": 41.33183,
+  "lon": 44.20296,
+  "fcode": "PPLA2",
+  "cc": "GE",
+  "admin1": "Kvemo Kartli",
+  "pop": 3099,
+  "wkdt": "Q261243",
+  "alts": {
+   "en": [
+    "Dmanisi"
+   ],
+   "ru": [
+    "Дманиси"
+   ],
+   "ka": [
+    "დმანისი"
+   ]
+  },
+  "truth": {
+   "uk": "Дманісі",
+   "ru": "Дманиси"
+  },
+  "country_uk": "Грузія"
+ },
+ {
+  "id": 613623,
+  "name": "K’urdghelauri",
+  "ascii": "K'urdghelauri",
+  "lat": 41.92937,
+  "lon": 45.4881,
+  "fcode": "PPL",
+  "cc": "GE",
+  "admin1": "Kakheti",
+  "pop": 3962,
+  "wkdt": "Q12866049",
+  "alts": {
+   "en": [
+    "Kurdghelauri"
+   ],
+   "ru": [
+    "Курдгелаури"
+   ],
+   "ka": [
+    "K’urdghelauri",
+    "კურდღელაური"
+   ]
+  },
+  "truth": {
+   "uk": "Курдгелаурі",
+   "ru": "Курдгелаури"
+  },
+  "country_uk": "Грузія"
+ },
+ {
+  "id": 611373,
+  "name": "Tsnori",
+  "ascii": "Tsnori",
+  "lat": 41.618,
+  "lon": 45.979,
+  "fcode": "PPL",
+  "cc": "GE",
+  "admin1": "Kakheti",
+  "pop": 4767,
+  "wkdt": "Q217990",
+  "alts": {
+   "en": [
+    "Tsnori"
+   ],
+   "ru": [
+    "Цнори"
+   ],
+   "ka": [
+    "Tsnori",
+    "Ts’nori",
+    "წნორი"
+   ]
+  },
+  "truth": {
+   "uk": "Цнорі",
+   "ru": "Цнори"
+  },
+  "country_uk": "Грузія"
+ },
+ {
+  "id": 614455,
+  "name": "Gori",
+  "ascii": "Gori",
+  "lat": 41.98532,
+  "lon": 44.1129,
+  "fcode": "PPLA",
+  "cc": "GE",
+  "admin1": "Shida Kartli",
+  "pop": 41933,
+  "wkdt": "Q19583",
+  "alts": {
+   "es": [
+    "Gori"
+   ],
+   "de": [
+    "Gori"
+   ],
+   "en": [
+    "Gori"
+   ],
+   "fr": [
+    "Gori"
+   ],
+   "ka": [
+    "გორი"
+   ],
+   "pl": [
+    "Gori"
+   ],
+   "lt": [
+    "Goris"
+   ],
+   "ru": [
+    "Гори"
+   ]
+  },
+  "truth": {
+   "uk": "Горі",
+   "ru": "Гори"
+  },
+  "country_uk": "Грузія"
+ },
+ {
+  "id": 612348,
+  "name": "Pskhu",
+  "ascii": "Pskhu",
+  "lat": 43.39306,
+  "lon": 40.81472,
+  "fcode": "PPL",
+  "cc": "GE",
+  "admin1": "Abkhazia",
+  "pop": 1659,
+  "wkdt": "Q2115687",
+  "alts": {
+   "en": [
+    "P'skhu"
+   ],
+   "ru": [
+    "Псху"
+   ],
+   "ka": [
+    "Pskhu",
+    "ფსხუ",
+    "სალმე"
+   ],
+   "de": [
+    "Pschu"
+   ],
+   "es": [
+    "Psju"
+   ]
+  },
+  "truth": {
+   "uk": "Псху",
+   "ru": "Псху"
+  },
+  "country_uk": "Грузія"
+ },
+ {
+  "id": 613918,
+  "name": "Khobi",
+  "ascii": "Khobi",
+  "lat": 42.31746,
+  "lon": 41.9002,
+  "fcode": "PPLA2",
+  "cc": "GE",
+  "admin1": "Samegrelo and Zemo Svaneti",
+  "pop": 2970,
+  "wkdt": "Q1989822",
+  "alts": {
+   "en": [
+    "Khobi"
+   ],
+   "ru": [
+    "Хоби"
+   ],
+   "ka": [
+    "Khobi",
+    "ხობი"
+   ]
+  },
+  "truth": {
+   "uk": "Хобі",
+   "ru": "Хоби"
+  },
+  "country_uk": "Грузія"
+ },
+ {
+  "id": 611936,
+  "name": "Shuakhevi",
+  "ascii": "Shuakhevi",
+  "lat": 41.62566,
+  "lon": 42.18615,
+  "fcode": "PPLA2",
+  "cc": "GE",
+  "admin1": "Adjara",
+  "pop": 566,
+  "wkdt": "Q161941",
+  "alts": {
+   "en": [
+    "Shuakhevi"
+   ],
+   "ru": [
+    "Шуахеви"
+   ],
+   "ka": [
+    "Shuakhevi",
+    "შუახევი"
+   ]
+  },
+  "truth": {
+   "uk": "Шуахеві",
+   "ru": "Шуахеви"
+  },
+  "country_uk": "Грузія"
+ },
+ {
+  "id": 611492,
+  "name": "Ts’inandali",
+  "ascii": "Ts'inandali",
+  "lat": 41.89315,
+  "lon": 45.57129,
+  "fcode": "PPL",
+  "cc": "GE",
+  "admin1": "Kakheti",
+  "pop": 2675,
+  "wkdt": "Q118953",
+  "alts": {
+   "en": [
+    "Tsinandali"
+   ],
+   "ru": [
+    "Цинандали"
+   ],
+   "ka": [
+    "წინანდალი",
+    "Ts’inandali"
+   ]
+  },
+  "truth": {
+   "uk": "Цинандалі",
+   "ru": "Цинандали"
+  },
+  "country_uk": "Грузія"
+ },
+ {
+  "id": 612230,
+  "name": "Sagarejo",
+  "ascii": "Sagarejo",
+  "lat": 41.73691,
+  "lon": 45.32596,
+  "fcode": "PPLA2",
+  "cc": "GE",
+  "admin1": "Kakheti",
+  "pop": 10166,
+  "wkdt": "Q956932",
+  "alts": {
+   "en": [
+    "Sagarejo"
+   ],
+   "ka": [
+    "Sagarejo",
+    "საგარეჯო"
+   ],
+   "ru": [
+    "Сагареджо"
+   ]
+  },
+  "truth": {
+   "uk": "Сагареджо",
+   "ru": "Сагареджо"
+  },
+  "country_uk": "Грузія"
+ },
+ {
+  "id": 614133,
+  "name": "K’ardenakhi",
+  "ascii": "K'ardenakhi",
+  "lat": 41.67364,
+  "lon": 45.8893,
+  "fcode": "PPL",
+  "cc": "GE",
+  "admin1": "Kakheti",
+  "pop": 3873,
+  "wkdt": "Q3651901",
+  "alts": {
+   "en": [
+    "Kardanakhi"
+   ],
+   "ru": [
+    "Карданахи"
+   ],
+   "ka": [
+    "Kardanakhi",
+    "K’ardenakhi",
+    "კარდენახი"
+   ]
+  },
+  "truth": {
+   "uk": "Карданахі",
+   "ru": "Карденахи"
+  },
+  "country_uk": "Грузія"
+ },
+ {
+  "id": 612126,
+  "name": "Samtredia",
+  "ascii": "Samtredia",
+  "lat": 42.1537,
+  "lon": 42.33517,
+  "fcode": "PPLA2",
+  "cc": "GE",
+  "admin1": "Imereti",
+  "pop": 21063,
+  "wkdt": "Q513727",
+  "alts": {
+   "en": [
+    "Samtredia"
+   ],
+   "ru": [
+    "Самтредиа"
+   ]
+  },
+  "truth": {
+   "uk": "Самтредіа",
+   "ru": "Самтредиа"
+  },
+  "country_uk": "Грузія"
+ },
+ {
+  "id": 613226,
+  "name": "Lentekhi",
+  "ascii": "Lentekhi",
+  "lat": 42.78888,
+  "lon": 42.72228,
+  "fcode": "PPLA2",
+  "cc": "GE",
+  "admin1": "Racha-Lechkhumi and Kvemo Svaneti",
+  "pop": 1020,
+  "wkdt": "Q1026961",
+  "alts": {
+   "en": [
+    "Lentekhi"
+   ],
+   "ru": [
+    "Лентехи"
+   ],
+   "ka": [
+    "Lent’ekhi",
+    "ლენტეხი"
+   ]
+  },
+  "truth": {
+   "uk": "Лентехі",
+   "ru": "Лентехи"
+  },
+  "country_uk": "Грузія"
+ },
+ {
+  "id": 612987,
+  "name": "Mestia",
+  "ascii": "Mestia",
+  "lat": 43.0438,
+  "lon": 42.72368,
+  "fcode": "PPLA2",
+  "cc": "GE",
+  "admin1": "Samegrelo and Zemo Svaneti",
+  "pop": 1689,
+  "wkdt": "Q1011051",
+  "alts": {
+   "en": [
+    "Mestia"
+   ],
+   "ru": [
+    "Местиа"
+   ],
+   "ka": [
+    "მესტია",
+    "Mest’ia"
+   ]
+  },
+  "truth": {
+   "uk": "Местія",
+   "ru": "Местиа"
+  },
+  "country_uk": "Грузія"
+ },
+ {
+  "id": 611786,
+  "name": "T’abakhmela",
+  "ascii": "T'abakhmela",
+  "lat": 41.65163,
+  "lon": 44.75699,
+  "fcode": "PPL",
+  "cc": "GE",
+  "admin1": "Tbilisi",
+  "pop": 2073,
+  "wkdt": "Q600474",
+  "alts": {
+   "en": [
+    "Tabakhmela"
+   ],
+   "ru": [
+    "Табахмела"
+   ],
+   "ka": [
+    "Tabakhmela",
+    "ტაბახმელა",
+    "T’abakhmela"
+   ]
+  },
+  "truth": {
+   "uk": "Табахмела",
+   "ru": "Табахмела"
+  },
+  "country_uk": "Грузія"
+ },
+ {
+  "id": 613311,
+  "name": "Lanchkhuti",
+  "ascii": "Lanchkhuti",
+  "lat": 42.08744,
+  "lon": 42.03611,
+  "fcode": "PPLA2",
+  "cc": "GE",
+  "admin1": "Guria",
+  "pop": 6214,
+  "wkdt": "Q956922",
+  "alts": {
+   "en": [
+    "Lanchkhuti"
+   ],
+   "ru": [
+    "Ланчхути"
+   ],
+   "ka": [
+    "Lanchkhuti",
+    "ლანჩხუთი"
+   ]
+  },
+  "truth": {
+   "uk": "Ланчхуті",
+   "ru": "Ланчхути"
+  },
+  "country_uk": "Грузія"
+ },
+ {
+  "id": 2995401,
+  "name": "Martigné-sur-Mayenne",
+  "ascii": "Martigne-sur-Mayenne",
+  "lat": 48.2,
+  "lon": -0.66667,
+  "fcode": "PPL",
+  "cc": "FR",
+  "admin1": "Pays de la Loire",
+  "pop": 1370,
+  "wkdt": "Q35725513",
+  "alts": {},
+  "truth": {
+   "uk": "Мартіньє-сюр-Маєнн"
+  },
+  "country_uk": "Франція"
+ },
+ {
+  "id": 3010316,
+  "name": "La Chapelle-Janson",
+  "ascii": "La Chapelle-Janson",
+  "lat": 48.34771,
+  "lon": -1.10171,
+  "fcode": "PPL",
+  "cc": "FR",
+  "admin1": "Brittany",
+  "pop": 1268,
+  "wkdt": "Q35707909",
+  "alts": {
+   "fr": [
+    "La Chapelle-Janson"
+   ]
+  },
+  "truth": {
+   "uk": "Ла-Шапель-Жансон"
+  },
+  "country_uk": "Франція"
+ },
+ {
+  "id": 3181928,
+  "name": "Bologna",
+  "ascii": "Bologna",
+  "lat": 44.49381,
+  "lon": 11.33875,
+  "fcode": "PPLA",
+  "cc": "IT",
+  "admin1": "Emilia-Romagna",
+  "pop": 394843,
+  "wkdt": "Q1891",
+  "alts": {
+   "es": [
+    "Bolonia"
+   ],
+   "de": [
+    "Bologna"
+   ],
+   "en": [
+    "Bologna"
+   ],
+   "fr": [
+    "Bologne"
+   ],
+   "it": [
+    "Bologna"
+   ],
+   "pl": [
+    "Bolonia"
+   ],
+   "ru": [
+    "Болонья"
+   ],
+   "lt": [
+    "Bolonija"
+   ],
+   "lv": [
+    "Boloņa"
+   ]
+  },
+  "truth": {
+   "uk": "Болонья",
+   "ru": "Болонья"
+  },
+  "country_uk": "Італія"
+ },
+ {
+  "id": 2633591,
+  "name": "Woolston",
+  "ascii": "Woolston",
+  "lat": 50.89305,
+  "lon": -1.37801,
+  "fcode": "PPLX",
+  "cc": "GB",
+  "admin1": "England",
+  "pop": 13852,
+  "wkdt": "Q8033947",
+  "alts": {},
+  "truth": {
+   "uk": "Вулстон",
+   "ru": "Вулстон"
+  },
+  "country_uk": "Велика Британія"
+ },
+ {
+  "id": 2635269,
+  "name": "Tynemouth",
+  "ascii": "Tynemouth",
+  "lat": 55.01788,
+  "lon": -1.42559,
+  "fcode": "PPL",
+  "cc": "GB",
+  "admin1": "England",
+  "pop": 60605,
+  "wkdt": "Q1755020",
+  "alts": {},
+  "truth": {
+   "uk": "Тайнмут",
+   "ru": "Тайнмут"
+  },
+  "country_uk": "Велика Британія"
+ },
+ {
+  "id": 2634137,
+  "name": "Whitburn",
+  "ascii": "Whitburn",
+  "lat": 55.86667,
+  "lon": -3.68333,
+  "fcode": "PPL",
+  "cc": "GB",
+  "admin1": "Scotland",
+  "pop": 11490,
+  "wkdt": "Q840684",
+  "alts": {},
+  "truth": {
+   "uk": "Вітберн",
+   "ru": "Уитберн"
+  },
+  "country_uk": "Велика Британія"
+ },
+ {
+  "id": 2639389,
+  "name": "Richmond",
+  "ascii": "Richmond",
+  "lat": 51.46171,
+  "lon": -0.30633,
+  "fcode": "PPL",
+  "cc": "GB",
+  "admin1": "England",
+  "pop": 21469,
+  "wkdt": "Q2500974",
+  "alts": {},
+  "truth": {
+   "uk": "Ричмонд",
+   "ru": "Ричмонд"
+  },
+  "country_uk": "Велика Британія"
+ },
+ {
+  "id": 6691219,
+  "name": "Failsworth",
+  "ascii": "Failsworth",
+  "lat": 53.50484,
+  "lon": -2.16568,
+  "fcode": "PPL",
+  "cc": "GB",
+  "admin1": "England",
+  "pop": 20555,
+  "wkdt": "Q2346848",
+  "alts": {
+   "ru": [
+    "Фэйлзуорт"
+   ]
+  },
+  "truth": {
+   "uk": "Фейлсворт",
+   "ru": "Фейлсуэрт"
+  },
+  "country_uk": "Велика Британія"
+ },
+ {
+  "id": 2647567,
+  "name": "Hammersmith",
+  "ascii": "Hammersmith",
+  "lat": 51.49384,
+  "lon": -0.22882,
+  "fcode": "PPLA3",
+  "cc": "GB",
+  "admin1": "England",
+  "pop": 0,
+  "wkdt": "Q277162",
+  "alts": {
+   "en": [
+    "Hammersmith"
+   ],
+   "ru": [
+    "Хаммерсмит"
+   ]
+  },
+  "truth": {
+   "uk": "Гаммерсміт",
+   "ru": "Хаммерсмит"
+  },
+  "country_uk": "Велика Британія"
+ },
+ {
+  "id": 2650430,
+  "name": "East Ham",
+  "ascii": "East Ham",
+  "lat": 51.53333,
+  "lon": 0.05,
+  "fcode": "PPLA3",
+  "cc": "GB",
+  "admin1": "England",
+  "pop": 0,
+  "wkdt": "Q1025593",
+  "alts": {},
+  "truth": {
+   "uk": "Іст-Гем",
+   "ru": "Ист-Хэм"
+  },
+  "country_uk": "Велика Британія"
+ },
+ {
+  "id": 2634873,
+  "name": "Wallasey",
+  "ascii": "Wallasey",
+  "lat": 53.42324,
+  "lon": -3.06497,
+  "fcode": "PPLA2",
+  "cc": "GB",
+  "admin1": "England",
+  "pop": 58794,
+  "wkdt": "Q780923",
+  "alts": {
+   "en": [
+    "Wallasey"
+   ],
+   "de": [
+    "Wallasey"
+   ],
+   "ru": [
+    "Уолласи"
+   ]
+  },
+  "truth": {
+   "uk": "Воласі",
+   "ru": "Уолласи"
+  },
+  "country_uk": "Велика Британія"
+ },
+ {
+  "id": 2648356,
+  "name": "Golborne",
+  "ascii": "Golborne",
+  "lat": 53.47693,
+  "lon": -2.59651,
+  "fcode": "PPL",
+  "cc": "GB",
+  "admin1": "England",
+  "pop": 24021,
+  "wkdt": "Q1615957",
+  "alts": {},
+  "truth": {
+   "uk": "Голборн",
+   "ru": "Голборн"
+  },
+  "country_uk": "Велика Британія"
+ },
+ {
+  "id": 2637607,
+  "name": "Smethwick",
+  "ascii": "Smethwick",
+  "lat": 52.49268,
+  "lon": -1.96745,
+  "fcode": "PPL",
+  "cc": "GB",
+  "admin1": "England",
+  "pop": 53653,
+  "wkdt": "Q1018565",
+  "alts": {
+   "lt": [
+    "Smedikas"
+   ],
+   "ru": [
+    "Сметвик"
+   ]
+  },
+  "truth": {
+   "uk": "Сметвік",
+   "ru": "Сметик"
+  },
+  "country_uk": "Велика Британія"
+ },
+ {
+  "id": 2643208,
+  "name": "Magherafelt",
+  "ascii": "Magherafelt",
+  "lat": 54.75356,
+  "lon": -6.60656,
+  "fcode": "PPLA2",
+  "cc": "GB",
+  "admin1": "Northern Ireland",
+  "pop": 9157,
+  "wkdt": "Q1854188",
+  "alts": {
+   "ru": [
+    "Марафелт"
+   ]
+  },
+  "truth": {
+   "uk": "Магерафельд",
+   "ru": "Марафелт"
+  },
+  "country_uk": "Велика Британія"
+ },
+ {
+  "id": 2643312,
+  "name": "Lymington",
+  "ascii": "Lymington",
+  "lat": 50.75916,
+  "lon": -1.53828,
+  "fcode": "PPL",
+  "cc": "GB",
+  "admin1": "England",
+  "pop": 14858,
+  "wkdt": "Q1018133",
+  "alts": {
+   "ru": [
+    "Лимингтон"
+   ]
+  },
+  "truth": {
+   "uk": "Лімінгтон",
+   "ru": "Лимингтон"
+  },
+  "country_uk": "Велика Британія"
+ },
+ {
+  "id": 6690867,
+  "name": "Ewell",
+  "ascii": "Ewell",
+  "lat": 51.34948,
+  "lon": -0.2494,
+  "fcode": "PPLX",
+  "cc": "GB",
+  "admin1": "England",
+  "pop": 39994,
+  "wkdt": "Q963723",
+  "alts": {},
+  "truth": {
+   "uk": "Юелл",
+   "ru": "Юэлл"
+  },
+  "country_uk": "Велика Британія"
+ },
+ {
+  "id": 2650278,
+  "name": "Eccles",
+  "ascii": "Eccles",
+  "lat": 53.48333,
+  "lon": -2.33333,
+  "fcode": "PPL",
+  "cc": "GB",
+  "admin1": "England",
+  "pop": 37275,
+  "wkdt": "Q2342197",
+  "alts": {},
+  "truth": {
+   "uk": "Екклс",
+   "ru": "Экклс"
+  },
+  "country_uk": "Велика Британія"
+ },
+ {
+  "id": 2657697,
+  "name": "Acton",
+  "ascii": "Acton",
+  "lat": 51.50901,
+  "lon": -0.2762,
+  "fcode": "PPL",
+  "cc": "GB",
+  "admin1": "England",
+  "pop": 62480,
+  "wkdt": "Q83609",
+  "alts": {
+   "ru": [
+    "Актон"
+   ]
+  },
+  "truth": {
+   "uk": "Ектон",
+   "ru": "Актон"
+  },
+  "country_uk": "Велика Британія"
+ },
+ {
+  "id": 2640419,
+  "name": "Penrhyndeudraeth",
+  "ascii": "Penrhyndeudraeth",
+  "lat": 52.93333,
+  "lon": -4.06667,
+  "fcode": "PPL",
+  "cc": "GB",
+  "admin1": "Wales",
+  "pop": 1546,
+  "wkdt": "Q1071035",
+  "alts": {
+   "en": [
+    "Penrhyndeudreath",
+    "Penrhyndeudraeth"
+   ],
+   "de": [
+    "Penrhyndeudraeth"
+   ],
+   "fr": [
+    "Penrhyndeudraeth"
+   ],
+   "it": [
+    "Penrhyndeudraeth"
+   ],
+   "es": [
+    "Penrhyndeudraeth"
+   ]
+  },
+  "truth": {
+   "uk": "Пенриндайдрайт"
+  },
+  "country_uk": "Велика Британія"
+ },
+ {
+  "id": 739110,
+  "name": "Tarabya",
+  "ascii": "Tarabya",
+  "lat": 41.13361,
+  "lon": 29.04639,
+  "fcode": "PPLX",
+  "cc": "TR",
+  "admin1": "Istanbul",
+  "pop": 17852,
+  "wkdt": "Q2143550",
+  "alts": {},
+  "truth": {
+   "uk": "Тараб’я",
+   "ru": "Ферапия"
+  },
+  "country_uk": "Туреччина"
+ },
+ {
+  "id": 321082,
+  "name": "Bingöl",
+  "ascii": "Bingoel",
+  "lat": 38.88472,
+  "lon": 40.49389,
+  "fcode": "PPLA",
+  "cc": "TR",
+  "admin1": "Bingöl",
+  "pop": 128935,
+  "wkdt": "Q208472",
+  "alts": {
+   "ru": [
+    "Бингол"
+   ],
+   "en": [
+    "Bingoel"
+   ],
+   "tr": [
+    "Bingöl"
+   ],
+   "es": [
+    "Bingöl"
+   ],
+   "fr": [
+    "Bingöl"
+   ],
+   "de": [
+    "Bingöl"
+   ]
+  },
+  "truth": {
+   "uk": "Бінгель",
+   "ru": "Бингёль"
+  },
+  "country_uk": "Туреччина"
+ },
+ {
+  "id": 723334,
+  "name": "Turňa nad Bodvou",
+  "ascii": "Turna nad Bodvou",
+  "lat": 48.59999,
+  "lon": 20.88093,
+  "fcode": "PPL",
+  "cc": "SK",
+  "admin1": "Košice Region",
+  "pop": 3682,
+  "wkdt": "Q669340",
+  "alts": {
+   "sk": [
+    "Turňa nad Bodvou"
+   ]
+  },
+  "truth": {
+   "uk": "Турня-над-Бодвоу",
+   "ru": "Турня-над-Бодвоу"
+  },
+  "country_uk": "Словаччина"
+ },
+ {
+  "id": 723872,
+  "name": "Podhorany",
+  "ascii": "Podhorany",
+  "lat": 49.23973,
+  "lon": 20.4801,
+  "fcode": "PPL",
+  "cc": "SK",
+  "admin1": "Prešov Region",
+  "pop": 3102,
+  "wkdt": "Q1025218",
+  "alts": {},
+  "truth": {
+   "uk": "Подгорани",
+   "ru": "Подгораны (район Кежмарок)"
+  },
+  "country_uk": "Словаччина"
+ },
+ {
+  "id": 3058515,
+  "name": "Nižná",
+  "ascii": "Nizna",
+  "lat": 49.31046,
+  "lon": 19.52428,
+  "fcode": "PPL",
+  "cc": "SK",
+  "admin1": "Žilina Region",
+  "pop": 3948,
+  "wkdt": "Q31926891",
+  "alts": {},
+  "truth": {
+   "uk": "Ніжна"
+  },
+  "country_uk": "Словаччина"
+ },
+ {
+  "id": 3057890,
+  "name": "Maršová-Rašov",
+  "ascii": "Marsova-Rasov",
+  "lat": 49.18127,
+  "lon": 18.51205,
+  "fcode": "PPL",
+  "cc": "SK",
+  "admin1": "Žilina Region",
+  "pop": 1020,
+  "wkdt": "Q12147085",
+  "alts": {},
+  "truth": {
+   "uk": "Рашов (обец Маршова-Рашов)"
+  },
+  "country_uk": "Словаччина"
+ },
+ {
+  "id": 3059101,
+  "name": "Levice",
+  "ascii": "Levice",
+  "lat": 48.21563,
+  "lon": 18.60705,
+  "fcode": "PPLA2",
+  "cc": "SK",
+  "admin1": "Nitra Region",
+  "pop": 30556,
+  "wkdt": "Q506693",
+  "alts": {
+   "de": [
+    "Levice"
+   ],
+   "en": [
+    "Levice"
+   ],
+   "ru": [
+    "Левице"
+   ],
+   "sk": [
+    "Levice"
+   ],
+   "pl": [
+    "Levice"
+   ],
+   "lt": [
+    "Levicė"
+   ]
+  },
+  "truth": {
+   "uk": "Левиці",
+   "ru": "Левице"
+  },
+  "country_uk": "Словаччина"
+ },
+ {
+  "id": 724111,
+  "name": "Moldava nad Bodvou",
+  "ascii": "Moldava nad Bodvou",
+  "lat": 48.61428,
+  "lon": 20.99957,
+  "fcode": "PPL",
+  "cc": "SK",
+  "admin1": "Košice Region",
+  "pop": 10266,
+  "wkdt": "Q846440",
+  "alts": {
+   "pl": [
+    "Moldava nad Bodvou"
+   ],
+   "de": [
+    "Moldava nad Bodvou"
+   ],
+   "en": [
+    "Moldava nad Bodvou"
+   ],
+   "ru": [
+    "Молдава-над-Бодвоу"
+   ],
+   "sk": [
+    "Moldava nad Bodvou"
+   ],
+   "lv": [
+    "Moldava pie Bodvas"
+   ]
+  },
+  "truth": {
+   "uk": "Молдава-над-Бодвою",
+   "ru": "Молдава-над-Бодвоу"
+  },
+  "country_uk": "Словаччина"
+ },
+ {
+  "id": 3050927,
+  "name": "Jánossomorja",
+  "ascii": "Janossomorja",
+  "lat": 47.78621,
+  "lon": 17.13603,
+  "fcode": "PPL",
+  "cc": "HU",
+  "admin1": "Győr-Moson-Sopron",
+  "pop": 6283,
+  "wkdt": "Q911550",
+  "alts": {
+   "de": [
+    "Sanktjohann",
+    "Sanktpeter"
+   ]
+  },
+  "truth": {
+   "uk": "Яноссоморья",
+   "ru": "Яношшоморя"
+  },
+  "country_uk": "Угорщина"
+ },
+ {
+  "id": 3046580,
+  "name": "Pásztó",
+  "ascii": "Paszto",
+  "lat": 47.92019,
+  "lon": 19.69829,
+  "fcode": "PPLA2",
+  "cc": "HU",
+  "admin1": "Nógrád",
+  "pop": 10119,
+  "wkdt": "Q637647",
+  "alts": {
+   "ru": [
+    "Пасто"
+   ]
+  },
+  "truth": {
+   "uk": "Пасто",
+   "ru": "Пасто"
+  },
+  "country_uk": "Угорщина"
+ },
+ {
+  "id": 3056414,
+  "name": "Adony",
+  "ascii": "Adony",
+  "lat": 47.1194,
+  "lon": 18.86493,
+  "fcode": "PPL",
+  "cc": "HU",
+  "admin1": "Fejér",
+  "pop": 3812,
+  "wkdt": "Q366220",
+  "alts": {
+   "de": [
+    "Adam"
+   ]
+  },
+  "truth": {
+   "uk": "Одонь"
+  },
+  "country_uk": "Угорщина"
+ },
+ {
+  "id": 3048847,
+  "name": "Lenti",
+  "ascii": "Lenti",
+  "lat": 46.62403,
+  "lon": 16.53863,
+  "fcode": "PPLA2",
+  "cc": "HU",
+  "admin1": "Zala County",
+  "pop": 8399,
+  "wkdt": "Q854965",
+  "alts": {},
+  "truth": {
+   "uk": "Ленті",
+   "ru": "Ленти"
+  },
+  "country_uk": "Угорщина"
+ },
+ {
+  "id": 714188,
+  "name": "Vásárosnamény",
+  "ascii": "Vasarosnameny",
+  "lat": 48.12542,
+  "lon": 22.31325,
+  "fcode": "PPLA2",
+  "cc": "HU",
+  "admin1": "Szabolcs-Szatmár-Bereg",
+  "pop": 9310,
+  "wkdt": "Q911600",
+  "alts": {
+   "ru": [
+    "Вашарошнамень"
+   ]
+  },
+  "truth": {
+   "uk": "Вашарошнамень",
+   "ru": "Вашарошнамень"
+  },
+  "country_uk": "Угорщина"
+ },
+ {
+  "id": 3047619,
+  "name": "Nagymaros",
+  "ascii": "Nagymaros",
+  "lat": 47.7928,
+  "lon": 18.95984,
+  "fcode": "PPL",
+  "cc": "HU",
+  "admin1": "Pest County",
+  "pop": 4629,
+  "wkdt": "Q282460",
+  "alts": {},
+  "truth": {
+   "uk": "Надьмарош",
+   "ru": "Надьмарош"
+  },
+  "country_uk": "Угорщина"
+ },
+ {
+  "id": 3042603,
+  "name": "Zalaszentgrót",
+  "ascii": "Zalaszentgrot",
+  "lat": 46.94474,
+  "lon": 17.07925,
+  "fcode": "PPLA2",
+  "cc": "HU",
+  "admin1": "Zala County",
+  "pop": 7796,
+  "wkdt": "Q379030",
+  "alts": {},
+  "truth": {
+   "uk": "Заласентгрот",
+   "ru": "Заласентгрот"
+  },
+  "country_uk": "Угорщина"
+ },
+ {
+  "id": 717397,
+  "name": "Nagyecsed",
+  "ascii": "Nagyecsed",
+  "lat": 47.86547,
+  "lon": 22.39159,
+  "fcode": "PPL",
+  "cc": "HU",
+  "admin1": "Szabolcs-Szatmár-Bereg",
+  "pop": 6919,
+  "wkdt": "Q932823",
+  "alts": {},
+  "truth": {
+   "uk": "Надьєчед",
+   "ru": "Надьечед"
+  },
+  "country_uk": "Угорщина"
+ },
+ {
+  "id": 720988,
+  "name": "Fehérgyarmat",
+  "ascii": "Fehergyarmat",
+  "lat": 47.98333,
+  "lon": 22.51667,
+  "fcode": "PPLA2",
+  "cc": "HU",
+  "admin1": "Szabolcs-Szatmár-Bereg",
+  "pop": 9031,
+  "wkdt": "Q745657",
+  "alts": {},
+  "truth": {
+   "uk": "Фехердьярмат",
+   "ru": "Фехердьярмат"
+  },
+  "country_uk": "Угорщина"
+ },
+ {
+  "id": 3043033,
+  "name": "Vasvár",
+  "ascii": "Vasvar",
+  "lat": 47.04928,
+  "lon": 16.79954,
+  "fcode": "PPL",
+  "cc": "HU",
+  "admin1": "Vas County",
+  "pop": 4613,
+  "wkdt": "Q843031",
+  "alts": {
+   "de": [
+    "Eisenburg"
+   ]
+  },
+  "truth": {
+   "uk": "Вашвар",
+   "ru": "Вашвар"
+  },
+  "country_uk": "Угорщина"
+ },
+ {
+  "id": 3047811,
+  "name": "Nagybajom",
+  "ascii": "Nagybajom",
+  "lat": 46.39232,
+  "lon": 17.51147,
+  "fcode": "PPL",
+  "cc": "HU",
+  "admin1": "Somogy County",
+  "pop": 3532,
+  "wkdt": "Q933374",
+  "alts": {
+   "hu": [
+    "Nagybajom",
+    "Eger-puszta",
+    "Eger"
+   ]
+  },
+  "truth": {
+   "uk": "Надьбайом"
+  },
+  "country_uk": "Угорщина"
+ },
+ {
+  "id": 715337,
+  "name": "Szentes",
+  "ascii": "Szentes",
+  "lat": 46.65834,
+  "lon": 20.2608,
+  "fcode": "PPLA2",
+  "cc": "HU",
+  "admin1": "Csongrád",
+  "pop": 27898,
+  "wkdt": "Q377834",
+  "alts": {},
+  "truth": {
+   "uk": "Сентеш",
+   "ru": "Сентеш"
+  },
+  "country_uk": "Угорщина"
+ },
+ {
+  "id": 3049430,
+  "name": "Körmend",
+  "ascii": "Kormend",
+  "lat": 47.01096,
+  "lon": 16.60596,
+  "fcode": "PPL",
+  "cc": "HU",
+  "admin1": "Vas County",
+  "pop": 12368,
+  "wkdt": "Q830411",
+  "alts": {},
+  "truth": {
+   "uk": "Керменд",
+   "ru": "Кёрменд"
+  },
+  "country_uk": "Угорщина"
+ },
+ {
+  "id": 720494,
+  "name": "Gönc",
+  "ascii": "Gonc",
+  "lat": 48.46667,
+  "lon": 21.28333,
+  "fcode": "PPLA2",
+  "cc": "HU",
+  "admin1": "Borsod-Abaúj-Zemplén",
+  "pop": 2217,
+  "wkdt": "Q842967",
+  "alts": {},
+  "truth": {
+   "uk": "Гйонц",
+   "ru": "Гёнц"
+  },
+  "country_uk": "Угорщина"
+ },
+ {
+  "id": 3043356,
+  "name": "Üllő",
+  "ascii": "UEllo",
+  "lat": 47.38771,
+  "lon": 19.35533,
+  "fcode": "PPL",
+  "cc": "HU",
+  "admin1": "Pest County",
+  "pop": 12185,
+  "wkdt": "Q933467",
+  "alts": {},
+  "truth": {
+   "uk": "Ілле",
+   "ru": "Иллё"
+  },
+  "country_uk": "Угорщина"
+ },
+ {
+  "id": 3050290,
+  "name": "Kistarcsa",
+  "ascii": "Kistarcsa",
+  "lat": 47.54757,
+  "lon": 19.26247,
+  "fcode": "PPL",
+  "cc": "HU",
+  "admin1": "Pest County",
+  "pop": 12645,
+  "wkdt": "Q512073",
+  "alts": {
+   "hu": [
+    "Kistarcsa"
+   ]
+  },
+  "truth": {
+   "uk": "Кіштарча",
+   "ru": "Киштарча"
+  },
+  "country_uk": "Угорщина"
+ },
+ {
+  "id": 3050594,
+  "name": "Kapuvár",
+  "ascii": "Kapuvar",
+  "lat": 47.59224,
+  "lon": 17.02886,
+  "fcode": "PPLA2",
+  "cc": "HU",
+  "admin1": "Győr-Moson-Sopron",
+  "pop": 10661,
+  "wkdt": "Q783255",
+  "alts": {},
+  "truth": {
+   "uk": "Капувар",
+   "ru": "Капувар"
+  },
+  "country_uk": "Угорщина"
+ },
+ {
+  "id": 713929,
+  "name": "Záhony",
+  "ascii": "Zahony",
+  "lat": 48.40906,
+  "lon": 22.17614,
+  "fcode": "PPLA2",
+  "cc": "HU",
+  "admin1": "Szabolcs-Szatmár-Bereg",
+  "pop": 4807,
+  "wkdt": "Q246723",
+  "alts": {
+   "ru": [
+    "Захонь"
+   ]
+  },
+  "truth": {
+   "uk": "Загонь",
+   "ru": "Захонь"
+  },
+  "country_uk": "Угорщина"
+ },
+ {
+  "id": 3055038,
+  "name": "Biatorbágy",
+  "ascii": "Biatorbagy",
+  "lat": 47.4706,
+  "lon": 18.81892,
+  "fcode": "PPL",
+  "cc": "HU",
+  "admin1": "Pest County",
+  "pop": 8632,
+  "wkdt": "Q736635",
+  "alts": {
+   "de": [
+    "Wiehall-Kleinturwall"
+   ]
+  },
+  "truth": {
+   "uk": "Біаторбадь",
+   "ru": "Биаторбадь"
+  },
+  "country_uk": "Угорщина"
+ },
+ {
+  "id": 714659,
+  "name": "Tokaj",
+  "ascii": "Tokaj",
+  "lat": 48.11717,
+  "lon": 21.40922,
+  "fcode": "PPLA2",
+  "cc": "HU",
+  "admin1": "Borsod-Abaúj-Zemplén",
+  "pop": 4155,
+  "wkdt": "Q582209",
+  "alts": {
+   "pl": [
+    "Tokaj"
+   ],
+   "de": [
+    "Tokaj"
+   ],
+   "en": [
+    "Tokaj"
+   ],
+   "hu": [
+    "Tokaj"
+   ],
+   "ru": [
+    "Токай"
+   ]
+  },
+  "truth": {
+   "uk": "Токай",
+   "ru": "Токай"
+  },
+  "country_uk": "Угорщина"
+ },
+ {
+  "id": 722882,
+  "name": "Alsózsolca",
+  "ascii": "Alsozsolca",
+  "lat": 48.06982,
+  "lon": 20.88046,
+  "fcode": "PPL",
+  "cc": "HU",
+  "admin1": "Borsod-Abaúj-Zemplén",
+  "pop": 6044,
+  "wkdt": "Q432888",
+  "alts": {},
+  "truth": {
+   "uk": "Альшожольца",
+   "ru": "Альшожольца"
+  },
+  "country_uk": "Угорщина"
+ },
+ {
+  "id": 720679,
+  "name": "Füzesgyarmat",
+  "ascii": "Fuzesgyarmat",
+  "lat": 47.1,
+  "lon": 21.21667,
+  "fcode": "PPL",
+  "cc": "HU",
+  "admin1": "Bekes County",
+  "pop": 6426,
+  "wkdt": "Q286225",
+  "alts": {},
+  "truth": {
+   "uk": "Фюзешдьярмат",
+   "ru": "Фюзешдьярмат"
+  },
+  "country_uk": "Угорщина"
+ },
+ {
+  "id": 717662,
+  "name": "Mezőhegyes",
+  "ascii": "Mezohegyes",
+  "lat": 46.31667,
+  "lon": 20.81667,
+  "fcode": "PPL",
+  "cc": "HU",
+  "admin1": "Bekes County",
+  "pop": 6220,
+  "wkdt": "Q509923",
+  "alts": {},
+  "truth": {
+   "uk": "Мезйогедьєш",
+   "ru": "Мезёхедьеш"
+  },
+  "country_uk": "Угорщина"
+ },
+ {
+  "id": 731961,
+  "name": "Dragoman",
+  "ascii": "Dragoman",
+  "lat": 42.92191,
+  "lon": 22.93109,
+  "fcode": "PPLA2",
+  "cc": "BG",
+  "admin1": "Sofia",
+  "pop": 3814,
+  "wkdt": "Q405373",
+  "alts": {
+   "bg": [
+    "Драгоман"
+   ],
+   "en": [
+    "Dragoman"
+   ],
+   "ru": [
+    "Драгоман"
+   ],
+   "es": [
+    "Dragomán"
+   ],
+   "fr": [
+    "Dragoman"
+   ],
+   "de": [
+    "Dragoman"
+   ]
+  },
+  "truth": {
+   "uk": "Драгоман",
+   "ru": "Драгоман"
+  },
+  "country_uk": "Болгарія"
+ },
+ {
+  "id": 730084,
+  "name": "Kostinbrod",
+  "ascii": "Kostinbrod",
+  "lat": 42.81667,
+  "lon": 23.21667,
+  "fcode": "PPL",
+  "cc": "BG",
+  "admin1": "Sofia",
+  "pop": 12175,
+  "wkdt": "Q671522",
+  "alts": {
+   "bg": [
+    "Костинброд"
+   ],
+   "ru": [
+    "Костинброд"
+   ]
+  },
+  "truth": {
+   "uk": "Костинброд",
+   "ru": "Костинброд"
+  },
+  "country_uk": "Болгарія"
+ },
+ {
+  "id": 725816,
+  "name": "Sveti Vlas",
+  "ascii": "Sveti Vlas",
+  "lat": 42.7136,
+  "lon": 27.75867,
+  "fcode": "PPL",
+  "cc": "BG",
+  "admin1": "Burgas",
+  "pop": 3875,
+  "wkdt": "Q406657",
+  "alts": {
+   "bg": [
+    "Влас"
+   ],
+   "en": [
+    "Saint Vlas",
+    "St. Vlas"
+   ],
+   "ru": [
+    "Свети-Влас"
+   ]
+  },
+  "truth": {
+   "uk": "Светий Влас",
+   "ru": "Свети-Влас"
+  },
+  "country_uk": "Болгарія"
+ },
+ {
+  "id": 725213,
+  "name": "Beloslav",
+  "ascii": "Beloslav",
+  "lat": 43.18717,
+  "lon": 27.70352,
+  "fcode": "PPLA2",
+  "cc": "BG",
+  "admin1": "Varna",
+  "pop": 7989,
+  "wkdt": "Q405825",
+  "alts": {
+   "bg": [
+    "Белослав"
+   ],
+   "en": [
+    "Beloslav"
+   ],
+   "ru": [
+    "Белослав"
+   ],
+   "es": [
+    "Beloslav"
+   ],
+   "fr": [
+    "Beloslav"
+   ],
+   "de": [
+    "Beloslav"
+   ]
+  },
+  "truth": {
+   "uk": "Белослав",
+   "ru": "Белослав"
+  },
+  "country_uk": "Болгарія"
+ },
+ {
+  "id": 733434,
+  "name": "Bata",
+  "ascii": "Bata",
+  "lat": 42.73816,
+  "lon": 27.49722,
+  "fcode": "PPL",
+  "cc": "BG",
+  "admin1": "Burgas",
+  "pop": 1235,
+  "wkdt": "Q2453979",
+  "alts": {
+   "bg": [
+    "Бата"
+   ],
+   "en": [
+    "Bata"
+   ],
+   "ru": [
+    "Бата"
+   ]
+  },
+  "truth": {
+   "uk": "Бата",
+   "ru": "Бата"
+  },
+  "country_uk": "Болгарія"
+ },
+ {
+  "id": 730852,
+  "name": "Ivanovo",
+  "ascii": "Ivanovo",
+  "lat": 43.68568,
+  "lon": 25.95565,
+  "fcode": "PPLA2",
+  "cc": "BG",
+  "admin1": "Ruse",
+  "pop": 1031,
+  "wkdt": "Q935789",
+  "alts": {
+   "bg": [
+    "Иваново"
+   ],
+   "en": [
+    "Ivanovo"
+   ],
+   "ru": [
+    "Иваново"
+   ],
+   "es": [
+    "Ivanovo"
+   ],
+   "fr": [
+    "Ivanovo"
+   ],
+   "de": [
+    "Ivanovo"
+   ]
+  },
+  "truth": {
+   "uk": "Іваново",
+   "ru": "Иваново"
+  },
+  "country_uk": "Болгарія"
+ },
+ {
+  "id": 730496,
+  "name": "Kazanlak",
+  "ascii": "Kazanlak",
+  "lat": 42.61667,
+  "lon": 25.4,
+  "fcode": "PPL",
+  "cc": "BG",
+  "admin1": "Stara Zagora",
+  "pop": 47918,
+  "wkdt": "Q192926",
+  "alts": {
+   "pl": [
+    "Kazanłyk"
+   ],
+   "de": [
+    "Kasanlak"
+   ],
+   "en": [
+    "Kazanlak"
+   ],
+   "fr": [
+    "Kazanlak"
+   ],
+   "bg": [
+    "Казанлък",
+    "Kazanlak"
+   ],
+   "ru": [
+    "Казанлык"
+   ]
+  },
+  "truth": {
+   "uk": "Казанлик",
+   "ru": "Казанлык"
+  },
+  "country_uk": "Болгарія"
+ },
+ {
+  "id": 725578,
+  "name": "Yambol",
+  "ascii": "Yambol",
+  "lat": 42.48243,
+  "lon": 26.50006,
+  "fcode": "PPLA",
+  "cc": "BG",
+  "admin1": "Yambol",
+  "pop": 63656,
+  "wkdt": "Q186569",
+  "alts": {
+   "bg": [
+    "Ямбол"
+   ],
+   "en": [
+    "Yambol"
+   ],
+   "ru": [
+    "Ямбол"
+   ],
+   "es": [
+    "Yambol"
+   ],
+   "fr": [
+    "Yambol"
+   ],
+   "de": [
+    "Jambol"
+   ]
+  },
+  "truth": {
+   "uk": "Ямбол",
+   "ru": "Ямбол"
+  },
+  "country_uk": "Болгарія"
+ },
+ {
+  "id": 727479,
+  "name": "Sadovo",
+  "ascii": "Sadovo",
+  "lat": 42.13178,
+  "lon": 24.93999,
+  "fcode": "PPL",
+  "cc": "BG",
+  "admin1": "Plovdiv",
+  "pop": 2656,
+  "wkdt": "Q405215",
+  "alts": {
+   "bg": [
+    "Садово"
+   ],
+   "ru": [
+    "Садово"
+   ]
+  },
+  "truth": {
+   "uk": "Садово",
+   "ru": "Садово"
+  },
+  "country_uk": "Болгарія"
+ },
+ {
+  "id": 727301,
+  "name": "Sheynovo",
+  "ascii": "Sheynovo",
+  "lat": 42.68333,
+  "lon": 25.31667,
+  "fcode": "PPL",
+  "cc": "BG",
+  "admin1": "Stara Zagora",
+  "pop": 1461,
+  "wkdt": "Q4522459",
+  "alts": {
+   "bg": [
+    "Шейново"
+   ],
+   "ru": [
+    "Шейново"
+   ]
+  },
+  "truth": {
+   "uk": "Шейново",
+   "ru": "Шейново"
+  },
+  "country_uk": "Болгарія"
+ },
+ {
+  "id": 731100,
+  "name": "Gyovren",
+  "ascii": "Gyovren",
+  "lat": 41.66326,
+  "lon": 24.37557,
+  "fcode": "PPL",
+  "cc": "BG",
+  "admin1": "Smolyan",
+  "pop": 1040,
+  "wkdt": "Q3623055",
+  "alts": {
+   "bg": [
+    "Гьоврен"
+   ],
+   "en": [
+    "Gyovren"
+   ],
+   "ru": [
+    "Гьоврен"
+   ]
+  },
+  "truth": {
+   "uk": "Гьоврен"
+  },
+  "country_uk": "Болгарія"
+ },
+ {
+  "id": 730866,
+  "name": "Isperih",
+  "ascii": "Isperih",
+  "lat": 43.71667,
+  "lon": 26.83333,
+  "fcode": "PPL",
+  "cc": "BG",
+  "admin1": "Razgrad",
+  "pop": 9735,
+  "wkdt": "Q405797",
+  "alts": {
+   "bg": [
+    "Исперих"
+   ],
+   "ru": [
+    "Исперих"
+   ]
+  },
+  "truth": {
+   "uk": "Ісперих",
+   "ru": "Исперих"
+  },
+  "country_uk": "Болгарія"
+ },
+ {
+  "id": 732655,
+  "name": "Chavdar",
+  "ascii": "Chavdar",
+  "lat": 42.65,
+  "lon": 24.05,
+  "fcode": "PPL",
+  "cc": "BG",
+  "admin1": "Sofia",
+  "pop": 1398,
+  "wkdt": "Q10796850",
+  "alts": {
+   "bg": [
+    "Чавдар"
+   ],
+   "ru": [
+    "Чавдар"
+   ]
+  },
+  "truth": {
+   "uk": "Чавдар",
+   "ru": "Чавдар"
+  },
+  "country_uk": "Болгарія"
+ },
+ {
+  "id": 727801,
+  "name": "Rakitovo",
+  "ascii": "Rakitovo",
+  "lat": 41.99012,
+  "lon": 24.0873,
+  "fcode": "PPLA2",
+  "cc": "BG",
+  "admin1": "Pazardzhik",
+  "pop": 8376,
+  "wkdt": "Q405554",
+  "alts": {
+   "bg": [
+    "Ракитово"
+   ],
+   "en": [
+    "Rakitovo"
+   ],
+   "ru": [
+    "Ракитово"
+   ],
+   "es": [
+    "Rakitovo"
+   ],
+   "fr": [
+    "Rakitovo"
+   ],
+   "de": [
+    "Rakitovo"
+   ]
+  },
+  "truth": {
+   "uk": "Ракитово",
+   "ru": "Ракитово"
+  },
+  "country_uk": "Болгарія"
+ },
+ {
+  "id": 732452,
+  "name": "Chirpan",
+  "ascii": "Chirpan",
+  "lat": 42.2,
+  "lon": 25.33333,
+  "fcode": "PPL",
+  "cc": "BG",
+  "admin1": "Stara Zagora",
+  "pop": 15109,
+  "wkdt": "Q407340",
+  "alts": {
+   "bg": [
+    "Чирпан"
+   ],
+   "ru": [
+    "Чирпан"
+   ]
+  },
+  "truth": {
+   "uk": "Чирпан",
+   "ru": "Чирпан"
+  },
+  "country_uk": "Болгарія"
+ },
+ {
+  "id": 731056,
+  "name": "Gramada",
+  "ascii": "Gramada",
+  "lat": 43.83738,
+  "lon": 22.65279,
+  "fcode": "PPLA2",
+  "cc": "BG",
+  "admin1": "Vidin",
+  "pop": 1872,
+  "wkdt": "Q405591",
+  "alts": {
+   "bg": [
+    "Грамада"
+   ],
+   "en": [
+    "Gramada"
+   ],
+   "ru": [
+    "Грамада"
+   ],
+   "es": [
+    "Gramada"
+   ],
+   "fr": [
+    "Gramada"
+   ],
+   "de": [
+    "Gramada"
+   ]
+  },
+  "truth": {
+   "uk": "Грамада",
+   "ru": "Грамада"
+  },
+  "country_uk": "Болгарія"
+ },
+ {
+  "id": 727886,
+  "name": "Parvomay",
+  "ascii": "Parvomay",
+  "lat": 42.1,
+  "lon": 25.21667,
+  "fcode": "PPLA2",
+  "cc": "BG",
+  "admin1": "Plovdiv",
+  "pop": 17000,
+  "wkdt": "Q405991",
+  "alts": {
+   "bg": [
+    "Първомай",
+    "Parvomay"
+   ],
+   "en": [
+    "Parvomay"
+   ],
+   "ru": [
+    "Первомай"
+   ],
+   "es": [
+    "Parvomay"
+   ],
+   "fr": [
+    "Parvomay"
+   ],
+   "de": [
+    "Parvomay"
+   ]
+  },
+  "truth": {
+   "uk": "Пирвомай",
+   "ru": "Первомай"
+  },
+  "country_uk": "Болгарія"
+ },
+ {
+  "id": 729839,
+  "name": "Kubrat",
+  "ascii": "Kubrat",
+  "lat": 43.79658,
+  "lon": 26.50063,
+  "fcode": "PPLA2",
+  "cc": "BG",
+  "admin1": "Razgrad",
+  "pop": 8980,
+  "wkdt": "Q406545",
+  "alts": {
+   "bg": [
+    "Кубрат"
+   ],
+   "en": [
+    "Kubrat"
+   ],
+   "ru": [
+    "Кубрат"
+   ],
+   "es": [
+    "Kubrat"
+   ],
+   "fr": [
+    "Kubrat"
+   ],
+   "de": [
+    "Kubrat"
+   ]
+  },
+  "truth": {
+   "uk": "Кубрат",
+   "ru": "Кубрат"
+  },
+  "country_uk": "Болгарія"
+ },
+ {
+  "id": 732825,
+  "name": "Buhovo",
+  "ascii": "Buhovo",
+  "lat": 42.76667,
+  "lon": 23.56667,
+  "fcode": "PPL",
+  "cc": "BG",
+  "admin1": "Sofia-Capital",
+  "pop": 3283,
+  "wkdt": "Q2597688",
+  "alts": {
+   "bg": [
+    "Бухово"
+   ],
+   "ru": [
+    "Бухово"
+   ]
+  },
+  "truth": {
+   "uk": "Бухово",
+   "ru": "Бухово"
+  },
+  "country_uk": "Болгарія"
+ },
+ {
+  "id": 727069,
+  "name": "Slivnitsa",
+  "ascii": "Slivnitsa",
+  "lat": 42.85182,
+  "lon": 23.03792,
+  "fcode": "PPLA2",
+  "cc": "BG",
+  "admin1": "Sofia",
+  "pop": 7545,
+  "wkdt": "Q406470",
+  "alts": {
+   "bg": [
+    "Сливница"
+   ],
+   "en": [
+    "Slivnitsa"
+   ],
+   "ru": [
+    "Сливница"
+   ],
+   "es": [
+    "Slivnitsa"
+   ],
+   "fr": [
+    "Slivnitsa"
+   ],
+   "de": [
+    "Slivnitsa"
+   ]
+  },
+  "truth": {
+   "uk": "Сливниця",
+   "ru": "Сливница"
+  },
+  "country_uk": "Болгарія"
+ },
+ {
+  "id": 731268,
+  "name": "Gorichevo",
+  "ascii": "Gorichevo",
+  "lat": 43.85,
+  "lon": 26.45,
+  "fcode": "PPLA3",
+  "cc": "BG",
+  "admin1": "Razgrad",
+  "pop": 0,
+  "wkdt": "Q2013637",
+  "alts": {
+   "bg": [
+    "Горичево"
+   ],
+   "ru": [
+    "Горичево"
+   ]
+  },
+  "truth": {
+   "uk": "Горичево",
+   "ru": "Горичево"
+  },
+  "country_uk": "Болгарія"
+ },
+ {
+  "id": 726591,
+  "name": "Suvorovo",
+  "ascii": "Suvorovo",
+  "lat": 43.33058,
+  "lon": 27.59908,
+  "fcode": "PPL",
+  "cc": "BG",
+  "admin1": "Varna",
+  "pop": 4563,
+  "wkdt": "Q405550",
+  "alts": {
+   "bg": [
+    "Суворово"
+   ],
+   "ru": [
+    "Суворово"
+   ]
+  },
+  "truth": {
+   "uk": "Суворово",
+   "ru": "Суворово"
+  },
+  "country_uk": "Болгарія"
+ },
+ {
+  "id": 730442,
+  "name": "Harmanli",
+  "ascii": "Harmanli",
+  "lat": 41.93233,
+  "lon": 25.90172,
+  "fcode": "PPL",
+  "cc": "BG",
+  "admin1": "Haskovo",
+  "pop": 18931,
+  "wkdt": "Q406239",
+  "alts": {
+   "bg": [
+    "Харманли"
+   ],
+   "ru": [
+    "Харманли"
+   ]
+  },
+  "truth": {
+   "uk": "Харманли",
+   "ru": "Харманли"
+  },
+  "country_uk": "Болгарія"
+ },
+ {
+  "id": 730478,
+  "name": "Kermen",
+  "ascii": "Kermen",
+  "lat": 42.5,
+  "lon": 26.25,
+  "fcode": "PPL",
+  "cc": "BG",
+  "admin1": "Sliven",
+  "pop": 2222,
+  "wkdt": "Q2469089",
+  "alts": {
+   "bg": [
+    "Кермен"
+   ],
+   "ru": [
+    "Кермен"
+   ]
+  },
+  "truth": {
+   "uk": "Кермен",
+   "ru": "Кермен"
+  },
+  "country_uk": "Болгарія"
+ },
+ {
+  "id": 730919,
+  "name": "Ihtiman",
+  "ascii": "Ihtiman",
+  "lat": 42.43821,
+  "lon": 23.81608,
+  "fcode": "PPL",
+  "cc": "BG",
+  "admin1": "Sofia",
+  "pop": 14154,
+  "wkdt": "Q405712",
+  "alts": {
+   "bg": [
+    "Ихтиман"
+   ],
+   "ru": [
+    "Ихтиман"
+   ]
+  },
+  "truth": {
+   "uk": "Іхтіман",
+   "ru": "Ихтиман"
+  },
+  "country_uk": "Болгарія"
+ },
+ {
+  "id": 726489,
+  "name": "Batanovtsi",
+  "ascii": "Batanovtsi",
+  "lat": 42.59692,
+  "lon": 22.95634,
+  "fcode": "PPL",
+  "cc": "BG",
+  "admin1": "Pernik",
+  "pop": 2519,
+  "wkdt": "Q407198",
+  "alts": {
+   "bg": [
+    "Батановци"
+   ],
+   "ru": [
+    "Батановци"
+   ]
+  },
+  "truth": {
+   "uk": "Батановці",
+   "ru": "Батановци"
+  },
+  "country_uk": "Болгарія"
+ },
+ {
+  "id": 733309,
+  "name": "Belogradchik",
+  "ascii": "Belogradchik",
+  "lat": 43.62722,
+  "lon": 22.68361,
+  "fcode": "PPLA2",
+  "cc": "BG",
+  "admin1": "Vidin",
+  "pop": 5688,
+  "wkdt": "Q407234",
+  "alts": {
+   "bg": [
+    "Белоградчик"
+   ],
+   "en": [
+    "Belogradchik"
+   ],
+   "ru": [
+    "Белоградчик"
+   ]
+  },
+  "truth": {
+   "uk": "Белоградчик",
+   "ru": "Белоградчик"
+  },
+  "country_uk": "Болгарія"
+ },
+ {
+  "id": 727552,
+  "name": "Rudozem",
+  "ascii": "Rudozem",
+  "lat": 41.48751,
+  "lon": 24.84945,
+  "fcode": "PPLA2",
+  "cc": "BG",
+  "admin1": "Smolyan",
+  "pop": 3783,
+  "wkdt": "Q405334",
+  "alts": {
+   "bg": [
+    "Рудозем"
+   ],
+   "en": [
+    "Rudozem"
+   ],
+   "ru": [
+    "Рудозем"
+   ],
+   "es": [
+    "Rudozem"
+   ],
+   "fr": [
+    "Rudozem"
+   ],
+   "de": [
+    "Rudozem"
+   ]
+  },
+  "truth": {
+   "uk": "Рудозем",
+   "ru": "Рудозем"
+  },
+  "country_uk": "Болгарія"
+ },
+ {
+  "id": 728928,
+  "name": "Maglizh",
+  "ascii": "Maglizh",
+  "lat": 42.6,
+  "lon": 25.55,
+  "fcode": "PPL",
+  "cc": "BG",
+  "admin1": "Stara Zagora",
+  "pop": 3643,
+  "wkdt": "Q405916",
+  "alts": {
+   "bg": [
+    "Мъглиж",
+    "Maglizh"
+   ],
+   "ru": [
+    "Мъглиж"
+   ]
+  },
+  "truth": {
+   "uk": "Миглиж",
+   "ru": "Мыглиж"
+  },
+  "country_uk": "Болгарія"
+ },
+ {
+  "id": 727391,
+  "name": "Seliminovo",
+  "ascii": "Seliminovo",
+  "lat": 42.65,
+  "lon": 26.15,
+  "fcode": "PPL",
+  "cc": "BG",
+  "admin1": "Sliven",
+  "pop": 1466,
+  "wkdt": "Q2020343",
+  "alts": {
+   "bg": [
+    "Селиминово"
+   ]
+  },
+  "truth": {
+   "uk": "Селиминово",
+   "ru": "Селиминово"
+  },
+  "country_uk": "Болгарія"
+ },
+ {
+  "id": 730073,
+  "name": "Kotel",
+  "ascii": "Kotel",
+  "lat": 42.88333,
+  "lon": 26.45,
+  "fcode": "PPL",
+  "cc": "BG",
+  "admin1": "Sliven",
+  "pop": 6421,
+  "wkdt": "Q404822",
+  "alts": {
+   "bg": [
+    "Котел"
+   ],
+   "ru": [
+    "Котел"
+   ]
+  },
+  "truth": {
+   "uk": "Котел",
+   "ru": "Котел"
+  },
+  "country_uk": "Болгарія"
+ },
+ {
+  "id": 726643,
+  "name": "Suhindol",
+  "ascii": "Suhindol",
+  "lat": 43.19167,
+  "lon": 25.18111,
+  "fcode": "PPL",
+  "cc": "BG",
+  "admin1": "Veliko Tarnovo",
+  "pop": 2364,
+  "wkdt": "Q405562",
+  "alts": {
+   "bg": [
+    "Сухиндол"
+   ],
+   "ru": [
+    "Сухиндол"
+   ]
+  },
+  "truth": {
+   "uk": "Сухиндол",
+   "ru": "Сухиндол"
+  },
+  "country_uk": "Болгарія"
+ },
+ {
+  "id": 728348,
+  "name": "Iskar",
+  "ascii": "Iskar",
+  "lat": 43.45963,
+  "lon": 24.25739,
+  "fcode": "PPL",
+  "cc": "BG",
+  "admin1": "Pleven",
+  "pop": 4329,
+  "wkdt": "Q406538",
+  "alts": {
+   "bg": [
+    "Искър",
+    "Iskar"
+   ],
+   "ru": [
+    "Искър"
+   ]
+  },
+  "truth": {
+   "uk": "Іскир",
+   "ru": "Искыр"
+  },
+  "country_uk": "Болгарія"
+ },
+ {
+  "id": 725683,
+  "name": "Valchedram",
+  "ascii": "Valchedram",
+  "lat": 43.69281,
+  "lon": 23.44518,
+  "fcode": "PPLA2",
+  "cc": "BG",
+  "admin1": "Montana",
+  "pop": 5207,
+  "wkdt": "Q405620",
+  "alts": {
+   "bg": [
+    "Вълчедръм",
+    "Valchedram"
+   ],
+   "en": [
+    "Valchedram"
+   ],
+   "ru": [
+    "Валчедрам"
+   ],
+   "es": [
+    "Valchedram"
+   ],
+   "fr": [
+    "Valchedram"
+   ],
+   "de": [
+    "Valchedram"
+   ]
+  },
+  "truth": {
+   "uk": "Вилчедрим",
+   "ru": "Вылчедрым"
+  },
+  "country_uk": "Болгарія"
+ },
+ {
+  "id": 731016,
+  "name": "Sredets",
+  "ascii": "Sredets",
+  "lat": 42.34747,
+  "lon": 27.17898,
+  "fcode": "PPL",
+  "cc": "BG",
+  "admin1": "Burgas",
+  "pop": 9573,
+  "wkdt": "Q405646",
+  "alts": {
+   "bg": [
+    "Средец"
+   ],
+   "ru": [
+    "Средец"
+   ]
+  },
+  "truth": {
+   "uk": "Средець",
+   "ru": "Средец"
+  },
+  "country_uk": "Болгарія"
+ },
+ {
+  "id": 728056,
+  "name": "Pordim",
+  "ascii": "Pordim",
+  "lat": 43.38333,
+  "lon": 24.85,
+  "fcode": "PPL",
+  "cc": "BG",
+  "admin1": "Pleven",
+  "pop": 2230,
+  "wkdt": "Q405579",
+  "alts": {
+   "bg": [
+    "Пордим"
+   ],
+   "ru": [
+    "Пордим"
+   ]
+  },
+  "truth": {
+   "uk": "Пордим",
+   "ru": "Пордим"
+  },
+  "country_uk": "Болгарія"
+ },
+ {
+  "id": 728923,
+  "name": "Rupite",
+  "ascii": "Rupite",
+  "lat": 41.44245,
+  "lon": 23.24168,
+  "fcode": "PPL",
+  "cc": "BG",
+  "admin1": "Blagoevgrad",
+  "pop": 1037,
+  "wkdt": "Q1809782",
+  "alts": {
+   "bg": [
+    "Рупите"
+   ],
+   "ru": [
+    "Рупите"
+   ]
+  },
+  "truth": {
+   "uk": "Рупите",
+   "ru": "Рупите"
+  },
+  "country_uk": "Болгарія"
+ },
+ {
+  "id": 730287,
+  "name": "Knezha",
+  "ascii": "Knezha",
+  "lat": 43.5,
+  "lon": 24.08333,
+  "fcode": "PPL",
+  "cc": "BG",
+  "admin1": "Pleven",
+  "pop": 6889,
+  "wkdt": "Q405731",
+  "alts": {
+   "bg": [
+    "Кнежа"
+   ],
+   "ru": [
+    "Кнежа"
+   ]
+  },
+  "truth": {
+   "uk": "Кнежа",
+   "ru": "Кнежа"
+  },
+  "country_uk": "Болгарія"
+ },
+ {
+  "id": 726307,
+  "name": "Tran",
+  "ascii": "Tran",
+  "lat": 42.83528,
+  "lon": 22.65167,
+  "fcode": "PPLA2",
+  "cc": "BG",
+  "admin1": "Pernik",
+  "pop": 3102,
+  "wkdt": "Q406863",
+  "alts": {
+   "bg": [
+    "Трън"
+   ],
+   "en": [
+    "Tran"
+   ],
+   "ru": [
+    "Тран"
+   ],
+   "es": [
+    "Tran"
+   ],
+   "fr": [
+    "Tran"
+   ],
+   "de": [
+    "Tran"
+   ]
+  },
+  "truth": {
+   "uk": "Трин",
+   "ru": "Трын"
+  },
+  "country_uk": "Болгарія"
+ },
+ {
+  "id": 728734,
+  "name": "Novi Pazar",
+  "ascii": "Novi Pazar",
+  "lat": 43.35,
+  "lon": 27.2,
+  "fcode": "PPL",
+  "cc": "BG",
+  "admin1": "Shumen",
+  "pop": 13276,
+  "wkdt": "Q407118",
+  "alts": {
+   "bg": [
+    "Нови Пазар"
+   ],
+   "ru": [
+    "Нови Пазар"
+   ]
+  },
+  "truth": {
+   "uk": "Новий Пазар",
+   "ru": "Нови-Пазар"
+  },
+  "country_uk": "Болгарія"
+ },
+ {
+  "id": 2772226,
+  "name": "Ludmannsdorf",
+  "ascii": "Ludmannsdorf",
+  "lat": 46.54139,
+  "lon": 14.13425,
+  "fcode": "PPLA3",
+  "cc": "AT",
+  "admin1": "Carinthia",
+  "pop": 186,
+  "wkdt": "Q662465",
+  "alts": {
+   "de": [
+    "Ludmannsdorf"
+   ],
+   "ru": [
+    "Лудманнсдорф"
+   ]
+  },
+  "truth": {
+   "uk": "Людманнсдорф",
+   "ru": "Лудманнсдорф"
+  },
+  "country_uk": "Австрія"
+ },
+ {
+  "id": 2779868,
+  "name": "Faak am See",
+  "ascii": "Faak am See",
+  "lat": 46.56806,
+  "lon": 13.90972,
+  "fcode": "PPL",
+  "cc": "AT",
+  "admin1": "Carinthia",
+  "pop": 1129,
+  "wkdt": "Q19932786",
+  "alts": {},
+  "truth": {
+   "uk": "Фаак-ам-Зее"
+  },
+  "country_uk": "Австрія"
+ },
+ {
+  "id": 2781019,
+  "name": "Deutsch Schützen-Eisenberg",
+  "ascii": "Deutsch Schuetzen-Eisenberg",
+  "lat": 47.16667,
+  "lon": 16.45,
+  "fcode": "PPL",
+  "cc": "AT",
+  "admin1": "Burgenland",
+  "pop": 1126,
+  "wkdt": "Q240653",
+  "alts": {
+   "de": [
+    "Deutschschützen",
+    "Deutsch Schützen"
+   ],
+   "en": [
+    "Deutsch Schützen-Eisenberg"
+   ]
+  },
+  "truth": {
+   "uk": "Дойч-Шюцен-Айзенберг",
+   "ru": "Дойч-Шютцен-Айзенберг"
+  },
+  "country_uk": "Австрія"
+ },
+ {
+  "id": 11746594,
+  "name": "Innere Stadt",
+  "ascii": "Innere Stadt",
+  "lat": 47.0665,
+  "lon": 15.44051,
+  "fcode": "PPLX",
+  "cc": "AT",
+  "admin1": "Styria",
+  "pop": 3818,
+  "wkdt": "Q250880",
+  "alts": {},
+  "truth": {
+   "uk": "Внутрішнє місто"
+  },
+  "country_uk": "Австрія"
+ },
+ {
+  "id": 2770656,
+  "name": "Neustift bei Güssing",
+  "ascii": "Neustift bei Guessing",
+  "lat": 47.02474,
+  "lon": 16.26041,
+  "fcode": "PPLA3",
+  "cc": "AT",
+  "admin1": "Burgenland",
+  "pop": 432,
+  "wkdt": "Q663508",
+  "alts": {},
+  "truth": {
+   "uk": "Нойштіфт-бай-Гюссінг",
+   "ru": "Нойстифт-Гюссинг"
+  },
+  "country_uk": "Австрія"
+ },
+ {
+  "id": 2761524,
+  "name": "Wels",
+  "ascii": "Wels",
+  "lat": 48.16667,
+  "lon": 14.03333,
+  "fcode": "PPLA2",
+  "cc": "AT",
+  "admin1": "Upper Austria",
+  "pop": 18110,
+  "wkdt": "Q178582",
+  "alts": {
+   "de": [
+    "Wels"
+   ],
+   "es": [
+    "Wels"
+   ],
+   "pl": [
+    "Wels"
+   ],
+   "en": [
+    "Wels"
+   ],
+   "ru": [
+    "Вельс"
+   ],
+   "fr": [
+    "Wels"
+   ]
+  },
+  "truth": {
+   "uk": "Вельс",
+   "ru": "Вельс"
+  },
+  "country_uk": "Австрія"
+ },
+ {
+  "id": 2751272,
+  "name": "Made",
+  "ascii": "Made",
+  "lat": 51.67667,
+  "lon": 4.79306,
+  "fcode": "PPL",
+  "cc": "NL",
+  "admin1": "North Brabant",
+  "pop": 11795,
+  "wkdt": "Q985372",
+  "alts": {},
+  "truth": {
+   "uk": "Маде",
+   "ru": "Маде"
+  },
+  "country_uk": "Нідерланди"
+ },
+ {
+  "id": 2757417,
+  "name": "De Koog",
+  "ascii": "De Koog",
+  "lat": 53.0975,
+  "lon": 4.76111,
+  "fcode": "PPL",
+  "cc": "NL",
+  "admin1": "North Holland",
+  "pop": 1040,
+  "wkdt": "Q517053",
+  "alts": {},
+  "truth": {
+   "uk": "Де-Ког",
+   "ru": "Де Куг"
+  },
+  "country_uk": "Нідерланди"
+ },
+ {
+  "id": 2758207,
+  "name": "Bruchem",
+  "ascii": "Bruchem",
+  "lat": 51.78667,
+  "lon": 5.23611,
+  "fcode": "PPL",
+  "cc": "NL",
+  "admin1": "Gelderland",
+  "pop": 1370,
+  "wkdt": "Q991951",
+  "alts": {},
+  "truth": {
+   "uk": "Брюхем"
+  },
+  "country_uk": "Нідерланди"
+ },
+ {
+  "id": 2755039,
+  "name": "Haaften",
+  "ascii": "Haaften",
+  "lat": 51.81583,
+  "lon": 5.21111,
+  "fcode": "PPL",
+  "cc": "NL",
+  "admin1": "Gelderland",
+  "pop": 2370,
+  "wkdt": "Q58404",
+  "alts": {},
+  "truth": {
+   "uk": "Гафтен"
+  },
+  "country_uk": "Нідерланди"
+ },
+ {
+  "id": 2750810,
+  "name": "Mijnsheerenland",
+  "ascii": "Mijnsheerenland",
+  "lat": 51.79667,
+  "lon": 4.4875,
+  "fcode": "PPL",
+  "cc": "NL",
+  "admin1": "South Holland",
+  "pop": 1775,
+  "wkdt": "Q922981",
+  "alts": {},
+  "truth": {
+   "uk": "Мейнсгеренланд",
+   "ru": "Минширенланд"
+  },
+  "country_uk": "Нідерланди"
+ },
+ {
+  "id": 2759876,
+  "name": "Alphen",
+  "ascii": "Alphen",
+  "lat": 51.8225,
+  "lon": 5.47083,
+  "fcode": "PPL",
+  "cc": "NL",
+  "admin1": "Gelderland",
+  "pop": 1675,
+  "wkdt": "Q1949139",
+  "alts": {
+   "nl": [
+    "Alphen aan de Maas"
+   ]
+  },
+  "truth": {
+   "uk": "Алфен-ан-де-Мас"
+  },
+  "country_uk": "Нідерланди"
+ },
+ {
+  "id": 2746964,
+  "name": "Spaubeek",
+  "ascii": "Spaubeek",
+  "lat": 50.94,
+  "lon": 5.84306,
+  "fcode": "PPL",
+  "cc": "NL",
+  "admin1": "Limburg",
+  "pop": 3360,
+  "wkdt": "Q3030263",
+  "alts": {},
+  "truth": {
+   "uk": "Спаубек"
+  },
+  "country_uk": "Нідерланди"
+ },
+ {
+  "id": 2755599,
+  "name": "Gendringen",
+  "ascii": "Gendringen",
+  "lat": 51.87333,
+  "lon": 6.37639,
+  "fcode": "PPL",
+  "cc": "NL",
+  "admin1": "Gelderland",
+  "pop": 3880,
+  "wkdt": "Q171268",
+  "alts": {
+   "ru": [
+    "Гендринген"
+   ]
+  },
+  "truth": {
+   "uk": "Ґендрінґен"
+  },
+  "country_uk": "Нідерланди"
+ },
+ {
+  "id": 2759275,
+  "name": "Beetsterzwaag",
+  "ascii": "Beetsterzwaag",
+  "lat": 53.05914,
+  "lon": 6.07711,
+  "fcode": "PPL",
+  "cc": "NL",
+  "admin1": "Friesland",
+  "pop": 3755,
+  "wkdt": "Q2675898",
+  "alts": {
+   "nl": [
+    "Beetsterzwaag"
+   ]
+  },
+  "truth": {
+   "uk": "Бетстерзваг",
+   "ru": "Бетстерзваг"
+  },
+  "country_uk": "Нідерланди"
+ },
+ {
+  "id": 2744376,
+  "name": "Wilnis",
+  "ascii": "Wilnis",
+  "lat": 52.19667,
+  "lon": 4.89722,
+  "fcode": "PPL",
+  "cc": "NL",
+  "admin1": "Utrecht",
+  "pop": 5715,
+  "wkdt": "Q2299082",
+  "alts": {},
+  "truth": {
+   "uk": "Вілніс",
+   "ru": "Вилнис"
+  },
+  "country_uk": "Нідерланди"
+ },
+ {
+  "id": 2748864,
+  "name": "Overberg",
+  "ascii": "Overberg",
+  "lat": 52.04,
+  "lon": 5.49444,
+  "fcode": "PPL",
+  "cc": "NL",
+  "admin1": "Utrecht",
+  "pop": 1379,
+  "wkdt": "Q3358892",
+  "alts": {},
+  "truth": {
+   "uk": "Оверберг"
+  },
+  "country_uk": "Нідерланди"
+ },
+ {
+  "id": 2751320,
+  "name": "Maarn",
+  "ascii": "Maarn",
+  "lat": 52.06417,
+  "lon": 5.37083,
+  "fcode": "PPL",
+  "cc": "NL",
+  "admin1": "Utrecht",
+  "pop": 4618,
+  "wkdt": "Q1616311",
+  "alts": {},
+  "truth": {
+   "uk": "Марн"
+  },
+  "country_uk": "Нідерланди"
+ },
+ {
+  "id": 2750117,
+  "name": "Nieuw-Vossemeer",
+  "ascii": "Nieuw-Vossemeer",
+  "lat": 51.59,
+  "lon": 4.21806,
+  "fcode": "PPL",
+  "cc": "NL",
+  "admin1": "North Brabant",
+  "pop": 1975,
+  "wkdt": "Q2576055",
+  "alts": {},
+  "truth": {
+   "uk": "Ню-Воссемер"
+  },
+  "country_uk": "Нідерланди"
+ },
+ {
+  "id": 2753358,
+  "name": "IJsselmuiden",
+  "ascii": "IJsselmuiden",
+  "lat": 52.5649,
+  "lon": 5.92901,
+  "fcode": "PPL",
+  "cc": "NL",
+  "admin1": "Overijssel",
+  "pop": 12670,
+  "wkdt": "Q1007168",
+  "alts": {},
+  "truth": {
+   "uk": "Ейсселмейден",
+   "ru": "Эйсселмёйден"
+  },
+  "country_uk": "Нідерланди"
+ },
+ {
+  "id": 2749669,
+  "name": "Aldeboarn",
+  "ascii": "Aldeboarn",
+  "lat": 53.05,
+  "lon": 5.9,
+  "fcode": "PPL",
+  "cc": "NL",
+  "admin1": "Friesland",
+  "pop": 1515,
+  "wkdt": "Q1982962",
+  "alts": {
+   "nl": [
+    "Oldeboorn"
+   ]
+  },
+  "truth": {
+   "uk": "Алдебоарн"
+  },
+  "country_uk": "Нідерланди"
+ },
+ {
+  "id": 2753184,
+  "name": "Julianadorp",
+  "ascii": "Julianadorp",
+  "lat": 52.89,
+  "lon": 4.74028,
+  "fcode": "PPL",
+  "cc": "NL",
+  "admin1": "North Holland",
+  "pop": 15380,
+  "wkdt": "Q476442",
+  "alts": {},
+  "truth": {
+   "uk": "Юліанадорп"
+  },
+  "country_uk": "Нідерланди"
+ },
+ {
+  "id": 2750521,
+  "name": "Naarden",
+  "ascii": "Naarden",
+  "lat": 52.29583,
+  "lon": 5.1625,
+  "fcode": "PPL",
+  "cc": "NL",
+  "admin1": "North Holland",
+  "pop": 18520,
+  "wkdt": "Q9949",
+  "alts": {
+   "en": [
+    "Naarden"
+   ],
+   "es": [
+    "Naarden"
+   ],
+   "de": [
+    "Naarden"
+   ],
+   "fr": [
+    "Naarden"
+   ],
+   "it": [
+    "Naarden"
+   ],
+   "nl": [
+    "Naarden"
+   ]
+  },
+  "truth": {
+   "uk": "Нарден",
+   "ru": "Нарден"
+  },
+  "country_uk": "Нідерланди"
+ },
+ {
+  "id": 2751875,
+  "name": "Laren",
+  "ascii": "Laren",
+  "lat": 52.19417,
+  "lon": 6.36528,
+  "fcode": "PPL",
+  "cc": "NL",
+  "admin1": "Gelderland",
+  "pop": 1730,
+  "wkdt": "Q502208",
+  "alts": {},
+  "truth": {
+   "uk": "Ларен"
+  },
+  "country_uk": "Нідерланди"
+ },
+ {
+  "id": 2757345,
+  "name": "Delft",
+  "ascii": "Delft",
+  "lat": 52.00667,
+  "lon": 4.35556,
+  "fcode": "PPL",
+  "cc": "NL",
+  "admin1": "South Holland",
+  "pop": 95060,
+  "wkdt": "Q33432813",
+  "alts": {
+   "de": [
+    "Delft"
+   ],
+   "en": [
+    "Delft"
+   ],
+   "es": [
+    "Delft"
+   ],
+   "fr": [
+    "Delft"
+   ],
+   "it": [
+    "Delft"
+   ],
+   "nl": [
+    "Delft"
+   ],
+   "pl": [
+    "Delft"
+   ],
+   "ru": [
+    "Делфт"
+   ]
+  },
+  "truth": {
+   "uk": "Делфт",
+   "ru": "Делфт"
+  },
+  "country_uk": "Нідерланди"
+ },
+ {
+  "id": 2752476,
+  "name": "Koog aan de Zaan",
+  "ascii": "Koog aan de Zaan",
+  "lat": 52.4604,
+  "lon": 4.80463,
+  "fcode": "PPL",
+  "cc": "NL",
+  "admin1": "North Holland",
+  "pop": 11306,
+  "wkdt": "Q2260299",
+  "alts": {
+   "lt": [
+    "Kogas prie Zano"
+   ]
+  },
+  "truth": {
+   "uk": "Куг-ан-де-Зан",
+   "ru": "Ког-ан-де-Зан"
+  },
+  "country_uk": "Нідерланди"
+ },
+ {
+  "id": 2747343,
+  "name": "Siddeburen",
+  "ascii": "Siddeburen",
+  "lat": 53.25,
+  "lon": 6.86806,
+  "fcode": "PPL",
+  "cc": "NL",
+  "admin1": "Groningen",
+  "pop": 2910,
+  "wkdt": "Q2569089",
+  "alts": {},
+  "truth": {
+   "uk": "Сіддебюрен"
+  },
+  "country_uk": "Нідерланди"
+ },
+ {
+  "id": 2753806,
+  "name": "Honselersdijk",
+  "ascii": "Honselersdijk",
+  "lat": 52.00665,
+  "lon": 4.22441,
+  "fcode": "PPL",
+  "cc": "NL",
+  "admin1": "South Holland",
+  "pop": 7366,
+  "wkdt": "Q2012788",
+  "alts": {},
+  "truth": {
+   "uk": "Гонселерсдейк"
+  },
+  "country_uk": "Нідерланди"
+ },
+ {
+  "id": 2745024,
+  "name": "Warffum",
+  "ascii": "Warffum",
+  "lat": 53.3925,
+  "lon": 6.55833,
+  "fcode": "PPL",
+  "cc": "NL",
+  "admin1": "Groningen",
+  "pop": 1950,
+  "wkdt": "Q1942428",
+  "alts": {},
+  "truth": {
+   "uk": "Варффюм"
+  },
+  "country_uk": "Нідерланди"
+ },
+ {
+  "id": 2747979,
+  "name": "Rolde",
+  "ascii": "Rolde",
+  "lat": 52.98417,
+  "lon": 6.64861,
+  "fcode": "PPL",
+  "cc": "NL",
+  "admin1": "Drenthe",
+  "pop": 3740,
+  "wkdt": "Q2182709",
+  "alts": {},
+  "truth": {
+   "uk": "Ролде"
+  },
+  "country_uk": "Нідерланди"
+ },
+ {
+  "id": 2745944,
+  "name": "Ulrum",
+  "ascii": "Ulrum",
+  "lat": 53.35917,
+  "lon": 6.33333,
+  "fcode": "PPL",
+  "cc": "NL",
+  "admin1": "Groningen",
+  "pop": 1310,
+  "wkdt": "Q2498325",
+  "alts": {},
+  "truth": {
+   "uk": "Улрюм"
+  },
+  "country_uk": "Нідерланди"
+ },
+ {
+  "id": 2753686,
+  "name": "Hoogland",
+  "ascii": "Hoogland",
+  "lat": 52.1825,
+  "lon": 5.37361,
+  "fcode": "PPL",
+  "cc": "NL",
+  "admin1": "Utrecht",
+  "pop": 10587,
+  "wkdt": "Q1851399",
+  "alts": {},
+  "truth": {
+   "uk": "Гогланд"
+  },
+  "country_uk": "Нідерланди"
+ },
+ {
+  "id": 2745978,
+  "name": "Uitgeest",
+  "ascii": "Uitgeest",
+  "lat": 52.52917,
+  "lon": 4.70972,
+  "fcode": "PPL",
+  "cc": "NL",
+  "admin1": "North Holland",
+  "pop": 13489,
+  "wkdt": "Q33509995",
+  "alts": {
+   "en": [
+    "Uitgeest"
+   ],
+   "fr": [
+    "Uitgeest"
+   ],
+   "de": [
+    "Uitgeest"
+   ],
+   "it": [
+    "Uitgeest"
+   ],
+   "nl": [
+    "Uitgeest"
+   ],
+   "ru": [
+    "Эйтгест"
+   ]
+  },
+  "truth": {
+   "uk": "Ейтгест",
+   "ru": "Эйтгест"
+  },
+  "country_uk": "Нідерланди"
+ },
+ {
+  "id": 2745382,
+  "name": "Vlodrop",
+  "ascii": "Vlodrop",
+  "lat": 51.13333,
+  "lon": 6.07639,
+  "fcode": "PPL",
+  "cc": "NL",
+  "admin1": "Limburg",
+  "pop": 1860,
+  "wkdt": "Q283082",
+  "alts": {},
+  "truth": {
+   "uk": "Влодроп",
+   "ru": "Волдроп"
+  },
+  "country_uk": "Нідерланди"
+ },
+ {
+  "id": 2745973,
+  "name": "Uithoorn",
+  "ascii": "Uithoorn",
+  "lat": 52.2375,
+  "lon": 4.82639,
+  "fcode": "PPL",
+  "cc": "NL",
+  "admin1": "North Holland",
+  "pop": 28434,
+  "wkdt": "Q33510004",
+  "alts": {
+   "ru": [
+    "Эйтхорн"
+   ]
+  },
+  "truth": {
+   "uk": "Ейтгорн"
+  },
+  "country_uk": "Нідерланди"
+ },
+ {
+  "id": 2747229,
+  "name": "Sint Odiliënberg",
+  "ascii": "Sint Odilienberg",
+  "lat": 51.14333,
+  "lon": 6.0,
+  "fcode": "PPL",
+  "cc": "NL",
+  "admin1": "Limburg",
+  "pop": 2810,
+  "wkdt": "Q985024",
+  "alts": {
+   "fr": [
+    "Sint-Odiliënberg"
+   ],
+   "ru": [
+    "Синт-Одилиенберг"
+   ]
+  },
+  "truth": {
+   "uk": "Сінт-Оділіенберг",
+   "ru": "Синт-Одилиенберг"
+  },
+  "country_uk": "Нідерланди"
+ },
+ {
+  "id": 4231523,
+  "name": "Winder",
+  "ascii": "Winder",
+  "lat": 33.99261,
+  "lon": -83.72017,
+  "fcode": "PPLA2",
+  "cc": "US",
+  "admin1": "Georgia",
+  "pop": 15447,
+  "wkdt": "Q2443384",
+  "alts": {
+   "en": [
+    "Winder"
+   ],
+   "ru": [
+    "Виндер"
+   ]
+  },
+  "truth": {
+   "uk": "Віндер",
+   "ru": "Уайндер"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 5100640,
+  "name": "Long Valley",
+  "ascii": "Long Valley",
+  "lat": 40.78593,
+  "lon": -74.78016,
+  "fcode": "PPL",
+  "cc": "US",
+  "admin1": "New Jersey",
+  "pop": 1879,
+  "wkdt": "Q1084765",
+  "alts": {
+   "en": [
+    "Long Valley"
+   ],
+   "ru": [
+    "Лонг Вэлли"
+   ]
+  },
+  "truth": {
+   "uk": "Лонг-Веллі",
+   "ru": "Лонг-Вэлли"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 4299275,
+  "name": "Louisa",
+  "ascii": "Louisa",
+  "lat": 38.11425,
+  "lon": -82.60321,
+  "fcode": "PPLA2",
+  "cc": "US",
+  "admin1": "Kentucky",
+  "pop": 2455,
+  "wkdt": "Q2576196",
+  "alts": {
+   "en": [
+    "Louisa"
+   ],
+   "ru": [
+    "Лауиса"
+   ]
+  },
+  "truth": {
+   "uk": "Луїза",
+   "ru": "Луиза"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 4601703,
+  "name": "York",
+  "ascii": "York",
+  "lat": 34.9943,
+  "lon": -81.24202,
+  "fcode": "PPLA2",
+  "cc": "US",
+  "admin1": "South Carolina",
+  "pop": 8009,
+  "wkdt": "Q2076202",
+  "alts": {
+   "ru": [
+    "Йорк"
+   ],
+   "en": [
+    "York"
+   ]
+  },
+  "truth": {
+   "uk": "Йорк",
+   "ru": "Йорк"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 5756304,
+  "name": "The Dalles",
+  "ascii": "The Dalles",
+  "lat": 45.59456,
+  "lon": -121.17868,
+  "fcode": "PPLA2",
+  "cc": "US",
+  "admin1": "Oregon",
+  "pop": 15340,
+  "wkdt": "Q985271",
+  "alts": {
+   "en": [
+    "The Dalles"
+   ],
+   "ru": [
+    "Зе Даллес"
+   ]
+  },
+  "truth": {
+   "uk": "Зе-Даллес",
+   "ru": "Те-Далс"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 4597948,
+  "name": "Sumter",
+  "ascii": "Sumter",
+  "lat": 33.92044,
+  "lon": -80.34147,
+  "fcode": "PPLA2",
+  "cc": "US",
+  "admin1": "South Carolina",
+  "pop": 40816,
+  "wkdt": "Q1010203",
+  "alts": {
+   "en": [
+    "Sumter"
+   ],
+   "ru": [
+    "Самтер"
+   ]
+  },
+  "truth": {
+   "uk": "Самтер",
+   "ru": "Самтер"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 5097438,
+  "name": "East Newark",
+  "ascii": "East Newark",
+  "lat": 40.74843,
+  "lon": -74.16181,
+  "fcode": "PPL",
+  "cc": "US",
+  "admin1": "New Jersey",
+  "pop": 2406,
+  "wkdt": "Q1087639",
+  "alts": {
+   "en": [
+    "East Newark"
+   ],
+   "ru": [
+    "Ист Нэварк"
+   ]
+  },
+  "truth": {
+   "uk": "Іст-Ньюарк"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 4514004,
+  "name": "Hebron",
+  "ascii": "Hebron",
+  "lat": 39.96173,
+  "lon": -82.49127,
+  "fcode": "PPL",
+  "cc": "US",
+  "admin1": "Ohio",
+  "pop": 2409,
+  "wkdt": "Q1592869",
+  "alts": {
+   "ru": [
+    "Хеброн"
+   ]
+  },
+  "truth": {
+   "uk": "Гіброн"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 5255004,
+  "name": "Green Lake",
+  "ascii": "Green Lake",
+  "lat": 43.84415,
+  "lon": -88.96011,
+  "fcode": "PPLA2",
+  "cc": "US",
+  "admin1": "Wisconsin",
+  "pop": 984,
+  "wkdt": "Q931791",
+  "alts": {
+   "en": [
+    "Green Lake"
+   ],
+   "ru": [
+    "Грин Лейк"
+   ]
+  },
+  "truth": {
+   "uk": "Грін-Лейк",
+   "ru": "Грин-Лейк"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 5059192,
+  "name": "Finley",
+  "ascii": "Finley",
+  "lat": 47.51416,
+  "lon": -97.83593,
+  "fcode": "PPLA2",
+  "cc": "US",
+  "admin1": "North Dakota",
+  "pop": 437,
+  "wkdt": "Q2089827",
+  "alts": {
+   "en": [
+    "Finley"
+   ],
+   "ru": [
+    "Финли"
+   ]
+  },
+  "truth": {
+   "uk": "Фінлі",
+   "ru": "Финли"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 5366524,
+  "name": "Lincoln Village",
+  "ascii": "Lincoln Village",
+  "lat": 38.0052,
+  "lon": -121.32828,
+  "fcode": "PPLX",
+  "cc": "US",
+  "admin1": "California",
+  "pop": 4381,
+  "wkdt": "Q2786412",
+  "alts": {
+   "ru": [
+    "Линкольн Виладж"
+   ]
+  },
+  "truth": {
+   "uk": "Лінкольн-Вілледж"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 4515318,
+  "name": "Jackson",
+  "ascii": "Jackson",
+  "lat": 39.05202,
+  "lon": -82.63655,
+  "fcode": "PPLA2",
+  "cc": "US",
+  "admin1": "Ohio",
+  "pop": 6243,
+  "wkdt": "Q1903275",
+  "alts": {
+   "ru": [
+    "Джексон"
+   ],
+   "en": [
+    "Jackson"
+   ]
+  },
+  "truth": {
+   "uk": "Джексон",
+   "ru": "Джексон"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 4275784,
+  "name": "Mound City",
+  "ascii": "Mound City",
+  "lat": 38.14281,
+  "lon": -94.81357,
+  "fcode": "PPLA2",
+  "cc": "US",
+  "admin1": "Kansas",
+  "pop": 680,
+  "wkdt": "Q2232819",
+  "alts": {
+   "en": [
+    "Mound City"
+   ],
+   "ru": [
+    "Моанд Сити"
+   ]
+  },
+  "truth": {
+   "uk": "Маунд-Сіті",
+   "ru": "Маунд-Сити"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 4680702,
+  "name": "Chico",
+  "ascii": "Chico",
+  "lat": 33.29595,
+  "lon": -97.79892,
+  "fcode": "PPL",
+  "cc": "US",
+  "admin1": "Texas",
+  "pop": 1069,
+  "wkdt": "Q981465",
+  "alts": {
+   "ru": [
+    "Чико"
+   ]
+  },
+  "truth": {
+   "uk": "Чико",
+   "ru": "Чико"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 4188377,
+  "name": "Cleveland",
+  "ascii": "Cleveland",
+  "lat": 34.59704,
+  "lon": -83.76324,
+  "fcode": "PPLA2",
+  "cc": "US",
+  "admin1": "Georgia",
+  "pop": 3773,
+  "wkdt": "Q2376316",
+  "alts": {
+   "ru": [
+    "Кливленд"
+   ],
+   "en": [
+    "Cleveland"
+   ]
+  },
+  "truth": {
+   "uk": "Клівленд",
+   "ru": "Кливленд"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 5369906,
+  "name": "Malibu",
+  "ascii": "Malibu",
+  "lat": 34.02577,
+  "lon": -118.7804,
+  "fcode": "PPL",
+  "cc": "US",
+  "admin1": "California",
+  "pop": 12965,
+  "wkdt": "Q387047",
+  "alts": {
+   "ru": [
+    "Малибу"
+   ]
+  },
+  "truth": {
+   "uk": "Малібу",
+   "ru": "Малибу"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 5059237,
+  "name": "Forman",
+  "ascii": "Forman",
+  "lat": 46.10774,
+  "lon": -97.63649,
+  "fcode": "PPLA2",
+  "cc": "US",
+  "admin1": "North Dakota",
+  "pop": 513,
+  "wkdt": "Q2021484",
+  "alts": {
+   "ru": [
+    "Форман"
+   ]
+  },
+  "truth": {
+   "uk": "Формен"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 4390229,
+  "name": "Hermitage",
+  "ascii": "Hermitage",
+  "lat": 37.94142,
+  "lon": -93.31631,
+  "fcode": "PPLA2",
+  "cc": "US",
+  "admin1": "Missouri",
+  "pop": 458,
+  "wkdt": "Q954496",
+  "alts": {
+   "ru": [
+    "Эрмитаж"
+   ]
+  },
+  "truth": {
+   "uk": "Гермітедж",
+   "ru": "Хермитидж"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 5257163,
+  "name": "Hurley",
+  "ascii": "Hurley",
+  "lat": 46.44967,
+  "lon": -90.18656,
+  "fcode": "PPLA2",
+  "cc": "US",
+  "admin1": "Wisconsin",
+  "pop": 1493,
+  "wkdt": "Q1013679",
+  "alts": {
+   "ru": [
+    "Хурли"
+   ]
+  },
+  "truth": {
+   "uk": "Герлі",
+   "ru": "Херли"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 5173048,
+  "name": "Steubenville",
+  "ascii": "Steubenville",
+  "lat": 40.36979,
+  "lon": -80.63396,
+  "fcode": "PPLA2",
+  "cc": "US",
+  "admin1": "Ohio",
+  "pop": 18219,
+  "wkdt": "Q986432",
+  "alts": {
+   "lt": [
+    "Stiubenvilis"
+   ],
+   "en": [
+    "Steubenville"
+   ],
+   "ru": [
+    "Стюбенвилл"
+   ]
+  },
+  "truth": {
+   "uk": "Стюбенвілл",
+   "ru": "Стьюбенвилл"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 5160783,
+  "name": "Lima",
+  "ascii": "Lima",
+  "lat": 40.74255,
+  "lon": -84.10523,
+  "fcode": "PPLA2",
+  "cc": "US",
+  "admin1": "Ohio",
+  "pop": 37873,
+  "wkdt": "Q983974",
+  "alts": {
+   "ru": [
+    "Лима"
+   ]
+  },
+  "trap_of": "Lima (PE)",
+  "truth": {
+   "uk": "Лайма",
+   "ru": "Лайма"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 4313563,
+  "name": "Williamsburg",
+  "ascii": "Williamsburg",
+  "lat": 36.74342,
+  "lon": -84.15966,
+  "fcode": "PPLA2",
+  "cc": "US",
+  "admin1": "Kentucky",
+  "pop": 5293,
+  "wkdt": "Q738229",
+  "alts": {
+   "en": [
+    "Williamsburg"
+   ],
+   "ru": [
+    "Уиллиамсбург"
+   ]
+  },
+  "truth": {
+   "uk": "Вільямсбург"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 4180913,
+  "name": "Ball Ground",
+  "ascii": "Ball Ground",
+  "lat": 34.33815,
+  "lon": -84.37659,
+  "fcode": "PPL",
+  "cc": "US",
+  "admin1": "Georgia",
+  "pop": 1720,
+  "wkdt": "Q2895677",
+  "alts": {
+   "en": [
+    "Ball Ground"
+   ],
+   "ru": [
+    "Балл Гроанд"
+   ]
+  },
+  "truth": {
+   "uk": "Болл-Граунд",
+   "ru": "Болл-Граунд"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 5088619,
+  "name": "Lee",
+  "ascii": "Lee",
+  "lat": 43.12314,
+  "lon": -71.01145,
+  "fcode": "PPL",
+  "cc": "US",
+  "admin1": "New Hampshire",
+  "pop": 4500,
+  "wkdt": "Q35714712",
+  "alts": {
+   "ru": [
+    "Ли"
+   ]
+  },
+  "truth": {
+   "uk": "Лі"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 4192985,
+  "name": "Edison",
+  "ascii": "Edison",
+  "lat": 31.55823,
+  "lon": -84.73825,
+  "fcode": "PPL",
+  "cc": "US",
+  "admin1": "Georgia",
+  "pop": 1478,
+  "wkdt": "Q2700555",
+  "alts": {
+   "ru": [
+    "Эдисон"
+   ],
+   "en": [
+    "Edison"
+   ]
+  },
+  "truth": {
+   "uk": "Едісон"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 4828677,
+  "name": "Linn",
+  "ascii": "Linn",
+  "lat": 38.48587,
+  "lon": -91.85045,
+  "fcode": "PPLA2",
+  "cc": "US",
+  "admin1": "Missouri",
+  "pop": 1429,
+  "wkdt": "Q962282",
+  "alts": {
+   "en": [
+    "Linn"
+   ],
+   "ru": [
+    "Линн"
+   ]
+  },
+  "truth": {
+   "uk": "Лінн",
+   "ru": "Линн"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 7315185,
+  "name": "Six Shooter Canyon",
+  "ascii": "Six Shooter Canyon",
+  "lat": 33.36678,
+  "lon": -110.7746,
+  "fcode": "PPL",
+  "cc": "US",
+  "admin1": "Arizona",
+  "pop": 1019,
+  "wkdt": "Q6130189",
+  "alts": {
+   "ru": [
+    "Сикс Шутер Каньон"
+   ]
+  },
+  "truth": {
+   "uk": "Сікс-Шутер-Каньйон"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 4419500,
+  "name": "Brookhaven",
+  "ascii": "Brookhaven",
+  "lat": 31.57906,
+  "lon": -90.44065,
+  "fcode": "PPLA2",
+  "cc": "US",
+  "admin1": "Mississippi",
+  "pop": 12414,
+  "wkdt": "Q585790",
+  "alts": {
+   "ru": [
+    "Брукхэвен"
+   ]
+  },
+  "truth": {
+   "uk": "Брукгейвен",
+   "ru": "Брукхейвен"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 5000947,
+  "name": "Marquette",
+  "ascii": "Marquette",
+  "lat": 46.54354,
+  "lon": -87.39542,
+  "fcode": "PPLA2",
+  "cc": "US",
+  "admin1": "Michigan",
+  "pop": 21297,
+  "wkdt": "Q12443",
+  "alts": {
+   "ru": [
+    "Маркетт"
+   ],
+   "en": [
+    "Marquette"
+   ]
+  },
+  "truth": {
+   "uk": "Маркетт",
+   "ru": "Маркетт"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 4832074,
+  "name": "Lena",
+  "ascii": "Lena",
+  "lat": 42.37946,
+  "lon": -89.82234,
+  "fcode": "PPL",
+  "cc": "US",
+  "admin1": "Illinois",
+  "pop": 2800,
+  "wkdt": "Q1778940",
+  "alts": {
+   "en": [
+    "Lena"
+   ],
+   "ru": [
+    "Лина"
+   ]
+  },
+  "truth": {
+   "uk": "Ліна"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 4517009,
+  "name": "London",
+  "ascii": "London",
+  "lat": 39.88645,
+  "lon": -83.44825,
+  "fcode": "PPLA2",
+  "cc": "US",
+  "admin1": "Ohio",
+  "pop": 10060,
+  "wkdt": "Q1001456",
+  "alts": {
+   "en": [
+    "London"
+   ],
+   "ru": [
+    "Ландон"
+   ]
+  },
+  "trap_of": "London (GB)",
+  "truth": {
+   "uk": "Лондон",
+   "ru": "Лондон"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 4927854,
+  "name": "Warsaw",
+  "ascii": "Warsaw",
+  "lat": 41.2381,
+  "lon": -85.85305,
+  "fcode": "PPLA2",
+  "cc": "US",
+  "admin1": "Indiana",
+  "pop": 14472,
+  "wkdt": "Q992560",
+  "alts": {
+   "ru": [
+    "Уорсо"
+   ]
+  },
+  "trap_of": "Warsaw (PL)",
+  "truth": {
+   "uk": "Ворсо",
+   "ru": "Уорсо"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 5134295,
+  "name": "Rome",
+  "ascii": "Rome",
+  "lat": 43.21285,
+  "lon": -75.45573,
+  "fcode": "PPL",
+  "cc": "US",
+  "admin1": "New York",
+  "pop": 32573,
+  "wkdt": "Q6586",
+  "alts": {
+   "ru": [
+    "Рим"
+   ],
+   "en": [
+    "Rome"
+   ]
+  },
+  "trap_of": "Rome (IT)",
+  "truth": {
+   "uk": "Роум",
+   "ru": "Ром"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 5225919,
+  "name": "Alexandria",
+  "ascii": "Alexandria",
+  "lat": 43.65359,
+  "lon": -97.78285,
+  "fcode": "PPLA2",
+  "cc": "US",
+  "admin1": "South Dakota",
+  "pop": 623,
+  "wkdt": "Q2414602",
+  "alts": {
+   "ru": [
+    "Александрия"
+   ],
+   "en": [
+    "Alexandria"
+   ]
+  },
+  "trap_of": "Alexandria (EG)",
+  "truth": {
+   "uk": "Александрія"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 4298960,
+  "name": "London",
+  "ascii": "London",
+  "lat": 37.12898,
+  "lon": -84.08326,
+  "fcode": "PPLA2",
+  "cc": "US",
+  "admin1": "Kentucky",
+  "pop": 8126,
+  "wkdt": "Q3061911",
+  "alts": {
+   "en": [
+    "London"
+   ],
+   "ru": [
+    "Лондон"
+   ]
+  },
+  "trap_of": "London (GB)",
+  "truth": {
+   "uk": "Лондон",
+   "ru": "Лондон"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 4312734,
+  "name": "Warsaw",
+  "ascii": "Warsaw",
+  "lat": 38.7834,
+  "lon": -84.90162,
+  "fcode": "PPLA2",
+  "cc": "US",
+  "admin1": "Kentucky",
+  "pop": 1695,
+  "wkdt": "Q1919763",
+  "alts": {
+   "en": [
+    "Warsaw"
+   ],
+   "ru": [
+    "Уорсо"
+   ]
+  },
+  "trap_of": "Warsaw (PL)",
+  "truth": {
+   "uk": "Ворсо"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 4908066,
+  "name": "Rome",
+  "ascii": "Rome",
+  "lat": 40.88309,
+  "lon": -89.50259,
+  "fcode": "PPL",
+  "cc": "US",
+  "admin1": "Illinois",
+  "pop": 1738,
+  "wkdt": "Q575847",
+  "alts": {
+   "ru": [
+    "Ром"
+   ]
+  },
+  "trap_of": "Rome (IT)",
+  "truth": {
+   "uk": "Роум"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 5089546,
+  "name": "Milan",
+  "ascii": "Milan",
+  "lat": 44.57339,
+  "lon": -71.18508,
+  "fcode": "PPL",
+  "cc": "US",
+  "admin1": "New Hampshire",
+  "pop": 1418,
+  "wkdt": "Q35729763",
+  "alts": {
+   "en": [
+    "Milan"
+   ],
+   "ru": [
+    "Милан"
+   ]
+  },
+  "trap_of": "Milan (IT)",
+  "truth": {
+   "uk": "Майлен"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 4833850,
+  "name": "Brussels",
+  "ascii": "Brussels",
+  "lat": 44.73611,
+  "lon": -87.62093,
+  "fcode": "PPL",
+  "cc": "US",
+  "admin1": "Wisconsin",
+  "pop": 1110,
+  "wkdt": "Q2927086",
+  "alts": {
+   "ru": [
+    "Брасселс"
+   ]
+  },
+  "trap_of": "Brussels (BE)",
+  "truth": {
+   "uk": "Брасселс"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 4303602,
+  "name": "Paris",
+  "ascii": "Paris",
+  "lat": 38.2098,
+  "lon": -84.25299,
+  "fcode": "PPLA2",
+  "cc": "US",
+  "admin1": "Kentucky",
+  "pop": 9870,
+  "wkdt": "Q3181341",
+  "alts": {
+   "ru": [
+    "Париж"
+   ]
+  },
+  "trap_of": "Paris (FR)",
+  "truth": {
+   "uk": "Перис",
+   "ru": "Парис"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 3056450,
+  "name": "Aba",
+  "ascii": "Aba",
+  "lat": 47.02907,
+  "lon": 18.52172,
+  "fcode": "PPL",
+  "cc": "HU",
+  "admin1": "Fejér",
+  "pop": 4551,
+  "wkdt": "Q304274",
+  "alts": {
+   "ru": [
+    "Аба"
+   ]
+  },
+  "trap_of": "Aba (NG)",
+  "truth": {
+   "uk": "Обо (Угорщина)",
+   "ru": "Аба"
+  },
+  "country_uk": "Угорщина"
+ },
+ {
+  "id": 5479418,
+  "name": "Milan",
+  "ascii": "Milan",
+  "lat": 35.16976,
+  "lon": -107.89089,
+  "fcode": "PPL",
+  "cc": "US",
+  "admin1": "New Mexico",
+  "pop": 3250,
+  "wkdt": "Q1014181",
+  "alts": {
+   "ru": [
+    "Милан"
+   ]
+  },
+  "trap_of": "Milan (IT)",
+  "truth": {
+   "uk": "Майлен"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 4976934,
+  "name": "Rome",
+  "ascii": "Rome",
+  "lat": 44.58506,
+  "lon": -69.86922,
+  "fcode": "PPL",
+  "cc": "US",
+  "admin1": "Maine",
+  "pop": 1019,
+  "wkdt": "Q33476162",
+  "alts": {
+   "en": [
+    "Rome"
+   ],
+   "ru": [
+    "Ром"
+   ]
+  },
+  "trap_of": "Rome (IT)",
+  "truth": {
+   "uk": "Роум"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 5231228,
+  "name": "Salem",
+  "ascii": "Salem",
+  "lat": 43.72415,
+  "lon": -97.38895,
+  "fcode": "PPLA2",
+  "cc": "US",
+  "admin1": "South Dakota",
+  "pop": 1325,
+  "wkdt": "Q2189060",
+  "alts": {
+   "ru": [
+    "Сейлем"
+   ]
+  },
+  "trap_of": "Salem (IN)",
+  "truth": {
+   "uk": "Сейлем"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 5095808,
+  "name": "Bogota",
+  "ascii": "Bogota",
+  "lat": 40.87621,
+  "lon": -74.02986,
+  "fcode": "PPL",
+  "cc": "US",
+  "admin1": "New Jersey",
+  "pop": 8400,
+  "wkdt": "Q890659",
+  "alts": {
+   "en": [
+    "Bogota"
+   ],
+   "ru": [
+    "Богота"
+   ]
+  },
+  "trap_of": "Bogotá (CO)",
+  "truth": {
+   "uk": "Богота"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 4503944,
+  "name": "Salem",
+  "ascii": "Salem",
+  "lat": 39.57178,
+  "lon": -75.46714,
+  "fcode": "PPLA2",
+  "cc": "US",
+  "admin1": "New Jersey",
+  "pop": 4894,
+  "wkdt": "Q1088317",
+  "alts": {
+   "ru": [
+    "Сейлем"
+   ],
+   "en": [
+    "Salem"
+   ]
+  },
+  "trap_of": "Salem (IN)",
+  "truth": {
+   "uk": "Сейлем",
+   "ru": "Сейлем"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 4784112,
+  "name": "Salem",
+  "ascii": "Salem",
+  "lat": 37.29347,
+  "lon": -80.05476,
+  "fcode": "PPLA2",
+  "cc": "US",
+  "admin1": "Virginia",
+  "pop": 25432,
+  "wkdt": "Q502230",
+  "alts": {
+   "ru": [
+    "Салем",
+    "Сейлем"
+   ],
+   "en": [
+    "Salem"
+   ],
+   "de": [
+    "Salem (Virginia)"
+   ]
+  },
+  "trap_of": "Salem (IN)",
+  "truth": {
+   "uk": "Сейлем",
+   "ru": "Сейлем"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 4407308,
+  "name": "Salem",
+  "ascii": "Salem",
+  "lat": 37.6456,
+  "lon": -91.53598,
+  "fcode": "PPLA2",
+  "cc": "US",
+  "admin1": "Missouri",
+  "pop": 4992,
+  "wkdt": "Q385726",
+  "alts": {
+   "ru": [
+    "Сейлем"
+   ]
+  },
+  "trap_of": "Salem (IN)",
+  "truth": {
+   "uk": "Сейлем",
+   "ru": "Сейлем"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 5088377,
+  "name": "Kingston",
+  "ascii": "Kingston",
+  "lat": 42.93648,
+  "lon": -71.05339,
+  "fcode": "PPL",
+  "cc": "US",
+  "admin1": "New Hampshire",
+  "pop": 6225,
+  "wkdt": "Q35696419",
+  "alts": {
+   "ru": [
+    "Кингстон"
+   ]
+  },
+  "trap_of": "Kingston (JM)",
+  "truth": {
+   "uk": "Кінгстон",
+   "ru": "Кингстон"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 4264334,
+  "name": "Salem",
+  "ascii": "Salem",
+  "lat": 38.60561,
+  "lon": -86.10109,
+  "fcode": "PPLA2",
+  "cc": "US",
+  "admin1": "Indiana",
+  "pop": 6217,
+  "wkdt": "Q931178",
+  "alts": {
+   "ru": [
+    "Сейлем"
+   ],
+   "de": [
+    "Salem (Indiana)"
+   ]
+  },
+  "trap_of": "Salem (IN)",
+  "truth": {
+   "uk": "Сейлем",
+   "ru": "Сейлем"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 4276816,
+  "name": "Ottawa",
+  "ascii": "Ottawa",
+  "lat": 38.61557,
+  "lon": -95.26775,
+  "fcode": "PPLA2",
+  "cc": "US",
+  "admin1": "Kansas",
+  "pop": 12387,
+  "wkdt": "Q1913965",
+  "alts": {
+   "en": [
+    "Ottawa"
+   ],
+   "ru": [
+    "Отава"
+   ]
+  },
+  "trap_of": "Ottawa (CA)",
+  "truth": {
+   "uk": "Оттава",
+   "ru": "Оттава"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 5056280,
+  "name": "Milan",
+  "ascii": "Milan",
+  "lat": 40.20224,
+  "lon": -93.12521,
+  "fcode": "PPLA2",
+  "cc": "US",
+  "admin1": "Missouri",
+  "pop": 1852,
+  "wkdt": "Q965421",
+  "alts": {
+   "ru": [
+    "Милан"
+   ]
+  },
+  "trap_of": "Milan (IT)",
+  "truth": {
+   "uk": "Майлен",
+   "ru": "Майлан"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 4393687,
+  "name": "Kingston",
+  "ascii": "Kingston",
+  "lat": 39.64417,
+  "lon": -94.03855,
+  "fcode": "PPLA2",
+  "cc": "US",
+  "admin1": "Missouri",
+  "pop": 338,
+  "wkdt": "Q969092",
+  "alts": {
+   "ru": [
+    "Кингстон"
+   ]
+  },
+  "trap_of": "Kingston (JM)",
+  "truth": {
+   "uk": "Кінгстон",
+   "ru": "Кингстон"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 4252025,
+  "name": "Vienna",
+  "ascii": "Vienna",
+  "lat": 37.41533,
+  "lon": -88.89784,
+  "fcode": "PPLA2",
+  "cc": "US",
+  "admin1": "Illinois",
+  "pop": 1647,
+  "wkdt": "Q577544",
+  "alts": {
+   "ru": [
+    "Виенна"
+   ]
+  },
+  "trap_of": "Vienna (AT)",
+  "truth": {
+   "uk": "В'єнна",
+   "ru": "Вайенна"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 4246659,
+  "name": "Paris",
+  "ascii": "Paris",
+  "lat": 39.61115,
+  "lon": -87.69614,
+  "fcode": "PPLA2",
+  "cc": "US",
+  "admin1": "Illinois",
+  "pop": 8432,
+  "wkdt": "Q576584",
+  "alts": {
+   "ru": [
+    "Париж"
+   ]
+  },
+  "trap_of": "Paris (FR)",
+  "truth": {
+   "uk": "Періс",
+   "ru": "Парис"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 5082573,
+  "name": "Alexandria",
+  "ascii": "Alexandria",
+  "lat": 43.61146,
+  "lon": -71.79286,
+  "fcode": "PPL",
+  "cc": "US",
+  "admin1": "New Hampshire",
+  "pop": 1415,
+  "wkdt": "Q34640549",
+  "alts": {
+   "ru": [
+    "Александриа"
+   ]
+  },
+  "trap_of": "Alexandria (EG)",
+  "truth": {
+   "uk": "Александрія"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 5271991,
+  "name": "Salem",
+  "ascii": "Salem",
+  "lat": 42.55474,
+  "lon": -88.11092,
+  "fcode": "PPL",
+  "cc": "US",
+  "admin1": "Wisconsin",
+  "pop": 11416,
+  "wkdt": "Q1888183",
+  "alts": {
+   "ru": [
+    "Сейлем"
+   ],
+   "en": [
+    "Salem"
+   ]
+  },
+  "trap_of": "Salem (IN)",
+  "truth": {
+   "uk": "Сейлем-Лейкс"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 4895336,
+  "name": "Havana",
+  "ascii": "Havana",
+  "lat": 40.30004,
+  "lon": -90.06095,
+  "fcode": "PPLA2",
+  "cc": "US",
+  "admin1": "Illinois",
+  "pop": 3076,
+  "wkdt": "Q575599",
+  "alts": {
+   "ru": [
+    "Хавана"
+   ]
+  },
+  "trap_of": "Havana (CU)",
+  "truth": {
+   "uk": "Гавана",
+   "ru": "Хавана"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 4249286,
+  "name": "Salem",
+  "ascii": "Salem",
+  "lat": 38.62699,
+  "lon": -88.94562,
+  "fcode": "PPLA2",
+  "cc": "US",
+  "admin1": "Illinois",
+  "pop": 7287,
+  "wkdt": "Q120783",
+  "alts": {
+   "ru": [
+    "Сейлем"
+   ],
+   "en": [
+    "Salem"
+   ],
+   "de": [
+    "Salem (Illinois)"
+   ]
+  },
+  "trap_of": "Salem (IN)",
+  "truth": {
+   "uk": "Сейлем",
+   "ru": "Сейлем"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 4974617,
+  "name": "Paris",
+  "ascii": "Paris",
+  "lat": 44.25979,
+  "lon": -70.50062,
+  "fcode": "PPLA2",
+  "cc": "US",
+  "admin1": "Maine",
+  "pop": 5073,
+  "wkdt": "Q934294",
+  "alts": {
+   "ru": [
+    "Париж"
+   ],
+   "en": [
+    "Paris"
+   ]
+  },
+  "trap_of": "Paris (FR)",
+  "truth": {
+   "uk": "Перис",
+   "ru": "Парис"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 5603240,
+  "name": "Paris",
+  "ascii": "Paris",
+  "lat": 42.22715,
+  "lon": -111.40104,
+  "fcode": "PPLA2",
+  "cc": "US",
+  "admin1": "Idaho",
+  "pop": 506,
+  "wkdt": "Q984459",
+  "alts": {
+   "ru": [
+    "Париж"
+   ]
+  },
+  "trap_of": "Paris (FR)",
+  "truth": {
+   "uk": "Періс",
+   "ru": "Парис"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 4413601,
+  "name": "Warsaw",
+  "ascii": "Warsaw",
+  "lat": 38.24308,
+  "lon": -93.38187,
+  "fcode": "PPLA2",
+  "cc": "US",
+  "admin1": "Missouri",
+  "pop": 2100,
+  "wkdt": "Q967161",
+  "alts": {
+   "ru": [
+    "Уорсо"
+   ]
+  },
+  "trap_of": "Warsaw (PL)",
+  "truth": {
+   "uk": "Ворсо",
+   "ru": "Уорсо"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 4413085,
+  "name": "Vienna",
+  "ascii": "Vienna",
+  "lat": 38.18671,
+  "lon": -91.94711,
+  "fcode": "PPLA2",
+  "cc": "US",
+  "admin1": "Missouri",
+  "pop": 597,
+  "wkdt": "Q952461",
+  "alts": {
+   "ru": [
+    "Виенна"
+   ]
+  },
+  "trap_of": "Vienna (AT)",
+  "truth": {
+   "uk": "В'єнна",
+   "ru": "Виенна"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 4290886,
+  "name": "Edmonton",
+  "ascii": "Edmonton",
+  "lat": 36.98006,
+  "lon": -85.61219,
+  "fcode": "PPLA2",
+  "cc": "US",
+  "admin1": "Kentucky",
+  "pop": 1568,
+  "wkdt": "Q669416",
+  "alts": {
+   "ru": [
+    "Едмонтон"
+   ]
+  },
+  "trap_of": "Edmonton (CA)",
+  "truth": {
+   "uk": "Едмонтон",
+   "ru": "Эдмонтон"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 2511357,
+  "name": "San José",
+  "ascii": "San Jose",
+  "lat": 36.76048,
+  "lon": -2.10912,
+  "fcode": "PPL",
+  "cc": "ES",
+  "admin1": "Andalusia",
+  "pop": 1012,
+  "wkdt": "Q1767113",
+  "alts": {
+   "ru": [
+    "Сан Хосе"
+   ]
+  },
+  "trap_of": "San Jose (US)",
+  "truth": {
+   "uk": "Сан-Хосе (Альмерія)",
+   "ru": "Сан-Хосе"
+  },
+  "country_uk": "Іспанія"
+ },
+ {
+  "id": 5367815,
+  "name": "London",
+  "ascii": "London",
+  "lat": 36.47606,
+  "lon": -119.44318,
+  "fcode": "PPL",
+  "cc": "US",
+  "admin1": "California",
+  "pop": 1869,
+  "wkdt": "Q586353",
+  "alts": {
+   "en": [
+    "London"
+   ],
+   "ru": [
+    "Лондон"
+   ]
+  },
+  "trap_of": "London (GB)",
+  "truth": {
+   "uk": "Лондон"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 5223006,
+  "name": "Kingston",
+  "ascii": "Kingston",
+  "lat": 41.48038,
+  "lon": -71.52256,
+  "fcode": "PPL",
+  "cc": "US",
+  "admin1": "Rhode Island",
+  "pop": 6974,
+  "wkdt": "Q1742162",
+  "alts": {
+   "ru": [
+    "Кингстон"
+   ],
+   "en": [
+    "Kingston"
+   ]
+  },
+  "trap_of": "Kingston (JM)",
+  "truth": {
+   "uk": "Кінгстон"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 5245497,
+  "name": "Berlin",
+  "ascii": "Berlin",
+  "lat": 43.96804,
+  "lon": -88.94345,
+  "fcode": "PPL",
+  "cc": "US",
+  "admin1": "Wisconsin",
+  "pop": 5420,
+  "wkdt": "Q1569850",
+  "alts": {
+   "en": [
+    "Berlin"
+   ],
+   "ru": [
+    "Берлин"
+   ]
+  },
+  "trap_of": "Berlin (DE)",
+  "truth": {
+   "uk": "Берлін",
+   "ru": "Берлин"
+  },
+  "country_uk": "США"
+ },
+ {
+  "id": 4402452,
+  "name": "Paris",
+  "ascii": "Paris",
+  "lat": 39.48087,
+  "lon": -92.00128,
+  "fcode": "PPLA2",
+  "cc": "US",
+  "admin1": "Missouri",
+  "pop": 1176,
+  "wkdt": "Q960025",
+  "alts": {
+   "ru": [
+    "Париж"
+   ]
+  },
+  "trap_of": "Paris (FR)",
+  "truth": {
+   "uk": "Перис",
+   "ru": "Парис"
+  },
+  "country_uk": "США"
+ }
+]

@@ -22,7 +22,9 @@
     "preview:compare": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/compareChainPreview.ts",
     "audit:compare": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/compareDictionaryAudit.ts",
     "variety:compare": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/compareVariety.ts",
-    "weights:compare": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/compareWeights.ts"
+    "weights:compare": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/compareWeights.ts",
+    "placenames:build": "node scripts/placeNames/buildReference.mjs",
+    "placenames:measure": "dotenv -e .env.development.local -- node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/placeNames/measure.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.1.0",
