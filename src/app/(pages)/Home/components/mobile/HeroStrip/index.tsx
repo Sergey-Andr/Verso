@@ -7,6 +7,10 @@ import { PRECIP_GLYPHS, TimelineSegment, buildDaySegments } from "@/utils/daySeg
 import { formatMetricDeltaAbs } from "@/metrics/registry";
 import { getCityClockFromDay } from "@/utils/cityTime";
 import cx from "clsx";
+import {
+  buildDayTalk,
+  pickVariant,
+} from "@/app/(pages)/Home/components/mobile/HeroStrip/dayTalk";
 
 type Props = {
   weather: WeatherForecastData;
@@ -85,8 +89,26 @@ const HeroStrip = ({
       null,
     );
 
+    const talk = isToday ? buildDayTalk(weather, todayKey, currentHour) : null;
+    const talkKey = talk
+      ? t(`day_talk.${talk.key}_1`, { defaultValue: "" })
+        ? talk.key
+        : talk.base
+      : null;
+    const talkPhrase = talk && talkKey
+      ? t(
+          `day_talk.${talkKey}_${pickVariant(`${todayKey}|${day.lat}|${day.lon}|${talkKey}`)}`,
+          {
+            when: talk.when ? t(`day_talk.when.${talk.when}`) : undefined,
+            interpolation: { escapeValue: false },
+          },
+        )
+      : null;
+
     let phrase: string | null = null;
-    if (isToday) {
+    if (talkPhrase) {
+      phrase = talkPhrase;
+    } else if (isToday) {
       const active = precip.find(
         (s) => currentHour >= s.from && currentHour <= s.to,
       );
@@ -129,7 +151,9 @@ const HeroStrip = ({
         if (v > gusts[maxIdx]) maxIdx = i;
       });
       const showGusts =
-        gusts[maxIdx] >= GUSTS_THRESHOLD && (!isToday || maxIdx > currentHour);
+        !talkPhrase &&
+        gusts[maxIdx] >= GUSTS_THRESHOLD &&
+        (!isToday || maxIdx > currentHour);
       if (showGusts) {
         const when =
           maxIdx < 12
@@ -203,7 +227,7 @@ const HeroStrip = ({
 
     if (!phrase && !chip) return null;
     return { phrase, chip, chipTone };
-  }, [day, t, i18n.language]);
+  }, [day, weather, t, i18n.language]);
 
   if (!model) return null;
 
