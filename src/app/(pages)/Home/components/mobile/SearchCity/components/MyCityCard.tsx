@@ -131,9 +131,12 @@ const MyCityCard = ({
       <Link
         onClick={onOpen}
         href={cityPagePath(
-          city.cityLabel,
-          city.lat,
-          city.lon,
+          {
+            name: city.cityLabel,
+            geonameId: city.geonameId,
+            lat: city.lat,
+            lon: city.lon,
+          },
           toLanguage(i18n.language),
         )}
         aria-label={city.cityLabel}

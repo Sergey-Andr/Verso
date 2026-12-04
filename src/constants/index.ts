@@ -1,17 +1,30 @@
 import { DEFAULT_LANGUAGE, Language } from "@/constants/i18n";
-import { localizedCityPath } from "@/middleware/localePath";
+import {
+  coordinateCityPath,
+  localizedCityPath,
+} from "@/middleware/localePath";
 
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ??
   process.env.SERVER_URL ??
   "https://esverso.com";
 
+export type CityPageRef = {
+  name: string;
+  geonameId?: number | null;
+  lat?: string | number;
+  lon?: string | number;
+};
+
 export const cityPagePath = (
-  city: string,
-  lat: string | number,
-  lon: string | number,
+  city: CityPageRef,
   lang: Language = DEFAULT_LANGUAGE,
-) => localizedCityPath(city, lat, lon, lang);
+): string => {
+  const id = Number(city.geonameId);
+  if (Number.isSafeInteger(id) && id > 0)
+    return localizedCityPath(city.name, id, lang);
+  return coordinateCityPath(city.name, city.lat ?? 0, city.lon ?? 0, lang);
+};
 
 export const MOMENT_FORMAT = "YYYY-MM-DD";
 export const LATEST_CITY = "latest-city";

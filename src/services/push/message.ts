@@ -1,5 +1,5 @@
 import { Language } from "@/constants/i18n";
-import { localizedCityPath } from "@/middleware/localePath";
+import { cityPagePath } from "@/constants";
 import { WeatherForecastData } from "@/types/forecast";
 import uk from "@/locales/uk/translation.json";
 import ru from "@/locales/ru/translation.json";
@@ -128,6 +128,7 @@ export type NotificationInput = {
   cityLabel: string;
   lat: number;
   lon: number;
+  placeId?: number | null;
   lang: Language;
   now: Date;
 };
@@ -137,6 +138,7 @@ export const buildNotification = ({
   cityLabel,
   lat,
   lon,
+  placeId,
   lang,
   now,
 }: NotificationInput): PushMessage | null => {
@@ -148,7 +150,7 @@ export const buildNotification = ({
     body: noticeKinds(hours)
       .map((kind) => strings[kind])
       .join(" "),
-    url: localizedCityPath(cityLabel, lat, lon, lang),
+    url: cityPagePath({ name: cityLabel, geonameId: placeId, lat, lon }, lang),
     tag: "verso-weather",
   };
 };
