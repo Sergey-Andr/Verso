@@ -41,6 +41,7 @@ const CityCard = ({ city, t, i, handleCitySearchBtn }: CityCardProps) => {
       JSON.stringify({
         cityLabel: target.city,
         country: target.country,
+        countryCode: "countryCode" in target ? target.countryCode : undefined,
         lat: target.lat,
         lon: target.lon,
       }),
