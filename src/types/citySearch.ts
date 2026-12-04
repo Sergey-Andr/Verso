@@ -4,5 +4,6 @@ export type PreparedCities = {
   city: string;
   country: string;
   admin: string;
+  geonameId?: number;
   needTranslate?: boolean;
 }[];

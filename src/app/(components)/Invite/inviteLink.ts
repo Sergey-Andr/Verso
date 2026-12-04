@@ -4,6 +4,7 @@ import {
   RoleCategory,
   StoredCity,
 } from "@/app/(components)/MyCities/types";
+import { readGeonameId } from "@/app/(components)/MyCities/utils/sameCity";
 import {
   CAPTION_MAX_LENGTH,
   CITY_MAX_LENGTH,
@@ -17,6 +18,7 @@ export type InvitePlace = {
   cityLabel: string;
   lat: number;
   lon: number;
+  geonameId?: number;
   caption?: string;
   category?: RoleCategory;
 };
@@ -71,6 +73,8 @@ const readPlace = (params: RawParams, index: 1 | 2): InvitePlace | null => {
   if (!cityLabel || lat === null || lon === null) return null;
 
   const place: InvitePlace = { cityLabel, lat, lon };
+  const geonameId = readGeonameId(read(params, `id${index}`));
+  if (geonameId) place.geonameId = geonameId;
   const caption = cleanText(read(params, `cap${index}`), CAPTION_MAX_LENGTH);
   if (caption) place.caption = caption;
   const role = category(read(params, `cat${index}`));
@@ -85,7 +89,7 @@ export const parseInvite = (params: RawParams): Invite | null => {
 };
 
 const placeFrom = (
-  city: Pick<StoredCity, "cityLabel" | "lat" | "lon" | "role">,
+  city: Pick<StoredCity, "cityLabel" | "lat" | "lon" | "geonameId" | "role">,
   caption?: string,
 ): InvitePlace | null => {
   const cityLabel = cleanText(city.cityLabel, CITY_MAX_LENGTH);
@@ -97,6 +101,8 @@ const placeFrom = (
     lat: roundCoordinate(city.lat),
     lon: roundCoordinate(city.lon),
   };
+  const geonameId = readGeonameId(city.geonameId);
+  if (geonameId) place.geonameId = geonameId;
   const clean = cleanText(caption, CAPTION_MAX_LENGTH);
   if (clean) place.caption = clean;
   if (city.role) place.category = city.role.category;
@@ -112,6 +118,7 @@ const placeParams = (
   query.set(`city${index}`, place.cityLabel);
   query.set(`lat${index}`, place.lat.toFixed(INVITE_COORDINATE_DIGITS));
   query.set(`lon${index}`, place.lon.toFixed(INVITE_COORDINATE_DIGITS));
+  if (place.geonameId) query.set(`id${index}`, String(place.geonameId));
   if (!withRole) return;
   if (place.caption) query.set(`cap${index}`, place.caption);
   if (place.category) query.set(`cat${index}`, place.category);
@@ -136,6 +143,7 @@ export const buildInvite = (
     cityLabel: sender.cityLabel,
     lat: sender.lat,
     lon: sender.lon,
+    geonameId: sender.geonameId,
   });
   if (!from) return null;
   return { sender: from, other: other ? placeFrom(other, otherCaption) : null };
@@ -151,8 +159,12 @@ export const invitePreviewPath = (
   return `/api/compare?${query.toString()}`;
 };
 
-export const toStoredCity = (place: InvitePlace): StoredCity => ({
-  cityLabel: place.cityLabel,
-  lat: place.lat,
-  lon: place.lon,
-});
+export const toStoredCity = (place: InvitePlace): StoredCity => {
+  const city: StoredCity = {
+    cityLabel: place.cityLabel,
+    lat: place.lat,
+    lon: place.lon,
+  };
+  if (place.geonameId) city.geonameId = place.geonameId;
+  return city;
+};

@@ -5,6 +5,7 @@ import {
   invitePath,
   invitePreviewPath,
   parseInvite,
+  toStoredCity,
 } from "@/app/(components)/Invite/inviteLink";
 import { readOwnPlace } from "@/app/(components)/Invite/ownPlace";
 
@@ -155,5 +156,40 @@ describe("своё место получателя из cookie", () => {
   it("испорченная cookie не ломает страницу", () => {
     expect(readOwnPlace("{", "not json")).toBe(null);
     expect(readOwnPlace(JSON.stringify({ lat: "x", lon: 1, cityEn: "A" }), undefined)).toBe(null);
+  });
+});
+
+describe("ссылка-приглашение: номер GeoNames", () => {
+  it("номер места проходит через ссылку и попадает в сохраняемый город", () => {
+    const invite = buildInvite(
+      { ...here, geonameId: 598098 },
+      { ...home, geonameId: 703448 },
+    );
+    const parsed = parseInvite(query(invitePath(invite!, "uk")));
+    expect(parsed?.sender.geonameId).toBe(598098);
+    expect(parsed?.other?.geonameId).toBe(703448);
+    expect(toStoredCity(parsed!.sender)).toEqual({
+      cityLabel: "Клайпеда",
+      lat: 55.7,
+      lon: 21.14,
+      geonameId: 598098,
+    });
+  });
+
+  it("место без номера даёт ссылку без параметра, испорченный номер отбрасывается", () => {
+    const path = invitePath(buildInvite(here, null)!, "uk");
+    expect(query(path).has("id1")).toBe(false);
+    const parsed = parseInvite(query(`${path}&id1=12abc`));
+    expect(parsed?.sender).not.toHaveProperty("geonameId");
+  });
+
+  it("своё место получателя берёт номер из cookie", () => {
+    const latest = JSON.stringify({
+      cityLabel: "Клайпеда",
+      lat: 55.72,
+      lon: 21.12,
+      geonameId: 598098,
+    });
+    expect(readOwnPlace(latest, undefined)?.geonameId).toBe(598098);
   });
 });

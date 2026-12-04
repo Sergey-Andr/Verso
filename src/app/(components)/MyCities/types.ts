@@ -12,6 +12,7 @@ export type StoredCity = {
   country?: string;
   lat: number;
   lon: number;
+  geonameId?: number;
   role?: CityRole;
   isHome?: boolean;
 };

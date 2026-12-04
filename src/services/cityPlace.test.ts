@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchCityPlace, pickNearestPlace, placeLabel } from "./cityPlace";
+import {
+  cityWithPlace,
+  fetchCityPlace,
+  pickNearestPlace,
+  placeLabel,
+  placeOf,
+} from "./cityPlace";
 
 const ODESA_UA = {
   name: "Одеса",
@@ -66,6 +72,53 @@ describe("область одноимённого города", () => {
   it("без данных подписи нет", () => {
     expect(placeLabel("Київ", null)).toBeNull();
     expect(placeLabel("Київ", { region: null, country: null })).toBeNull();
+  });
+});
+
+describe("одна область для поиска, страницы города и главной", () => {
+  it("берётся первый уровень, а не район, даже если район есть", () => {
+    expect(
+      placeOf({
+        name: "Одеса",
+        admin1: "Одеська Область",
+        admin2: "Odeskyi Raion",
+        country: "Україна",
+      } as Parameters<typeof placeOf>[0]),
+    ).toEqual({ region: "Одеська область", country: "Україна" });
+  });
+
+  it("непереведённая область остаётся латиницей, а не пропадает", () => {
+    expect(
+      placeOf({
+        name: "Córdoba",
+        admin1: "Departamento de Bolívar",
+        country: "Колумбія",
+      }),
+    ).toEqual({ region: "Departamento de Bolívar", country: "Колумбія" });
+  });
+
+  it("область, повторяющая название места у геокодера, не печатается, даже если город назван иначе", () => {
+    const place = placeOf({
+      name: "Київ",
+      admin1: "Місто Київ",
+      country: "Україна",
+    });
+    expect(placeLabel("kyiv", place)).toBe("Україна");
+  });
+
+  it("на карточке поиска область идёт раньше страны, как на странице города", () => {
+    const place = placeOf({
+      name: "Одеса",
+      admin1: "Одеська Область",
+      country: "Україна",
+    });
+    expect(cityWithPlace("Одеса", place)).toBe(
+      "Одеса, Одеська область, Україна",
+    );
+    expect(cityWithPlace("Одеса", place)).toBe(
+      `Одеса, ${placeLabel("Одеса", pickNearestPlace([ODESA_UA], 46.48572, 30.74383))}`,
+    );
+    expect(cityWithPlace("Київ", null)).toBe("Київ");
   });
 });
 
