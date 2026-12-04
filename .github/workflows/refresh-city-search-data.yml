@@ -1,0 +1,81 @@
+name: refresh city search data
+
+on:
+  schedule:
+    - cron: "0 4 3 * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/refresh-city-search-data.yml"
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: refresh-city-search-data-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    outputs:
+      committed: ${{ steps.commit.outputs.sha != '' }}
+      sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.17.0"
+          cache: npm
+
+      - run: npm ci
+
+      - name: IP to country
+        run: npm run search:ip
+
+      - name: city names
+        run: npm run search:names
+
+      - name: time zones
+        run: npm run search:timezones
+
+      - name: anything changed
+        id: diff
+        run: |
+          git add data/city-search/ip-country.json.gz data/city-search/names.json.gz src/app/api/cities/search/timezoneCountries.json
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git diff --cached --stat
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: types
+        if: steps.diff.outputs.changed == 'true'
+        run: npx tsc --noEmit
+
+      - name: tests
+        if: steps.diff.outputs.changed == 'true'
+        run: npm test
+
+      - name: commit
+        id: commit
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(data): refresh city search data $(date -u +%Y-%m-%d)"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: refresh
+    if: needs.refresh.outputs.committed == 'true' && github.ref == 'refs/heads/master' && vars.AUTO_DEPLOY == 'true'
+    uses: ./.github/workflows/deploy.yml
+    with:
+      ref: ${{ needs.refresh.outputs.sha }}
+    secrets:
+      MAXMIND_ACCOUNT_ID: ${{ secrets.MAXMIND_ACCOUNT_ID }}
+      MAXMIND_LICENSE_KEY: ${{ secrets.MAXMIND_LICENSE_KEY }}

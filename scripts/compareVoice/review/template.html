@@ -1,0 +1,313 @@
+<title>Зимние записи на чтение</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  --bg: #eef2f5;
+  --paper: #fbfcfd;
+  --ink: #17212c;
+  --muted: #5d6a78;
+  --line: #d5dde5;
+  --accent: #2c5a85;
+  --good: #2c7a4d;
+  --good-bg: #e2f1e8;
+  --bad: #a8382c;
+  --bad-bg: #f7e3e0;
+  --font-read: "Literata", Georgia, "Times New Roman", serif;
+  --font-ui: "IBM Plex Sans", "Segoe UI", Roboto, Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111821; --paper: #18212c; --ink: #e3e9ef; --muted: #96a3b1; --line: #2c3845;
+    --accent: #8ab6dd; --good: #7ccf9d; --good-bg: #1d3427; --bad: #ee9488; --bad-bg: #3b221f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111821; --paper: #18212c; --ink: #e3e9ef; --muted: #96a3b1; --line: #2c3845;
+  --accent: #8ab6dd; --good: #7ccf9d; --good-bg: #1d3427; --bad: #ee9488; --bad-bg: #3b221f;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-ui); font-size: 15px; line-height: 1.5; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
+header {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  padding-block: 10px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px;
+}
+header h1 { font-family: var(--font-read); font-size: 1.15rem; font-weight: 600; margin: 0; }
+.progress { color: var(--muted); font-variant-numeric: tabular-nums; }
+.status { margin-left: auto; font-size: 0.85rem; color: var(--muted); }
+.status.err { color: var(--bad); }
+.wrap {
+  display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 28px;
+  max-width: 1120px; margin: 0 auto;
+  padding-block: 20px 60px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+nav { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 64px); align-self: start; max-height: calc(100vh - 90px); overflow-y: auto; }
+nav ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+nav button {
+  width: 100%; text-align: left; border: 0; background: none; color: var(--ink); font: inherit; font-size: 0.9rem;
+  padding: 6px 8px; border-radius: 6px; cursor: pointer; display: grid; grid-template-columns: 2.4em 1fr auto; gap: 6px;
+}
+nav button:hover { background: var(--paper); }
+nav button[aria-current="true"] { background: var(--paper); box-shadow: inset 2px 0 0 var(--accent); font-weight: 600; }
+nav .num, nav .cnt { color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 400; }
+nav .cnt.done { color: var(--good); }
+.picker { display: none; }
+main { min-width: 0; }
+.kind-head h2 { font-family: var(--font-read); font-size: 1.7rem; font-weight: 600; margin: 0 0 4px; text-wrap: balance; }
+.kind-head p { margin: 0 0 14px; color: var(--muted); }
+.intro { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin-bottom: 18px; max-width: 68ch; color: var(--muted); font-size: 0.92rem; }
+.intro b { color: var(--ink); font-weight: 600; }
+textarea {
+  width: 100%; font: inherit; font-size: 0.92rem; color: var(--ink); background: var(--paper);
+  border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; resize: vertical; min-height: 2.6em;
+}
+textarea:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+label.note-label { display: block; font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; }
+section.cls { margin-top: 34px; padding-top: 18px; border-top: 1px solid var(--line); display: grid; gap: 14px; }
+section.cls h3 { font-family: var(--font-read); font-size: 1.2rem; font-weight: 600; margin: 0; text-wrap: balance; }
+section.cls h3 .n { color: var(--muted); font-weight: 400; margin-right: 6px; }
+.forecast { font-size: 0.9rem; color: var(--muted); max-width: 72ch; }
+.forecast p { margin: 4px 0 0; }
+.forecast span { text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.75rem; margin-right: 6px; }
+.group h4 { margin: 0 0 6px; font-size: 0.8rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+.group h4 small { text-transform: none; letter-spacing: 0; color: var(--muted); font-weight: 400; margin-left: 6px; }
+.group .empty { color: var(--muted); font-style: italic; font-size: 0.9rem; }
+ul.recs { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+li.rec { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: start; }
+li.rec[data-m="good"] { border-color: var(--good); background: var(--good-bg); }
+li.rec[data-m="bad"] { border-color: var(--bad); background: var(--bad-bg); }
+.text { font-family: var(--font-read); font-size: 1.04rem; line-height: 1.45; min-width: 0; }
+.text .pre { color: var(--muted); }
+.text .when { display: block; margin-top: 4px; font-family: var(--font-ui); font-size: 0.8rem; color: var(--accent); }
+.acts { display: flex; gap: 4px; }
+.acts button {
+  font: inherit; font-size: 0.82rem; padding: 4px 9px; border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+}
+.acts button.g[aria-pressed="true"] { background: var(--good); border-color: var(--good); color: var(--paper); }
+.acts button.b[aria-pressed="true"] { background: var(--bad); border-color: var(--bad); color: var(--paper); }
+.acts button.c[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+li.rec textarea { grid-column: 1 / -1; }
+.next { margin-top: 36px; }
+.next button { font: inherit; font-weight: 600; padding: 10px 16px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: var(--paper); cursor: pointer; }
+@media (max-width: 760px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  nav { display: none; }
+  .picker { display: block; }
+  .picker select { width: 100%; font: inherit; padding: 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
+  li.rec { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<header>
+  <h1><span id="season"></span>, записи прогона <span id="run"></span></h1>
+  <span class="progress" id="progress"></span>
+  <span class="status" id="status">Подключаю сохранение…</span>
+</header>
+<div class="wrap">
+  <nav aria-label="Виды"><ol id="kinds"></ol></nav>
+  <main>
+    <div class="picker"><label class="note-label" for="pick">Вид</label><select id="pick"></select></div>
+    <div id="kind"></div>
+  </main>
+</div>
+
+<script>
+const DATA = /*DATA*/null;
+const LABEL = { a: "В любой паре", w: "Где сегодня хуже", b: "Где сегодня лучше" };
+const PRE = "В <городе> сейчас <погода>, ";
+const state = {};
+let db = null;
+let current = null;
+
+const el = (tag, attrs = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") n.className = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v);
+  }
+  for (const c of kids) if (c != null) n.append(c);
+  return n;
+};
+const kindState = (id) => (state[id] ??= { records: {}, notes: {} });
+const recCount = (k) => k.classes.reduce((s, c) => s + c.a.length + c.w.length + c.b.length, 0);
+const marked = (k) => Object.values(kindState(k.id).records).filter((r) => r.m === "good" || r.m === "bad").length;
+const TOTAL = DATA.kinds.reduce((s, k) => s + recCount(k), 0);
+
+function setStatus(text, err) {
+  const s = document.getElementById("status");
+  s.textContent = text;
+  s.classList.toggle("err", !!err);
+}
+
+const timers = {};
+const writing = {};
+const again = {};
+function save(kindId) {
+  clearTimeout(timers[kindId]?.id);
+  const t = { pending: true };
+  t.id = setTimeout(() => { t.pending = false; flush(kindId); }, 700);
+  timers[kindId] = t;
+  setStatus("Сохраняю…");
+}
+async function flush(kindId) {
+  if (!db) { setStatus("Отметки не сохраняются: откройте страницу на claude.ai под своим аккаунтом", true); return; }
+  if (writing[kindId]) { again[kindId] = true; return; }
+  writing[kindId] = true;
+  try {
+    await db.collection("marks").doc(kindId).set(JSON.parse(JSON.stringify(kindState(kindId))));
+    setStatus("Сохранено");
+  } catch (e) {
+    setStatus(e && e.code === "quota_exceeded" ? "Хранилище заполнено, отметка не сохранена" : "Не сохранилось, повторю при следующей отметке", true);
+  } finally {
+    writing[kindId] = false;
+    if (again[kindId]) { again[kindId] = false; flush(kindId); }
+  }
+}
+
+function renderNav() {
+  const ol = document.getElementById("kinds");
+  const pick = document.getElementById("pick");
+  ol.replaceChildren();
+  pick.replaceChildren();
+  for (const k of DATA.kinds) {
+    const n = recCount(k), m = marked(k);
+    ol.append(el("li", {}, el("button", { "aria-current": String(k.id === current), onclick: () => show(k.id) },
+      el("span", { class: "num" }, k.id), el("span", {}, k.name), el("span", { class: "cnt" + (m === n ? " done" : "") }, `${m}/${n}`))));
+    const o = el("option", { value: k.id }, `${k.id} · ${k.name} · ${m}/${n}`);
+    if (k.id === current) o.selected = true;
+    pick.append(o);
+  }
+  const all = DATA.kinds.reduce((s, k) => s + marked(k), 0);
+  document.getElementById("progress").textContent = `отмечено ${all} из ${TOTAL}`;
+}
+
+function recordItem(kindId, key, text, role, when) {
+  const ks = kindState(kindId);
+  const r = ks.records[key] ?? {};
+  const li = el("li", { class: "rec", "data-m": r.m ?? "" });
+  const note = el("textarea", { id: `n-${kindId}-${key}`, rows: "2", placeholder: "Что не так или что хорошо в этой записи" });
+  note.value = r.n ?? "";
+  note.hidden = !r.n;
+  note.addEventListener("input", () => {
+    const cur = (ks.records[key] ??= {});
+    cur.n = note.value;
+    if (!cur.n && !cur.m) delete ks.records[key];
+    save(kindId);
+  });
+  const mark = (m) => () => {
+    const cur = (ks.records[key] ??= {});
+    cur.m = cur.m === m ? undefined : m;
+    if (!cur.m) delete cur.m;
+    if (!cur.m && !cur.n) delete ks.records[key];
+    li.dataset.m = cur.m ?? "";
+    g.setAttribute("aria-pressed", String(cur.m === "good"));
+    b.setAttribute("aria-pressed", String(cur.m === "bad"));
+    renderNav();
+    save(kindId);
+  };
+  const g = el("button", { class: "g", "aria-pressed": String(r.m === "good"), onclick: mark("good") }, "хорошо");
+  const b = el("button", { class: "b", "aria-pressed": String(r.m === "bad"), onclick: mark("bad") }, "плохо");
+  const c = el("button", { class: "c", "aria-pressed": String(!!r.n), onclick: () => { note.hidden = false; note.focus(); } }, "заметка");
+  const t = el("div", { class: "text" });
+  if (role) t.append(el("span", { class: "pre" }, PRE));
+  t.append(text);
+  if (when) t.append(el("span", { class: "when" }, `только при: ${when}`));
+  li.append(t, el("div", { class: "acts" }, g, b, c), note);
+  return li;
+}
+
+function noteBox(kindId, key, label, placeholder) {
+  const ks = kindState(kindId);
+  const id = `note-${kindId}-${key}`;
+  const ta = el("textarea", { id, rows: "2", placeholder });
+  ta.value = ks.notes[key] ?? "";
+  ta.addEventListener("input", () => {
+    if (ta.value) ks.notes[key] = ta.value; else delete ks.notes[key];
+    save(kindId);
+  });
+  return el("div", {}, el("label", { class: "note-label", for: id }, label), ta);
+}
+
+function renderKind() {
+  const k = DATA.kinds.find((x) => x.id === current);
+  const box = document.getElementById("kind");
+  box.replaceChildren();
+  box.append(el("div", { class: "kind-head" },
+    el("h2", {}, k.name),
+    el("p", {}, `${k.id}, классов ${k.classes.length}, записей ${recCount(k)}`)));
+  if (k.id === DATA.kinds[0].id) {
+    const intro = el("div", { class: "intro" });
+    intro.innerHTML = "Записи в том виде, в каком они стоят в статье. <b>В любой паре</b> — сообщение другу целиком. <b>Где хуже</b> и <b>где лучше</b> продолжают фразу алгоритма, её начало показано серым. Отметка ставится и снимается повторным нажатием, заметки сохраняются сами.";
+    box.append(intro);
+  }
+  box.append(noteBox(k.id, "kind", "О виде в целом", "Общее впечатление о виде, если есть"));
+  for (const c of k.classes) {
+    const sec = el("section", { class: "cls" },
+      el("h3", {}, el("span", { class: "n" }, c.id.slice(1) + "."), c.title),
+      el("div", { class: "forecast" }, el("span", {}, c.forecasts.length > 1 ? `Прогнозы сессиям, ${c.forecasts.length}` : "Прогноз сессиям"), ...c.forecasts.map((f) => el("p", {}, f))));
+    for (const g of ["a", "w", "b"]) {
+      const grp = el("div", { class: "group" },
+        el("h4", {}, LABEL[g], g === "a" ? null : el("small", {}, "продолжает фразу алгоритма")));
+      if (!c[g].length) grp.append(el("div", { class: "empty" }, "Набор пуст: ни одна запись не прошла отбор"));
+      else grp.append(el("ul", { class: "recs" }, ...c[g].map((t, i) => recordItem(k.id, `${c.id}-${g}-${i + 1}`, t, g !== "a", c.when?.[`${g}-${i + 1}`]))));
+      sec.append(grp);
+    }
+    sec.append(noteBox(k.id, c.id, "О классе", "Что в классе не так целиком: мысли не к этому классу, повторы, чего не хватает"));
+    box.append(sec);
+  }
+  const idx = DATA.kinds.indexOf(k);
+  if (idx < DATA.kinds.length - 1) {
+    const nx = DATA.kinds[idx + 1];
+    box.append(el("div", { class: "next" }, el("button", { onclick: () => show(nx.id) }, `Дальше: ${nx.name}`)));
+  }
+}
+
+function show(id) {
+  current = id;
+  try { localStorage.setItem(KIND_KEY, id); } catch {}
+  renderNav();
+  renderKind();
+  window.scrollTo(0, 0);
+}
+
+const SEASON = { Winter: ["Зима", "Зимние записи на чтение"], Spring: ["Весна", "Весенние записи на чтение"] }[DATA.season ?? "Winter"];
+document.getElementById("season").textContent = SEASON[0];
+document.title = SEASON[1];
+document.getElementById("run").textContent = DATA.run;
+const KIND_KEY = `${(DATA.season ?? "Winter").toLowerCase()}-review-kind`;
+document.getElementById("pick").addEventListener("change", (e) => show(e.target.value));
+let saved = null;
+try { saved = localStorage.getItem(KIND_KEY); } catch {}
+show(DATA.kinds.some((k) => k.id === saved) ? saved : DATA.kinds[0].id);
+
+(async () => {
+  db = window.claude?.use ? await window.claude.use("db") : null;
+  if (!db) { setStatus("Отметки не сохраняются: откройте страницу на claude.ai под своим аккаунтом", true); return; }
+  setStatus("Загружаю отметки…");
+  db.collection("marks").limit(100).onSnapshot((snap) => {
+    let changed = false;
+    for (const d of snap.docs) {
+      if (d.metadata.hasPendingWrites || writing[d.id] || timers[d.id]?.pending) continue;
+      const body = JSON.stringify(d.data() ?? {});
+      if (body === JSON.stringify(kindState(d.id))) continue;
+      state[d.id] = JSON.parse(body);
+      if (d.id === current) changed = true;
+    }
+    if (changed && document.activeElement?.tagName !== "TEXTAREA") renderKind();
+    renderNav();
+    if (!snap.metadata.hasPendingWrites) setStatus("Сохранено");
+  }, (e) => setStatus("Связь с хранилищем потеряна, перезагрузите страницу", true));
+})();
+</script>

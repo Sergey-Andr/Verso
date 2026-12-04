@@ -4,7 +4,10 @@ import {
   RoleCategory,
   StoredCity,
 } from "@/app/(components)/MyCities/types";
-import { cityKey } from "@/app/(components)/MyCities/utils/sameCity";
+import {
+  cityKey,
+  readGeonameId,
+} from "@/app/(components)/MyCities/utils/sameCity";
 
 export const CAPTION_MAX_LENGTH = 14;
 
@@ -87,7 +90,9 @@ export const readStoredCities = (raw: unknown): StoredCity[] => {
       };
 
       if (typeof item.country === "string") city.country = item.country;
-      if (typeof item.countryCode === "string") city.countryCode = item.countryCode;
+
+      const geonameId = readGeonameId(item.geonameId);
+      if (geonameId) city.geonameId = geonameId;
 
       const role = readRole(item.role);
       if (role) city.role = role;

@@ -11,7 +11,8 @@ import cx from "clsx";
 import { useTranslation } from "react-i18next";
 import Image from "next/image";
 import Link from "next/link";
-import { DEFAULT_LANG_STORE_NAME } from "@/constants/i18n";
+import { DEFAULT_LANG_STORE_NAME, toLanguage } from "@/constants/i18n";
+import { policyPath } from "@/middleware/localePath";
 import { TIMESTAMP } from "@/app/(pages)/Home/constants/shared";
 import { usePWAInstall } from "@/providers/PWAInstallProvider";
 import { setCookie } from "@/utils/store";
@@ -19,6 +20,9 @@ import { PREV_PATH } from "@/constants";
 import { usePathname } from "next/navigation";
 import dayjs from "@/utils/dayjs";
 import Select from "@/app/(pages)/Home/components/mobile/Settings/components/Select";
+import WeatherNotifications, {
+  BellIcon,
+} from "@/app/(components)/WeatherNotifications/WeatherNotifications";
 import CloudsTrackAnimation from "@/app/(pages)/Home/components/mobile/Settings/components/CloudsTrackAnimation";
 
 export const SHIFT_ANIMATION_THRESHOLD = 280;
@@ -224,6 +228,18 @@ const Settings = ({
                 i18nPath="time"
                 isMobile
               />
+              <hr className="relative z-50 my-4 -ml-[0.91rem] block h-0.5 w-[calc(100%+1.8rem)] border-none bg-white/60 mix-blend-overlay" />
+              <li className="relative h-fit w-full">
+                <div className="flex items-center">
+                  <span className="mr-2 text-white">
+                    <BellIcon size={16} />
+                  </span>
+                  <p className="w-full text-start font-bold tracking-wide">
+                    {t("notifications.title")}
+                  </p>
+                </div>
+                <WeatherNotifications variant="mobile" />
+              </li>
             </ul>
           </article>
 
@@ -309,7 +325,7 @@ const Settings = ({
                     setCookie(PREV_PATH, pathnane);
                     handleLinkClick();
                   }}
-                  href="/privacy"
+                  href={policyPath(toLanguage(i18n.language))}
                   className="flex items-center"
                 >
                   <Image

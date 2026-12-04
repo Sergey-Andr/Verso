@@ -33,6 +33,25 @@ export const internalPathFor = ({ lang, rest }: LocalePath): string | null => {
   return `/${parts.join("/")}` || "/";
 };
 
+export const POLICY_PATH = "/policy";
+
+const MOVED_PATHS: Record<string, string> = {
+  "/privacy": POLICY_PATH,
+};
+
+export const movedPathFor = (rest: string): string | null => {
+  const [, first, ...tail] = rest.split("/");
+  const moved = MOVED_PATHS[`/${first}`];
+  if (!moved) return null;
+  return tail.length ? `${moved}/${tail.join("/")}` : moved;
+};
+
+export const policyPath = (lang: Language = DEFAULT_LANGUAGE): string =>
+  `/${lang}${POLICY_PATH}`;
+
+export const isPolicyPath = (pathname: string | null | undefined): boolean =>
+  Boolean(pathname) && splitLocalePath(pathname as string)?.rest === POLICY_PATH;
+
 export const localizedCityPath = (
   city: string,
   lat: string | number,

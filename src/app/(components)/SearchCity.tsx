@@ -6,17 +6,19 @@ import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import cx from "clsx";
 import { subscription } from "@/services/subscription";
-import { setCookie, setStoredData } from "@/utils/store";
-import { LATEST_CITY, REQUESTED_CITIES, cityPagePath } from "@/constants";
+import { setStoredData } from "@/utils/store";
+import { REQUESTED_CITIES, cityPagePath } from "@/constants";
+import { rememberLatestCity } from "@/app/(components)/MyCities/utils/latestCity";
 import { PreparedCities } from "@/types/citySearch";
 import { toLanguage } from "@/constants/i18n";
-import { findCitiesByName } from "@/services/geolocation";
+import { findCitiesByName, warmCitySearch } from "@/services/geolocation";
 import { translateBatch } from "@/services/aiTranslate";
 import {
   announceTranslatedCity,
   translateCityInBackground,
 } from "@/services/cityLabel";
 import { fetchDetailedSummary } from "@/services/forecast";
+import { cityWithPlace, placeOf } from "@/services/cityPlace";
 
 type SearchState =
   | { kind: "idle" }
@@ -79,7 +81,10 @@ const SearchCity = ({
           return;
         }
 
-        if (q.length <= 3) return;
+        if (q.length <= 3) {
+          warmCitySearch();
+          return;
+        }
 
         setState({ kind: "pending" });
         if (isMobile) {
@@ -105,10 +110,10 @@ const SearchCity = ({
         const base: PreparedCities = geoData.map((g) => ({
           city: g.name ?? "",
           country: g.country ?? "",
-          countryCode: g.country_code,
-          admin: g.admin2 ?? g.admin1 ?? "",
+          admin: placeOf(g)?.region ?? "",
           lat: g.latitude,
           lon: g.longitude,
+          geonameId: g.id,
           needTranslate: g.needTranslate,
         }));
 
@@ -138,8 +143,8 @@ const SearchCity = ({
               withSummary.push({
                 ...res.value,
                 country: slice[j].country,
-                countryCode: slice[j].countryCode,
                 admin: slice[j].admin,
+                geonameId: slice[j].geonameId,
                 needTranslate: slice[j].needTranslate,
               } as PreparedCity);
             });
@@ -227,16 +232,13 @@ const SearchCity = ({
   }, [debounced, isMobile, i18n.language, t]);
 
   const rememberCity = (city: PreparedCity) =>
-    setCookie(
-      LATEST_CITY,
-      JSON.stringify({
-        cityLabel: city.city,
-        country: city.country,
-        countryCode: city.countryCode,
-        lat: city.lat,
-        lon: city.lon,
-      }),
-    );
+    rememberLatestCity({
+      cityLabel: city.city,
+      country: city.country,
+      lat: city.lat,
+      lon: city.lon,
+      geonameId: city.geonameId,
+    });
 
   const submitCity = (city: PreparedCity | undefined) => {
     if (!city) return;
@@ -357,9 +359,10 @@ const SearchCity = ({
                   city.needTranslate ? "text-white/60" : "",
                 )}
               >
-                {city.city}
-                {city.country ? `, ${city.country}` : ""}
-                {city.admin ? `, ${city.admin}` : ""}
+                {cityWithPlace(city.city, {
+                  region: city.admin,
+                  country: city.country,
+                })}
                 <div
                   className={cx(
                     "absolute top-1/2 right-4 z-50 h-4 w-4 -translate-y-1/2 rounded-full border-2 border-white/35 border-t-white",

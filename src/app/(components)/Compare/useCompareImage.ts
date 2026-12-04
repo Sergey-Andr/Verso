@@ -106,6 +106,7 @@ const save = (blob: Blob) => {
 export const useCompareImage = (
   exportUrl: string | null,
   prefersShare: boolean,
+  shareText: string | null = null,
 ) => {
   const [state, setState] = useState<ShareState>("idle");
 
@@ -135,7 +136,9 @@ export const useCompareImage = (
             return;
           }
           try {
-            await navigator.share({ files: [file] });
+            await navigator.share(
+              shareText ? { files: [file], text: shareText } : { files: [file] },
+            );
             setState("shared");
           } catch (error) {
             if ((error as Error)?.name === "AbortError") setState("idle");
@@ -160,7 +163,7 @@ export const useCompareImage = (
       .catch(() => {
         pending.then(rescue).catch(() => setState("failed"));
       });
-  }, [exportUrl, prefersShare]);
+  }, [exportUrl, prefersShare, shareText]);
 
   return { state, takeAway };
 };

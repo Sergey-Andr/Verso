@@ -8,6 +8,7 @@ import { useSubscription } from "@/providers/WebSocketProvider";
 import { CITY_LABEL } from "@/app/(pages)/Home/constants/shared";
 import { buildWeatherPageModel } from "@/app/(pages)/Home/utils/buildWeatherPageModel";
 import dynamic from "next/dynamic";
+import DataAttribution from "@/app/(components)/DataAttribution";
 
 const DayHighchartsMetrics = dynamic(
   () => import("@/app/(pages)/Home/components/shared/Highcharts"),
@@ -30,6 +31,7 @@ function WeatherPage({
   lon,
   lat,
   city,
+  place,
   isFirstEnter = false,
   fetchedAt,
   isStale,
@@ -44,12 +46,13 @@ function WeatherPage({
       buildWeatherPageModel({
         weather,
         city,
+        place,
         lat,
         lon,
         t,
         language: i18n.language,
       }),
-    [weather, city, lat, lon, t, i18n.language],
+    [weather, city, place, lat, lon, t, i18n.language],
   );
 
   return (
@@ -67,6 +70,7 @@ function WeatherPage({
             <MainInfo
               forecast={weather}
               city={liveCity}
+              place={liveCity === city ? place : undefined}
               currentDay={currentDay}
               isFirstEnter={isFirstEnter}
               fetchedAt={fetchedAt}
@@ -92,6 +96,7 @@ function WeatherPage({
           </section>
         </div>
       </main>
+      <DataAttribution className="mt-6 self-start" />
     </div>
   );
 }

@@ -7,6 +7,8 @@ import WeatherPageMobile from "@/app/(pages)/Home/page.mobile";
 import WeatherPage from "@/app/(pages)/Home/page.desktop";
 import CityLabelSync from "@/app/(components)/CityLabelSync";
 import WeatherUnavailable from "@/app/(components)/WeatherUnavailable";
+import { fetchCityPlace, placeLabel } from "@/services/cityPlace";
+import { useTranslation } from "@/../i18n.server";
 
 type Geo = {
   lat: number;
@@ -44,12 +46,15 @@ export default async function Page() {
   const isFirstEnter = !latest;
   const city = geo.cityLabel || geo.cityEn || "";
 
-  let weather: WeatherForecastData | null = null;
-  try {
-    weather = await fetchForecast({ lat: geo.lat, lon: geo.lon });
-  } catch (e) {
-    console.error("forecast failed (server):", e);
-  }
+  const { i18n } = await useTranslation();
+  const [weather, place] = await Promise.all([
+    fetchForecast({ lat: geo.lat, lon: geo.lon }).catch((e) => {
+      console.error("forecast failed (server):", e);
+      return null as WeatherForecastData | null;
+    }),
+    fetchCityPlace({ name: city, lat: geo.lat, lon: geo.lon, lang: i18n.language }),
+  ]);
+  const placeText = placeLabel(city, place) ?? undefined;
   const freshness = readForecastFreshness({ lat: geo.lat, lon: geo.lon });
   const fetchedAt = freshness?.fetchedAt;
   const isStale = freshness?.stale ?? false;
@@ -66,6 +71,7 @@ export default async function Page() {
           lat={geo.lat}
           lon={geo.lon}
           city={city}
+          place={placeText}
           isFirstEnter={isFirstEnter}
           fetchedAt={fetchedAt}
           isStale={isStale}
@@ -82,6 +88,7 @@ export default async function Page() {
         lat={geo.lat}
         lon={geo.lon}
         city={city}
+        place={placeText}
         isFirstEnter={isFirstEnter}
         fetchedAt={fetchedAt}
         isStale={isStale}

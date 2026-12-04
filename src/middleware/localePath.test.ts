@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   internalPathFor,
+  isPolicyPath,
   languageFromAcceptHeader,
   localizedCityPath,
+  movedPathFor,
+  policyPath,
   splitLocalePath,
   swapLanguageInPath,
 } from "@/middleware/localePath";
@@ -43,7 +46,36 @@ describe("internalPathFor", () => {
 
   it("главная и прочие страницы проходят как есть", () => {
     expect(internalPathFor({ lang: "uk", rest: "/" })).toBe("/");
-    expect(internalPathFor({ lang: "ru", rest: "/privacy" })).toBe("/privacy");
+    expect(internalPathFor({ lang: "ru", rest: "/policy" })).toBe("/policy");
+  });
+});
+
+describe("movedPathFor", () => {
+  it("старый адрес политики ведёт на новый", () => {
+    expect(movedPathFor("/privacy")).toBe("/policy");
+    expect(movedPathFor("/privacy/")).toBe("/policy/");
+  });
+
+  it("прочие адреса переносом не считаются", () => {
+    expect(movedPathFor("/policy")).toBeNull();
+    expect(movedPathFor("/")).toBeNull();
+    expect(movedPathFor("/privacy-old")).toBeNull();
+    expect(movedPathFor("/погода/Київ/50.45/30.52")).toBeNull();
+  });
+});
+
+describe("policyPath", () => {
+  it("адрес политики всегда с языком", () => {
+    expect(policyPath("ru")).toBe("/ru/policy");
+    expect(policyPath()).toBe("/uk/policy");
+  });
+
+  it("политику узнаёт на любом языке и только её", () => {
+    expect(isPolicyPath("/en/policy")).toBe(true);
+    expect(isPolicyPath("/uk/policy/")).toBe(true);
+    expect(isPolicyPath("/policy")).toBe(false);
+    expect(isPolicyPath("/uk")).toBe(false);
+    expect(isPolicyPath(null)).toBe(false);
   });
 });
 
@@ -70,7 +102,7 @@ describe("swapLanguageInPath", () => {
 
   it("на главной и прочих страницах меняется только префикс", () => {
     expect(swapLanguageInPath("/uk", "ru")).toBe("/ru");
-    expect(swapLanguageInPath("/uk/privacy", "en")).toBe("/en/privacy");
+    expect(swapLanguageInPath("/uk/policy", "en")).toBe("/en/policy");
     expect(swapLanguageInPath("/", "ru")).toBe("/ru");
   });
 });

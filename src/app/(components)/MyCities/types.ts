@@ -10,9 +10,9 @@ export type CityRole = {
 export type StoredCity = {
   cityLabel: string;
   country?: string;
-  countryCode?: string;
   lat: number;
   lon: number;
+  geonameId?: number;
   role?: CityRole;
   isHome?: boolean;
 };

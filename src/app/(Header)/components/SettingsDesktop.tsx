@@ -15,13 +15,16 @@ import { useSubscription } from "@/providers/WebSocketProvider";
 import { getStoredData, setCookie, setStoredData } from "@/utils/store";
 import { TIMESTAMP } from "@/app/(pages)/Home/constants/shared";
 import { subscription } from "@/services/subscription";
-import { swapLanguageInPath } from "@/middleware/localePath";
+import { policyPath, swapLanguageInPath } from "@/middleware/localePath";
 import Link from "next/link";
 import { PREV_PATH } from "@/constants";
 import { usePathname, useRouter } from "next/navigation";
 import { usePWAInstall } from "@/providers/PWAInstallProvider";
 import cx from "clsx";
 import dayjs from "@/utils/dayjs";
+import WeatherNotifications, {
+  BellIcon,
+} from "@/app/(components)/WeatherNotifications/WeatherNotifications";
 
 const setRow =
   "flex items-center gap-3.5 p-[15px_4px] border-b border-[rgba(179,151,253,.1)]";
@@ -303,6 +306,16 @@ const SettingsDesktop = () => {
                 </div>
               </div>
             </div>
+            <div className={cx(setRow, "flex-wrap")}>
+              <div className={ic}>
+                <BellIcon />
+              </div>
+              <div>
+                <div className={n}>{t("notifications.title")}</div>
+                <div className={d}>{t("notifications.sub")}</div>
+              </div>
+              <WeatherNotifications variant="desktop" />
+            </div>
             <div className={setRow}>
               <div className={ic}>
                 <svg
@@ -454,7 +467,7 @@ const SettingsDesktop = () => {
                     setCookie(PREV_PATH, pathnane);
                     handleSettingsBtn(false);
                   }}
-                  href="/privacy"
+                  href={policyPath(toLanguage(i18n.language))}
                   className={linkChip}
                 >
                   {t("header.settings.privacy_policy_btn")}

@@ -18,6 +18,7 @@ import { useTranslation } from "react-i18next";
 import { ACTIVE_DAY, CITY_LABEL } from "@/app/(pages)/Home/constants/shared";
 import { buildWeatherPageModel } from "@/app/(pages)/Home/utils/buildWeatherPageModel";
 import dynamic from "next/dynamic";
+import DataAttribution from "@/app/(components)/DataAttribution";
 import MainWeatherDisplay from "@/app/(pages)/Home/components/mobile/MainWeatherDisplay";
 
 const DayHighchartsMetrics = dynamic(
@@ -68,6 +69,7 @@ const WeatherPageMobile = ({
   lon,
   lat,
   city,
+  place,
   isFirstEnter = false,
   fetchedAt,
   isStale,
@@ -102,6 +104,7 @@ const WeatherPageMobile = ({
     handleDragEnd,
     startDrag,
     overflowY,
+    touchAction,
     borderRadius,
     height,
     y,
@@ -123,12 +126,13 @@ const WeatherPageMobile = ({
       buildWeatherPageModel({
         weather,
         city,
+        place,
         lat,
         lon,
         t,
         language: i18n.language,
       }).jsonLd,
-    [weather, city, lat, lon, t, i18n.language],
+    [weather, city, place, lat, lon, t, i18n.language],
   );
 
   useSubscription(ACTIVE_DAY, (value) => {
@@ -157,6 +161,7 @@ const WeatherPageMobile = ({
           panelHeaderDisplay={panelHeaderDisplay}
           backgroundOverlayOpacity={backgroundOverlayOpacity}
           city={liveCity}
+          place={liveCity === city ? place : undefined}
           weather={weather}
           activeDay={activeDay}
           currentHour={currentHour}
@@ -195,6 +200,8 @@ const WeatherPageMobile = ({
               )}
               style={{
                 overflowY,
+                touchAction,
+                overscrollBehaviorY: "contain",
                 paddingBottom: "max(16px, env(safe-area-inset-bottom, 16px))",
               }}
             >
@@ -211,12 +218,15 @@ const WeatherPageMobile = ({
                 aria-expanded={panelOpen}
                 onClick={togglePanel}
               >
-                {panelOpen ? t("panel.collapse_panel") : t("panel.expand_panel")}
+                {panelOpen
+                  ? t("panel.collapse_panel")
+                  : t("panel.expand_panel")}
               </button>
               <motion.button
                 className={cx("absolute inset-0 z-100 h-6 w-full touch-none")}
                 role="presentation"
                 aria-hidden="true"
+                data-panel-handle
                 onPointerDown={startDrag}
                 style={{
                   height,
@@ -298,6 +308,7 @@ const WeatherPageMobile = ({
                 currentDay={activeDay}
                 isMobile={true}
               />
+              <DataAttribution className="relative z-50 mt-4 text-center" />
             </motion.div>
           </motion.section>
         ) : null}

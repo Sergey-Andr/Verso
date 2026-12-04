@@ -1,0 +1,30 @@
+steps:
+  - name: docker:27.5.1-cli
+    entrypoint: docker
+    env:
+      - DOCKER_BUILDKIT=1
+    secretEnv:
+      - MAXMIND_ACCOUNT_ID
+      - MAXMIND_LICENSE_KEY
+    args:
+      - buildx
+      - build
+      - --load
+      - --secret
+      - id=maxmind_account_id,env=MAXMIND_ACCOUNT_ID
+      - --secret
+      - id=maxmind_license_key,env=MAXMIND_LICENSE_KEY
+      - -t
+      - $_IMAGE
+      - .
+availableSecrets:
+  secretManager:
+    - versionName: projects/$PROJECT_ID/secrets/MAXMIND_ACCOUNT_ID/versions/latest
+      env: MAXMIND_ACCOUNT_ID
+    - versionName: projects/$PROJECT_ID/secrets/MAXMIND_LICENSE_KEY/versions/latest
+      env: MAXMIND_LICENSE_KEY
+images:
+  - $_IMAGE
+options:
+  logging: CLOUD_LOGGING_ONLY
+timeout: 3600s

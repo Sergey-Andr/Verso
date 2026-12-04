@@ -9,7 +9,8 @@
 ## Что хранится
 
 Сохранённый город лежит в `localStorage` под ключом `my-cities` (`MY_CITIES` в
-`src/constants/index.ts`) и, кроме названия, страны и координат, несёт два новых поля:
+`src/constants/index.ts`) и, кроме названия, страны, координат и номера места GeoNames
+(`geonameId`, когда он известен, — [[Implementation Details/Favorite Cities]]), несёт два поля роли:
 
 ```ts
 role?: { category: "mine" | "family" | "friends" | "places"; caption?: string };
@@ -94,7 +95,11 @@ isHome?: boolean;
 
 - `types.ts` — форма записи и перечень категорий;
 - `useMyCities.ts` — хранилище, загрузка сводок, добавление, роли, отметка дома, удаление и
-  состояние диалога. Обе оболочки берут поведение отсюда и отличаются только тем, как рисуют город;
+  состояние диалога. Обе оболочки берут поведение отсюда и отличаются только тем, как рисуют город.
+  Каждая запись списка публикуется событием `my-cities` (`MY_CITIES`), и каждый экземпляр хука
+  перечитывает список из `localStorage`: экран приглашения сохраняет город мимо сайдбара
+  (`storeCity`), и без события сайдбар показал бы новый город только после перезагрузки —
+  [[Implementation Details/Invite Link]];
 - `utils/cityWeather.ts` — превращение ответа провайдера в состояние сводки, тесты рядом;
 - `utils/roles.ts` — правило целиком: `canBeHome`, `withHomeMark`, `moveHome`, `setRole`,
   `sortCities`, `readStoredCities`. Здесь же тесты `roles.test.ts`;

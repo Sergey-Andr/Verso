@@ -83,4 +83,30 @@ describe("resolveAddress", () => {
   it("неполный адрес города пропускается дальше и оборачивается 404 на странице", () => {
     expect(resolveAddress(request("/uk/погода/Київ")).kind).toBe("pass");
   });
+
+  it("старый адрес политики уводит на новый, сохраняя язык адреса", () => {
+    for (const lang of ["uk", "ru", "en"]) {
+      const result = resolveAddress(request(`/${lang}/privacy`, { cookie: "uk" }));
+      expect(result.kind, lang).toBe("redirect");
+      if (result.kind !== "redirect") continue;
+      expect(result.lang).toBe(lang);
+      expect(result.url.pathname).toBe(`/${lang}/policy`);
+    }
+  });
+
+  it("старый адрес политики без языка уводит одним шагом на язык посетителя", () => {
+    const result = resolveAddress(request("/privacy", { cookie: "en" }));
+
+    expect(result.kind).toBe("redirect");
+    if (result.kind !== "redirect") return;
+    expect(result.url.pathname).toBe("/en/policy");
+  });
+
+  it("новый адрес политики переписывается на внутренний маршрут", () => {
+    const result = resolveAddress(request("/ru/policy"));
+
+    expect(result.kind).toBe("rewrite");
+    if (result.kind !== "rewrite") return;
+    expect(result.url.pathname).toBe("/policy");
+  });
 });

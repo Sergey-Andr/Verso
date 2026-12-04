@@ -3,7 +3,7 @@ export type PreparedCities = {
   lon: number;
   city: string;
   country: string;
-  countryCode?: string;
   admin: string;
+  geonameId?: number;
   needTranslate?: boolean;
 }[];

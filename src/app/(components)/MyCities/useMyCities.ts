@@ -11,7 +11,6 @@ import {
   getCookie,
   getStoredData,
   safeJsonParse,
-  setCookie,
   setStoredData,
 } from "@/utils/store";
 import { fetchDetailedSummary } from "@/services/forecast";
@@ -22,7 +21,15 @@ import {
   CityWeather,
   StoredCity,
 } from "@/app/(components)/MyCities/types";
-import { cityKey, sameCity } from "@/app/(components)/MyCities/utils/sameCity";
+import {
+  adoptGeonameId,
+  cityKey,
+  sameCity,
+} from "@/app/(components)/MyCities/utils/sameCity";
+import {
+  parseLatestCity,
+  rememberLatestCity,
+} from "@/app/(components)/MyCities/utils/latestCity";
 import { cityWeatherFromSummary } from "@/app/(components)/MyCities/utils/cityWeather";
 import {
   moveHome,
@@ -37,19 +44,34 @@ export type OpenDialog = {
   city: StoredCity;
 };
 
-export const readLatestCity = (): StoredCity | null => {
-  const parsed =
+export const readLatestCity = (): StoredCity | null =>
+  parseLatestCity(
     safeJsonParse<any>(getCookie(LATEST_CITY)) ??
-    safeJsonParse<any>(getCookie(FIRST_CITY));
-  if (!parsed?.lat || !parsed?.lon) return null;
-  return {
-    cityLabel: parsed.cityLabel || parsed.cityEn || "",
-    country: parsed.country,
-    countryCode: parsed.countryCode,
-    lat: +parsed.lat,
-    lon: +parsed.lon,
-  };
+      safeJsonParse<any>(getCookie(FIRST_CITY)),
+  );
+
+const saveStoredCities = (cities: StoredCity[]): StoredCity[] => {
+  const normalized = withHomeMark(cities);
+  setStoredData(MY_CITIES, normalized);
+  publish(MY_CITIES, normalized);
+  return normalized;
 };
+
+export const storeCity = (city: StoredCity): boolean => {
+  const stored = readStoredCities(getStoredData(MY_CITIES));
+  if (stored.some((entry) => sameCity(entry, city))) {
+    const adopted = adoptGeonameId(stored, city);
+    if (adopted !== stored) saveStoredCities(adopted);
+    return false;
+  }
+  saveStoredCities([...stored, city]);
+  return true;
+};
+
+export const isCityStored = (city: StoredCity): boolean =>
+  readStoredCities(getStoredData(MY_CITIES)).some((entry) =>
+    sameCity(entry, city),
+  );
 
 export const useMyCities = () => {
   const pathname = usePathname();
@@ -69,6 +91,10 @@ export const useMyCities = () => {
   }, [pathname]);
 
   useSubscription(CITY_LABEL, () => setCurrent(readLatestCity()));
+
+  useSubscription(MY_CITIES, () =>
+    setCities(readStoredCities(getStoredData(MY_CITIES))),
+  );
 
   useEffect(() => {
     const pending = cities.filter(
@@ -112,15 +138,23 @@ export const useMyCities = () => {
   }, [cities]);
 
   const persist = useCallback((next: StoredCity[]) => {
-    const normalized = withHomeMark(next);
-    setCities(normalized);
-    setStoredData(MY_CITIES, normalized);
+    setCities(saveStoredCities(next));
   }, []);
+
+  useEffect(() => {
+    if (!current?.geonameId) return;
+    const adopted = adoptGeonameId(cities, current);
+    if (adopted !== cities) persist(adopted);
+  }, [cities, current, persist]);
 
   const addCurrent = useCallback(() => {
     const latest = readLatestCity();
     if (!latest?.cityLabel) return;
-    if (cities.some((city) => sameCity(city, latest))) return;
+    if (cities.some((city) => sameCity(city, latest))) {
+      const adopted = adoptGeonameId(cities, latest);
+      if (adopted !== cities) persist(adopted);
+      return;
+    }
 
     if (getStoredData(MY_CITIES_ROLE_INTRO) === true) {
       persist([...cities, latest]);
@@ -159,15 +193,7 @@ export const useMyCities = () => {
   );
 
   const rememberCity = useCallback((city: StoredCity) => {
-    setCookie(
-      LATEST_CITY,
-      JSON.stringify({
-        cityLabel: city.cityLabel,
-        country: city.country,
-        lat: city.lat,
-        lon: city.lon,
-      }),
-    );
+    rememberLatestCity(city);
     publish(CITY_LABEL, city.cityLabel);
   }, []);
 

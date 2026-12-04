@@ -16,6 +16,7 @@ import {
   isSameCityName,
   parseCityAddress,
 } from "@/services/cityAddress";
+import { fetchCityPlace, placeLabel } from "@/services/cityPlace";
 import { DEFAULT_LANGUAGE, LANGUAGES, toLanguage } from "@/constants/i18n";
 
 export async function generateMetadata({ params }): Promise<Metadata> {
@@ -24,18 +25,26 @@ export async function generateMetadata({ params }): Promise<Metadata> {
   if (!address) notFound();
   const cityName = address.city;
 
-  let weather: WeatherForecastData | null = null;
-  try {
-    weather = await fetchForecast({
-      lat: +lat,
-      lon: +lon,
-    });
-  } catch (e) {
-    console.error("city metadata: forecast unavailable:", e);
-  }
-
   const { t, i18n } = await useTranslation();
   const lang = toLanguage(i18n.language);
+  const plain = { interpolation: { escapeValue: false } };
+
+  const [weather, place] = await Promise.all([
+    fetchForecast({ lat: +lat, lon: +lon }).catch((e) => {
+      console.error("city metadata: forecast unavailable:", e);
+      return null as WeatherForecastData | null;
+    }),
+    fetchCityPlace({
+      name: cityName,
+      lat: address.lat,
+      lon: address.lon,
+      lang,
+    }),
+  ]);
+  const placeText = placeLabel(cityName, place);
+  const titledName = placeText
+    ? t("city.name_in_place", { cityName, place: placeText, ...plain })
+    : cityName;
   const canonical = `${SITE_URL}${cityPagePath(cityName, lat, lon, lang)}`;
   const languages = Object.fromEntries(
     LANGUAGES.map((code) => [
@@ -60,15 +69,17 @@ export async function generateMetadata({ params }): Promise<Metadata> {
 
   if (!today) {
     return {
-      title: t("city.title", { cityName }),
+      title: t("city.title", { cityName: titledName, ...plain }),
       robots: "noindex, follow",
       alternates,
     };
   }
 
   return {
-    title: t("city.title", { cityName }),
+    title: t("city.title", { cityName: titledName, ...plain }),
     description: t("city.description", {
+      ...plain,
+      cityName: titledName,
       maxTemperature: today.maxTemperature,
       minTemperature: today.minTemperature,
       feelsLike: today.feelsLike[currentHour],
@@ -76,8 +87,10 @@ export async function generateMetadata({ params }): Promise<Metadata> {
     }),
     robots: "index, follow",
     openGraph: {
-      title: t("city.title", { cityName }),
+      title: t("city.title", { cityName: titledName, ...plain }),
       description: t("city.description", {
+        ...plain,
+        cityName: titledName,
         maxTemperature: today.maxTemperature,
         minTemperature: today.minTemperature,
         feelsLike: today.feelsLike[currentHour],
@@ -116,15 +129,19 @@ export default async function WeatherContent({ params }) {
   }
 
   const deviceType = (await cookies()).get(USER_AGENT)?.value;
-  let weather: WeatherForecastData | null = null;
-  try {
-    weather = await fetchForecast({
-      lat: +lat,
-      lon: +lon,
-    });
-  } catch (e) {
-    console.error("city page: forecast unavailable:", e);
-  }
+  const [weather, place] = await Promise.all([
+    fetchForecast({ lat: +lat, lon: +lon }).catch((e) => {
+      console.error("city page: forecast unavailable:", e);
+      return null as WeatherForecastData | null;
+    }),
+    fetchCityPlace({
+      name: address.city,
+      lat: address.lat,
+      lon: address.lon,
+      lang: i18n.language,
+    }),
+  ]);
+  const placeText = placeLabel(address.city, place) ?? undefined;
   const freshness = readForecastFreshness({ lat: +lat, lon: +lon });
   const fetchedAt = freshness?.fetchedAt;
   const isStale = freshness?.stale ?? false;
@@ -140,6 +157,7 @@ export default async function WeatherContent({ params }) {
         lat={lat}
         lon={lon}
         city={address.city}
+        place={placeText}
         isFirstEnter={false}
         fetchedAt={fetchedAt}
         isStale={isStale}
@@ -152,6 +170,7 @@ export default async function WeatherContent({ params }) {
       weather={weather}
       country={decodeURIComponent(country ?? "")}
       city={address.city}
+      place={placeText}
       fetchedAt={fetchedAt}
       isStale={isStale}
       lat={lat}
