@@ -169,7 +169,7 @@ const DayHighlight = ({
       const values = def.getHourly(day);
       if (values.length) {
         const current = values[Math.min(hourIndex, values.length - 1)];
-        currentValue = formatChartValue(selected, current, t);
+        currentValue = formatChartValue(selected, current, t, day.date);
       }
     }
 

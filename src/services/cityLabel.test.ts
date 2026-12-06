@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const translateBatch = vi.fn();
+const translatePlaceNames = vi.fn();
+const labels = (names: [string, string][]) => ({ names: new Map(names), regions: new Map() });
 
-vi.mock("@/services/aiTranslate", () => ({
-  translateBatch: (...args: unknown[]) => translateBatch(...args),
+vi.mock("@/services/aiTranslate", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/services/aiTranslate")>()),
+  translatePlaceNames: (...args: unknown[]) => translatePlaceNames(...args),
 }));
 
 const publish = vi.fn();
@@ -25,7 +27,7 @@ const city = {
 };
 
 beforeEach(() => {
-  translateBatch.mockReset();
+  translatePlaceNames.mockReset();
   publish.mockReset();
 });
 
@@ -54,17 +56,11 @@ describe("resolveTranslatedCity", () => {
     const ready = { ...city, needTranslate: false };
 
     expect(await resolveTranslatedCity(ready, "uk")).toBe(ready);
-    expect(translateBatch).not.toHaveBeenCalled();
+    expect(translatePlaceNames).not.toHaveBeenCalled();
   });
 
   it("подставляет перевод и снимает пометку", async () => {
-    translateBatch.mockResolvedValue({
-      "Kyiv|Ukraine|Kyiv City": {
-        city: "Київ",
-        country: "Україна",
-        admin: "Київ",
-      },
-    });
+    translatePlaceNames.mockResolvedValue(labels([["Kyiv|Ukraine", "Київ"]]));
 
     const result = await resolveTranslatedCity(city, "uk");
 
@@ -74,18 +70,18 @@ describe("resolveTranslatedCity", () => {
   });
 
   it("запрос переводчика идёт без ограничения по времени", async () => {
-    translateBatch.mockResolvedValue({});
+    translatePlaceNames.mockResolvedValue(labels([]));
 
     await resolveTranslatedCity(city, "uk");
 
-    expect(translateBatch).toHaveBeenCalledWith(
-      ["Kyiv|Ukraine|Kyiv City"],
+    expect(translatePlaceNames).toHaveBeenCalledWith(
+      [expect.objectContaining({ name: "Kyiv", lat: 50.45, lon: 30.52, country: "Ukraine" })],
       "uk",
     );
   });
 
   it("отказ переводчика возвращает исходный город, а не ошибку", async () => {
-    translateBatch.mockRejectedValue(new Error("translate 500"));
+    translatePlaceNames.mockRejectedValue(new Error("translate 500"));
 
     expect((await resolveTranslatedCity(city, "uk")).city).toBe("Kyiv");
   });
@@ -94,7 +90,7 @@ describe("resolveTranslatedCity", () => {
 describe("translateCityInBackground", () => {
   it("не задерживает вызывающего: возвращает управление до ответа переводчика", () => {
     let release: (value: unknown) => void = () => {};
-    translateBatch.mockReturnValue(
+    translatePlaceNames.mockReturnValue(
       new Promise((resolve) => {
         release = resolve;
       }),
@@ -104,13 +100,11 @@ describe("translateCityInBackground", () => {
     translateCityInBackground(city, "uk", onTranslated);
 
     expect(onTranslated).not.toHaveBeenCalled();
-    release({});
+    release(labels([]));
   });
 
   it("зовёт обратно, когда название изменилось", async () => {
-    translateBatch.mockResolvedValue({
-      "Kyiv|Ukraine|Kyiv City": { city: "Київ" },
-    });
+    translatePlaceNames.mockResolvedValue(labels([["Kyiv|Ukraine", "Київ"]]));
 
     const onTranslated = vi.fn();
     translateCityInBackground(city, "uk", onTranslated);
@@ -123,11 +117,11 @@ describe("translateCityInBackground", () => {
     const onTranslated = vi.fn();
 
     translateCityInBackground({ ...city, needTranslate: false }, "uk", onTranslated);
-    expect(translateBatch).not.toHaveBeenCalled();
+    expect(translatePlaceNames).not.toHaveBeenCalled();
 
-    translateBatch.mockResolvedValue({ "Kyiv|Ukraine|Kyiv City": { city: "Kyiv" } });
+    translatePlaceNames.mockResolvedValue(labels([["Kyiv|Ukraine", "Kyiv"]]));
     translateCityInBackground(city, "uk", onTranslated);
-    await vi.waitFor(() => expect(translateBatch).toHaveBeenCalled());
+    await vi.waitFor(() => expect(translatePlaceNames).toHaveBeenCalled());
 
     expect(onTranslated).not.toHaveBeenCalled();
   });

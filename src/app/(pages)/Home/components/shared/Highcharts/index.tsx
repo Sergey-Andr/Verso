@@ -136,6 +136,7 @@ const DayHighchartsMetrics = ({
       overlaySeries,
       highlightRange,
       categoryHours,
+      temperatureDate: forecast[selectedDay]?.date,
     } as HighchartsOptionsProps);
   }, [
     HighchartsInst,
@@ -147,6 +148,8 @@ const DayHighchartsMetrics = ({
     isMobile,
     overlaySeries,
     highlightRange,
+    forecast,
+    selectedDay,
   ]);
 
   const daySub = useMemo(() => {

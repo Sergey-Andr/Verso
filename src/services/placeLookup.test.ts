@@ -134,7 +134,9 @@ describe("fetchPlaceById", () => {
       latitude: 55.7068,
       longitude: 21.13912,
       admin1: "Клайпедський повіт",
+      admin1_id: 864477,
       country: "Литва",
+      country_code: "LT",
     });
     const result = await fetchPlaceById(598098, "uk");
     expect(result).toEqual({
@@ -145,7 +147,9 @@ describe("fetchPlaceById", () => {
         latitude: 55.7068,
         longitude: 21.13912,
         admin1: "Клайпедський повіт",
+        admin1Id: 864477,
         country: "Литва",
+        countryCode: "LT",
       },
     });
   });

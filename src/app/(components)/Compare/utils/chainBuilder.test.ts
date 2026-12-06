@@ -567,3 +567,67 @@ describe("сборка цепочки", () => {
     expect(chain(stormy, klaipeda)).toBeNull();
   });
 });
+
+describe("градусы в тексте сравнения", () => {
+  const winterSide = (
+    name: string,
+    facts: SideFacts,
+    tomorrow: ChainSide["tomorrow"] = null,
+  ): ChainSide => ({ ...side(name, facts, JANUARY), tomorrow });
+
+  const degreesIn = (text: string): number[] =>
+    [...text.matchAll(/([+-]?\d+)°/g)].map((match) => Number(match[1]));
+
+  it("совпадают с числами панели, округлёнными по сезону", () => {
+    const left = winterSide(
+      "Київ",
+      {
+        weatherCode: 0,
+        temperature: 7.6,
+        apparentTemperature: 3.8,
+        windSpeed: 10,
+        windNow: 6,
+        humidity: 70,
+        uvIndexMax: 1,
+        tempMin: -2.4,
+        tempMax: 8.2,
+        isNight: false,
+        latitude: 50.4,
+      },
+      { weatherCode: 0, tempMin: -5.3, tempMax: 10.7, rainChance: 0 },
+    );
+    const right = winterSide(
+      "Лісабон",
+      {
+        weatherCode: 0,
+        temperature: 12.9,
+        apparentTemperature: 14.7,
+        windSpeed: 10,
+        windNow: 6,
+        humidity: 70,
+        uvIndexMax: 2,
+        tempMin: 6.3,
+        tempMax: 13.4,
+        isNight: false,
+        latitude: 38.7,
+      },
+      { weatherCode: 0, tempMin: 5.2, tempMax: 15.6, rainChance: 0 },
+    );
+
+    const nearestOnly = new Set([8, 4, -2, -5, 11, 13, 15]);
+    const seen = new Set<number>();
+
+    for (let seed = 0; seed < 300; seed += 1) {
+      for (const language of ["uk", "ru", "en"] as const) {
+        const text = buildChain({ left, right, language, seed, at: JANUARY });
+        if (!text) continue;
+        for (const value of degreesIn(text)) {
+          seen.add(value);
+          expect(nearestOnly.has(value), `${value}° в «${text}»`).toBe(false);
+        }
+      }
+    }
+
+    expect(seen.size).toBeGreaterThan(2);
+  });
+});

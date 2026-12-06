@@ -1,5 +1,6 @@
 import { LocationResult } from "@/types/geolocation";
 import { shouldTranslate } from "@/app/(components)/SearchCity";
+import { placeOf } from "@/services/cityPlace";
 import { mergeCandidates } from "@/services/citySearch/merge";
 import { readSearchSignals } from "@/services/citySearch/clientSignals";
 import { EXCLUDED_COUNTRIES } from "@/services/citySearch/countries";
@@ -102,9 +103,7 @@ export const findCitiesByName = async (
     .map((city) => {
       const needTranslate =
         shouldTranslate(city.name, lang) ||
-        shouldTranslate(city.admin1, lang) ||
-        shouldTranslate(city.admin2, lang) ||
-        shouldTranslate(city.country, lang);
+        shouldTranslate(placeOf(city, lang)?.region ?? undefined, lang);
       return { ...city, needTranslate };
     });
 };

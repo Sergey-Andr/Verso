@@ -3,6 +3,7 @@ import {
   pickActivity,
   pickHero,
   precipitationKind,
+  shownSideTemperature,
   temperatureDelta,
   SideFacts,
 } from "@/app/(components)/Compare/utils/compareModel";
@@ -33,12 +34,27 @@ describe("precipitationKind", () => {
   });
 });
 
+const JANUARY = new Date(Date.UTC(2026, 0, 15));
+
 describe("temperatureDelta", () => {
+  it("равна разности показанных цифр, даже когда стороны округляются в разные стороны", () => {
+    const boundaryNight = new Date(Date.UTC(2026, 8, 30, 22, 30));
+    const kyiv = side({ temperature: 20.2, utcOffset: 3 * 3600 });
+    const lisbon = side({ temperature: 15.8, utcOffset: 3600 });
+    expect(shownSideTemperature(kyiv, boundaryNight)).toBe(20);
+    expect(shownSideTemperature(lisbon, boundaryNight)).toBe(16);
+    expect(temperatureDelta(kyiv, lisbon, boundaryNight)).toEqual({
+      warm: "left",
+      degrees: 4,
+    });
+  });
+
   it("считает по тем же округлённым числам, что стоят в сцене", () => {
     expect(
       temperatureDelta(
         side({ temperature: 21.9 }),
         side({ temperature: 29.1 }),
+        JANUARY,
       ),
     ).toEqual({
       warm: "right",
@@ -48,7 +64,11 @@ describe("temperatureDelta", () => {
 
   it("направление называет стороной, а не знаком", () => {
     expect(
-      temperatureDelta(side({ temperature: 30 }), side({ temperature: 22 })),
+      temperatureDelta(
+        side({ temperature: 30 }),
+        side({ temperature: 22 }),
+        JANUARY,
+      ),
     ).toEqual({
       warm: "left",
       degrees: 8,
@@ -60,6 +80,7 @@ describe("temperatureDelta", () => {
       temperatureDelta(
         side({ temperature: 22.4 }),
         side({ temperature: 22.9 }),
+        JANUARY,
       ),
     ).toEqual({
       warm: null,
@@ -69,7 +90,11 @@ describe("temperatureDelta", () => {
 
   it("ниже нуля направление не путается", () => {
     expect(
-      temperatureDelta(side({ temperature: -5 }), side({ temperature: -12 })),
+      temperatureDelta(
+        side({ temperature: -5 }),
+        side({ temperature: -12 }),
+        JANUARY,
+      ),
     ).toEqual({
       warm: "left",
       degrees: 7,

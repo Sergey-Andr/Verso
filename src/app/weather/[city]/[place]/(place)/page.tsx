@@ -11,6 +11,7 @@ import { cookies } from "next/headers";
 import { WeatherForecastData } from "@/types/forecast";
 import WeatherUnavailable from "@/app/(components)/WeatherUnavailable";
 import { placeLabel, placeOf } from "@/services/cityPlace";
+import { translatePlaceRegion } from "@/services/cityPlace.server";
 import {
   DEFAULT_LANGUAGE,
   LANGUAGES,
@@ -28,13 +29,20 @@ const resolve = async (params) => {
   return resolvePlacePage(city, place);
 };
 
-const placeTextOf = ({ city, place }: ResolvedPlace) =>
-  place
-    ? placeLabel(
-        city,
-        placeOf({ name: place.name, admin1: place.admin1, country: place.country }),
-      )
-    : null;
+const placeTextOf = async ({ city, place, lang }: ResolvedPlace) => {
+  if (!place) return null;
+  const located = placeOf(
+    {
+      name: place.name,
+      admin1: place.admin1,
+      admin1_id: place.admin1Id,
+      country: place.country,
+      country_code: place.countryCode,
+    },
+    lang,
+  );
+  return placeLabel(city, await translatePlaceRegion(located, lang));
+};
 
 export async function generateMetadata({ params }): Promise<Metadata> {
   const resolved = await resolve(params);
@@ -50,7 +58,7 @@ export async function generateMetadata({ params }): Promise<Metadata> {
     console.error("city metadata: forecast unavailable:", e);
     return null as WeatherForecastData | null;
   });
-  const placeText = placeTextOf(resolved);
+  const placeText = await placeTextOf(resolved);
   const titledName = placeText
     ? t("city.name_in_place", { cityName, place: placeText, ...plain })
     : cityName;
@@ -141,7 +149,7 @@ export default async function WeatherContent({ params }) {
     console.error("city page: forecast unavailable:", e);
     return null as WeatherForecastData | null;
   });
-  const placeText = placeTextOf(resolved) ?? undefined;
+  const placeText = (await placeTextOf(resolved)) ?? undefined;
   const freshness = readForecastFreshness({ lat, lon });
   const fetchedAt = freshness?.fetchedAt;
   const isStale = freshness?.stale ?? false;

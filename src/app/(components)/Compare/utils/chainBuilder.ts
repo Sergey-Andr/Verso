@@ -1,4 +1,8 @@
 import type { SideFacts } from "@/app/(components)/Compare/utils/compareModel";
+import {
+  shownSideTemperature,
+  shownSideValue,
+} from "@/app/(components)/Compare/utils/compareModel";
 import { EVENT_TOPIC } from "@/app/(components)/Compare/utils/dayEvents";
 import type {
   DayEvent,
@@ -92,8 +96,7 @@ export const OUTDOOR_RANK: Record<SideMode, number> = {
   storm: -2,
 };
 
-const degrees = (value: number): string =>
-  `${value > 0 ? "+" : ""}${Math.round(value)}°`;
+const degrees = (shown: number): string => `${shown > 0 ? "+" : ""}${shown}°`;
 
 const clock = (hour: number): string => `${hour}:00`;
 
@@ -188,15 +191,13 @@ const rank = (input: ChainInput): Ranked | null => {
 
   const leftRank = OUTDOOR_RANK[leftMode];
   const rightRank = OUTDOOR_RANK[rightMode];
-  const degrees = Math.abs(
-    Math.round(input.left.facts.temperature) -
-      Math.round(input.right.facts.temperature),
-  );
+  const leftShown = shownSideTemperature(input.left.facts, at);
+  const rightShown = shownSideTemperature(input.right.facts, at);
+  const degrees = Math.abs(leftShown - rightShown);
   const leftLoses = nightSplit
     ? leftMode === "night"
     : leftRank === rightRank
-      ? Math.round(input.left.facts.temperature) <=
-        Math.round(input.right.facts.temperature)
+      ? leftShown <= rightShown
       : leftRank < rightRank;
   const loser = leftLoses ? input.left : input.right;
   const winner = leftLoses ? input.right : input.left;
@@ -213,8 +214,8 @@ const rank = (input: ChainInput): Ranked | null => {
     season,
     gap: degrees,
     loserWarmer:
-      Math.round(loser.facts.temperature) >
-      Math.round(winner.facts.temperature),
+      shownSideTemperature(loser.facts, at) >
+      shownSideTemperature(winner.facts, at),
     pair: pairEvents(input.left, input.right, at),
     alike: !nightSplit && leftRank === rightRank && degrees < ALIKE_GAP,
     at,
@@ -256,39 +257,37 @@ const fits = (link: Link, ranked: Ranked): boolean => {
 };
 
 const slotsOf = (ranked: Ranked): Record<string, string> => {
-  const low = ranked.loser.facts.tempMin;
-  const here = localHour(ranked.loser.facts, ranked.at);
-  const there = localHour(ranked.winner.facts, ranked.at);
-  const next = ranked.loser.tomorrow;
-  const dawn = ranked.loser.sunriseHour;
+  const { loser, winner, at } = ranked;
+  const low = loser.facts.tempMin;
+  const here = localHour(loser.facts, at);
+  const there = localHour(winner.facts, at);
+  const next = loser.tomorrow;
+  const dawn = loser.sunriseHour;
+  const shownA = shownSideTemperature(loser.facts, at);
+  const shownB = shownSideTemperature(winner.facts, at);
+  const today = (side: ChainSide, value: number): string =>
+    degrees(shownSideValue(value, side.facts, at));
+  const tomorrow = (value: number | null | undefined): string =>
+    value === null || value === undefined
+      ? ""
+      : degrees(shownSideValue(value, loser.facts, at, 1));
 
   return {
-    a: ranked.loser.name,
-    b: ranked.winner.name,
-    ta: degrees(ranked.loser.facts.temperature),
-    tb: degrees(ranked.winner.facts.temperature),
-    fa: degrees(feelsLike(ranked.loser.facts)),
-    fb: degrees(feelsLike(ranked.winner.facts)),
-    tw: degrees(
-      Math.max(ranked.loser.facts.temperature, ranked.winner.facts.temperature),
-    ),
-    tc: degrees(
-      Math.min(ranked.loser.facts.temperature, ranked.winner.facts.temperature),
-    ),
+    a: loser.name,
+    b: winner.name,
+    ta: degrees(shownA),
+    tb: degrees(shownB),
+    fa: today(loser, feelsLike(loser.facts)),
+    fb: today(winner, feelsLike(winner.facts)),
+    tw: degrees(Math.max(shownA, shownB)),
+    tc: degrees(Math.min(shownA, shownB)),
     d: String(ranked.gap),
-    loa: low === null || low === undefined ? "" : degrees(low),
+    loa: low === null || low === undefined ? "" : today(loser, low),
     la: here === null ? "" : clock(Math.floor(here)),
     lb: there === null ? "" : clock(Math.floor(there)),
-    tna:
-      next?.tempMin === null || next?.tempMin === undefined
-        ? ""
-        : degrees(next.tempMin),
-    txa:
-      next?.tempMax === null || next?.tempMax === undefined
-        ? ""
-        : degrees(next.tempMax),
-    sa:
-      dawn === null || dawn === undefined ? "" : clock(Math.floor(dawn)),
+    tna: tomorrow(next?.tempMin),
+    txa: tomorrow(next?.tempMax),
+    sa: dawn === null || dawn === undefined ? "" : clock(Math.floor(dawn)),
   };
 };
 

@@ -23,7 +23,9 @@ export type GeonamesPlace = {
   latitude: number;
   longitude: number;
   admin1?: string | null;
+  admin1Id?: number | null;
   country?: string | null;
+  countryCode?: string | null;
 };
 
 export const isPlaceId = (value: unknown): value is number =>
@@ -75,7 +77,10 @@ export const fetchPlaceById = async (
       latitude: place.latitude,
       longitude: place.longitude,
       admin1: place.admin1 ?? null,
+      admin1Id: isPlaceId(place.admin1_id) ? place.admin1_id : null,
       country: place.country ?? null,
+      countryCode:
+        typeof place.country_code === "string" ? place.country_code : null,
     },
   };
 };

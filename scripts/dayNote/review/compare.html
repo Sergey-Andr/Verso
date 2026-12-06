@@ -1,0 +1,171 @@
+<title>Сводка дня, три задания</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: sticky bar with language and class switches; three task columns side by side on wide screens, stacked on phones; each record set like the text under the city name, the session's answer with struck words beneath. */
+:root {
+  --bg: #eef1f0;
+  --paper: #fafbfa;
+  --ink: #1b2422;
+  --muted: #5b6764;
+  --line: #d3dbd8;
+  --accent: #1f5c57;
+  --chip: #dcebe7;
+  --chip-ink: #17423e;
+  --warn: #8a4b12;
+  --warn-bg: #f6eadc;
+  --serif: "Literata", Georgia, "Times New Roman", serif;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141a19; --paper: #1b2321; --ink: #e4ebe9; --muted: #9aa8a4; --line: #2f3b38;
+    --accent: #7cc4bb; --chip: #24413d; --chip-ink: #c9ece6; --warn: #f0b77a; --warn-bg: #3a2b1c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141a19; --paper: #1b2321; --ink: #e4ebe9; --muted: #9aa8a4; --line: #2f3b38;
+  --accent: #7cc4bb; --chip: #24413d; --chip-ink: #c9ece6; --warn: #f0b77a; --warn-bg: #3a2b1c;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--sans); }
+.wrap { max-width: 1320px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; display: grid; gap: 20px; }
+h1 { font: 600 clamp(1.5rem, 3vw, 2.1rem)/1.2 var(--serif); margin: 0; text-wrap: balance; }
+.intro { max-width: 70ch; color: var(--muted); display: grid; gap: 8px; }
+.intro p { margin: 0; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding-block: 10px; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--paper); }
+.seg button { font: 500 0.9rem var(--sans); color: var(--muted); background: none; border: 0; padding: 7px 14px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--paper); }
+.seg button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cls-head { display: grid; gap: 6px; }
+.cls-head h2 { margin: 0; font: 600 1.25rem/1.3 var(--serif); }
+.cls-head .kind { color: var(--muted); font-size: 0.85rem; letter-spacing: 0.04em; text-transform: uppercase; }
+details { min-width: 0; }
+summary { cursor: pointer; color: var(--accent); font-weight: 500; }
+.days { margin: 8px 0 0; padding-left: 1.2em; color: var(--muted); display: grid; gap: 4px; }
+.cols { display: grid; gap: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+@media (max-width: 1000px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+.col { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 14px; min-width: 0; }
+.col h3 { margin: 0; font: 600 1.05rem/1.3 var(--sans); }
+.stats { color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.short { background: var(--warn-bg); color: var(--warn); border-radius: 6px; padding: 6px 10px; font-size: 0.85rem; }
+.task { margin: 8px 0 0; white-space: pre-wrap; font-size: 0.85rem; color: var(--muted); }
+ol.thoughts { margin: 0; padding: 0; list-style: none; display: grid; gap: 16px; counter-reset: t; }
+ol.thoughts > li { counter-increment: t; display: grid; gap: 8px; }
+.tlabel { font-size: 0.8rem; color: var(--muted); }
+.tlabel::before { content: counter(t) ". "; font-weight: 600; color: var(--accent); }
+.rec { display: grid; gap: 4px; padding-left: 12px; border-left: 2px solid var(--line); }
+.text { font: 400 1.06rem/1.5 var(--serif); }
+.num { background: var(--chip); color: var(--chip-ink); border-radius: 4px; padding: 0 4px; font-family: var(--sans); font-size: 0.92em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.src { font-size: 0.8rem; color: var(--muted); }
+.src summary { color: var(--muted); font-weight: 400; }
+.src p { margin: 4px 0 0; }
+.src s { opacity: 0.55; }
+.raw { font-size: 0.85rem; }
+.raw h4 { margin: 12px 0 4px; font: 600 0.85rem var(--sans); }
+.raw .q { margin: 6px 0 2px; color: var(--accent); }
+.raw ul { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
+.empty { color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<div class="wrap">
+  <header class="intro">
+    <h1>Сводка дня, три задания</h1>
+    <p>Два зимних класса текста под названием города, записанные тремя заданиями. Примеры дня и вопросы у всех трёх одинаковые, меняется только то, что сказано сессии. «Сейчас» — задание, которым написаны пять отобранных видов зимы: заглянул сосед, ответ без советов. «Свой человек» — заглянул человек, которого знаешь с детства, цифры он уже видел, можно сказать, что его ждёт, но не что делать. «Свой человек и одно число» — то же, но одно число назвать можно.</p>
+    <p>Числа в рамке подставлены из примера дня, на котором сессия ответила; в приложении там будет прогноз дня. Под каждой записью — ответ сессии целиком, вычеркнутое отбором бледнее. Записи без числа нарушают правило от 23 ноября, что в записи о тепле стоит число дня; они показаны, чтобы был виден голос без него.</p>
+  </header>
+  <div class="bar">
+    <div class="seg" id="langs" role="group" aria-label="Язык"></div>
+    <div class="seg" id="classes" role="group" aria-label="Класс"></div>
+  </div>
+  <main id="view"><p class="empty">Загружаю записи…</p></main>
+</div>
+
+<script>
+const el = (tag, attrs = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") n.className = v;
+    else n.setAttribute(k, v);
+  }
+  for (const k of kids.flat()) if (k != null) n.append(k);
+  return n;
+};
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+};
+let data = null;
+let lang = store.get("cmp-lang") || "ru";
+let cls = store.get("cmp-class") || "k01-c1";
+
+const plural = (n, one, few, many) => {
+  const m10 = n % 10, m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return `${n} ${one}`;
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return `${n} ${few}`;
+  return `${n} ${many}`;
+};
+
+function seg(host, items, current, onPick) {
+  host.replaceChildren(...items.map((it) => {
+    const b = el("button", { type: "button", "aria-pressed": String(it.id === current) }, it.name);
+    b.addEventListener("click", () => onPick(it.id));
+    return b;
+  }));
+}
+
+function record(v) {
+  const text = el("div", { class: "text" }, v.parts.map((p) => (p.place ? el("span", { class: "num", title: p.place }, p.value) : p.text)));
+  const words = [];
+  v.answer.forEach((w, i) => {
+    if (i) words.push(" ");
+    words.push(w.kept ? w.text : el("s", {}, w.text));
+  });
+  const src = el("details", { class: "src" }, el("summary", {}, `${v.source} · «${v.question}»`), el("p", {}, words));
+  return el("div", { class: "rec" }, text, src);
+}
+
+function column(col) {
+  const node = el("section", { class: "col" });
+  node.append(el("h3", {}, col.label));
+  node.append(el("div", { class: "stats" }, `${plural(col.thoughts.length, "мысль", "мысли", "мыслей")}, ${plural(col.records, "запись", "записи", "записей")}, с числом дня ${col.withNumber}`));
+  if (col.thoughts.length < 5) node.append(el("div", { class: "short" }, `Норма — пять мыслей на класс. Здесь ${col.thoughts.length}: остальные ответы не прошли отбор.`));
+  node.append(el("details", {}, el("summary", {}, "Задание сессии"), el("p", { class: "task" }, col.task)));
+  const ol = el("ol", { class: "thoughts" });
+  for (const t of col.thoughts) ol.append(el("li", {}, el("div", { class: "tlabel" }, t.label), t.variants.map(record)));
+  node.append(ol);
+  const total = col.raw.reduce((s, d) => s + d.questions.reduce((a, q) => a + q.answers.length, 0), 0);
+  const raw = el("div", { class: "raw" });
+  for (const d of col.raw) {
+    raw.append(el("h4", {}, d.day));
+    for (const q of d.questions) raw.append(el("div", { class: "q" }, `«${q.question}»`), el("ul", {}, q.answers.map((a) => el("li", {}, a))));
+  }
+  node.append(el("details", {}, el("summary", {}, `Все ответы сессий (${total})`), raw));
+  return node;
+}
+
+function render() {
+  const L = data.langs.find((l) => l.id === lang) || data.langs[0];
+  const C = L.classes.find((c) => c.id === cls) || L.classes[0];
+  lang = L.id; cls = C.id;
+  seg(document.getElementById("langs"), data.langs, lang, (id) => { lang = id; store.set("cmp-lang", id); render(); });
+  seg(document.getElementById("classes"), L.classes.map((c) => ({ id: c.id, name: c.title })), cls, (id) => { cls = id; store.set("cmp-class", id); render(); });
+  const head = el("div", { class: "cls-head" },
+    el("div", { class: "kind" }, `${C.kind} · ${C.id}`),
+    el("h2", {}, C.title),
+    el("details", {}, el("summary", {}, `Примеры дня, которые получили сессии (${C.days.length})`), el("ol", { class: "days" }, C.days.map((d) => el("li", {}, `${d.id}: ${d.text}`)))));
+  document.getElementById("view").replaceChildren(el("div", { style: "display:grid;gap:16px" }, head, el("div", { class: "cols" }, C.columns.map(column))));
+}
+
+fetch("data.json")
+  .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then((d) => { data = d; render(); })
+  .catch(() => { document.getElementById("view").replaceChildren(el("p", { class: "empty" }, "Не удалось загрузить записи. Обновите страницу.")); });
+</script>

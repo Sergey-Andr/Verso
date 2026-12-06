@@ -17,6 +17,7 @@ import AllowGeolocationPanel from "@/app/(components)/AllowGeolocationPanel";
 import { getDayDisplayCode, getSegmentCodeAtHour } from "@/utils/daySegments";
 import { getCityClockFromDay } from "@/utils/cityTime";
 import { isNightForDay } from "@/utils/dayNight";
+import { shownTemperature } from "@/utils/displayTemperature";
 import OfflineNotice from "@/app/(components)/OfflineNotice";
 
 type MainWeatherDisplayProps = {
@@ -60,6 +61,10 @@ const MainWeatherDisplay = ({
   const precip = getPrecipitation(weatherIconCorrection(weatherCode).code);
   const weatherIcon = getWeatherIcon(weatherCode);
   const isNight = isNightForDay(day);
+  const hourTemperature = shownTemperature(
+    day.temperature[currentHour],
+    day.date,
+  );
 
   const cloudRef = useRef<HTMLImageElement>(null);
   const cityRef = useRef<HTMLHeadingElement>(null);
@@ -101,7 +106,7 @@ const MainWeatherDisplay = ({
           </p>
         ) : null}
         <h1 className="vp:temperature-main w-fit font-thin">
-          {Math.floor(weather[activeDay].temperature[currentHour])}°
+          {hourTemperature}°
         </h1>
         <sub className="vp:description-main inline-grid grid-cols-2 gap-x-2 font-semibold text-shadow-[1px_2px_5px_black]">
           <p className="col-span-2 w-full text-center text-white/60">
@@ -109,9 +114,9 @@ const MainWeatherDisplay = ({
           </p>
 
           <span className="text-right">
-            В:&nbsp;{Math.floor(weather[activeDay].maxTemperature)}°
+            В:&nbsp;{shownTemperature(day.maxTemperature, day.date)}°
           </span>
-          <span>Н:&nbsp;{Math.floor(weather[activeDay].minTemperature)}°</span>
+          <span>Н:&nbsp;{shownTemperature(day.minTemperature, day.date)}°</span>
           <span className="col-span-2 flex justify-center">
             <OfflineNotice
               fetchedAt={fetchedAt}
@@ -135,7 +140,7 @@ const MainWeatherDisplay = ({
         <h2 className="relative flex flex-col items-center">
           <p className="text-3xl">{city}</p>
           <span className="text-base">
-            {Math.floor(weather[activeDay].temperature[currentHour])}
+            {hourTemperature}
             °&nbsp;·&nbsp;
             {t(`weather.${weatherCode}.description`)}
           </span>
