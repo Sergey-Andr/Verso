@@ -16,7 +16,8 @@ import {
   isSameCityName,
   parseCityAddress,
 } from "@/services/cityAddress";
-import { fetchCityPlace, placeLabel } from "@/services/cityPlace";
+import { placeLabel } from "@/services/cityPlace";
+import { fetchTranslatedCityPlace } from "@/services/cityPlace.server";
 import { DEFAULT_LANGUAGE, LANGUAGES, toLanguage } from "@/constants/i18n";
 
 export async function generateMetadata({ params }): Promise<Metadata> {
@@ -34,7 +35,7 @@ export async function generateMetadata({ params }): Promise<Metadata> {
       console.error("city metadata: forecast unavailable:", e);
       return null as WeatherForecastData | null;
     }),
-    fetchCityPlace({
+    fetchTranslatedCityPlace({
       name: cityName,
       lat: address.lat,
       lon: address.lon,
@@ -134,7 +135,7 @@ export default async function WeatherContent({ params }) {
       console.error("city page: forecast unavailable:", e);
       return null as WeatherForecastData | null;
     }),
-    fetchCityPlace({
+    fetchTranslatedCityPlace({
       name: address.city,
       lat: address.lat,
       lon: address.lon,

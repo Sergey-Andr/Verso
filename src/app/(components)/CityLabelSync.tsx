@@ -1,7 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { translateSingle } from "@/services/aiTranslate";
+import { placeKey, translatePlaceNames } from "@/services/aiTranslate";
 import { needsLLM } from "@/utils/needsLLM";
 import { setCookie } from "@/utils/store";
 import { subscription } from "@/services/subscription";
@@ -14,6 +14,7 @@ type Geo = {
   cityEn: string;
   cityLabel?: string;
   country: string;
+  geonameId?: number;
 };
 
 export default function CityLabelSync({
@@ -43,9 +44,17 @@ export default function CityLabelSync({
           return;
         }
 
-        const tr = (
-          await translateSingle(city, i18n.language, { signal: ac.signal })
-        )?.trim();
+        const place = {
+          name: city,
+          lat: geo.lat,
+          lon: geo.lon,
+          country: geo.country,
+          geonameId: geo.geonameId,
+        };
+        const labels = await translatePlaceNames([place], i18n.language, {
+          signal: ac.signal,
+        });
+        const tr = labels.names.get(placeKey(place))?.trim();
         if (!ac.signal.aborted && tr) apply(tr);
       } catch (e: any) {
         if (e?.name !== "AbortError")
