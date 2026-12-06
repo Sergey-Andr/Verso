@@ -1,6 +1,8 @@
 import {
   doublePrecision,
+  integer,
   pgTable,
+  primaryKey,
   smallint,
   text,
   timestamp,
@@ -36,3 +38,18 @@ export const pushSubscriptions = pgTable("push_subscriptions", {
 });
 
 export type PushSubscriptionRow = typeof pushSubscriptions.$inferSelect;
+
+export const placeNames = pgTable(
+  "place_names",
+  {
+    geonameId: integer("geoname_id").notNull(),
+    locale: text("locale").notNull(),
+    name: text("name"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.geonameId, table.locale] })],
+);
+
+export type PlaceNameRow = typeof placeNames.$inferSelect;

@@ -14,6 +14,7 @@ type GeocoderPlace = {
   country_code?: string;
   population?: number;
   admin1?: string;
+  admin1_id?: number;
 };
 
 const distanceKm = (a: { lat: number; lon: number }, b: { lat: number; lon: number }) => {
@@ -47,7 +48,8 @@ export const completePlace = async (
   place: PlaceInput,
   fetcher: typeof fetch = fetch,
 ): Promise<PlaceInput> => {
-  if (place.countryCode && place.featureCode) return { ...place, pointIsPlace: true };
+  if (place.countryCode && place.featureCode) return place;
+  if (typeof place.lat !== "number" || typeof place.lon !== "number") return place;
   try {
     const url = `${GEOCODER}?${new URLSearchParams({
       name: place.name,
@@ -56,25 +58,22 @@ export const completePlace = async (
       format: "json",
     })}`;
     const res = await fetcher(url);
-    if (!res.ok) return { ...place, pointIsPlace: false };
+    if (!res.ok) return place;
     const data = await res.json();
     const results: GeocoderPlace[] = Array.isArray(data?.results) ? data.results : [];
     const byId = place.geonameId ? results.find((r) => r.id === place.geonameId) : undefined;
     const found = byId ?? nearestPlace(results, place.lat, place.lon);
-    if (!found || typeof found.latitude !== "number" || typeof found.longitude !== "number")
-      return { ...place, pointIsPlace: false };
+    if (!found) return place;
     return {
       ...place,
-      lat: found.latitude,
-      lon: found.longitude,
-      pointIsPlace: true,
       geonameId: place.geonameId ?? found.id,
       countryCode: place.countryCode ?? found.country_code,
       featureCode: place.featureCode ?? found.feature_code,
       population: place.population ?? found.population,
       admin: place.admin ?? found.admin1,
+      adminId: place.adminId ?? found.admin1_id,
     };
   } catch {
-    return { ...place, pointIsPlace: false };
+    return place;
   }
 };

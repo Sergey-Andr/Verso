@@ -11,7 +11,7 @@ import { PreparedCities } from "@/types/citySearch";
 import { findCitiesByName, warmCitySearch } from "@/services/geolocation";
 import { publish } from "@/providers/WebSocketProvider";
 import { CITY_LABEL } from "@/app/(pages)/Home/constants/shared";
-import { placeLabel, placeOf } from "@/services/cityPlace";
+import { countryLabel, placeLabel, placeOf } from "@/services/cityPlace";
 import {
   placeQueryOf,
   translatePlaceNames,
@@ -98,8 +98,9 @@ const SidebarSearch = ({ onActiveChange }: Props) => {
 
         const base: PreparedCities = geoData.map((g) => ({
           city: g.name ?? "",
-          country: g.country ?? "",
-          admin: placeOf(g)?.region ?? "",
+          country: countryLabel(g.country, g.country_code, i18n.language) ?? "",
+          admin: placeOf(g, i18n.language)?.region ?? "",
+          adminId: placeOf(g, i18n.language)?.regionId,
           lat: g.latitude,
           lon: g.longitude,
           geonameId: g.id,
@@ -113,7 +114,7 @@ const SidebarSearch = ({ onActiveChange }: Props) => {
 
         const targets = base.filter((x) => x.needTranslate);
         if (targets.length) {
-          const names = await translatePlaceNames(
+          const labels = await translatePlaceNames(
             targets.map(placeQueryOf),
             i18n.language,
             { signal: ac.signal },
@@ -123,7 +124,7 @@ const SidebarSearch = ({ onActiveChange }: Props) => {
             kind: "ok",
             items: base.map((x) =>
               x.needTranslate
-                ? { ...withPlaceName(x, names), needTranslate: false }
+                ? { ...withPlaceName(x, labels), needTranslate: false }
                 : x,
             ),
           });

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const translatePlaceNames = vi.fn();
+const labels = (names: [string, string][]) => ({ names: new Map(names), regions: new Map() });
 
 vi.mock("@/services/aiTranslate", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/services/aiTranslate")>()),
@@ -59,7 +60,7 @@ describe("resolveTranslatedCity", () => {
   });
 
   it("подставляет перевод и снимает пометку", async () => {
-    translatePlaceNames.mockResolvedValue(new Map([["Kyiv|Ukraine", "Київ"]]));
+    translatePlaceNames.mockResolvedValue(labels([["Kyiv|Ukraine", "Київ"]]));
 
     const result = await resolveTranslatedCity(city, "uk");
 
@@ -69,7 +70,7 @@ describe("resolveTranslatedCity", () => {
   });
 
   it("запрос переводчика идёт без ограничения по времени", async () => {
-    translatePlaceNames.mockResolvedValue(new Map());
+    translatePlaceNames.mockResolvedValue(labels([]));
 
     await resolveTranslatedCity(city, "uk");
 
@@ -99,11 +100,11 @@ describe("translateCityInBackground", () => {
     translateCityInBackground(city, "uk", onTranslated);
 
     expect(onTranslated).not.toHaveBeenCalled();
-    release({});
+    release(labels([]));
   });
 
   it("зовёт обратно, когда название изменилось", async () => {
-    translatePlaceNames.mockResolvedValue(new Map([["Kyiv|Ukraine", "Київ"]]));
+    translatePlaceNames.mockResolvedValue(labels([["Kyiv|Ukraine", "Київ"]]));
 
     const onTranslated = vi.fn();
     translateCityInBackground(city, "uk", onTranslated);
@@ -118,7 +119,7 @@ describe("translateCityInBackground", () => {
     translateCityInBackground({ ...city, needTranslate: false }, "uk", onTranslated);
     expect(translatePlaceNames).not.toHaveBeenCalled();
 
-    translatePlaceNames.mockResolvedValue(new Map([["Kyiv|Ukraine", "Kyiv"]]));
+    translatePlaceNames.mockResolvedValue(labels([["Kyiv|Ukraine", "Kyiv"]]));
     translateCityInBackground(city, "uk", onTranslated);
     await vi.waitFor(() => expect(translatePlaceNames).toHaveBeenCalled());
 

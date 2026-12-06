@@ -20,8 +20,8 @@ export const resolveTranslatedCity = async <T extends TranslatableCity>(
   if (!city.needTranslate) return city;
 
   try {
-    const names = await translatePlaceNames([placeQueryOf(city)], locale);
-    const translated = withPlaceName(city, names);
+    const labels = await translatePlaceNames([placeQueryOf(city)], locale);
+    const translated = withPlaceName(city, labels);
     if (translated === city) return city;
     return { ...translated, needTranslate: false };
   } catch {
