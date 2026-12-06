@@ -68,7 +68,8 @@ gcloud run deploy verso --image=%IMAGE% --region=europe-west4 --quiet
 локальном запуске скрипта — из переменных `MAXMIND_ACCOUNT_ID` и `MAXMIND_LICENSE_KEY`. В образ ключ
 не попадает. Учётная запись GeoLite заведена 30 ноября 2026 на qukviktv@gmail.com (номер 1459536),
 ключ называется «verso first city». Обе переменные записаны в окружение пользователя Windows
-(`setx`), копия для WSL лежит в `~/.config/verso/maxmind.env`.
+(`setx`), их видят окна терминала, открытые после этой даты; копия для WSL лежит в
+`~/.config/verso/maxmind.env`.
 
 Оба пути выкладки передают ключ в сборку с 30 ноября 2026. Сам ключ хранится в двух местах, и при
 смене ключа в MaxMind его надо заменить в обоих.
