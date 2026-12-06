@@ -7,6 +7,7 @@ import { toLanguage } from "@/constants/i18n";
 import { useTranslation } from "@/../i18n.server";
 import { parseInvite } from "@/app/(components)/Invite/inviteLink";
 import { inviteMetadata } from "@/app/(components)/Invite/inviteMetadata";
+import { resolveInvite } from "@/app/(components)/Invite/resolveInvite";
 import { readOwnPlace } from "@/app/(components)/Invite/ownPlace";
 import InviteScreen from "@/app/invite/InviteScreen";
 
@@ -30,9 +31,11 @@ export default async function InvitePage({
 }: {
   searchParams: SearchParams;
 }) {
-  const invite = parseInvite(await searchParams);
+  const link = parseInvite(await searchParams);
   const { i18n } = await useTranslation();
-  if (!invite) redirect(`/${toLanguage(i18n.language)}`);
+  const lang = toLanguage(i18n.language);
+  const invite = link ? await resolveInvite(link, lang) : null;
+  if (!invite) redirect(`/${lang}`);
 
   const store = await cookies();
   const own = readOwnPlace(

@@ -182,6 +182,18 @@ export const indexedPoint = (
     : { latitude: index.lat[at], longitude: index.lon[at] };
 };
 
+export const placePointById = async (
+  id: number,
+  lang: string,
+): Promise<{ lat: number; lon: number } | null> => {
+  const lookup = await fetchPlaceById(id, lang);
+  if (lookup.kind === "found")
+    return { lat: lookup.place.latitude, lon: lookup.place.longitude };
+  if (lookup.kind === "missing") return null;
+  const point = indexedPoint(id);
+  return point ? { lat: point.latitude, lon: point.longitude } : null;
+};
+
 export const placeIdByName = (
   name: string,
   request: { forwardedFor: string | null; acceptLanguage: string | null },

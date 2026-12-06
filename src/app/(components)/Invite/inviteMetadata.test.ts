@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import ru from "@/locales/ru/translation.json";
 import {
   buildInvite,
+  Invite,
   parseInvite,
 } from "@/app/(components)/Invite/inviteLink";
 import { inviteMetadata } from "@/app/(components)/Invite/inviteMetadata";
@@ -16,11 +17,17 @@ const t = (key: string, vars: Record<string, string> = {}) => {
     : key;
 };
 
-const here = { cityLabel: "Клайпеда", lat: 55.7033, lon: 21.1443 };
+const here = {
+  cityLabel: "Клайпеда",
+  lat: 55.7033,
+  lon: 21.1443,
+  geonameId: 598098,
+};
 const home = {
   cityLabel: "Киев",
   lat: 50.4501,
   lon: 30.5234,
+  geonameId: 703448,
   role: { category: "family" as const, caption: "мама" },
 };
 
@@ -55,7 +62,7 @@ describe("метаданные приглашения", () => {
   it("все адреса в метаданных относительные: схему вроде javascript: подставить нечем", () => {
     const invite = parseInvite(
       new URLSearchParams(
-        "city1=javascript:alert(1)&lat1=1&lon1=2&city2=//evil.test&lat2=3&lon2=4",
+        "city1=javascript:alert(1)&id1=1&city2=//evil.test&id2=2",
       ),
     )!;
     const meta = inviteMetadata(invite, "ru", t);
@@ -67,7 +74,22 @@ describe("метаданные приглашения", () => {
 });
 
 describe("кто стоит слева у получателя", () => {
-  const invite = buildInvite(here, home, "мама")!;
+  const invite: Invite = {
+    sender: {
+      cityLabel: "Клайпеда",
+      geonameId: 598098,
+      lat: 55.7033,
+      lon: 21.1443,
+    },
+    other: {
+      cityLabel: "Киев",
+      geonameId: 703448,
+      lat: 50.4501,
+      lon: 30.5234,
+      caption: "мама",
+      category: "family",
+    },
+  };
 
   it("своё место из cookie — первым, город отправителя в выбор не попадает", () => {
     const own = { cityLabel: "Вильнюс", lat: 54.68, lon: 25.27 };

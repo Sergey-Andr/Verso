@@ -12,16 +12,19 @@ import {
 
 export const INVITE_PATH = "invite";
 
-export const INVITE_COORDINATE_DIGITS = 2;
-
-export type InvitePlace = {
+export type InviteLinkPlace = {
   cityLabel: string;
-  lat: number;
-  lon: number;
-  geonameId?: number;
+  geonameId: number;
   caption?: string;
   category?: RoleCategory;
 };
+
+export type InviteLink = {
+  sender: InviteLinkPlace;
+  other: InviteLinkPlace | null;
+};
+
+export type InvitePlace = InviteLinkPlace & { lat: number; lon: number };
 
 export type Invite = {
   sender: InvitePlace;
@@ -40,20 +43,6 @@ export const cleanText = (value: unknown, max: number): string =>
     ? value.replace(INVISIBLE, "").replace(/\s+/g, " ").trim().slice(0, max)
     : "";
 
-const scale = 10 ** INVITE_COORDINATE_DIGITS;
-
-export const roundCoordinate = (value: number): number =>
-  Math.round(value * scale) / scale;
-
-const coordinate = (value: unknown, limit: number): number | null => {
-  if (typeof value !== "string" && typeof value !== "number") return null;
-  if (typeof value === "string" && !/^-?\d{1,3}(\.\d+)?$/.test(value.trim()))
-    return null;
-  const parsed = Number(value);
-  if (!Number.isFinite(parsed) || Math.abs(parsed) > limit) return null;
-  return roundCoordinate(parsed);
-};
-
 const category = (value: unknown): RoleCategory | undefined =>
   typeof value === "string" &&
   (ROLE_CATEGORIES as readonly string[]).includes(value)
@@ -66,15 +55,15 @@ const read = (params: RawParams, key: string): string | undefined => {
   return Array.isArray(value) ? value[0] : value;
 };
 
-const readPlace = (params: RawParams, index: 1 | 2): InvitePlace | null => {
+const readPlace = (
+  params: RawParams,
+  index: 1 | 2,
+): InviteLinkPlace | null => {
   const cityLabel = cleanText(read(params, `city${index}`), CITY_MAX_LENGTH);
-  const lat = coordinate(read(params, `lat${index}`), 90);
-  const lon = coordinate(read(params, `lon${index}`), 180);
-  if (!cityLabel || lat === null || lon === null) return null;
-
-  const place: InvitePlace = { cityLabel, lat, lon };
   const geonameId = readGeonameId(read(params, `id${index}`));
-  if (geonameId) place.geonameId = geonameId;
+  if (!cityLabel || !geonameId) return null;
+
+  const place: InviteLinkPlace = { cityLabel, geonameId };
   const caption = cleanText(read(params, `cap${index}`), CAPTION_MAX_LENGTH);
   if (caption) place.caption = caption;
   const role = category(read(params, `cat${index}`));
@@ -82,27 +71,21 @@ const readPlace = (params: RawParams, index: 1 | 2): InvitePlace | null => {
   return place;
 };
 
-export const parseInvite = (params: RawParams): Invite | null => {
+export const parseInvite = (params: RawParams): InviteLink | null => {
   const sender = readPlace(params, 1);
   if (!sender) return null;
   return { sender, other: readPlace(params, 2) };
 };
 
 const placeFrom = (
-  city: Pick<StoredCity, "cityLabel" | "lat" | "lon" | "geonameId" | "role">,
+  city: Pick<StoredCity, "cityLabel" | "geonameId" | "role">,
   caption?: string,
-): InvitePlace | null => {
+): InviteLinkPlace | null => {
   const cityLabel = cleanText(city.cityLabel, CITY_MAX_LENGTH);
-  if (!cityLabel || !Number.isFinite(city.lat) || !Number.isFinite(city.lon))
-    return null;
-
-  const place: InvitePlace = {
-    cityLabel,
-    lat: roundCoordinate(city.lat),
-    lon: roundCoordinate(city.lon),
-  };
   const geonameId = readGeonameId(city.geonameId);
-  if (geonameId) place.geonameId = geonameId;
+  if (!cityLabel || !geonameId) return null;
+
+  const place: InviteLinkPlace = { cityLabel, geonameId };
   const clean = cleanText(caption, CAPTION_MAX_LENGTH);
   if (clean) place.caption = clean;
   if (city.role) place.category = city.role.category;
@@ -112,45 +95,43 @@ const placeFrom = (
 const placeParams = (
   query: URLSearchParams,
   index: 1 | 2,
-  place: InvitePlace,
+  place: InviteLinkPlace,
   withRole: boolean,
 ) => {
   query.set(`city${index}`, place.cityLabel);
-  query.set(`lat${index}`, place.lat.toFixed(INVITE_COORDINATE_DIGITS));
-  query.set(`lon${index}`, place.lon.toFixed(INVITE_COORDINATE_DIGITS));
-  if (place.geonameId) query.set(`id${index}`, String(place.geonameId));
+  query.set(`id${index}`, String(place.geonameId));
   if (!withRole) return;
   if (place.caption) query.set(`cap${index}`, place.caption);
   if (place.category) query.set(`cat${index}`, place.category);
 };
 
-export const inviteQuery = (invite: Invite): URLSearchParams => {
+export const inviteQuery = (invite: InviteLink): URLSearchParams => {
   const query = new URLSearchParams();
   placeParams(query, 1, invite.sender, false);
   if (invite.other) placeParams(query, 2, invite.other, true);
   return query;
 };
 
-export const invitePath = (invite: Invite, lang: Language): string =>
+export const invitePath = (invite: InviteLink, lang: Language): string =>
   `/${lang}/${INVITE_PATH}?${inviteQuery(invite).toString()}`;
 
 export const buildInvite = (
   sender: StoredCity,
   other: StoredCity | null,
   otherCaption?: string,
-): Invite | null => {
+): InviteLink | null => {
   const from = placeFrom({
     cityLabel: sender.cityLabel,
-    lat: sender.lat,
-    lon: sender.lon,
     geonameId: sender.geonameId,
   });
   if (!from) return null;
-  return { sender: from, other: other ? placeFrom(other, otherCaption) : null };
+  if (!other) return { sender: from, other: null };
+  const to = placeFrom(other, otherCaption);
+  return to ? { sender: from, other: to } : null;
 };
 
 export const invitePreviewPath = (
-  invite: Invite,
+  invite: InviteLink,
   lang: Language,
 ): string | null => {
   if (!invite.other) return null;
@@ -160,11 +141,10 @@ export const invitePreviewPath = (
 };
 
 export const toStoredCity = (place: InvitePlace): StoredCity => {
-  const city: StoredCity = {
+  return {
     cityLabel: place.cityLabel,
     lat: place.lat,
     lon: place.lon,
+    geonameId: place.geonameId,
   };
-  if (place.geonameId) city.geonameId = place.geonameId;
-  return city;
 };

@@ -1,4 +1,6 @@
 import { CITIES } from "@/constants/apiRequests";
+import type { NameIndex } from "@/app/api/cities/search/nameIndex";
+import { nearestPlaceIdIn, sameNamePlaceIdIn } from "@/services/placeLookup";
 import {
   type IpCityTable,
   lookupPlace,
@@ -9,6 +11,7 @@ export type FirstCity = {
   lon: number;
   cityEn: string;
   country: string;
+  geonameId?: number;
 };
 
 export const DEV_IP = "91.215.68.156";
@@ -33,4 +36,16 @@ export const firstCityFor = (
     cityEn: place.city,
     country: place.country,
   };
+};
+
+export const firstCityPlaceId = (
+  index: NameIndex | null,
+  city: Pick<FirstCity, "lat" | "lon" | "cityEn">,
+): number | undefined => {
+  if (!index) return undefined;
+  return (
+    sameNamePlaceIdIn(index, city.lat, city.lon, city.cityEn) ??
+    nearestPlaceIdIn(index, city.lat, city.lon) ??
+    undefined
+  );
 };

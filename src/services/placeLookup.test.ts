@@ -3,6 +3,7 @@ import { loadIndex } from "@/app/api/cities/search/nameIndex";
 import {
   fetchPlaceById,
   indexedPoint,
+  placePointById,
   writtenInInterface,
   nearestPlaceIdIn,
   pickNearestHit,
@@ -171,5 +172,45 @@ describe("fetchPlaceById", () => {
     vi.stubGlobal("fetch", fetchSpy);
     expect(await fetchPlaceById(0, "uk")).toEqual({ kind: "missing" });
     expect(fetchSpy).not.toHaveBeenCalled();
+  });
+});
+
+describe("placePointById", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("точка места — координаты из ответа геокодера по номеру", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({
+              id: 598098,
+              name: "Klaipėda",
+              latitude: 55.7068,
+              longitude: 21.13912,
+            }),
+            { status: 200 },
+          ),
+      ),
+    );
+    expect(await placePointById(598098, "uk")).toEqual({
+      lat: 55.7068,
+      lon: 21.13912,
+    });
+  });
+
+  it("при сбое геокодера точка берётся из каталога, отсутствующее место — нет", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 503 })));
+    const fromCatalog = indexedPoint(598098)!;
+    expect(await placePointById(598098, "uk")).toEqual({
+      lat: fromCatalog.latitude,
+      lon: fromCatalog.longitude,
+    });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("{}", { status: 400 })),
+    );
+    expect(await placePointById(598098, "uk")).toBeNull();
   });
 });

@@ -11,11 +11,17 @@ import { readOwnPlace } from "@/app/(components)/Invite/ownPlace";
 
 const query = (path: string) => new URL(path, "https://x.test").searchParams;
 
-const here = { cityLabel: "Клайпеда", lat: 55.703298, lon: 21.144279 };
+const here = {
+  cityLabel: "Клайпеда",
+  lat: 55.703298,
+  lon: 21.144279,
+  geonameId: 598098,
+};
 const home = {
   cityLabel: "Київ",
   lat: 50.4501,
   lon: 30.5234,
+  geonameId: 703448,
   role: { category: "family" as const, caption: "мама" },
   isHome: true,
 };
@@ -28,23 +34,25 @@ describe("ссылка-приглашение: сборка и разбор", ()
     expect(path.startsWith("/ru/invite?")).toBe(true);
 
     expect(parseInvite(query(path))).toEqual({
-      sender: { cityLabel: "Клайпеда", lat: 55.7, lon: 21.14 },
+      sender: { cityLabel: "Клайпеда", geonameId: 598098 },
       other: {
         cityLabel: "Київ",
-        lat: 50.45,
-        lon: 30.52,
+        geonameId: 703448,
         caption: "мама",
         category: "family",
       },
     });
   });
 
-  it("координаты отправителя в адресе — две цифры после точки, а не точка GPS", () => {
-    const path = invitePath(buildInvite(here, null)!, "uk");
+  it("координат в адресе нет — ни точки GPS, ни огрублённой", () => {
+    const path = invitePath(buildInvite(here, home, "мама")!, "uk");
     const params = query(path);
-    expect(params.get("lat1")).toBe("55.70");
-    expect(params.get("lon1")).toBe("21.14");
-    expect(path).not.toContain("703298");
+    for (const key of ["lat1", "lon1", "lat2", "lon2"])
+      expect(params.has(key)).toBe(false);
+    expect(path).not.toContain("55.7");
+    expect(path).not.toContain("21.14");
+    expect(params.get("id1")).toBe("598098");
+    expect(params.get("id2")).toBe("703448");
   });
 
   it("у отправителя в адресе нет подписи и роли — только у второго места", () => {
@@ -54,32 +62,21 @@ describe("ссылка-приглашение: сборка и разбор", ()
     expect(params.get("cat2")).toBe("family");
   });
 
-  it("без отправителя ссылки нет", () => {
-    expect(parseInvite(new URLSearchParams("city2=Київ&lat2=50&lon2=30"))).toBe(
-      null,
-    );
-    expect(parseInvite(new URLSearchParams("city1=&lat1=50&lon1=30"))).toBe(
-      null,
-    );
+  it("без отправителя или без его номера ссылки нет", () => {
+    expect(parseInvite(new URLSearchParams("city2=Київ&id2=703448"))).toBe(null);
+    expect(parseInvite(new URLSearchParams("city1=&id1=598098"))).toBe(null);
+    expect(parseInvite(new URLSearchParams("city1=A"))).toBe(null);
   });
 
-  it("координаты вне диапазона и не числа отбрасываются", () => {
-    for (const bad of [
-      "lat1=91&lon1=10",
-      "lat1=10&lon1=181",
-      "lat1=1e2&lon1=10",
-      "lat1=0x10&lon1=10",
-      "lat1=Infinity&lon1=10",
-      "lat1=&lon1=10",
-      "lat1=10;alert(1)&lon1=10",
-    ]) {
-      expect(parseInvite(new URLSearchParams(`city1=A&${bad}`))).toBe(null);
+  it("испорченный номер места отбрасывается", () => {
+    for (const bad of ["0", "-5", "12abc", "1.5", "9007199254740993", ""]) {
+      expect(parseInvite(new URLSearchParams(`city1=A&id1=${bad}`))).toBe(null);
     }
   });
 
-  it("второе место без координат просто отсутствует, отправитель остаётся", () => {
+  it("второе место без номера просто отсутствует, отправитель остаётся", () => {
     const invite = parseInvite(
-      new URLSearchParams("city1=A&lat1=1&lon1=2&city2=B&lat2=x&lon2=3"),
+      new URLSearchParams("city1=A&id1=1&city2=B&id2=x"),
     );
     expect(invite?.other).toBe(null);
     expect(invite?.sender.cityLabel).toBe("A");
@@ -87,19 +84,13 @@ describe("ссылка-приглашение: сборка и разбор", ()
 
   it("незнакомая категория роли стирается", () => {
     const invite = parseInvite(
-      new URLSearchParams(
-        "city1=A&lat1=1&lon1=2&city2=B&lat2=3&lon2=4&cat2=colleagues",
-      ),
+      new URLSearchParams("city1=A&id1=1&city2=B&id2=2&cat2=colleagues"),
     );
     expect(invite?.other?.category).toBeUndefined();
   });
 
   it("повторённый параметр берётся первым значением", () => {
-    const invite = parseInvite({
-      city1: ["A", "B"],
-      lat1: "1",
-      lon1: "2",
-    });
+    const invite = parseInvite({ city1: ["A", "B"], id1: "1" });
     expect(invite?.sender.cityLabel).toBe("A");
   });
 });
@@ -115,7 +106,7 @@ describe("ссылка-приглашение: текст из адреса", ()
   it("разметка в названии остаётся текстом и в адресе кодируется целиком", () => {
     const evil = '"><script>alert(1)</script>';
     const path = invitePath(
-      buildInvite({ cityLabel: evil, lat: 1, lon: 2 }, null)!,
+      buildInvite({ cityLabel: evil, lat: 1, lon: 2, geonameId: 5 }, null)!,
       "uk",
     );
     expect(path).not.toMatch(/[<>"' ]/);
@@ -124,7 +115,7 @@ describe("ссылка-приглашение: текст из адреса", ()
     );
   });
 
-  it("адрес картинки превью кодирует подписи и не содержит сырых символов", () => {
+  it("адрес картинки превью кодирует подписи и несёт номера, а не координаты", () => {
     const invite = buildInvite(
       here,
       { ...home, cityLabel: "Біла Церква & <b>" },
@@ -137,7 +128,8 @@ describe("ссылка-приглашение: текст из адреса", ()
     expect(params.get("city2")).toBe("Біла Церква & <b>");
     expect(params.get("cap2")).toBe('мама "&" тато');
     expect(params.get("lang")).toBe("uk");
-    expect(params.get("lat1")).toBe("55.70");
+    expect(params.get("id1")).toBe("598098");
+    expect(params.has("lat1")).toBe(false);
   });
 
   it("без второго места картинки превью нет", () => {
@@ -161,26 +153,24 @@ describe("своё место получателя из cookie", () => {
 
 describe("ссылка-приглашение: номер GeoNames", () => {
   it("номер места проходит через ссылку и попадает в сохраняемый город", () => {
-    const invite = buildInvite(
-      { ...here, geonameId: 598098 },
-      { ...home, geonameId: 703448 },
-    );
-    const parsed = parseInvite(query(invitePath(invite!, "uk")));
+    const parsed = parseInvite(query(invitePath(buildInvite(here, home)!, "uk")));
     expect(parsed?.sender.geonameId).toBe(598098);
     expect(parsed?.other?.geonameId).toBe(703448);
-    expect(toStoredCity(parsed!.sender)).toEqual({
+    expect(
+      toStoredCity({ ...parsed!.sender, lat: 55.70329, lon: 21.14428 }),
+    ).toEqual({
       cityLabel: "Клайпеда",
-      lat: 55.7,
-      lon: 21.14,
+      lat: 55.70329,
+      lon: 21.14428,
       geonameId: 598098,
     });
   });
 
-  it("место без номера даёт ссылку без параметра, испорченный номер отбрасывается", () => {
-    const path = invitePath(buildInvite(here, null)!, "uk");
-    expect(query(path).has("id1")).toBe(false);
-    const parsed = parseInvite(query(`${path}&id1=12abc`));
-    expect(parsed?.sender).not.toHaveProperty("geonameId");
+  it("место без номера в ссылку не попадает, и ссылка не собирается", () => {
+    const { geonameId: _sender, ...bareHere } = here;
+    const { geonameId: _other, ...bareHome } = home;
+    expect(buildInvite(bareHere, null)).toBe(null);
+    expect(buildInvite(here, bareHome, "мама")).toBe(null);
   });
 
   it("своё место получателя берёт номер из cookie", () => {
