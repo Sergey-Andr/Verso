@@ -3,6 +3,7 @@ import {
   internalPathFor,
   isPolicyPath,
   languageFromAcceptHeader,
+  coordinateCityPath,
   localizedCityPath,
   movedPathFor,
   policyPath,
@@ -28,20 +29,31 @@ describe("splitLocalePath", () => {
 
 describe("internalPathFor", () => {
   it("страница города сводится к одному внутреннему маршруту на всех языках", () => {
-    expect(
-      internalPathFor({ lang: "uk", rest: "/погода/Київ/50.45/30.52" }),
-    ).toBe("/weather/Київ/50.45/30.52");
-    expect(internalPathFor({ lang: "ru", rest: "/погода/Киев/50.45/30.52" })).toBe(
-      "/weather/Киев/50.45/30.52",
+    expect(internalPathFor({ lang: "uk", rest: "/погода/Київ/703448" })).toBe(
+      "/weather/Київ/703448",
     );
-    expect(internalPathFor({ lang: "en", rest: "/weather/Kyiv/50.45/30.52" })).toBe(
-      "/weather/Kyiv/50.45/30.52",
+    expect(internalPathFor({ lang: "ru", rest: "/погода/Киев/703448" })).toBe(
+      "/weather/Киев/703448",
+    );
+    expect(internalPathFor({ lang: "en", rest: "/weather/Kyiv/703448" })).toBe(
+      "/weather/Kyiv/703448",
     );
   });
 
-  it("неполный адрес города внутренним маршрутом не становится", () => {
-    expect(internalPathFor({ lang: "uk", rest: "/погода/Київ" })).toBeNull();
+  it("старый адрес с координатами и адрес из одного названия тоже доходят до страниц", () => {
+    expect(
+      internalPathFor({ lang: "uk", rest: "/погода/Київ/50.45/30.52" }),
+    ).toBe("/weather/Київ/50.45/30.52");
+    expect(internalPathFor({ lang: "uk", rest: "/погода/Київ" })).toBe(
+      "/weather/Київ",
+    );
+  });
+
+  it("пустой или слишком длинный адрес города внутренним маршрутом не становится", () => {
     expect(internalPathFor({ lang: "uk", rest: "/погода" })).toBeNull();
+    expect(
+      internalPathFor({ lang: "uk", rest: "/погода/Київ/50.45/30.52/x" }),
+    ).toBeNull();
   });
 
   it("главная и прочие страницы проходят как есть", () => {
@@ -80,11 +92,17 @@ describe("policyPath", () => {
 });
 
 describe("localizedCityPath", () => {
-  it("сегмент пути зависит от языка", () => {
-    expect(localizedCityPath("Київ", 50.45, 30.52, "uk")).toBe(
-      `/uk/${encodeURIComponent("погода")}/${encodeURIComponent("Київ")}/50.45/30.52`,
+  it("адрес — название и номер места, сегмент пути зависит от языка", () => {
+    expect(localizedCityPath("Київ", 703448, "uk")).toBe(
+      `/uk/${encodeURIComponent("погода")}/${encodeURIComponent("Київ")}/703448`,
     );
-    expect(localizedCityPath("Kyiv", 50.45, 30.52, "en")).toBe(
+    expect(localizedCityPath("Kyiv", 703448, "en")).toBe("/en/weather/Kyiv/703448");
+  });
+});
+
+describe("coordinateCityPath", () => {
+  it("запасной адрес огрубляет координаты до двух знаков", () => {
+    expect(coordinateCityPath("Kyiv", 50.4501234, 30.5234567, "en")).toBe(
       "/en/weather/Kyiv/50.45/30.52",
     );
   });

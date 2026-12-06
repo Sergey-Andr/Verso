@@ -7,6 +7,8 @@ import {
   getDetailedIconName,
   getWeatherIconName,
 } from "@/utils/getWeatherIcon";
+import { readGeonameId } from "@/app/(components)/MyCities/utils/sameCity";
+import { placePointById } from "@/services/placeLookup";
 import {
   shownSideTemperature,
   temperatureDelta,
@@ -160,9 +162,22 @@ const buildHero = (
 export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
 
-  const points = (["1", "2"] as const).map((suffix) => {
+  const language = ["uk", "ru", "en"].includes(params.get("lang") ?? "")
+    ? (params.get("lang") as string)
+    : "uk";
+
+  const pointOf = async (suffix: "1" | "2") => {
     const lat = coordinate(params.get(`lat${suffix}`), 90);
     const lon = coordinate(params.get(`lon${suffix}`), 180);
+    if (lat !== null && lon !== null) return { lat, lon };
+    const id = readGeonameId(params.get(`id${suffix}`));
+    return id ? placePointById(id, language) : null;
+  };
+
+  const points = await Promise.all((["1", "2"] as const).map(async (suffix) => {
+    const located = await pointOf(suffix);
+    const lat = located?.lat ?? null;
+    const lon = located?.lon ?? null;
 
     return {
       lat,
@@ -173,7 +188,7 @@ export async function GET(request: Request) {
       house: houseFile(params.get(`house${suffix}`)),
       given: givenWeather(params, suffix, lat, lon),
     };
-  });
+  }));
 
   if (
     points.some(
@@ -183,9 +198,6 @@ export async function GET(request: Request) {
     return new Response("bad request", { status: 400 });
   }
 
-  const language = ["uk", "ru", "en"].includes(params.get("lang") ?? "")
-    ? (params.get("lang") as string)
-    : "uk";
   const dictionary = DICTIONARIES[language];
 
   let readings: Reading[];

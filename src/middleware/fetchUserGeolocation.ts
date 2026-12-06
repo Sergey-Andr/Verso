@@ -8,11 +8,42 @@ import { loadIpCityTable } from "@/middleware/firstCity/ipCityTable";
 import {
   DEV_IP,
   FALLBACK_FIRST_CITY,
+  FirstCity,
   firstCityFor,
+  firstCityPlaceId,
 } from "@/middleware/firstCity/firstCity";
+import { loadIndex } from "@/app/api/cities/search/nameIndex";
+import { readGeonameId } from "@/app/(components)/MyCities/utils/sameCity";
+
+const storedFirstCity = (raw: string | undefined): FirstCity | null => {
+  if (!raw) return null;
+  try {
+    const value = JSON.parse(raw);
+    const lat = Number(value?.lat);
+    const lon = Number(value?.lon);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+    if (typeof value?.cityEn !== "string" || !value.cityEn) return null;
+    return {
+      lat,
+      lon,
+      cityEn: value.cityEn,
+      country: typeof value?.country === "string" ? value.country : "",
+      geonameId: readGeonameId(value?.geonameId),
+    };
+  } catch {
+    return null;
+  }
+};
 
 const fetchUserGeolocation = async (req: NextRequest): Promise<void> => {
-  if (req.cookies.get(FIRST_CITY)?.value) return;
+  const raw = req.cookies.get(FIRST_CITY)?.value;
+  const stored = storedFirstCity(raw);
+  if (stored?.geonameId) return;
+  if (stored) {
+    setGeolocation(req, stored);
+    return;
+  }
+  if (raw) return;
 
   const ip =
     process.env.NODE_ENV !== "production"
@@ -42,10 +73,11 @@ const fetchUserGeolocation = async (req: NextRequest): Promise<void> => {
 
 export default fetchUserGeolocation;
 
-function setGeolocation(
-  req: NextRequest,
-  data: { lat: number; lon: number; cityEn: string; country: string },
-) {
+function setGeolocation(req: NextRequest, data: FirstCity) {
   const { lat, lon, cityEn, country } = data;
-  req.cookies.set(FIRST_CITY, JSON.stringify({ lat, lon, cityEn, country }));
+  const geonameId = firstCityPlaceId(loadIndex(), data);
+  req.cookies.set(
+    FIRST_CITY,
+    JSON.stringify({ lat, lon, cityEn, country, geonameId }),
+  );
 }

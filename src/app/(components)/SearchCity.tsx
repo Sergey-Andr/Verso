@@ -247,7 +247,12 @@ const SearchCity = ({
       announceTranslatedCity(translated, toLanguage(i18n.language));
     });
 
-    router.push(cityPagePath(city.city, city.lat, city.lon, toLanguage(i18n.language)));
+    router.push(
+      cityPagePath(
+        { name: city.city, geonameId: city.geonameId, lat: city.lat, lon: city.lon },
+        toLanguage(i18n.language),
+      ),
+    );
     router.refresh();
     setDebounced("");
     setCityName("");

@@ -204,14 +204,16 @@ export default function AllowGeolocationPanel({
 
         const resp = await fetchCityByCords({ lat, lon, lang: i18n.language });
         if (!resp.ok) throw new Error(`reverse-geocode ${resp.status}`);
-        const { name, country } = await resp.json();
+        const { name, country, geonameId } = await resp.json();
 
         setCookie(
           LATEST_CITY,
-          JSON.stringify({ lat, lon, cityLabel: name, country }),
+          JSON.stringify({ lat, lon, cityLabel: name, country, geonameId }),
         );
 
-        router.push(cityPagePath(name, lat, lon, toLanguage(i18n.language)));
+        router.push(
+          cityPagePath({ name, geonameId, lat, lon }, toLanguage(i18n.language)),
+        );
       } catch (err) {
         console.error("Failed to resolve city by coordinates", err);
         setIsLocating(false);

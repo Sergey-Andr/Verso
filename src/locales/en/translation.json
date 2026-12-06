@@ -649,7 +649,7 @@
       "title": "2. What data we process",
       "intro": "Only three categories:",
       "ip": "IP address — automatically captured in the server/hosting technical logs. On your first visit the server derives an approximate city from it to show that city's weather right away: the city is looked up in our own copy of the DB-IP and GeoLite2 databases on our server and is written only to a cookie in your browser. When you search for a city, the server derives your country from it using its own copy of the DB-IP database, to list cities of your country first. For this the address is neither shared with anyone nor stored.",
-      "geolocation": "Precise geolocation — only with your permission via the browser API. We receive coordinates to show the weather for your location. The coordinates are kept only in your browser; when you search for a city they are sent to the server together with the coordinates of your saved cities and your device time zone to order the results, and are not stored there. Without permission we only know the approximate city derived from your IP address on your first visit.",
+      "geolocation": "Precise geolocation — only with your permission via the browser API. We receive coordinates to show the weather for your location. The coordinates are kept in your browser — in localStorage and in the latest-city cookie, which the browser sends to our server with every page request. To name the place, the browser sends the coordinates to the server once, and the server passes them to the Reverse Geocoding provider; when you search for a city, they are sent to the server together with the coordinates of your saved cities and your device time zone to order the results. The server does not store coordinates. A city page address contains no coordinates: it holds the name and number of the nearest settlement, so a link you share does not reveal your location. Without permission we only know the approximate city derived from your IP address on your first visit.",
       "device": "Device information (e.g., screen type/width or mobile/desktop indicators) — used to adapt the interface.",
       "no_marketing": "We do not collect registration data, do not maintain a marketing profile, and do not use third-party advertising networks."
     },
@@ -704,7 +704,7 @@
       "device_text": "The button below deletes everything the site saved in this browser: cookies, localStorage, sessionStorage and the offline cache. Saved cities will be gone for good, because no copy of them exists anywhere except your device. You can do the same in your browser settings by clearing site data for esverso.com.",
       "device_after": "After deletion the page reloads, and the site sets again the technical cookies it cannot open without: language, layout, and the approximate city from your IP address. The button affects only this browser; data on other devices is deleted separately.",
       "server_title": "On our server",
-      "server_text": "Our database holds no data about you: it contains the technical state of the forecast provider and translations of place names shared by all visitors. The hosting's technical logs contain the IP address and the requested page address (which may include a city's coordinates) and are deleted automatically after {{logs_retention_days}} days. The hosting does not allow deleting a single entry selectively; a log can only be cleared as a whole. For questions, write to {{contact_email}}.",
+      "server_text": "Our database holds no data about you: it contains the technical state of the forecast provider and translations of place names shared by all visitors. The hosting's technical logs contain the IP address and the address of every request and are deleted automatically after {{logs_retention_days}} days. A city page address has no coordinates — only the settlement's name and number; coordinates reach the log with the request the site uses to name the place from your geolocation, and with old links that still carried them in the address. The hosting does not allow deleting a single entry selectively; a log can only be cleared as a whole. For questions, write to {{contact_email}}.",
       "providers_title": "At data providers",
       "providers_text": "The providers listed in section 6 receive the IP address of your browser or of our server during a request and keep their own logs under their own rules. We cannot delete those for you; please contact them directly.",
       "button": "Delete my data on this device",
@@ -752,7 +752,7 @@
     "generic_text": "The page could not be rendered. Please try again.",
     "retry": "Try again",
     "not_found_title": "No such page",
-    "not_found_text": "The address is incomplete or wrong — either the city or the coordinates. Check the link or find the city through search.",
+    "not_found_text": "The address is incomplete or wrong — either the city name or the place number. Check the link or find the city through search.",
     "not_found_action": "Go to the main page"
   },
   "wind_direction_full": {

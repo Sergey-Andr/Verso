@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Language } from "@/constants/i18n";
 import {
-  Invite,
+  InviteLink,
   invitePath,
   invitePreviewPath,
 } from "@/app/(components)/Invite/inviteLink";
@@ -16,7 +16,7 @@ const FALLBACK_IMAGE = {
 };
 
 export const inviteMetadata = (
-  invite: Invite,
+  invite: InviteLink,
   lang: Language,
   t: Translate,
 ): Metadata => {

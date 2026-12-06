@@ -20,7 +20,15 @@ const SidebarMyCities = () => {
   const openCity = (city: StoredCity) => {
     myCities.rememberCity(city);
     router.push(
-      cityPagePath(city.cityLabel, city.lat, city.lon, toLanguage(i18n.language)),
+      cityPagePath(
+        {
+          name: city.cityLabel,
+          geonameId: city.geonameId,
+          lat: city.lat,
+          lon: city.lon,
+        },
+        toLanguage(i18n.language),
+      ),
     );
     router.refresh();
   };

@@ -4,6 +4,7 @@ import { fetchForecast } from "@/services/forecast";
 import { isDue } from "@/services/push/due";
 import { VapidKeys } from "@/services/push/keys";
 import { buildNotification } from "@/services/push/message";
+import { resolvePlaceId } from "@/services/placeLookup";
 import { PushOutcome, sendPush } from "@/services/push/send";
 import { WeatherForecastData } from "@/types/forecast";
 
@@ -38,6 +39,22 @@ export const deliver = async (
     return pending;
   };
 
+  const placeIds = new Map<string, Promise<number | null>>();
+  const placeIdFor = (row: PushSubscriptionRow) => {
+    const key = `${row.lat},${row.lon},${row.cityLabel},${row.lang}`;
+    let pending = placeIds.get(key);
+    if (!pending) {
+      pending = resolvePlaceId({
+        lat: row.lat,
+        lon: row.lon,
+        names: [row.cityLabel],
+        lang: toLanguage(row.lang),
+      });
+      placeIds.set(key, pending);
+    }
+    return pending;
+  };
+
   const deliveries: Delivery[] = [];
   for (const row of rows) {
     const forecast = await forecastFor(row);
@@ -47,6 +64,7 @@ export const deliver = async (
           cityLabel: row.cityLabel,
           lat: row.lat,
           lon: row.lon,
+          placeId: await placeIdFor(row),
           lang: toLanguage(row.lang),
           now,
         })

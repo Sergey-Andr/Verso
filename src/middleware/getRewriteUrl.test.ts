@@ -80,8 +80,20 @@ describe("resolveAddress", () => {
     );
   });
 
-  it("неполный адрес города пропускается дальше и оборачивается 404 на странице", () => {
-    expect(resolveAddress(request("/uk/погода/Київ")).kind).toBe("pass");
+  it("адрес с номером места и адрес из одного названия переписываются на внутренние маршруты", () => {
+    const byId = resolveAddress(request("/uk/погода/Київ/703448"));
+    expect(byId.kind).toBe("rewrite");
+    if (byId.kind === "rewrite")
+      expect(decodeURIComponent(byId.url.pathname)).toBe("/weather/Київ/703448");
+
+    const byName = resolveAddress(request("/uk/погода/Київ"));
+    expect(byName.kind).toBe("rewrite");
+    if (byName.kind === "rewrite")
+      expect(decodeURIComponent(byName.url.pathname)).toBe("/weather/Київ");
+  });
+
+  it("адрес без названия города пропускается дальше и оборачивается 404", () => {
+    expect(resolveAddress(request("/uk/погода")).kind).toBe("pass");
   });
 
   it("старый адрес политики уводит на новый, сохраняя язык адреса", () => {

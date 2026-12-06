@@ -42,7 +42,12 @@ export const translateCityInBackground = <T extends TranslatableCity>(
 };
 
 export const announceTranslatedCity = (
-  city: { city: string; lat: number | string; lon: number | string },
+  city: {
+    city: string;
+    lat: number | string;
+    lon: number | string;
+    geonameId?: number;
+  },
   lang: Language,
 ): void => {
   publish(CITY_LABEL, city.city);
@@ -51,6 +56,9 @@ export const announceTranslatedCity = (
   window.history.replaceState(
     null,
     "",
-    cityPagePath(city.city, city.lat, city.lon, lang),
+    cityPagePath(
+      { name: city.city, geonameId: city.geonameId, lat: city.lat, lon: city.lon },
+      lang,
+    ),
   );
 };
