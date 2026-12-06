@@ -12,8 +12,11 @@ export const MEMORY_LIMIT = 20_000;
 
 export class MemoryCache<K, V> {
   private map = new Map<K, V>();
+  private limit: number;
 
-  constructor(private limit = MEMORY_LIMIT) {}
+  constructor(limit = MEMORY_LIMIT) {
+    this.limit = limit;
+  }
 
   get(key: K): V | undefined {
     return this.map.get(key);
