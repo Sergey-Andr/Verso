@@ -1,6 +1,7 @@
 "use server";
 import { SITE_URL, USER_AGENT, cityPagePath } from "@/constants";
 import { getCityClockFromWeather } from "@/utils/cityTime";
+import { shownTemperature } from "@/utils/displayTemperature";
 import { Metadata } from "next";
 import React from "react";
 import { fetchForecast, readForecastFreshness } from "@/services/forecast";
@@ -105,9 +106,9 @@ export async function generateMetadata({ params }): Promise<Metadata> {
   const description = t("city.description", {
     ...plain,
     cityName: titledName,
-    maxTemperature: today.maxTemperature,
-    minTemperature: today.minTemperature,
-    feelsLike: today.feelsLike[currentHour],
+    maxTemperature: shownTemperature(today.maxTemperature, today.date),
+    minTemperature: shownTemperature(today.minTemperature, today.date),
+    feelsLike: shownTemperature(today.feelsLike[currentHour], today.date),
     windSpeed: today.windSpeed[currentHour],
   });
 
