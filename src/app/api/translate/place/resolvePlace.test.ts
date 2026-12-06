@@ -31,43 +31,42 @@ describe("completePlace", () => {
       fetcher,
     );
     expect(fetcher).not.toHaveBeenCalled();
-    expect(out.pointIsPlace).toBe(true);
+    expect(out.geonameId).toBeUndefined();
   });
 
-  it("точку человека заменяет координатами найденного места", async () => {
+  it("дополняет место данными геокодера и не шлёт ему точку человека", async () => {
     const fetcher = geocoderAnswer([
-      { id: 598098, latitude: 55.7068, longitude: 21.13912, feature_code: "PPLA", country_code: "LT", population: 158541 },
+      { id: 598098, latitude: 55.7068, longitude: 21.13912, feature_code: "PPLA", country_code: "LT", population: 158541, admin1: "Klaipėda County", admin1_id: 864477 },
     ]);
     const out = await completePlace(
       { key: "Klaipėda|LT", name: "Klaipėda", lat: 55.71234567, lon: 21.12345678 },
       fetcher,
     );
     expect(out).toMatchObject({
-      lat: 55.7068,
-      lon: 21.13912,
-      pointIsPlace: true,
       geonameId: 598098,
       countryCode: "LT",
+      featureCode: "PPLA",
+      admin: "Klaipėda County",
+      adminId: 864477,
     });
     expect(String((fetcher as any).mock.calls[0][0])).not.toContain("55.71");
   });
 
-  it("не нашёл место — точка помечена как не место", async () => {
-    const out = await completePlace(
-      { key: "x", name: "Nowhere", lat: 1.123456, lon: 2.654321 },
-      geocoderAnswer([]),
-    );
-    expect(out.pointIsPlace).toBe(false);
+  it("не нашёл место — отдаёт его как было", async () => {
+    const place = { key: "x", name: "Nowhere", lat: 1.123456, lon: 2.654321 };
+    expect(await completePlace(place, geocoderAnswer([]))).toEqual(place);
   });
 });
 
 describe("readPlace", () => {
-  it("отбрасывает место без названия или координат", () => {
+  it("отбрасывает место без ключа или названия", () => {
     expect(readPlace({ key: "a", lat: 1, lon: 2 })).toBeNull();
-    expect(readPlace({ key: "a", name: "X", lat: "nope", lon: 2 })).toBeNull();
+    expect(readPlace({ name: "X" })).toBeNull();
   });
 
-  it("не даёт клиенту объявить точку местом", () => {
-    expect(readPlace({ key: "a", name: "X", lat: 1, lon: 2, pointIsPlace: true })?.pointIsPlace).toBeUndefined();
+  it("читает номер области и не берёт неизвестные поля", () => {
+    const place = readPlace({ key: "a", name: "X", adminId: "864485", admin: "Vilnius", pointIsPlace: true });
+    expect(place).toMatchObject({ adminId: 864485, admin: "Vilnius" });
+    expect(place).not.toHaveProperty("pointIsPlace");
   });
 });

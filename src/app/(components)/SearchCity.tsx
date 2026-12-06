@@ -22,7 +22,7 @@ import {
   translateCityInBackground,
 } from "@/services/cityLabel";
 import { fetchDetailedSummary } from "@/services/forecast";
-import { cityWithPlace, placeOf } from "@/services/cityPlace";
+import { cityWithPlace, countryLabel, placeOf } from "@/services/cityPlace";
 
 type SearchState =
   | { kind: "idle" }
@@ -113,8 +113,9 @@ const SearchCity = ({
 
         const base: PreparedCities = geoData.map((g) => ({
           city: g.name ?? "",
-          country: g.country ?? "",
-          admin: placeOf(g)?.region ?? "",
+          country: countryLabel(g.country, g.country_code, i18n.language) ?? "",
+          admin: placeOf(g, i18n.language)?.region ?? "",
+          adminId: placeOf(g, i18n.language)?.regionId,
           lat: g.latitude,
           lon: g.longitude,
           geonameId: g.id,
@@ -151,6 +152,7 @@ const SearchCity = ({
                 ...res.value,
                 country: slice[j].country,
                 admin: slice[j].admin,
+                adminId: slice[j].adminId,
                 geonameId: slice[j].geonameId,
                 countryCode: slice[j].countryCode,
                 featureCode: slice[j].featureCode,
@@ -184,7 +186,7 @@ const SearchCity = ({
           (x) => x.needTranslate,
         );
         if (targets.length) {
-          const names = await translatePlaceNames(
+          const labels = await translatePlaceNames(
             targets.map(placeQueryOf),
             i18n.language,
             { signal: ac.signal },
@@ -192,7 +194,7 @@ const SearchCity = ({
           if (ac.signal.aborted) return;
 
           const improved: PreparedCities = (isMobile ? withSummary : base).map(
-            (x) => (x.needTranslate ? withPlaceName(x, names) : x),
+            (x) => (x.needTranslate ? withPlaceName(x, labels) : x),
           );
 
           if (isMobile) {

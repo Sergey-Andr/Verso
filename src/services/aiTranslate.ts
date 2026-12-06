@@ -1,5 +1,3 @@
-import { safeJsonParse } from "@/utils/store";
-
 export type PlaceQuery = {
   name: string;
   lat: number;
@@ -8,57 +6,33 @@ export type PlaceQuery = {
   countryCode?: string;
   country?: string;
   admin?: string;
+  adminId?: number;
   featureCode?: string;
   population?: number;
 };
 
-type Entry = { v: string | null; ts: number };
-type Dict = Record<string, Entry>;
+export type PlaceLabels = {
+  names: Map<string, string>;
+  regions: Map<number, string>;
+};
 
-const PREFIX = "place_names_v1:";
-const LEGACY_PREFIXES = ["ai_tr_v2:", "ai_tr_single_v1:"];
-const MAX_ENTRIES = 2000;
+const STALE_PREFIXES = ["ai_tr_v2:", "ai_tr_single_v1:", "place_names_v1:"];
 const MAX_PER_REQUEST = 20;
-
-const storageKey = (locale: string) => `${PREFIX}${locale}`;
 
 export const placeKey = (place: PlaceQuery): string =>
   place.geonameId ? `g${place.geonameId}` : `${place.name}|${place.countryCode ?? place.country ?? ""}`;
 
-const hasStorage = () => typeof window !== "undefined" && typeof localStorage !== "undefined";
-
-let legacyCleared = false;
-const clearLegacy = () => {
-  if (legacyCleared || !hasStorage()) return;
-  legacyCleared = true;
+let staleCleared = false;
+const clearStale = () => {
+  if (staleCleared || typeof window === "undefined" || typeof localStorage === "undefined") return;
+  staleCleared = true;
   try {
     const stale: string[] = [];
     for (let i = 0; i < localStorage.length; i += 1) {
       const key = localStorage.key(i);
-      if (key && LEGACY_PREFIXES.some((p) => key.startsWith(p))) stale.push(key);
+      if (key && STALE_PREFIXES.some((p) => key.startsWith(p))) stale.push(key);
     }
     stale.forEach((key) => localStorage.removeItem(key));
-  } catch {}
-};
-
-const readDict = (locale: string): Dict => {
-  if (!hasStorage()) return {};
-  try {
-    return safeJsonParse<Dict>(localStorage.getItem(storageKey(locale))) ?? {};
-  } catch {
-    return {};
-  }
-};
-
-const writeDict = (locale: string, dict: Dict) => {
-  if (!hasStorage()) return;
-  const entries = Object.entries(dict);
-  const kept =
-    entries.length > MAX_ENTRIES
-      ? Object.fromEntries(entries.sort((a, b) => b[1].ts - a[1].ts).slice(0, MAX_ENTRIES))
-      : dict;
-  try {
-    localStorage.setItem(storageKey(locale), JSON.stringify(kept));
   } catch {}
 };
 
@@ -70,6 +44,7 @@ export type TranslatableItem = {
   countryCode?: string;
   country?: string;
   admin?: string;
+  adminId?: number;
   featureCode?: string;
   population?: number;
 };
@@ -82,60 +57,53 @@ export const placeQueryOf = (item: TranslatableItem): PlaceQuery => ({
   countryCode: item.countryCode,
   country: item.country,
   admin: item.admin,
+  adminId: item.adminId,
   featureCode: item.featureCode,
   population: item.population,
 });
 
-export const withPlaceName = <T extends TranslatableItem>(
-  item: T,
-  names: Map<string, string>,
-): T => {
-  const name = names.get(placeKey(placeQueryOf(item)));
-  return name ? { ...item, city: name } : item;
+export const withPlaceName = <T extends TranslatableItem>(item: T, labels: PlaceLabels): T => {
+  const name = labels.names.get(placeKey(placeQueryOf(item)));
+  const region = item.adminId ? labels.regions.get(item.adminId) : undefined;
+  if (!name && !region) return item;
+  return { ...item, ...(name ? { city: name } : {}), ...(region ? { admin: region } : {}) };
 };
 
 export async function translatePlaceNames(
   places: PlaceQuery[],
   locale: string,
   { signal }: { signal?: AbortSignal } = {},
-): Promise<Map<string, string>> {
-  clearLegacy();
-  const result = new Map<string, string>();
-  if (locale !== "uk" && locale !== "ru") return result;
+): Promise<PlaceLabels> {
+  clearStale();
+  const labels: PlaceLabels = { names: new Map(), regions: new Map() };
+  if ((locale !== "uk" && locale !== "ru") || !places.length) return labels;
 
-  const dict = readDict(locale);
-  const missing: PlaceQuery[] = [];
-  const seen = new Set<string>();
-  for (const place of places) {
-    const key = placeKey(place);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    const hit = dict[key];
-    if (hit) {
-      if (hit.v) result.set(key, hit.v);
-    } else missing.push(place);
-  }
-  if (!missing.length) return result;
+  const unique = [...new Map(places.map((place) => [placeKey(place), place])).values()];
+  const chunks: PlaceQuery[][] = [];
+  for (let i = 0; i < unique.length; i += MAX_PER_REQUEST)
+    chunks.push(unique.slice(i, i + MAX_PER_REQUEST));
 
-  for (let i = 0; i < missing.length; i += MAX_PER_REQUEST) {
-    const chunk = missing.slice(i, i + MAX_PER_REQUEST);
-    const res = await fetch("/api/translate/place", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        locale,
-        places: chunk.map((place) => ({ ...place, key: placeKey(place) })),
-      }),
-      signal,
-    });
-    if (!res.ok) throw new Error(`translate ${res.status}`);
-    const { names } = (await res.json()) as { names?: Record<string, string | null> };
-    const now = Date.now();
-    for (const [key, value] of Object.entries(names ?? {})) {
-      dict[key] = { v: value, ts: now };
-      if (value) result.set(key, value);
-    }
-  }
-  writeDict(locale, dict);
-  return result;
+  await Promise.all(
+    chunks.map(async (chunk) => {
+      const res = await fetch("/api/translate/place", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          locale,
+          places: chunk.map((place) => ({ ...place, key: placeKey(place) })),
+        }),
+        signal,
+      });
+      if (!res.ok) throw new Error(`translate ${res.status}`);
+      const body = (await res.json()) as {
+        names?: Record<string, string | null>;
+        regions?: Record<string, string | null>;
+      };
+      for (const [key, value] of Object.entries(body.names ?? {}))
+        if (value) labels.names.set(key, value);
+      for (const [id, value] of Object.entries(body.regions ?? {}))
+        if (value) labels.regions.set(Number(id), value);
+    }),
+  );
+  return labels;
 }

@@ -15,8 +15,8 @@ export const readPlace = (raw: any): PlaceInput | null => {
   const name = toText(raw?.name);
   const lat = toNumber(raw?.lat);
   const lon = toNumber(raw?.lon);
-  if (!key || !name || name.length > MAX_NAME_LENGTH || lat === undefined || lon === undefined)
-    return null;
+  if (!key || !name || name.length > MAX_NAME_LENGTH) return null;
+  const admin = toText(raw?.admin);
   return {
     key,
     name,
@@ -25,7 +25,8 @@ export const readPlace = (raw: any): PlaceInput | null => {
     geonameId: toNumber(raw?.geonameId),
     countryCode: toText(raw?.countryCode)?.toUpperCase(),
     country: toText(raw?.country),
-    admin: toText(raw?.admin),
+    admin: admin && admin.length <= MAX_NAME_LENGTH ? admin : undefined,
+    adminId: toNumber(raw?.adminId),
     featureCode: toText(raw?.featureCode),
     population: toNumber(raw?.population),
   };

@@ -1,9 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { checkAnswer, famousElsewhere, fixTwins } from "./checks";
+import { checkAnswer, checkRegion, famousElsewhere, fixTwins, regionGenericWord } from "./checks";
 import type { PlaceInput, Reference } from "./types";
 
 const reference: Reference = {
   examples: {},
+  regionExamples: {
+    LT: [
+      ["Alytus", "Алітуський повіт", "Алитусский уезд"],
+      ["Kaunas", "Каунаський повіт", "Каунасский уезд"],
+      ["Klaipėda County", "Клайпедський повіт", "Клайпедский уезд"],
+    ],
+    US: [["Arkansas", "Арканзас", "Арканзас"], ["Delaware", "Делавер", "Делавэр"]],
+  },
+  namesakes: {},
   famous: {
     uk: { варшава: "Warsaw|PL", одеса: "Odesa|UA", київ: "Kyiv|UA" },
     ru: { варшава: "Warsaw|PL" },
@@ -78,5 +87,30 @@ describe("fixTwins", () => {
 
   it("целиком латинский ответ не трогает", () => {
     expect(fixTwins("Papilė", "uk")).toBe("Papilė");
+  });
+});
+
+describe("checkRegion", () => {
+  const vilnius = { id: 864485, name: "Vilnius", countryCode: "LT" };
+
+  it("находит родовое слово областей страны по её примерам", () => {
+    expect(regionGenericWord("LT", "uk", reference)).toBe("повіт");
+    expect(regionGenericWord("LT", "ru", reference)).toBe("уезд");
+    expect(regionGenericWord("US", "uk", reference)).toBeNull();
+  });
+
+  it("отклоняет область, переведённую как её город-центр", () => {
+    expect(checkRegion("Вільнюс", vilnius, "uk", reference)).toMatch(/city, not a region/);
+    expect(checkRegion("Вільнюський повіт", vilnius, "uk", reference)).toBeNull();
+  });
+
+  it("у страны без общего слова принимает голое название", () => {
+    expect(checkRegion("Техас", { id: 1, name: "Texas", countryCode: "US" }, "uk", reference)).toBeNull();
+  });
+
+  it("отклоняет латиницу и чужой алфавит", () => {
+    expect(checkRegion("Vilniaus повіт", vilnius, "uk", reference)).toMatch(/Latin/);
+    expect(checkRegion("Вильнюсский уезд", vilnius, "ru", reference)).toBeNull();
+    expect(checkRegion("Вільнюський уезд", vilnius, "ru", reference)).toMatch(/alphabet/);
   });
 });

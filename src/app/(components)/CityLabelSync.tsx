@@ -51,10 +51,10 @@ export default function CityLabelSync({
           country: geo.country,
           geonameId: geo.geonameId,
         };
-        const names = await translatePlaceNames([place], i18n.language, {
+        const labels = await translatePlaceNames([place], i18n.language, {
           signal: ac.signal,
         });
-        const tr = names.get(placeKey(place))?.trim();
+        const tr = labels.names.get(placeKey(place))?.trim();
         if (!ac.signal.aborted && tr) apply(tr);
       } catch (e: any) {
         if (e?.name !== "AbortError")

@@ -10,6 +10,7 @@ const EXAMPLES_SMALL = 22;
 const SMALL_POPULATION = 50_000;
 const FAMOUS_POPULATION = 300_000;
 const CONCURRENCY = 4;
+const REGION_EXAMPLES = 3;
 const SEED = 30112026;
 
 const log = (message) => process.stdout.write(`[placeNames] ${message}\n`);
@@ -70,7 +71,19 @@ const readCities = async () => {
     const country = r[8];
     if (!country) continue;
     if (!byCountry.has(country)) byCountry.set(country, new Map());
-    byCountry.get(country).set(r[0], { name: r[1], population: Number(r[14]) || 0 });
+    byCountry.get(country).set(r[0], { name: r[1], ascii: r[2], population: Number(r[14]) || 0 });
+  }
+  return byCountry;
+};
+
+const readRegions = async () => {
+  const txt = (await fetchDump("admin1CodesASCII.txt")).toString("utf8");
+  const byCountry = new Map();
+  for (const line of lines(txt)) {
+    const [code, name, , id] = line.split("\t");
+    const country = code.split(".")[0];
+    if (!byCountry.has(country)) byCountry.set(country, new Map());
+    byCountry.get(country).set(id, { name });
   }
   return byCountry;
 };
@@ -92,13 +105,19 @@ const readNames = async (country, cities) => {
 const seedOf = (country) =>
   [...country].reduce((acc, ch) => Math.imul(acc ^ ch.charCodeAt(0), 16777619), SEED);
 
-const countryReference = async (country, cities) => {
+const countryReference = async (country, cities, regions) => {
   const next = random(seedOf(country));
-  const names = await readNames(country, cities);
+  const names = await readNames(country, new Map([...cities, ...regions]));
+  const regionExamples = [...regions]
+    .filter(([id]) => names.get(id)?.uk && names.get(id)?.ru)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .slice(0, REGION_EXAMPLES)
+    .map(([id, region]) => [region.name, names.get(id).uk, names.get(id).ru]);
   const rows = [];
   const famous = [];
   for (const [id, named] of names) {
     const city = cities.get(id);
+    if (!city) continue;
     if (named.uk && named.ru && isBareName(city.name, named.uk) && isBareName(city.name, named.ru))
       rows.push({ ...city, uk: named.uk, ru: named.ru });
     if (city.population >= FAMOUS_POPULATION) famous.push({ ...city, ...named });
@@ -116,17 +135,25 @@ const countryReference = async (country, cities) => {
     seen.add(row.name);
     picked.push([row.name, row.uk, row.ru]);
   }
-  return { examples: picked, famous };
+  return { examples: picked, famous, regionExamples };
 };
 
 const main = async () => {
   log("скачиваю cities1000");
   const byCountry = await readCities();
+  const regionsByCountry = await readRegions();
   const countries = [...byCountry.keys()].sort();
   log(`стран в cities1000: ${countries.length}`);
 
   const examples = {};
+  const regionExamples = {};
   const famous = { uk: {}, ru: {} };
+  const namesakes = {};
+  for (const [country, cities] of byCountry)
+    for (const city of cities.values())
+      if (city.population >= FAMOUS_POPULATION)
+        for (const name of new Set([city.name, city.ascii].map((n) => n.toLowerCase())))
+          namesakes[name] = [...new Set([...(namesakes[name] ?? []), country])].sort();
   const failed = [];
   let index = 0;
 
@@ -135,8 +162,13 @@ const main = async () => {
       const country = countries[index];
       index += 1;
       try {
-        const ref = await countryReference(country, byCountry.get(country));
+        const ref = await countryReference(
+          country,
+          byCountry.get(country),
+          regionsByCountry.get(country) ?? new Map(),
+        );
         if (ref.examples.length) examples[country] = ref.examples;
+        if (ref.regionExamples.length) regionExamples[country] = ref.regionExamples;
         for (const city of ref.famous)
           for (const locale of LOCALES)
             if (city[locale])
@@ -154,12 +186,14 @@ const main = async () => {
     source: "GeoNames cities1000 + alternatenames",
     builtAt: new Date().toISOString().slice(0, 10),
     examples: sorted(examples),
+    regionExamples: sorted(regionExamples),
     famous: { uk: sorted(famous.uk), ru: sorted(famous.ru) },
+    namesakes: sorted(namesakes),
   };
   await mkdir(path.dirname(OUT), { recursive: true });
   await writeFile(OUT, `${JSON.stringify(reference)}\n`);
   log(
-    `примеры для ${Object.keys(examples).length} стран, известных названий uk ${Object.keys(famous.uk).length}, ru ${Object.keys(famous.ru).length} → ${OUT}`,
+    `примеры для ${Object.keys(examples).length} стран, областей для ${Object.keys(regionExamples).length}, тёзок ${Object.keys(namesakes).length}, известных названий uk ${Object.keys(famous.uk).length}, ru ${Object.keys(famous.ru).length} → ${OUT}`,
   );
   if (failed.length) log(`не скачались: ${failed.join("; ")}`);
 };

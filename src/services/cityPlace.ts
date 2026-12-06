@@ -3,12 +3,19 @@ const PLACE_MATCH_KM = 30;
 const KM_PER_DEGREE = 111;
 const SEARCH_COUNT = 10;
 
-export type CityPlace = { region: string | null; country: string | null };
+export type CityPlace = {
+  region: string | null;
+  country: string | null;
+  regionId?: number;
+  countryCode?: string;
+};
 
 type GeocoderPlace = {
   name?: string | null;
   admin1?: string | null;
+  admin1_id?: number | null;
   country?: string | null;
+  country_code?: string | null;
 };
 
 type GeocoderResult = GeocoderPlace & {
@@ -50,20 +57,44 @@ const regionRepeatsCity = (region: string, city: string) => {
   );
 };
 
-export const placeOf = (result: GeocoderPlace): CityPlace | null => {
+const LATIN = /[A-Za-zÀ-ɏ]/;
+
+export const countryLabel = (
+  country: string | null | undefined,
+  code: string | null | undefined,
+  lang?: string,
+): string | null => {
+  const given = clean(country);
+  if (!code || (lang !== "uk" && lang !== "ru")) return given;
+  if (given && !LATIN.test(given)) return given;
+  try {
+    const named = new Intl.DisplayNames([lang], { type: "region" }).of(code.toUpperCase());
+    return named && named !== code.toUpperCase() ? named : given;
+  } catch {
+    return given;
+  }
+};
+
+export const placeOf = (result: GeocoderPlace, lang?: string): CityPlace | null => {
   const name = clean(result.name);
   const admin1 = normalizeRegion(clean(result.admin1));
   const region =
     admin1 && name && regionRepeatsCity(admin1, name) ? null : admin1;
-  const country = clean(result.country);
+  const country = countryLabel(result.country, result.country_code, lang);
   if (!region && !country) return null;
-  return { region, country };
+  return {
+    region,
+    country,
+    ...(region && result.admin1_id ? { regionId: result.admin1_id } : {}),
+    ...(result.country_code ? { countryCode: result.country_code } : {}),
+  };
 };
 
 export const pickNearestPlace = (
   results: GeocoderResult[],
   lat: number,
   lon: number,
+  lang?: string,
 ): CityPlace | null => {
   let best: { km: number; result: GeocoderResult } | null = null;
   for (const result of results) {
@@ -80,7 +111,7 @@ export const pickNearestPlace = (
     if (km > PLACE_MATCH_KM) continue;
     if (!best || km < best.km) best = { km, result };
   }
-  return best ? placeOf(best.result) : null;
+  return best ? placeOf(best.result, lang) : null;
 };
 
 export const placeLabel = (
@@ -128,7 +159,7 @@ export const fetchCityPlace = async ({
     });
     if (!response.ok) return null;
     const data = (await response.json()) as { results?: GeocoderResult[] };
-    return pickNearestPlace(data?.results ?? [], lat, lon);
+    return pickNearestPlace(data?.results ?? [], lat, lon, lang);
   } catch {
     return null;
   }

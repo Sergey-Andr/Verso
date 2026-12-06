@@ -1,5 +1,5 @@
 import { soundSimilarity } from "./sound";
-import type { Locale, PlaceInput, Reference } from "./types";
+import type { Locale, PlaceInput, Reference, RegionInput } from "./types";
 
 export const MIN_SIMILARITY = 0.5;
 
@@ -76,4 +76,41 @@ export const fixTwins = (answer: string, locale: Locale): string => {
       return locale === "ru" && twin === "і" ? "и" : twin;
     })
     .join("");
+};
+
+const genericWords = (rows: string[][], column: number): string[] => {
+  const counts = new Map<string, number>();
+  for (const row of rows)
+    for (const word of new Set((row[column] ?? "").toLocaleLowerCase().split(/[\s-]+/)))
+      if (word) counts.set(word, (counts.get(word) ?? 0) + 1);
+  return [...counts].filter(([, n]) => n >= 2).map(([word]) => word);
+};
+
+export const regionGenericWord = (
+  countryCode: string | undefined,
+  locale: Locale,
+  reference: Reference,
+): string | null => {
+  const rows = countryCode ? reference.regionExamples[countryCode] ?? [] : [];
+  return genericWords(rows, locale === "uk" ? 1 : 2)[0] ?? null;
+};
+
+export const checkRegion = (
+  answer: string,
+  region: RegionInput,
+  locale: Locale,
+  reference: Reference,
+): string | null => {
+  const a = (answer ?? "").trim();
+  if (!a) return "the answer is empty";
+  if (LATIN.test(a)) return `«${a}» contains Latin letters; write the whole name in Cyrillic`;
+  if (FOREIGN_LETTERS[locale].test(a))
+    return `«${a}» uses letters that do not exist in the ${ALPHABET[locale]} alphabet`;
+  const word = regionGenericWord(region.countryCode, locale, reference);
+  if (word && !a.toLocaleLowerCase().split(/[\s-]+/).includes(word))
+    return (
+      `«${a}» reads as a city, not a region; regions of this country are written with the word ` +
+      `«${word}», like the examples`
+    );
+  return null;
 };

@@ -7,7 +7,8 @@ import WeatherPageMobile from "@/app/(pages)/Home/page.mobile";
 import WeatherPage from "@/app/(pages)/Home/page.desktop";
 import CityLabelSync from "@/app/(components)/CityLabelSync";
 import WeatherUnavailable from "@/app/(components)/WeatherUnavailable";
-import { fetchCityPlace, placeLabel } from "@/services/cityPlace";
+import { placeLabel } from "@/services/cityPlace";
+import { fetchTranslatedCityPlace } from "@/services/cityPlace.server";
 import { useTranslation } from "@/../i18n.server";
 
 type Geo = {
@@ -53,7 +54,7 @@ export default async function Page() {
       console.error("forecast failed (server):", e);
       return null as WeatherForecastData | null;
     }),
-    fetchCityPlace({ name: city, lat: geo.lat, lon: geo.lon, lang: i18n.language }),
+    fetchTranslatedCityPlace({ name: city, lat: geo.lat, lon: geo.lon, lang: i18n.language }),
   ]);
   const placeText = placeLabel(city, place) ?? undefined;
   const freshness = readForecastFreshness({ lat: geo.lat, lon: geo.lon });
