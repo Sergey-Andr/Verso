@@ -43,13 +43,21 @@ const ChartStats = ({ day, metric }: Props) => {
     });
     const avg = sum / values.length;
 
-    const fmt = (v: number) => formatChartValue(metric, v, t);
+    const fmt = (v: number) => formatChartValue(metric, v, t, day.date);
     const atTime = (i: number) =>
       t("insights.at_time", { time: `${pad(i)}:00` });
 
     const cells: { k: string; v: string; s: string }[] = [
-      { k: t("insights.day_max"), v: fmt(values[maxI]), s: atTime(maxI) },
-      { k: t("insights.day_min"), v: fmt(values[minI]), s: atTime(minI) },
+      {
+        k: t("insights.day_max"),
+        v: fmt(values[maxI]),
+        s: atTime(maxI),
+      },
+      {
+        k: t("insights.day_min"),
+        v: fmt(values[minI]),
+        s: atTime(minI),
+      },
       { k: t("insights.day_avg"), v: fmt(avg), s: "" },
     ];
 

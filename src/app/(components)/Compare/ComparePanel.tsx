@@ -19,12 +19,14 @@ import {
 } from "@/utils/getWeatherIcon";
 import { getPrecipitation } from "@/app/(pages)/Home/components/mobile/MainWeatherDisplay/features/getPrecipitation";
 import WeatherPrecipitation from "@/app/(pages)/Home/components/mobile/MainWeatherDisplay/components/WeatherPrecipitation";
+import { shownSideTemperature } from "@/app/(components)/Compare/utils/compareModel";
 
 export type PanelWeather = {
   temperature: number;
   weatherCode: number;
   windSpeed: number;
   isNight: boolean;
+  utcOffset?: number | null;
 };
 
 type ComparePanelProps = {
@@ -204,7 +206,11 @@ const ComparePanel = ({
                 compact ? "text-5xl" : "text-6xl",
               )}
             >
-              {Math.floor(weather.temperature)}°
+              {shownSideTemperature({
+                temperature: weather.temperature,
+                utcOffset: weather.utcOffset,
+              })}
+              °
             </p>
             <p className="mt-2 text-sm font-medium text-white/75">
               {t(`weather.${weather.weatherCode}.description`)}

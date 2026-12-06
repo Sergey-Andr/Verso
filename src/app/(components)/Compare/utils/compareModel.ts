@@ -1,3 +1,5 @@
+import { dateKeyAt, shownTemperature } from "@/utils/displayTemperature";
+
 export type Side = "left" | "right";
 
 export type PrecipitationKind = "rain" | "snow" | "storm";
@@ -56,11 +58,31 @@ export const precipitationKind = (code: number): PrecipitationKind | null => {
   return null;
 };
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export const shownSideValue = (
+  value: number,
+  facts: Pick<SideFacts, "utcOffset">,
+  at: Date = new Date(),
+  daysAhead = 0,
+): number =>
+  shownTemperature(
+    value,
+    dateKeyAt(new Date(at.getTime() + daysAhead * DAY_MS), facts.utcOffset),
+  );
+
+export const shownSideTemperature = (
+  facts: Pick<SideFacts, "temperature" | "utcOffset">,
+  at: Date = new Date(),
+): number => shownSideValue(facts.temperature, facts, at);
+
 export const temperatureDelta = (
   left: SideFacts,
   right: SideFacts,
+  at: Date = new Date(),
 ): { warm: Side | null; degrees: number } => {
-  const degrees = Math.floor(right.temperature) - Math.floor(left.temperature);
+  const degrees =
+    shownSideTemperature(right, at) - shownSideTemperature(left, at);
 
   if (degrees === 0) return { warm: null, degrees: 0 };
 

@@ -11,6 +11,7 @@ import { TFunction } from "i18next";
 import { HandleCitySearchBtn } from "@/app/(pages)/Home/types/handlers";
 import { getDetailedIconName } from "@/utils/getWeatherIcon";
 import { resolveIsNight } from "@/utils/dayNight";
+import { dateKeyAt, shownTemperature } from "@/utils/displayTemperature";
 import { SearchedCities } from "@/app/(pages)/Home/components/mobile/SearchCity";
 import { CitiesSummary } from "@/app/(pages)/Home/types/citiesSummary";
 import { rememberLatestCity } from "@/app/(components)/MyCities/utils/latestCity";
@@ -51,7 +52,13 @@ const CityCard = ({ city, t, i, handleCitySearchBtn }: CityCardProps) => {
     <li className="relative mb-4 flex h-52 w-full flex-col p-4">
       <div className="items-top flex h-full w-full px-4">
         <div className="mt-4 flex h-full w-full min-w-0 flex-col items-start">
-          <h3 className="mb-2 text-6xl">{Math.floor(city.temperature)}°</h3>
+          <h3 className="mb-2 text-6xl">
+            {shownTemperature(
+              city.temperature,
+              dateKeyAt(new Date(), city.utcOffsetSeconds),
+            )}
+            °
+          </h3>
           <h4 className="relative mb-2 max-w-full text-xl/tight">
             <span className="line-clamp-2 text-white/60">
               {label}

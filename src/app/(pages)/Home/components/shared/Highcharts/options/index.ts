@@ -19,6 +19,7 @@ export type HighchartsOptionsProps = {
   } | null;
   highlightRange?: { from: number; to: number } | null;
   categoryHours: number[];
+  temperatureDate?: string;
 };
 
 export const options = ({
@@ -32,6 +33,7 @@ export const options = ({
   overlaySeries,
   highlightRange,
   categoryHours,
+  temperatureDate,
 }: HighchartsOptionsProps) => {
   const valuesOnly = seriesData.map((p: any) =>
     typeof p === "number" ? p : (p?.y ?? 0),
@@ -159,15 +161,20 @@ export const options = ({
       formatter: function (this: any) {
         const hour = parseInt(this.category, 10);
         const hourStr = `${String(Number.isFinite(hour) ? hour : 0).padStart(2, "0")}:00`;
-        const valueString = formatChartValue(chosenMetric, this.y, t);
         const idx = this.point?.index ?? this.index ?? -1;
+        const valueString = formatChartValue(
+          chosenMetric,
+          this.y,
+          t,
+          temperatureDate,
+        );
         let overlay = "";
         if (
           overlaySeries &&
           idx >= 0 &&
           Number.isFinite(overlaySeries.data[idx])
         ) {
-          overlay = ` · ${overlaySeries.shortName ?? overlaySeries.name} ${formatChartValue(chosenMetric, overlaySeries.data[idx], t)}`;
+          overlay = ` · ${overlaySeries.shortName ?? overlaySeries.name} ${formatChartValue(chosenMetric, overlaySeries.data[idx], t, temperatureDate)}`;
         }
         if (isMobile)
           return `<span style="color:rgba(237,235,255,0.65)">${hourStr}</span> · <b>${valueString}</b>${overlay}`;
